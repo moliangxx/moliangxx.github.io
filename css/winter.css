@@ -52,18 +52,6 @@
   /* 点击雪花画笔颜色（RGB 分量，供 JS 读取后拼 rgba） */
   --w-click-flake: 255, 250, 240;
 
-  /* 卡片雪层镶边：极薄一圈霜色，靠轻微明暗渐变与贴地投影示意厚度 */
-  --w-snow-side: rgba(178, 196, 212, 0.32);
-  --w-snow-side-hover: rgba(198, 214, 228, 0.55);
-
-  /* 6px 薄霜环：上沿略亮、下沿略沉，不含发光、不叠雪脊 */
-  --w-snow-thick: 6px;
-  --w-snow-rim-top: rgba(248, 244, 236, 0.5);
-  --w-snow-rim-mid: rgba(206, 222, 236, 0.26);
-  --w-snow-rim-bot: rgba(150, 172, 194, 0.16);
-  --w-snow-edge: rgba(12, 22, 34, 0.42);
-  --w-snow-shadow: rgba(8, 12, 18, 0.38);
-
   /* 头像：只保留极细描边 + 轻微光晕 */
   --w-avatar-ring: rgba(255, 255, 255, 0.36);
   --w-avatar-halo: rgba(242, 179, 109, 0.2);
@@ -111,7 +99,7 @@ h1, h2, h3, h4, h5, h6,
 }
 
 #web_bg {
-  filter: saturate(0.92) brightness(0.78);
+  filter: saturate(0.96) brightness(0.88);
   transform: scale(1.02);
 }
 
@@ -125,7 +113,7 @@ h1, h2, h3, h4, h5, h6,
     radial-gradient(1200px 620px at 18% -8%, rgba(242, 179, 109, 0.16), transparent 62%),
     radial-gradient(900px 520px at 88% 12%, rgba(199, 93, 82, 0.13), transparent 60%),
     radial-gradient(1000px 700px at 50% 108%, rgba(127, 160, 140, 0.12), transparent 65%),
-    linear-gradient(180deg, rgba(16, 20, 27, 0.62) 0%, rgba(16, 20, 27, 0.5) 45%, rgba(16, 20, 27, 0.72) 100%);
+    linear-gradient(180deg, rgba(16, 20, 27, 0.5) 0%, rgba(16, 20, 27, 0.34) 45%, rgba(16, 20, 27, 0.58) 100%);
 }
 
 /* 极细雪霜噪点，增加纸张/毛毡质感 */
@@ -926,21 +914,11 @@ button:active,
   border-top-color: rgba(242, 179, 109, 0.12);
 }
 
-/* 页脚 */
+/* 页脚：只保留底色，不要描边与顶部装饰线 */
 #footer {
   position: relative;
   background: linear-gradient(180deg, rgba(16, 20, 27, 0.2), rgba(12, 15, 20, 0.72)) !important;
-  border-top: 1px solid rgba(242, 179, 109, 0.1);
-}
-
-#footer::before {
-  content: "";
-  position: absolute;
-  top: -1px;
-  left: 10%;
-  right: 10%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(242, 179, 109, 0.4), rgba(232, 163, 166, 0.3), transparent);
+  border-top: 0;
 }
 
 #footer .copyright {
@@ -1006,7 +984,7 @@ button:active,
 
 /* ---------- 9. 自定义光标（暖冬猫爪） ---------- */
 html.winter-cursor, html.winter-cursor body {
-  cursor: url("/img/winter/cursor-paw.svg") 6 6, auto;
+  cursor: url("/img/cursor/cursor-paw.svg") 6 6, auto;
 }
 
 html.winter-cursor a,
@@ -1022,14 +1000,14 @@ html.winter-cursor .article-title,
 html.winter-cursor .menus_item_child li,
 html.winter-cursor #rightside button,
 html.winter-cursor input[type="submit"] {
-  cursor: url("/img/winter/cursor-paw-hover.svg") 8 8, pointer;
+  cursor: url("/img/cursor/cursor-paw-hover.svg") 8 8, pointer;
 }
 
 html.winter-cursor.winter-pressing,
 html.winter-cursor.winter-pressing body,
 html.winter-cursor.winter-pressing a,
 html.winter-cursor.winter-pressing button {
-  cursor: url("/img/winter/cursor-paw-press.svg") 5 5, pointer;
+  cursor: url("/img/cursor/cursor-paw-press.svg") 5 5, pointer;
 }
 
 html.winter-cursor input,
@@ -1215,7 +1193,44 @@ html.winter-reveal-ready .recent-post-item.animate-in {
   box-shadow: 0 10px 40px -20px rgba(0, 0, 0, 0.85);
 }
 
-/* 归档时间线 */
+/* 归档 / 分类 / 标签时间线：统一暖色，去掉主题默认的蓝色节点 */
+.article-sort {
+  border-left-color: rgba(242, 179, 109, 0.3) !important;
+}
+
+.article-sort-title::before {
+  border-color: rgba(242, 179, 109, 0.6) !important;
+  background: var(--w-night) !important;
+}
+
+.article-sort-title::after {
+  background: rgba(242, 179, 109, 0.3) !important;
+}
+
+.article-sort-item::before {
+  border-color: rgba(242, 179, 109, 0.45) !important;
+  background: var(--w-night) !important;
+}
+
+.article-sort-item.year::before {
+  border-color: var(--w-amber) !important;
+}
+
+.article-sort-item-title:hover {
+  color: var(--w-amber) !important;
+}
+
+/* 正文与分类页的圆点列表：主题默认蓝色，统一成暖色 */
+.list-beauty li::before,
+.category-list ul li::before {
+  border-color: rgba(242, 179, 109, 0.5) !important;
+}
+
+.list-beauty li:hover::before,
+.category-list ul li:hover::before {
+  border-color: var(--w-amber) !important;
+}
+
 .timeline-item::before {
   background: radial-gradient(circle at 35% 30%, #fff, var(--w-amber)) !important;
   box-shadow: 0 0 12px rgba(242, 179, 109, 0.7);
@@ -1327,75 +1342,6 @@ select:focus-visible {
 
   html {
     scroll-behavior: auto;
-  }
-}
-
-/* ============================================================
-   14. 卡片雪层：外沿一圈薄霜，只勾出厚度，不抢正文
-   做法：伪元素向外扩 6px，用 padding + mask 只保留外圈，
-   填充一条自上而下由亮到沉的半透明霜色渐变；
-   只用一层贴地投影压出体积，不加发光、不叠雪脊图。
-   旧版问题：13px 近白实色环 + 10px 冷光晕 + 上下雪脊 SVG
-   三层叠在一起，边缘发糊，亮度盖过卡片正文。
-   ============================================================ */
-
-.recent-post-item,
-.card-widget,
-.layout_post > .post,
-.layout_post.layout_post > .post {
-  overflow: visible !important;
-}
-
-/* 封面图仍按卡片圆角裁剪，避免取消 overflow:hidden 后露出直角 */
-.recent-post-item .post_cover {
-  border-radius: var(--w-radius-xl) 0 0 var(--w-radius-xl);
-}
-
-.recent-post-item .post_cover.right {
-  border-radius: 0 var(--w-radius-xl) var(--w-radius-xl) 0;
-}
-
-@media (max-width: 768px) {
-  .recent-post-item .post_cover,
-  .recent-post-item .post_cover.right {
-    border-radius: var(--w-radius-xl) var(--w-radius-xl) 0 0;
-  }
-}
-
-/* 首页文章卡片外沿薄霜：只有 .recent-post-item，侧栏/正文页一律不参与。
-   mask 只留外圈，环内是一条半透明霜色渐变，hover 不再加亮加光 */
-.recent-post-item::before {
-  content: "" !important;
-  position: absolute !important;
-  z-index: 4;
-  inset: calc(var(--w-snow-thick) * -1) !important;
-  width: auto !important;
-  height: auto !important;
-  padding: var(--w-snow-thick) !important;
-  border: 0 !important;
-  border-radius: calc(var(--w-radius-xl) + var(--w-snow-thick)) !important;
-  opacity: 1 !important;
-  pointer-events: none;
-  /* 用 background 简写一次性覆盖 custom.css 的 contain/center */
-  background:
-    linear-gradient(180deg,
-      var(--w-snow-rim-top) 0%,
-      var(--w-snow-rim-mid) 48%,
-      var(--w-snow-rim-bot) 100%) center / 100% 100% no-repeat !important;
-  background-color: transparent !important;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  /* 1px 压边 + 3px 贴地投影：只给厚度，不产生光晕 */
-  filter:
-    drop-shadow(0 1px 1px var(--w-snow-edge))
-    drop-shadow(0 2px 3px var(--w-snow-shadow));
-}
-
-@media (max-width: 768px) {
-  :root {
-    --w-snow-thick: 5px;
   }
 }
 
@@ -1557,15 +1503,6 @@ html.winter-day {
   --w-nav-icon-hover: #1f1d19;
   --w-click-flake: 158, 106, 58;
 
-  /* 日间雪层：暖白薄霜环，靠暖棕投影与浅底拉开层次 */
-  --w-snow-side: rgba(150, 111, 70, 0.24);
-  --w-snow-side-hover: rgba(150, 111, 70, 0.38);
-
-  --w-snow-rim-top: rgba(255, 253, 248, 0.82);
-  --w-snow-rim-mid: rgba(236, 229, 217, 0.5);
-  --w-snow-rim-bot: rgba(200, 184, 164, 0.34);
-  --w-snow-edge: rgba(120, 92, 62, 0.42);
-  --w-snow-shadow: rgba(150, 111, 70, 0.26);
   --w-avatar-ring: rgba(150, 111, 70, 0.3);
   --w-avatar-halo: rgba(198, 123, 60, 0.16);
 
@@ -1699,15 +1636,15 @@ html.winter-day #aside_content .card-toc {
   box-shadow: var(--w-shadow) !important;
 }
 
-/* 首页文章卡片：外沿积雪由 .recent-post-item::before 负责，这里只留卡片自身底色 */
+/* 首页文章卡片：日间只留卡片自身底色与描边 */
 html.winter-day .recent-post-item {
-  border-color: var(--w-snow-side) !important;
+  border-color: var(--w-card-line) !important;
   background-color: var(--w-glass) !important;
   box-shadow: var(--w-shadow) !important;
 }
 
 html.winter-day .recent-post-item:hover {
-  border-color: var(--w-snow-side-hover) !important;
+  border-color: var(--w-card-line-hover) !important;
   background-color: var(--w-glass-hover) !important;
 }
 
@@ -1810,7 +1747,7 @@ html.winter-day #aside_content .card-widget .length-num {
 /* 页脚、搜索、滚动条 */
 html.winter-day #footer {
   background: linear-gradient(180deg, rgba(241, 233, 220, 0.2), rgba(232, 221, 204, 0.85)) !important;
-  border-top-color: rgba(150, 111, 70, 0.18);
+  border-top: 0;
 }
 
 html.winter-day #footer .copyright {
@@ -1940,33 +1877,6 @@ html.winter-day #winter-transition .wt-flake svg g {
 }
 
 /* ============================================================
-   21. 正文盒子：克制的雪层边框（引用/提示/代码/表格）
-   只加 1px 边框 + 顶部内高光，不改背景，不抢正文
-   ============================================================ */
-:root {
-  --w-doc-line: rgba(248, 244, 236, 0.14);
-  --w-doc-edge: rgba(255, 255, 255, 0.2);
-}
-
-html.winter-day {
-  --w-doc-line: rgba(150, 111, 70, 0.22);
-  --w-doc-edge: rgba(255, 255, 255, 0.9);
-}
-
-#article-container blockquote,
-#article-container .note,
-#article-container .tip,
-#article-container .warning,
-#article-container .danger,
-#article-container .highlight,
-#article-container .code-wrap,
-#article-container table {
-  border: 1px solid var(--w-doc-line) !important;
-  border-radius: var(--w-radius-md);
-  box-shadow: inset 0 1px 0 var(--w-doc-edge);
-}
-
-/* ============================================================
    22. 分页条：整条垂直居中，页码 / 省略号 / 箭头同轴
    ============================================================ */
 #pagination {
@@ -2079,93 +1989,71 @@ html.winter-day #rightside.rightside-show {
 }
 
 /* ============================================================
-   28. 悬浮音乐播放器：APlayer 内核 + 自建胶囊容器
-   拖动 / 折叠由 /js/player.js 处理，这里只负责观感与层级。
+   28. 悬浮音乐播放器：紧凑单行小条
+   只放 上一首 / 播放暂停 / 下一首 / 当前曲名，不展开大面板；
+   APlayer 仅作音频内核，挂 1px 隐藏容器，视觉全部由本文件接管。
+   拖动与位置记忆由 /js/player.js 处理。
    层级：高于正文、右侧按钮与看板娘(99990)，低于转场(99998)
    ============================================================ */
 #wmp {
-  --w-mp-line: var(--w-line);
-  --w-mp-bar: rgba(248, 244, 236, 0.22);
-  --w-mp-loaded: rgba(248, 244, 236, 0.36);
-
   position: fixed;
   right: 70px;
   bottom: 28px;
   z-index: 99992;
-  width: 320px;
-  max-width: calc(100vw - 56px);
-  border-radius: var(--w-radius-lg);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  box-sizing: border-box;
+  width: 236px;
+  max-width: calc(100vw - 88px);
+  height: 42px;
+  padding: 0 6px 0 8px;
+  border-radius: var(--w-radius-md);
   border: 1px solid var(--w-line);
-  background: var(--w-glass);
-  box-shadow: var(--w-shadow);
+  background: rgba(23, 29, 38, 0.82);
   color: var(--w-snow);
-  -webkit-backdrop-filter: blur(16px) saturate(1.25);
-  backdrop-filter: blur(16px) saturate(1.25);
-  overflow: hidden;
+  box-shadow: 0 10px 26px -16px rgba(0, 0, 0, 0.8);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+  backdrop-filter: blur(10px) saturate(1.1);
   font-family: var(--w-font-body);
-  transition: width var(--w-base) var(--w-ease-soft),
-    border-radius var(--w-base) var(--w-ease-soft);
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: border-color var(--w-fast) var(--w-ease-soft),
+    background-color var(--w-fast) var(--w-ease-soft);
 }
 
 html.winter-day #wmp {
-  --w-mp-line: rgba(150, 111, 70, 0.24);
-  --w-mp-bar: rgba(150, 111, 70, 0.26);
-  --w-mp-loaded: rgba(150, 111, 70, 0.4);
+  background: rgba(255, 252, 246, 0.9);
+  border-color: rgba(150, 111, 70, 0.24);
+  box-shadow: 0 10px 24px -16px rgba(92, 73, 52, 0.55);
+}
+
+#wmp:hover {
+  border-color: var(--w-line-strong);
 }
 
 #wmp.is-dragging,
 #wmp.is-dragging * {
   cursor: grabbing !important;
-  -webkit-user-select: none !important;
-  user-select: none !important;
 }
 
-/* 标题栏 = 拖动手柄 */
-#wmp .wmp-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 34px;
-  padding: 0 8px 0 10px;
-  border-bottom: 1px solid var(--w-mp-line);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0));
-  cursor: grab;
-  touch-action: none;
-  -webkit-user-select: none;
-  user-select: none;
-}
-
+/* 左侧拖动手柄：六点 */
 #wmp .wmp-grip {
-  display: flex;
   flex: 0 0 auto;
-  flex-direction: column;
-  gap: 2px;
-  opacity: 0.45;
-}
-
-#wmp .wmp-grip i {
-  display: block;
-  width: 11px;
-  height: 1px;
-  background: currentColor;
-}
-
-#wmp .wmp-name {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  color: var(--w-mist);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-#wmp .wmp-meta {
-  flex: 0 0 auto;
-  font-size: 10.5px;
-  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
   color: var(--w-muted);
+  opacity: 0.65;
+}
+
+#wmp .wmp-grip svg {
+  width: 10px;
+  height: 16px;
+  fill: currentColor;
 }
 
 #wmp .wmp-btn {
@@ -2173,20 +2061,21 @@ html.winter-day #wmp {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 26px;
+  height: 26px;
   padding: 0;
   border: 0;
   border-radius: 50%;
   background: transparent;
   color: var(--w-mist);
   cursor: pointer;
-  transition: color var(--w-fast) var(--w-ease-soft), background-color var(--w-fast) var(--w-ease-soft);
+  transition: color var(--w-fast) var(--w-ease-soft),
+    background-color var(--w-fast) var(--w-ease-soft);
 }
 
 #wmp .wmp-btn svg {
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
 }
 
 #wmp .wmp-btn:hover {
@@ -2194,228 +2083,425 @@ html.winter-day #wmp {
   background: rgba(242, 179, 109, 0.14);
 }
 
-#wmp .wmp-body {
-  padding: 8px 9px 9px;
-  min-height: 74px;
+#wmp .wmp-prev,
+#wmp .wmp-next {
+  opacity: 0.7;
 }
 
-#wmp.is-collapsed .wmp-head,
-#wmp.is-collapsed .wmp-body {
+#wmp .wmp-prev:hover,
+#wmp .wmp-next:hover {
+  opacity: 1;
+}
+
+/* 播放/暂停图标随状态切换 */
+#wmp .wmp-icon-pause {
   display: none;
 }
 
-/* APlayer 外观：去白底、统一边框与文字色 */
-#wmp .aplayer {
-  width: 100%;
-  margin: 0;
-  background: transparent;
-  box-shadow: none;
-  border-radius: var(--w-radius-md);
-  color: var(--w-snow);
-  font-family: var(--w-font-body);
+#wmp.is-playing .wmp-icon-play {
+  display: none;
 }
 
-#wmp .aplayer .aplayer-pic {
-  border-radius: var(--w-radius-md) 0 0 var(--w-radius-md);
+#wmp.is-playing .wmp-icon-pause {
+  display: block;
 }
 
-#wmp .aplayer.aplayer-withlist .aplayer-info {
-  border-bottom: 1px solid var(--w-mp-line);
-}
-
-#wmp .aplayer .aplayer-info .aplayer-music {
-  margin: 0 0 10px 2px;
-}
-
-#wmp .aplayer .aplayer-info .aplayer-music .aplayer-title {
-  font-size: 13px;
-  font-family: var(--w-font-display);
-  letter-spacing: 0.01em;
-  color: var(--w-snow);
-}
-
-#wmp .aplayer .aplayer-info .aplayer-music .aplayer-author {
-  font-size: 11px;
-  color: var(--w-muted);
-}
-
-#wmp .aplayer .aplayer-info .aplayer-controller {
-  padding: 0 6px 0 2px;
-}
-
-#wmp .aplayer .aplayer-info .aplayer-controller .aplayer-time {
-  color: var(--w-muted);
-}
-
-#wmp .aplayer .aplayer-info .aplayer-controller .aplayer-time .aplayer-icon path {
-  fill: var(--w-muted);
-}
-
-#wmp .aplayer .aplayer-info .aplayer-controller .aplayer-time .aplayer-icon:hover path {
-  fill: var(--w-amber);
-}
-
-#wmp .aplayer .aplayer-info .aplayer-controller .aplayer-bar-wrap .aplayer-bar {
-  background: var(--w-mp-bar);
-}
-
-#wmp .aplayer .aplayer-info .aplayer-controller .aplayer-bar-wrap .aplayer-bar .aplayer-loaded {
-  background: var(--w-mp-loaded);
-}
-
-/* 播放列表 */
-#wmp .aplayer .aplayer-list {
-  max-height: 170px;
-  border-top: 1px solid var(--w-mp-line);
-}
-
-#wmp .aplayer .aplayer-list ol li {
-  height: 30px;
-  line-height: 30px;
+/* 当前曲名：单行省略 */
+#wmp .wmp-track {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-left: 4px;
+  padding-right: 2px;
   font-size: 12px;
-  color: var(--w-mist);
-  background: transparent;
-  border-top: 1px solid var(--w-mp-line);
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  color: var(--w-snow);
 }
 
-#wmp .aplayer .aplayer-list ol li:first-child {
-  border-top: none;
+#wmp .wmp-title {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-#wmp .aplayer .aplayer-list ol li:hover {
-  background: rgba(242, 179, 109, 0.1);
+#wmp.is-loading .wmp-title {
+  color: var(--w-muted);
+  letter-spacing: 0.08em;
 }
 
-#wmp .aplayer .aplayer-list ol li.aplayer-list-light {
-  background: rgba(242, 179, 109, 0.16);
-}
-
-#wmp .aplayer .aplayer-list ol li.aplayer-list-light .aplayer-list-title {
+#wmp.is-error .wmp-title {
   color: var(--w-amber);
 }
 
-#wmp .aplayer .aplayer-list-index,
-#wmp .aplayer-list-author {
-  color: var(--w-muted);
-}
-
-#wmp .aplayer .aplayer-list ol::-webkit-scrollbar-thumb {
-  background: var(--w-mp-loaded);
-}
-
-/* 收起后的胶囊按钮 */
-#wmp .wmp-fab {
-  display: none;
-  position: relative;
-  align-items: center;
-  justify-content: center;
-  width: 52px;
-  height: 52px;
-  padding: 0;
-  margin: 0;
-  border: 1px solid rgba(255, 255, 255, 0.26);
-  border-radius: 50%;
-  background: radial-gradient(140% 140% at 30% 20%, #f7c98d 0%, #e8a25d 46%, #c97b3c 100%);
-  color: #2a1b0e;
-  cursor: grab;
-  touch-action: none;
-  box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.75), 0 0 22px -8px rgba(242, 179, 109, 0.75);
-}
-
-#wmp .wmp-fab svg {
-  width: 24px;
-  height: 24px;
-}
-
-#wmp .wmp-fab::after {
-  content: "";
+/* APlayer 只作音频内核：容器压到 1px 并移出可视区 */
+#wmp .wmp-engine {
   position: absolute;
-  inset: -5px;
-  border: 1px solid rgba(242, 179, 109, 0.6);
-  border-radius: 50%;
+  left: -9999px;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
   opacity: 0;
   pointer-events: none;
-}
-
-#wmp.is-playing .wmp-fab::after {
-  animation: wmp-ping 2s var(--w-ease-soft) infinite;
-}
-
-@keyframes wmp-ping {
-  0% { transform: scale(0.9); opacity: 0.9; }
-  70%, 100% { transform: scale(1.35); opacity: 0; }
-}
-
-#wmp.is-collapsed {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  border-color: transparent;
-  background: transparent;
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  overflow: visible;
-}
-
-#wmp.is-collapsed .wmp-fab {
-  display: inline-flex;
-}
-
-/* 加载 / 失败态 */
-#wmp.is-loading .wmp-aplayer::after {
-  content: "歌单加载中…";
-  display: block;
-  padding: 22px 0;
-  text-align: center;
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  color: var(--w-muted);
-}
-
-#wmp .wmp-error {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 18px 4px;
-  font-size: 12px;
-  color: var(--w-muted);
-}
-
-#wmp .wmp-retry {
-  padding: 4px 11px;
-  border: 1px solid var(--w-mp-line);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--w-amber);
-  font-size: 12px;
-  cursor: pointer;
-  transition: background-color var(--w-fast) var(--w-ease-soft);
-}
-
-#wmp .wmp-retry:hover {
-  background: rgba(242, 179, 109, 0.14);
 }
 
 @media (max-width: 768px) {
   #wmp {
     right: 58px;
     bottom: 16px;
-    width: calc(100vw - 74px);
-    max-width: 320px;
-  }
-
-  #wmp .aplayer .aplayer-info .aplayer-controller .aplayer-time .aplayer-icon-order,
-  #wmp .aplayer .aplayer-info .aplayer-controller .aplayer-time .aplayer-icon-loop {
-    display: none;
+    width: 224px;
+    max-width: calc(100vw - 84px);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  #wmp,
-  #wmp.is-playing .wmp-fab::after {
-    transition: none;
-    animation: none;
+/* ============================================================
+   29. 全站单背景 + 去掉 banner
+   背景由 #web_bg 固定铺满，四季只替换 --w-season-bg；
+   页面内容正常滚动，背景保持不动。
+   ============================================================ */
+html {
+  --w-season-bg: url("/img/season/season-winter.jpg");
+  --w-click-flake: 255, 250, 240;
+}
+
+html[data-season="spring"] {
+  --w-season-bg: url("/img/season/season-spring.jpg");
+  --w-click-flake: 255, 208, 222;
+}
+
+html[data-season="summer"] {
+  --w-season-bg: url("/img/season/season-summer.jpg");
+  --w-click-flake: 236, 248, 200;
+}
+
+html[data-season="autumn"] {
+  --w-season-bg: url("/img/season/season-autumn.jpg");
+  --w-click-flake: 255, 186, 120;
+}
+
+html[data-season="winter"] {
+  --w-season-bg: url("/img/season/season-winter.jpg");
+  --w-click-flake: 255, 250, 240;
+}
+
+#web_bg {
+  background-image: var(--w-season-bg) !important;
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+/* disable_top_img 后页头只剩导航条：清掉暖色渐变与雪尘，避免凭空多出一条色带 */
+#page-header.not-top-img {
+  background: none !important;
+  filter: none !important;
+  margin-bottom: 16px;
+}
+
+#page-header.not-top-img::before,
+#page-header.not-top-img::after {
+  display: none !important;
+}
+
+/* ============================================================
+   30. 四季主题切换（替代原日间 / 夜间按钮）
+   ============================================================ */
+#winter-season {
+  position: fixed;
+  top: 78px;
+  right: 20px;
+  z-index: 99995;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  font-family: var(--w-font-body);
+}
+
+#winter-season .ws-toggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid rgba(242, 179, 109, 0.28);
+  border-radius: 50%;
+  background: rgba(23, 29, 38, 0.78);
+  color: var(--w-amber);
+  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.8);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition: transform var(--w-base) var(--w-ease-out), border-color var(--w-base) var(--w-ease-soft),
+    background var(--w-base) var(--w-ease-soft);
+}
+
+#winter-season .ws-toggle:hover {
+  transform: translateY(-2px);
+  border-color: var(--w-amber);
+  background: rgba(242, 179, 109, 0.14);
+}
+
+#winter-season .ws-cur {
+  font-family: var(--w-font-display);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+#winter-season .ws-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--w-line);
+  border-radius: var(--w-radius-md);
+  background: rgba(23, 29, 38, 0.9);
+  box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.85);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  opacity: 0;
+  transform: translateY(-6px) scale(0.96);
+  transform-origin: top right;
+  pointer-events: none;
+  transition: opacity var(--w-base) var(--w-ease-out), transform var(--w-base) var(--w-ease-out);
+}
+
+#winter-season.is-open .ws-panel {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+#winter-season .ws-opt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--w-mist);
+  font-family: var(--w-font-display);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background var(--w-fast) var(--w-ease-soft), color var(--w-fast) var(--w-ease-soft),
+    border-color var(--w-fast) var(--w-ease-soft);
+}
+
+#winter-season .ws-opt:hover {
+  color: #ffe0b8;
+  background: rgba(242, 179, 109, 0.12);
+}
+
+#winter-season .ws-opt.is-active {
+  color: #ffe0b8;
+  background: rgba(242, 179, 109, 0.2);
+  border-color: var(--w-line-strong);
+}
+
+#winter-season .ws-lock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 44px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--w-muted);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: color var(--w-fast) var(--w-ease-soft), background var(--w-fast) var(--w-ease-soft),
+    border-color var(--w-fast) var(--w-ease-soft);
+}
+
+#winter-season .ws-lock:hover {
+  color: #ffe0b8;
+  background: rgba(242, 179, 109, 0.12);
+}
+
+#winter-season .ws-lock.is-locked {
+  color: var(--w-amber);
+  background: rgba(242, 179, 109, 0.18);
+  border-color: var(--w-line-strong);
+}
+
+#winter-season .ws-lock svg {
+  width: 13px;
+  height: 13px;
+  flex: 0 0 auto;
+}
+
+#winter-season .ws-lock-text {
+  line-height: 1;
+  white-space: nowrap;
+}
+
+#winter-season .ws-lock .ws-unlock-icon {
+  display: none;
+}
+
+#winter-season .ws-lock.is-locked .ws-lock-icon {
+  display: none;
+}
+
+#winter-season .ws-lock.is-locked .ws-unlock-icon {
+  display: block;
+}
+
+/* 四季转场幕布：只换色调与文案，结构沿用第 10 节 */
+html[data-season="spring"] #winter-transition {
+  background:
+    radial-gradient(ellipse 60% 45% at 28% 22%, rgba(243, 201, 196, 0.2), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 78% 78%, rgba(127, 160, 140, 0.16), transparent 70%),
+    linear-gradient(145deg, #10131a 0%, #181822 48%, #10151d 100%);
+}
+
+html[data-season="spring"] .wt-text { color: #ffdbe2; }
+html[data-season="spring"] .wt-line {
+  background: linear-gradient(90deg, transparent, rgba(243, 201, 196, 0.8), transparent);
+}
+html[data-season="spring"] .wt-flake {
+  filter: drop-shadow(0 0 14px rgba(243, 201, 196, 0.6));
+}
+
+html[data-season="summer"] #winter-transition {
+  background:
+    radial-gradient(ellipse 60% 45% at 30% 20%, rgba(217, 232, 168, 0.16), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 78% 78%, rgba(242, 179, 109, 0.16), transparent 70%),
+    linear-gradient(145deg, #0c1418 0%, #122022 48%, #0d1418 100%);
+}
+
+html[data-season="summer"] .wt-text { color: #e8f6c8; }
+html[data-season="summer"] .wt-line {
+  background: linear-gradient(90deg, transparent, rgba(217, 232, 168, 0.8), transparent);
+}
+html[data-season="summer"] .wt-flake {
+  filter: drop-shadow(0 0 14px rgba(217, 232, 168, 0.55));
+}
+
+html[data-season="autumn"] #winter-transition {
+  background:
+    radial-gradient(ellipse 60% 45% at 30% 20%, rgba(240, 167, 106, 0.2), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 78% 78%, rgba(199, 93, 82, 0.18), transparent 70%),
+    linear-gradient(145deg, #14100e 0%, #1c1614 48%, #12100f 100%);
+}
+
+html[data-season="autumn"] .wt-text { color: #ffd9b4; }
+html[data-season="autumn"] .wt-line {
+  background: linear-gradient(90deg, transparent, rgba(240, 167, 106, 0.8), transparent);
+}
+html[data-season="autumn"] .wt-flake {
+  filter: drop-shadow(0 0 14px rgba(240, 167, 106, 0.6));
+}
+
+/* ============================================================
+   31. 播放器：固定位置 + 播放时歌词浮层
+   ============================================================ */
+#wmp {
+  cursor: default;
+  touch-action: auto;
+}
+
+#wmp .wmp-grip {
+  display: none;
+}
+
+#wmp .wmp-lrc {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  margin-left: 2px;
+  border-radius: 50%;
+  font-size: 11px;
+  letter-spacing: 0;
+  color: var(--w-muted);
+  transition: color var(--w-fast) var(--w-ease-soft), background var(--w-fast) var(--w-ease-soft);
+}
+
+#wmp .wmp-lrc:hover {
+  color: var(--w-amber);
+  background: rgba(242, 179, 109, 0.14);
+}
+
+#wmp .wmp-lrc.is-on {
+  color: var(--w-amber);
+}
+
+#wmp-lyrics {
+  position: fixed;
+  left: 50%;
+  top: 26vh;
+  z-index: 99991;
+  width: min(720px, 84vw);
+  transform: translateX(-50%);
+  pointer-events: none;
+  text-align: center;
+  opacity: 0;
+  transition: opacity var(--w-slow) var(--w-ease-soft);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#wmp-lyrics.is-on {
+  opacity: 0.78;
+}
+
+#wmp-lyrics .wml-cur {
+  margin: 0;
+  font-family: var(--w-font-display);
+  font-size: clamp(18px, 2.1vw, 26px);
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  color: #fffaf0;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 4px 26px rgba(0, 0, 0, 0.95),
+    0 0 44px rgba(0, 0, 0, 0.6);
+}
+
+#wmp-lyrics .wml-next {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #f0e6d6;
+  opacity: 0.8;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 2px 18px rgba(0, 0, 0, 0.9);
+}
+
+@media (max-width: 767px) {
+  #winter-season {
+    top: 70px;
+    right: 12px;
+  }
+
+  #winter-season .ws-toggle {
+    width: 36px;
+    height: 36px;
+  }
+
+  #winter-season .ws-opt,
+  #winter-season .ws-lock {
+    width: 40px;
+    height: 28px;
+  }
+
+  #wmp-lyrics {
+    top: 21vh;
+    width: 88vw;
+  }
+
+  #wmp-lyrics .wml-cur {
+    font-size: 17px;
   }
 }
+
