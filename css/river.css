@@ -1,0 +1,442 @@
+/*!
+ * 归档 · 时间河流（四季配色版）
+ * 基于 ui-kit/river，去掉写死颜色，全部走站点四季变量。
+ */
+
+/* ── 基础变量（冬：兜底） ───────────────────── */
+.river,
+.river-shell {
+  --river-line-1: #a8c7d9;
+  --river-line-2: #f2b36d;
+  --river-node: #f8f4ec;
+  --river-time: rgba(248, 244, 236, 0.72);
+  --river-accent: #f2b36d;
+
+  --river-card-bg: rgba(23, 29, 38, 0.72);
+  --river-card-border: rgba(242, 179, 109, 0.18);
+  --river-card-radius: 14px;
+  --river-card-shadow: 0 12px 30px rgba(0, 0, 0, 0.36);
+  --river-card-shadow-hover: 0 20px 44px rgba(0, 0, 0, 0.48);
+  --river-title: #f8f4ec;
+  --river-desc: rgba(248, 244, 236, 0.68);
+  --river-meta: rgba(248, 244, 236, 0.5);
+  --river-card-blur: 14px;
+
+  --river-hint: rgba(248, 244, 236, 0.42);
+  --river-focus: #f2b36d;
+
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* ── 四季配色 ───────────────────────────────── */
+html[data-season="spring"] .river,
+html[data-season="spring"] .river-shell {
+  --river-line-1: #f3c9c4;
+  --river-line-2: #9dbfa9;
+  --river-node: #fff4f2;
+  --river-accent: #f3c9c4;
+  --river-card-border: rgba(243, 201, 196, 0.2);
+  --river-focus: #f3c9c4;
+}
+
+html[data-season="summer"] .river,
+html[data-season="summer"] .river-shell {
+  --river-line-1: #d9e8a8;
+  --river-line-2: #7fc9c0;
+  --river-node: #f7fbe9;
+  --river-accent: #d9e8a8;
+  --river-card-border: rgba(217, 232, 168, 0.2);
+  --river-focus: #d9e8a8;
+}
+
+html[data-season="autumn"] .river,
+html[data-season="autumn"] .river-shell {
+  --river-line-1: #ffba78;
+  --river-line-2: #c75d52;
+  --river-node: #fff2e2;
+  --river-accent: #ffba78;
+  --river-card-border: rgba(255, 186, 120, 0.22);
+  --river-focus: #ffba78;
+}
+
+html[data-season="winter"] .river,
+html[data-season="winter"] .river-shell {
+  --river-line-1: #a8c7d9;
+  --river-line-2: #f2b36d;
+  --river-node: #f8f4ec;
+  --river-accent: #f2b36d;
+  --river-card-border: rgba(242, 179, 109, 0.18);
+  --river-focus: #f2b36d;
+}
+
+/* ── 页头：标题 + 年/月/天 ───────────────────── */
+.river-shell {
+  position: relative;
+}
+
+.river-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.river-top-title {
+  margin: 0;
+  font-family: var(--w-font-display, inherit);
+  font-size: 22px;
+  line-height: 1.3;
+  color: var(--w-snow, #f8f4ec);
+}
+
+.river-top-sub {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--river-hint);
+}
+
+.river-levels {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--river-card-border);
+  border-radius: 999px;
+  background: rgba(23, 29, 38, 0.5);
+}
+
+.river-levels button {
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--river-meta);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.river-levels button:hover {
+  color: var(--river-title);
+}
+
+.river-levels button.is-active {
+  background: var(--river-accent);
+  color: #201409;
+  font-weight: 600;
+}
+
+.river-crumb {
+  min-height: 18px;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: var(--river-hint);
+  letter-spacing: 0.06em;
+}
+
+/* 视口 / 轨道 */
+.river-viewport {
+  position: relative;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  outline: none;
+}
+
+.river-viewport:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--river-focus);
+}
+
+.river-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+.river-track {
+  position: relative;
+  will-change: transform;
+}
+
+.river-svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.river-cards {
+  position: absolute;
+  inset: 0;
+}
+
+/* 河流图层 */
+.river-stop {
+  stop-color: var(--river-line-1);
+}
+
+.river-stop-mid {
+  stop-color: var(--river-line-2);
+}
+
+.river-path {
+  transition: stroke-dashoffset 1.6s ease-in-out;
+}
+
+.river-node {
+  fill: var(--river-node);
+}
+
+.river-node-halo {
+  fill: var(--river-node);
+  opacity: 0.22;
+}
+
+.river-connector {
+  fill: none;
+  stroke: var(--river-accent);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 3;
+  opacity: 0.35;
+}
+
+.river-time {
+  fill: var(--river-time);
+  font-size: 11px;
+  font-weight: 600;
+  font-family: inherit;
+}
+
+.river-dot {
+  fill: var(--river-line-1);
+  opacity: 0.7;
+}
+
+/* 年 / 月 / 天 数值节点 */
+.river-num {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  transform: translate(-50%, -50%);
+  padding: 10px 16px;
+  border: 1px solid var(--river-card-border);
+  border-radius: 999px;
+  background: rgba(23, 29, 38, 0.72);
+  color: var(--river-title);
+  font-family: var(--w-font-display, inherit);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(var(--river-card-blur));
+  backdrop-filter: blur(var(--river-card-blur));
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.river-num:hover,
+.river-num:focus-visible {
+  transform: translate(-50%, calc(-50% - 4px));
+  border-color: var(--river-accent);
+  box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.8);
+  outline: none;
+}
+
+.river-num small {
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  color: var(--river-meta);
+  text-transform: uppercase;
+}
+
+.river-num.is-leaf {
+  font-size: 15px;
+  padding: 7px 12px;
+  border-radius: 10px;
+}
+
+/* 天节点：菱形标记 */
+.river-day {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--river-time);
+  letter-spacing: 0.08em;
+  pointer-events: none;
+}
+
+.river-day::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--river-accent);
+  background: rgba(23, 29, 38, 0.85);
+  transform: rotate(45deg);
+}
+
+/* 文章卡片 */
+.river-card {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--river-card-radius);
+  border: 1px solid var(--river-card-border);
+  background: var(--river-card-bg);
+  box-shadow: var(--river-card-shadow);
+  color: var(--river-title);
+  text-decoration: none;
+  -webkit-backdrop-filter: blur(var(--river-card-blur));
+  backdrop-filter: blur(var(--river-card-blur));
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.river-card:hover,
+.river-card:focus-visible {
+  transform: translateY(-4px);
+  box-shadow: var(--river-card-shadow-hover);
+  outline: none;
+}
+
+.river-card-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  padding: 12px 14px 13px;
+}
+
+.river-card-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--river-title);
+}
+
+.river-card-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--river-desc);
+}
+
+.river-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: auto;
+  font-size: 10.5px;
+  color: var(--river-meta);
+}
+
+.river-card-cat {
+  max-width: 60%;
+  overflow: hidden;
+  padding: 1px 7px;
+  border: 1px solid color-mix(in srgb, var(--river-accent) 40%, transparent);
+  border-radius: 999px;
+  color: var(--river-accent);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.river-card-date {
+  flex: 0 0 auto;
+}
+
+/* 提示 / 空态 */
+.river-hint {
+  margin: 10px 0 0;
+  padding: 0;
+  color: var(--river-hint);
+  font-size: 12px;
+  text-align: center;
+}
+
+.river-empty {
+  padding: 70px 16px;
+  color: var(--river-hint);
+  font-size: 14px;
+  text-align: center;
+}
+
+.river-back-home {
+  display: block;
+  width: fit-content;
+  margin: 0 auto;
+  color: var(--w-amber, #f2b36d);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+/* 窄屏 */
+@media (max-width: 767px) {
+  .river-top-title {
+    font-size: 19px;
+  }
+
+  .river-levels button {
+    padding: 5px 12px;
+    font-size: 12px;
+  }
+
+  .river-num {
+    font-size: 21px;
+    padding: 8px 13px;
+  }
+
+  .river-num.is-leaf {
+    font-size: 13px;
+    padding: 6px 10px;
+  }
+
+  .river-card-title {
+    font-size: 12px;
+  }
+
+  .river-card-desc {
+    -webkit-line-clamp: 1;
+    font-size: 10px;
+  }
+
+  .river-card-body {
+    padding: 9px 10px 10px;
+  }
+
+  .river-time {
+    font-size: 9.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .river-path,
+  .river-card,
+  .river-num {
+    transition: none;
+  }
+}

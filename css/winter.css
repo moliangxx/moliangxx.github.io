@@ -2563,3 +2563,517 @@ html[data-season="autumn"] .wt-flake {
   }
 }
 
+/* ============================================================
+   32. 个人项目展示（/projects/ 与项目详情页）
+   ============================================================ */
+#page:has(.wproj) .page-title {
+  display: none;
+}
+
+.wproj {
+  --wp-line: rgba(242, 179, 109, 0.16);
+  --wp-line-strong: rgba(242, 179, 109, 0.38);
+  --wp-card: rgba(23, 29, 38, 0.52);
+  color: var(--w-snow);
+}
+
+.wproj a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.wproj-back,
+.wproj-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--w-muted) !important;
+  text-decoration: none !important;
+  transition: color var(--w-base) var(--w-ease-out);
+}
+
+.wproj-back {
+  margin-bottom: 16px;
+}
+
+.wproj-next:hover,
+.wproj-back:hover {
+  color: var(--w-amber) !important;
+}
+
+/* 顶部信息区 */
+.wproj-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 40px 36px 34px;
+  border: 1px solid var(--wp-line);
+  border-radius: var(--w-radius-xl);
+  background:
+    radial-gradient(720px 320px at 10% -16%, rgba(242, 179, 109, 0.18), transparent 62%),
+    radial-gradient(560px 300px at 100% -10%, rgba(168, 199, 217, 0.12), transparent 60%),
+    linear-gradient(158deg, rgba(26, 33, 43, 0.94), rgba(16, 20, 27, 0.96));
+  box-shadow: var(--w-shadow);
+}
+
+.wproj-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.55;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.wproj-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.wproj-eyebrow {
+  margin: 0 0 14px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--w-amber);
+  opacity: 0.9;
+}
+
+.wproj-title {
+  margin: 0;
+  font-family: var(--w-font-display);
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.2;
+  color: var(--w-snow);
+}
+
+.wproj-title span {
+  margin-left: 12px;
+  font-family: var(--w-font-body);
+  font-size: 0.4em;
+  letter-spacing: 0.2em;
+  color: var(--w-muted);
+  vertical-align: middle;
+}
+
+.wproj-lead {
+  margin: 16px 0 0;
+  max-width: 64ch;
+  font-size: 14.5px;
+  line-height: 1.95;
+  color: var(--w-mist);
+}
+
+.wproj-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin-top: 22px;
+  font-size: 12.5px;
+  color: var(--w-muted);
+}
+
+.wproj-meta i {
+  margin-right: 6px;
+  color: var(--w-amber);
+}
+
+.wproj-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+.wproj-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border: 1px solid rgba(242, 179, 109, 0.55);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f6c184, var(--w-amber) 55%, var(--w-amber-deep));
+  color: #201409 !important;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-decoration: none !important;
+  transition: transform var(--w-base) var(--w-ease-out), box-shadow var(--w-base) var(--w-ease-out);
+}
+
+.wproj-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 26px -12px rgba(242, 179, 109, 0.8);
+}
+
+.wproj-btn--ghost {
+  background: rgba(23, 29, 38, 0.45);
+  border-color: rgba(248, 244, 236, 0.24);
+  color: var(--w-snow) !important;
+}
+
+.wproj-btn--ghost:hover {
+  border-color: rgba(242, 179, 109, 0.5);
+  box-shadow: 0 12px 26px -16px rgba(0, 0, 0, 0.8);
+}
+
+/* 全局链接下划线渐变优先级高于组件背景，这里把卡片与按钮的背景还原回来 */
+#article-container .wproj-card,
+#article-container .wproj-btn {
+  background-size: auto !important;
+  background-position: 0 0 !important;
+}
+
+#article-container .wproj-card {
+  background: linear-gradient(165deg, rgba(26, 33, 43, 0.86), rgba(16, 20, 27, 0.9)) !important;
+}
+
+#article-container .wproj-btn {
+  background: linear-gradient(135deg, #f6c184, var(--w-amber) 55%, var(--w-amber-deep)) !important;
+}
+
+#article-container .wproj-btn--ghost {
+  background: rgba(23, 29, 38, 0.45) !important;
+}
+
+/* 展示页项目卡片 */
+.wproj-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 22px;
+}
+
+.wproj-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 26px 26px 24px;
+  border: 1px solid var(--wp-line);
+  border-radius: var(--w-radius-xl);
+  background: linear-gradient(165deg, rgba(26, 33, 43, 0.86), rgba(16, 20, 27, 0.9));
+  box-shadow: var(--w-shadow);
+  transition: transform var(--w-base) var(--w-ease-out), border-color var(--w-base) var(--w-ease-out),
+    box-shadow var(--w-base) var(--w-ease-out);
+}
+
+.wproj-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 26px;
+  right: 26px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(242, 179, 109, 0.7), transparent);
+  opacity: 0.6;
+}
+
+.wproj-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--wp-line-strong);
+  box-shadow: var(--w-shadow-hover);
+}
+
+.wproj-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.wproj-no {
+  font-family: var(--w-font-display);
+  font-size: 26px;
+  line-height: 1;
+  color: rgba(242, 179, 109, 0.55);
+}
+
+.wproj-badge {
+  padding: 5px 10px;
+  border: 1px solid rgba(242, 179, 109, 0.24);
+  border-radius: 999px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--w-amber);
+}
+
+.wproj-name {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--w-font-display);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  color: var(--w-snow);
+}
+
+.wproj-name small {
+  font-family: var(--w-font-body);
+  font-size: 11.5px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  color: var(--w-muted);
+}
+
+.wproj-card p {
+  flex: 1 1 auto;
+  margin: 12px 0 18px;
+  font-size: 13.5px;
+  line-height: 1.85;
+  color: var(--w-mist);
+}
+
+.wproj-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.wproj-tags li {
+  padding: 4px 9px;
+  border: 1px solid rgba(242, 179, 109, 0.14);
+  border-radius: 6px;
+  background: rgba(242, 179, 109, 0.08);
+  font-size: 11.5px;
+  color: var(--w-mist);
+}
+
+.wproj-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  font-size: 13px;
+  color: var(--w-amber) !important;
+}
+
+.wproj-go i {
+  transition: transform var(--w-base) var(--w-ease-out);
+}
+
+.wproj-card:hover .wproj-go i {
+  transform: translateX(4px);
+}
+
+/* 详情页区块：提高优先级，压过主题的 #article-container 标题样式 */
+.wproj-section {
+  margin-top: 34px;
+}
+
+#article-container .wproj-section h2 {
+  position: relative;
+  margin: 0 0 16px;
+  padding: 0 0 0 14px;
+  font-size: 19px;
+  line-height: 1.5;
+  color: var(--w-snow);
+}
+
+#article-container .wproj-section h2::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 5px;
+  bottom: 5px;
+  width: 3px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--w-amber), var(--w-ember));
+}
+
+#article-container .wproj-section > p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.95;
+  color: var(--w-mist);
+}
+
+.wproj-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.wproj-stat {
+  padding: 18px 14px;
+  border: 1px solid var(--wp-line);
+  border-radius: var(--w-radius-md);
+  background: var(--wp-card);
+  text-align: center;
+}
+
+.wproj-stat strong {
+  display: block;
+  font-family: var(--w-font-display);
+  font-size: 23px;
+  line-height: 1.2;
+  color: var(--w-amber);
+}
+
+.wproj-stat span {
+  display: block;
+  margin-top: 7px;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--w-muted);
+}
+
+.wproj-features {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.wproj-feature {
+  padding: 22px 20px;
+  border: 1px solid var(--wp-line);
+  border-radius: var(--w-radius-lg);
+  background: var(--wp-card);
+  transition: border-color var(--w-base) var(--w-ease-out), background var(--w-base) var(--w-ease-out);
+}
+
+.wproj-feature:hover {
+  border-color: rgba(242, 179, 109, 0.32);
+  background: rgba(26, 33, 43, 0.66);
+}
+
+.wproj-feature i {
+  font-size: 22px;
+  color: var(--w-amber);
+}
+
+#article-container .wproj-feature h3 {
+  margin: 12px 0 8px;
+  padding: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--w-snow);
+}
+
+#article-container .wproj-feature p {
+  margin: 0;
+  font-size: 12.8px;
+  line-height: 1.85;
+  color: var(--w-mist);
+}
+
+.wproj-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wproj-list li {
+  position: relative;
+  margin: 0;
+  padding: 13px 16px 13px 38px;
+  border: 1px solid rgba(248, 244, 236, 0.08);
+  border-radius: 10px;
+  background: rgba(23, 29, 38, 0.34);
+  font-size: 13.2px;
+  line-height: 1.8;
+  color: var(--w-mist);
+}
+
+.wproj-list li::before {
+  content: "";
+  position: absolute;
+  left: 17px;
+  top: 21px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--w-amber);
+  box-shadow: 0 0 10px rgba(242, 179, 109, 0.7);
+}
+
+.wproj-list b {
+  color: var(--w-snow);
+}
+
+.wproj-table {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.wproj-table th,
+.wproj-table td {
+  padding: 11px 13px;
+  border: 1px solid rgba(248, 244, 236, 0.08);
+  text-align: left;
+  color: var(--w-mist);
+}
+
+.wproj-table th {
+  background: rgba(242, 179, 109, 0.07);
+  color: var(--w-snow);
+  font-weight: 600;
+}
+
+.wproj-table code {
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(242, 179, 109, 0.12);
+  color: var(--w-amber);
+  font-size: 12px;
+}
+
+.wproj-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 36px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(248, 244, 236, 0.1);
+}
+
+.wproj-end .wproj-actions {
+  margin-top: 0;
+}
+
+@media (max-width: 767px) {
+  .wproj-hero {
+    padding: 28px 22px 26px;
+  }
+
+  .wproj-grid,
+  .wproj-features {
+    grid-template-columns: 1fr;
+  }
+
+  .wproj-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wproj-section {
+    margin-top: 28px;
+  }
+
+  .wproj-table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .wproj-end {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
