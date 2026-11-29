@@ -28,12 +28,15 @@
   var revealFallbackTimer = null;
 
   /* ---------------- 四季状态 ---------------- */
+  /* shape 约定：petal 春花瓣 / dot 夏萤火 / leaf 秋落叶 / star 冬雪。
+     粒子全部由 Canvas 程序绘制，不依赖图片素材；颜色取 flake / ember。 */
   var SEASON_KEYS = ['spring', 'summer', 'autumn', 'winter'];
   var SEASON_INTERVAL = 4 * 60 * 1000; // 四分钟轮换一次
   var SEASON_META = {
     spring: {
       label: '春',
       text: '春风正把新芽吹来',
+      prompts: ['春风正把新芽吹来', '花瓣落在翻开的页角', '把春天装进这一页'],
       ink: '255, 208, 222',
       flake: '255, 208, 222',
       ember: '255, 206, 176',
@@ -42,6 +45,7 @@
     summer: {
       label: '夏',
       text: '萤火正在点亮夏夜',
+      prompts: ['萤火正在点亮夏夜', '晚风送来蝉鸣与星光', '沿星光慢慢往前走'],
       ink: '236, 248, 200',
       flake: '214, 244, 196',
       ember: '255, 226, 150',
@@ -50,6 +54,7 @@
     autumn: {
       label: '秋',
       text: '落叶正随晚风赶来',
+      prompts: ['落叶正随晚风赶来', '枫色铺满归途', '把秋意折进书签'],
       ink: '255, 186, 120',
       flake: '255, 178, 112',
       ember: '255, 196, 120',
@@ -58,6 +63,7 @@
     winter: {
       label: '冬',
       text: 'LiangMo正在迎着风雪赶来',
+      prompts: ['LiangMo正在迎着风雪赶来', '雪落无声，页面渐暖', '在炉火旁慢慢展开'],
       ink: '255, 250, 240',
       flake: '255, 250, 240',
       ember: '255, 214, 160',
@@ -68,53 +74,66 @@
   var seasonLocked = false;
   var seasonTimer = null;
   var particleController = null;
+  var promptIndex = 0;
 
   function seasonMeta() {
     return SEASON_META[currentSeason] || SEASON_META.winter;
   }
 
-  /* ---------------- 页面转场 ---------------- */
-  function transitionGlyph(name) {
+  function promptList(name) {
     var meta = SEASON_META[name] || SEASON_META.winter;
-    var ink = 'rgb(' + meta.ink + ')';
+    return meta.prompts || [meta.text || '正在展开页面'];
+  }
 
+  function nextPrompt(name) {
+    var list = promptList(name);
+    return list[promptIndex % list.length];
+  }
+
+  function firstPrompt(name) {
+    return promptList(name)[0];
+  }
+
+  /* ---------------- 页面转场 ---------------- */
+  /* 图形统一用 currentColor，颜色由 --w-tr-ink 控制，日间/夜间自动适配 */
+  function transitionGlyph(name) {
     if (name === 'spring') {
       return '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-        '<g fill="' + ink + '" opacity=".88">' +
+        '<g fill="currentColor" opacity=".88">' +
         '<ellipse cx="32" cy="17" rx="7" ry="10"/>' +
         '<ellipse cx="32" cy="17" rx="7" ry="10" transform="rotate(72 32 32)"/>' +
         '<ellipse cx="32" cy="17" rx="7" ry="10" transform="rotate(144 32 32)"/>' +
         '<ellipse cx="32" cy="17" rx="7" ry="10" transform="rotate(216 32 32)"/>' +
         '<ellipse cx="32" cy="17" rx="7" ry="10" transform="rotate(288 32 32)"/>' +
-        '</g><circle cx="32" cy="32" r="4.5" fill="#fff8ea"/>' +
+        '</g><circle cx="32" cy="32" r="4.5" fill="currentColor" opacity=".5"/>' +
         '</svg>';
     }
 
     if (name === 'summer') {
       return '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-        '<g fill="none" stroke="' + ink + '" stroke-width="2.4" stroke-linecap="round">' +
+        '<g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">' +
         '<circle cx="32" cy="32" r="10"/>' +
         '<path d="M32 6v6M32 52v6M6 32h6M52 32h6M13.6 13.6l4.2 4.2M46.2 46.2l4.2 4.2M50.4 13.6l-4.2 4.2M17.8 46.2l-4.2 4.2"/>' +
-        '</g><circle cx="32" cy="32" r="4" fill="' + ink + '"/>' +
+        '</g><circle cx="32" cy="32" r="4" fill="currentColor"/>' +
         '</svg>';
     }
 
     if (name === 'autumn') {
       return '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-        '<path d="M32 8l5 10 9-4-4 9 10 5-10 5 4 9-9-4-5 10-5-10-9 4 4-9-10-5 10-5-4-9 9 4z" fill="' + ink + '" opacity=".9"/>' +
-        '<path d="M32 36v14" stroke="#3a2418" stroke-width="1.6" stroke-linecap="round"/>' +
+        '<path d="M32 8l5 10 9-4-4 9 10 5-10 5 4 9-9-4-5 10-5-10-9 4 4-9-10-5 10-5-4-9 9 4z" fill="currentColor" opacity=".9"/>' +
+        '<path d="M32 36v14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>' +
         '</svg>';
     }
 
     return '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-      '<g fill="none" stroke="' + ink + '" stroke-width="2.2" stroke-linecap="round">' +
+      '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">' +
       '<path d="M32 4v56M8.3 18l47.4 28M8.3 46l47.4-28"/>' +
       '<path d="M32 14l-7-6M32 14l7-6M32 50l-7 6M32 50l7 6" stroke-width="1.6"/>' +
       '<path d="M15.5 24l-9-1.5M15.5 24l-1.5-9M48.5 40l9 1.5M48.5 40l1.5 9" stroke-width="1.6"/>' +
       '<path d="M15.5 40l-9 1.5M15.5 40l-1.5 9M48.5 24l9-1.5M48.5 24l1.5-9" stroke-width="1.6"/>' +
       '</g>' +
-      '<circle cx="32" cy="32" r="5" fill="rgba(242,179,109,.55)"/>' +
-      '<circle cx="32" cy="32" r="3" fill="#fffdf7"/>' +
+      '<circle cx="32" cy="32" r="5" fill="currentColor" opacity=".35"/>' +
+      '<circle cx="32" cy="32" r="3" fill="currentColor" opacity=".85"/>' +
       '</svg>';
   }
 
@@ -128,7 +147,7 @@
     overlay.innerHTML =
       '<div class="wt-inner">' +
       '  <div class="wt-flake">' + transitionGlyph(currentSeason) + '</div>' +
-      '  <div class="wt-text">' + seasonMeta().text + '</div>' +
+      '  <div class="wt-text">' + firstPrompt(currentSeason) + '</div>' +
       '  <div class="wt-line"></div>' +
       '</div>';
     document.body.appendChild(overlay);
@@ -146,6 +165,10 @@
     clearTimeout(overlayTimer);
     clearTimeout(overlayMaxTimer);
     el.classList.remove('is-out');
+    // 每次跳页换一句当季提示词，避免长时间看同一句话
+    var textEl = el.querySelector('.wt-text');
+    if (textEl) textEl.textContent = nextPrompt(currentSeason);
+    promptIndex += 1;
     // 强制重排，保证连续跳转时幕布动画能重新开始
     void el.offsetWidth;
     el.classList.add('is-in');
@@ -747,7 +770,7 @@
     var flake = document.querySelector('#winter-transition .wt-flake');
     if (flake) flake.innerHTML = transitionGlyph(name);
     var text = document.querySelector('#winter-transition .wt-text');
-    if (text) text.textContent = SEASON_META[name].text;
+    if (text) text.textContent = firstPrompt(name);
 
     if (particleController) particleController.refresh();
 

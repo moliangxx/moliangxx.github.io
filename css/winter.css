@@ -52,6 +52,18 @@
   /* 点击雪花画笔颜色（RGB 分量，供 JS 读取后拼 rgba） */
   --w-click-flake: 255, 250, 240;
 
+  /* 换页幕布默认（冬季），四季在 html[data-season] 中覆盖 */
+  --w-tr-bg:
+    radial-gradient(ellipse 60% 45% at 30% 20%, rgba(242, 179, 109, 0.18), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 78% 78%, rgba(199, 93, 82, 0.16), transparent 70%),
+    linear-gradient(145deg, #0d1118 0%, #151b24 48%, #10151d 100%);
+  --w-tr-ink: #ffe6c4;
+  --w-tr-line: rgba(242, 179, 109, 0.8);
+  --w-tr-glow: rgba(242, 179, 109, 0.55);
+  --w-tr-dot-a: rgba(255, 255, 255, 0.7);
+  --w-tr-dot-b: rgba(255, 224, 184, 0.5);
+  --w-tr-spin: 6s;
+
   /* 头像：只保留极细描边 + 轻微光晕 */
   --w-avatar-ring: rgba(255, 255, 255, 0.36);
   --w-avatar-halo: rgba(242, 179, 109, 0.2);
@@ -982,11 +994,12 @@ button:active,
   background: linear-gradient(180deg, #ffd9a8, var(--w-amber));
 }
 
-/* ---------- 9. 自定义光标（暖冬猫爪 · PNG 版） ---------- */
-/* Chrome 不支持 SVG 光标，会退化成手掌；这里统一用导出的 PNG。 */
+/* ---------- 9. 自定义光标（四季 · PNG 三态） ---------- */
+/* Chrome 不支持 SVG 光标，统一使用 tools/generate_season_cursors.py 导出的 PNG。
+   热点 16 16 = 图标中心；具体图案由 html[data-season] 上的 --w-cursor* 令牌决定。 */
 html.winter-cursor,
 html.winter-cursor body {
-  cursor: url("/img/cursor/cursor-paw.png") 6 6, auto;
+  cursor: var(--w-cursor);
 }
 
 html.winter-cursor a,
@@ -1012,7 +1025,7 @@ html.winter-cursor .wproj-card,
 html.winter-cursor .wproj-btn,
 html.winter-cursor .wproj-back,
 html.winter-cursor .wproj-next {
-  cursor: url("/img/cursor/cursor-paw-hover.png") 8 8, pointer;
+  cursor: var(--w-cursor-hover);
 }
 
 html.winter-cursor.winter-pressing,
@@ -1020,7 +1033,7 @@ html.winter-cursor.winter-pressing body,
 html.winter-cursor.winter-pressing a,
 html.winter-cursor.winter-pressing button,
 html.winter-cursor.winter-pressing .river-viewport {
-  cursor: url("/img/cursor/cursor-paw-press.png") 5 5, pointer;
+  cursor: var(--w-cursor-press);
 }
 
 html.winter-cursor input,
@@ -1040,10 +1053,7 @@ html.winter-cursor select {
   justify-content: center;
   opacity: 0;
   visibility: hidden;
-  background:
-    radial-gradient(ellipse 60% 45% at 30% 20%, rgba(242, 179, 109, 0.18), transparent 70%),
-    radial-gradient(ellipse 55% 45% at 78% 78%, rgba(199, 93, 82, 0.16), transparent 70%),
-    linear-gradient(145deg, #0d1118 0%, #151b24 48%, #10151d 100%);
+  background: var(--w-tr-bg);
   /* 入场不再从屏幕外滑入：点击瞬间就铺满，避免本地快速跳转时看不到幕布 */
   transform: translateY(0);
   transition: transform 560ms var(--w-ease-out), opacity 300ms linear, visibility 0s linear;
@@ -1057,8 +1067,8 @@ html.winter-cursor select {
   inset: 0;
   opacity: 0.6;
   background-image:
-    radial-gradient(rgba(255, 255, 255, 0.7) 1px, transparent 1.5px),
-    radial-gradient(rgba(255, 224, 184, 0.5) 1px, transparent 1.5px);
+    radial-gradient(var(--w-tr-dot-a) 1px, transparent 1.5px),
+    radial-gradient(var(--w-tr-dot-b) 1px, transparent 1.5px);
   background-size: 140px 140px, 210px 210px;
   background-position: 0 0, 60px 90px;
   animation: transition-drift 6s linear infinite;
@@ -1116,24 +1126,31 @@ html.winter-cursor select {
   position: relative;
   width: 64px;
   height: 64px;
-  animation: wt-spin 6s linear infinite;
-  filter: drop-shadow(0 0 14px rgba(242, 179, 109, 0.55));
+  color: var(--w-tr-ink);
+  animation: wt-spin var(--w-tr-spin) linear infinite;
+  filter: drop-shadow(0 0 14px var(--w-tr-glow));
 }
 
 .wt-flake svg {
   width: 100%;
   height: 100%;
+  animation: wt-breathe 2.8s var(--w-ease-soft) infinite;
 }
 
 @keyframes wt-spin {
   to { transform: rotate(360deg); }
 }
 
+@keyframes wt-breathe {
+  0%, 100% { transform: scale(1); opacity: 0.92; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
 .wt-text {
   font-family: var(--w-font-display);
   font-size: 0.98rem;
   letter-spacing: 0.12em;
-  color: #ffe6c4;
+  color: var(--w-tr-ink);
   text-indent: 0.12em;
   text-align: center;
   max-width: 80vw;
@@ -1142,7 +1159,7 @@ html.winter-cursor select {
 .wt-line {
   width: 160px;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(242, 179, 109, 0.8), transparent);
+  background: linear-gradient(90deg, transparent, var(--w-tr-line), transparent);
   position: relative;
   overflow: hidden;
   border-radius: 1px;
@@ -1787,18 +1804,7 @@ html.winter-day ::-webkit-scrollbar-track {
   background: rgba(240, 233, 221, 0.8);
 }
 
-/* 转场幕布在日间也可读 */
-html.winter-day #winter-transition {
-  background: radial-gradient(ellipse at center, rgba(252, 248, 240, 0.94) 0%, rgba(241, 233, 220, 0.98) 62%);
-}
-
-html.winter-day #winter-transition .wt-text {
-  color: #7a4a20;
-}
-
-html.winter-day #winter-transition .wt-flake svg g {
-  stroke: #c67b3c;
-}
+/* 转场幕布的日间配色见第 30 节 html.winter-day[data-season] 令牌，避免与四季色调互相覆盖 */
 
 /* ============================================================
    18. 新组件响应式与减少动效
@@ -2174,28 +2180,73 @@ html.winter-day #wmp {
    页面内容正常滚动，背景保持不动。
    ============================================================ */
 html {
-  --w-season-bg: url("/img/season/season-winter.jpg");
+  --w-season-bg: url("/img/season/winter/background.jpg");
   --w-click-flake: 255, 250, 240;
+  --w-cursor: url("/img/season/winter/cursor.png") 16 16, auto;
+  --w-cursor-hover: url("/img/season/winter/cursor-hover.png") 16 16, pointer;
+  --w-cursor-press: url("/img/season/winter/cursor-press.png") 16 16, pointer;
 }
 
 html[data-season="spring"] {
-  --w-season-bg: url("/img/season/season-spring.jpg");
+  --w-season-bg: url("/img/season/spring/background.jpg");
   --w-click-flake: 255, 208, 222;
+  --w-cursor: url("/img/season/spring/cursor.png") 16 16, auto;
+  --w-cursor-hover: url("/img/season/spring/cursor-hover.png") 16 16, pointer;
+  --w-cursor-press: url("/img/season/spring/cursor-press.png") 16 16, pointer;
+  --w-tr-bg:
+    radial-gradient(ellipse 60% 45% at 28% 22%, rgba(243, 201, 196, 0.2), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 78% 78%, rgba(127, 160, 140, 0.16), transparent 70%),
+    linear-gradient(145deg, #10131a 0%, #181822 48%, #10151d 100%);
+  --w-tr-ink: #ffdbe2;
+  --w-tr-line: rgba(243, 201, 196, 0.8);
+  --w-tr-glow: rgba(243, 201, 196, 0.6);
+  --w-tr-dot-a: rgba(255, 235, 240, 0.75);
+  --w-tr-dot-b: rgba(243, 201, 196, 0.45);
+  --w-tr-spin: 8s;
 }
 
 html[data-season="summer"] {
-  --w-season-bg: url("/img/season/season-summer.jpg");
+  --w-season-bg: url("/img/season/summer/background.jpg");
   --w-click-flake: 236, 248, 200;
+  --w-cursor: url("/img/season/summer/cursor.png") 16 16, auto;
+  --w-cursor-hover: url("/img/season/summer/cursor-hover.png") 16 16, pointer;
+  --w-cursor-press: url("/img/season/summer/cursor-press.png") 16 16, pointer;
+  --w-tr-bg:
+    radial-gradient(ellipse 60% 45% at 30% 20%, rgba(217, 232, 168, 0.16), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 78% 78%, rgba(242, 179, 109, 0.16), transparent 70%),
+    linear-gradient(145deg, #0c1418 0%, #122022 48%, #0d1418 100%);
+  --w-tr-ink: #e8f6c8;
+  --w-tr-line: rgba(217, 232, 168, 0.8);
+  --w-tr-glow: rgba(217, 232, 168, 0.55);
+  --w-tr-dot-a: rgba(240, 252, 220, 0.75);
+  --w-tr-dot-b: rgba(255, 226, 150, 0.5);
+  --w-tr-spin: 5s;
 }
 
 html[data-season="autumn"] {
-  --w-season-bg: url("/img/season/season-autumn.jpg");
+  --w-season-bg: url("/img/season/autumn/background.jpg");
   --w-click-flake: 255, 186, 120;
+  --w-cursor: url("/img/season/autumn/cursor.png") 16 16, auto;
+  --w-cursor-hover: url("/img/season/autumn/cursor-hover.png") 16 16, pointer;
+  --w-cursor-press: url("/img/season/autumn/cursor-press.png") 16 16, pointer;
+  --w-tr-bg:
+    radial-gradient(ellipse 60% 45% at 30% 20%, rgba(240, 167, 106, 0.2), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 78% 78%, rgba(199, 93, 82, 0.18), transparent 70%),
+    linear-gradient(145deg, #14100e 0%, #1c1614 48%, #12100f 100%);
+  --w-tr-ink: #ffd9b4;
+  --w-tr-line: rgba(240, 167, 106, 0.8);
+  --w-tr-glow: rgba(240, 167, 106, 0.6);
+  --w-tr-dot-a: rgba(255, 232, 210, 0.75);
+  --w-tr-dot-b: rgba(240, 167, 106, 0.45);
+  --w-tr-spin: 7s;
 }
 
 html[data-season="winter"] {
-  --w-season-bg: url("/img/season/season-winter.jpg");
+  --w-season-bg: url("/img/season/winter/background.jpg");
   --w-click-flake: 255, 250, 240;
+  --w-cursor: url("/img/season/winter/cursor.png") 16 16, auto;
+  --w-cursor-hover: url("/img/season/winter/cursor-hover.png") 16 16, pointer;
+  --w-cursor-press: url("/img/season/winter/cursor-press.png") 16 16, pointer;
 }
 
 #web_bg {
@@ -2431,50 +2482,49 @@ html[data-season="winter"] {
   display: block;
 }
 
-/* 四季转场幕布：只换色调与文案，结构沿用第 10 节 */
-html[data-season="spring"] #winter-transition {
-  background:
-    radial-gradient(ellipse 60% 45% at 28% 22%, rgba(243, 201, 196, 0.2), transparent 70%),
-    radial-gradient(ellipse 55% 45% at 78% 78%, rgba(127, 160, 140, 0.16), transparent 70%),
-    linear-gradient(145deg, #10131a 0%, #181822 48%, #10151d 100%);
+/* 四季转场：夜间令牌见第 29 节；日间只覆盖令牌，不重复写组件规则 */
+html.winter-day[data-season="spring"] {
+  --w-tr-bg:
+    radial-gradient(ellipse at 28% 22%, rgba(255, 236, 240, 0.96), transparent 68%),
+    linear-gradient(145deg, #fff8f6 0%, #f7e9e6 100%);
+  --w-tr-ink: #8a5a63;
+  --w-tr-line: rgba(198, 123, 112, 0.62);
+  --w-tr-glow: rgba(198, 123, 112, 0.32);
+  --w-tr-dot-a: rgba(160, 112, 110, 0.2);
+  --w-tr-dot-b: rgba(198, 123, 112, 0.22);
 }
 
-html[data-season="spring"] .wt-text { color: #ffdbe2; }
-html[data-season="spring"] .wt-line {
-  background: linear-gradient(90deg, transparent, rgba(243, 201, 196, 0.8), transparent);
-}
-html[data-season="spring"] .wt-flake {
-  filter: drop-shadow(0 0 14px rgba(243, 201, 196, 0.6));
-}
-
-html[data-season="summer"] #winter-transition {
-  background:
-    radial-gradient(ellipse 60% 45% at 30% 20%, rgba(217, 232, 168, 0.16), transparent 70%),
-    radial-gradient(ellipse 55% 45% at 78% 78%, rgba(242, 179, 109, 0.16), transparent 70%),
-    linear-gradient(145deg, #0c1418 0%, #122022 48%, #0d1418 100%);
+html.winter-day[data-season="summer"] {
+  --w-tr-bg:
+    radial-gradient(ellipse at 30% 20%, rgba(246, 252, 232, 0.96), transparent 68%),
+    linear-gradient(145deg, #fbfdf4 0%, #e9f0dd 100%);
+  --w-tr-ink: #5f7338;
+  --w-tr-line: rgba(126, 158, 74, 0.6);
+  --w-tr-glow: rgba(126, 158, 74, 0.3);
+  --w-tr-dot-a: rgba(112, 138, 70, 0.2);
+  --w-tr-dot-b: rgba(198, 158, 62, 0.24);
 }
 
-html[data-season="summer"] .wt-text { color: #e8f6c8; }
-html[data-season="summer"] .wt-line {
-  background: linear-gradient(90deg, transparent, rgba(217, 232, 168, 0.8), transparent);
-}
-html[data-season="summer"] .wt-flake {
-  filter: drop-shadow(0 0 14px rgba(217, 232, 168, 0.55));
-}
-
-html[data-season="autumn"] #winter-transition {
-  background:
-    radial-gradient(ellipse 60% 45% at 30% 20%, rgba(240, 167, 106, 0.2), transparent 70%),
-    radial-gradient(ellipse 55% 45% at 78% 78%, rgba(199, 93, 82, 0.18), transparent 70%),
-    linear-gradient(145deg, #14100e 0%, #1c1614 48%, #12100f 100%);
+html.winter-day[data-season="autumn"] {
+  --w-tr-bg:
+    radial-gradient(ellipse at 30% 20%, rgba(255, 243, 228, 0.96), transparent 68%),
+    linear-gradient(145deg, #fff8ee 0%, #f4e3d2 100%);
+  --w-tr-ink: #8f5524;
+  --w-tr-line: rgba(190, 106, 46, 0.62);
+  --w-tr-glow: rgba(190, 106, 46, 0.3);
+  --w-tr-dot-a: rgba(150, 92, 48, 0.2);
+  --w-tr-dot-b: rgba(190, 106, 46, 0.22);
 }
 
-html[data-season="autumn"] .wt-text { color: #ffd9b4; }
-html[data-season="autumn"] .wt-line {
-  background: linear-gradient(90deg, transparent, rgba(240, 167, 106, 0.8), transparent);
-}
-html[data-season="autumn"] .wt-flake {
-  filter: drop-shadow(0 0 14px rgba(240, 167, 106, 0.6));
+html.winter-day[data-season="winter"] {
+  --w-tr-bg:
+    radial-gradient(ellipse at 30% 20%, rgba(252, 248, 240, 0.96), transparent 68%),
+    linear-gradient(145deg, #fdfaf4 0%, #eee4d5 100%);
+  --w-tr-ink: #7a4a20;
+  --w-tr-line: rgba(198, 123, 60, 0.62);
+  --w-tr-glow: rgba(198, 123, 60, 0.3);
+  --w-tr-dot-a: rgba(120, 100, 80, 0.18);
+  --w-tr-dot-b: rgba(198, 123, 60, 0.22);
 }
 
 /* ============================================================
