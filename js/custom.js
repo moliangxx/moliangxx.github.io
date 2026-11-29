@@ -751,15 +751,6 @@ window.loadMeting = window.loadMeting || function () {};
     initReadingProgress();
     initImageErrorHandling();
 
-    document.addEventListener('mousedown', () => {
-      document.body.classList.add('cat-cursor-clicking');
-    });
-    document.addEventListener('mouseup', () => {
-      document.body.classList.remove('cat-cursor-clicking');
-    });
-    document.addEventListener('mouseleave', () => {
-      document.body.classList.remove('cat-cursor-clicking');
-    });
   });
 
   document.addEventListener('pjax:complete', () => {

@@ -717,8 +717,8 @@
     var box = document.createElement('div');
     box.id = 'winter-season';
     box.innerHTML =
-      '<button class="ws-toggle" type="button" aria-label="四季主题" aria-expanded="false" title="四季主题">' +
-      '  <span class="ws-cur">' + seasonMeta().label + '</span>' +
+      '<button class="ws-toggle" type="button" aria-label="切换四季主题" aria-expanded="false" title="点击选择季节">' +
+      '  <img class="ws-cur-icon" src="/img/season/' + currentSeason + '/cursor.png" alt="" aria-hidden="true">' +
       '</button>' +
       '<div class="ws-panel" role="group" aria-label="选择季节">' +
       '  <button class="ws-opt" type="button" data-season="spring" title="春" aria-label="春">春</button>' +
@@ -750,8 +750,8 @@
 
     var box = document.getElementById('winter-season');
     if (box) {
-      var cur = box.querySelector('.ws-cur');
-      if (cur) cur.textContent = SEASON_META[name].label;
+      var curIcon = box.querySelector('.ws-cur-icon');
+      if (curIcon) curIcon.setAttribute('src', '/img/season/' + name + '/cursor.png');
       var options = box.querySelectorAll('.ws-opt');
       for (var i = 0; i < options.length; i++) {
         options[i].classList.toggle('is-active', options[i].getAttribute('data-season') === name);

@@ -47,9 +47,9 @@
       /* 圆形本体：未展开时唯一可见元素，点击展开 */
       '<button class="wmp-orb" type="button" aria-label="展开播放器" title="展开播放器">' +
       '  <svg viewBox="0 0 24 24" aria-hidden="true">' +
-      '    <circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.7" opacity="0.85"/>' +
-      '    <circle cx="12" cy="12" r="3.1" fill="currentColor"/>' +
-      '    <path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.65"/>' +
+      '    <path d="M9 17.5V6.6l10-2.2v10.9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '    <ellipse cx="6.6" cy="17.7" rx="2.9" ry="2.3" fill="currentColor" transform="rotate(-18 6.6 17.7)"/>' +
+      '    <ellipse cx="16.6" cy="15.5" rx="2.9" ry="2.3" fill="currentColor" transform="rotate(-18 16.6 15.5)"/>' +
       '  </svg>' +
       '</button>' +
       '<div class="wmp-body">' +

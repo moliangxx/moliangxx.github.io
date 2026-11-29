@@ -6,8 +6,9 @@
    兼容 winter-day 日间主题与四季色板，遵循 prefers-reduced-motion。
    ============================================================ */
 
-/* ---------- 1. 去除悬浮左侧小图标 ---------- */
-/* 旧层 custom.css 用 ::before 画爪印，hover 时从左侧滑入；这里统一清除。 */
+/* ---------- 1. 去除悬浮左侧小图标（爪印 / 三个点） ---------- */
+/* 旧层 custom.css 用 ::before/::after 画爪印圆点，hover 时从左侧滑入；
+   这里统一清除全部这类圆点图标，保留真正的装饰线条（如 item-headline::before 竖线）。 */
 #nav a::before,
 #nav a:hover::before,
 #nav .active::before,
@@ -18,17 +19,29 @@
 .search-result-list li::before,
 .search-result-list li:hover::before,
 .vuser:hover::before,
-.tk-nick:hover::before {
+.tk-nick:hover::before,
+.recent-post-item .article-title::before,
+.recent-post-item .article-title:hover::before,
+.card-widget .item-headline::after,
+#toc .toc-active::before,
+.archive-page .timeline-item::before,
+.comment-content::before,
+footer .copyright::before,
+.flink-list-item:hover .flink-icon::before {
   content: none !important;
   display: none !important;
   background: none !important;
 }
 
-/* 图标移除后，旧层预留的 padding 会造成文字右侧多余空白 */
+/* 图标移除后，旧层预留的 padding/margin 会造成文字多余空白 */
 #nav a,
 #article-container a,
 .tag-cloud a {
   padding-left: 0 !important;
+}
+
+.recent-post-item .article-title::before {
+  margin-right: 0 !important;
 }
 
 /* 下侧横线去重：文章内链接旧层 ::after 与 winter 的下划线叠加，只留一条 */
@@ -155,9 +168,13 @@ html.winter-day #w-dock #winter-season .ws-toggle {
   border-color: rgba(150, 111, 70, 0.28);
 }
 
-#w-dock #winter-season .ws-cur {
-  font-size: 16px;
-  font-weight: 700;
+/* 收起态显示当前季节的鼠标图标（春芽/夏萤/秋枫/冬雪），不再显示文字 */
+#w-dock #winter-season .ws-cur-icon {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
 }
 
 /* 季节面板浮在工具条上方展开，不占用竖排空间、不遮挡其它按钮 */
@@ -318,13 +335,14 @@ html.winter-day #wmp .wmp-orb:hover { color: #7a4a20; }
   filter: drop-shadow(0 0 8px var(--wmp-glow));
 }
 
-/* 播放时唱片缓慢旋转，暂停时静止 */
+/* 播放时音符随节拍轻微搏动，暂停时静止 */
 #wmp.is-playing.is-collapsed .wmp-orb svg {
-  animation: wmpOrbSpin 7s linear infinite;
+  animation: wmpNoteBeat 1.1s ease-in-out infinite;
 }
 
-@keyframes wmpOrbSpin {
-  to { transform: rotate(360deg); }
+@keyframes wmpNoteBeat {
+  0%, 100% { transform: scale(1) rotate(-4deg); }
+  50% { transform: scale(1.12) rotate(4deg); }
 }
 
 /* 展开态内容：收起时完全隐藏 */
