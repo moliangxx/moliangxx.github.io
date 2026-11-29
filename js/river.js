@@ -98,6 +98,52 @@
     return parts.join(" ");
   }
 
+  /** 四季节点图形：一次输出四套，由 river.css 的 html[data-season] 控制显隐 */
+  function seasonShapes(scale) {
+    var k = (scale || 1).toFixed(2);
+
+    // 春：绿芽
+    var spring =
+      '<g class="river-shape river-shape--spring" transform="scale(' + k + ')">' +
+      '<path class="river-sprout-stem" d="M0 9 L0 -3"></path>' +
+      '<path class="river-sprout-leaf" d="M0 -2 C -6 -11, -13 -8, -11 -2 C -9 3, -4 3, 0 -2 Z"></path>' +
+      '<path class="river-sprout-leaf" d="M0 -5 C 6 -14, 13 -11, 11 -5 C 9 0, 4 0, 0 -5 Z"></path>' +
+      "</g>";
+
+    // 夏：太阳
+    var rays = "";
+    for (var i = 0; i < 8; i++) {
+      var angle = (i * Math.PI) / 4;
+      rays +=
+        '<line class="river-sun-ray" x1="' + (Math.cos(angle) * 7).toFixed(1) +
+        '" y1="' + (Math.sin(angle) * 7).toFixed(1) +
+        '" x2="' + (Math.cos(angle) * 10.5).toFixed(1) +
+        '" y2="' + (Math.sin(angle) * 10.5).toFixed(1) + '"></line>';
+    }
+    var summer =
+      '<g class="river-shape river-shape--summer" transform="scale(' + k + ')">' +
+      '<circle class="river-sun-core" r="5.6"></circle>' +
+      rays +
+      "</g>";
+
+    // 秋：枫叶
+    var autumn =
+      '<g class="river-shape river-shape--autumn" transform="scale(' + k + ')">' +
+      '<path class="river-leaf-body" d="M0 -12 L3.4 -6 L9 -9 L7.2 -3 L12 0 L7 2.5 L9.5 8 L3.5 6 L0 12 L-3.5 6 L-9.5 8 L-7 2.5 L-12 0 L-7.2 -3 L-9 -9 L-3.4 -6 Z"></path>' +
+      '<path class="river-leaf-vein" d="M0 9 L0 -2 M0 2 L-5 -3 M0 2 L5 -3"></path>' +
+      "</g>";
+
+    // 冬：冰块
+    var winter =
+      '<g class="river-shape river-shape--winter" transform="scale(' + k + ')">' +
+      '<path class="river-ice-body" d="M0 -11 L9.5 -5.5 L9.5 5.5 L0 11 L-9.5 5.5 L-9.5 -5.5 Z"></path>' +
+      '<path class="river-ice-facet" d="M0 -11 L0 11 M-9.5 -5.5 L0 0 L9.5 -5.5 M-9.5 5.5 L0 0 L9.5 5.5"></path>' +
+      '<path class="river-ice-shine" d="M-5 -5 L-2 -8"></path>' +
+      "</g>";
+
+    return spring + summer + autumn + winter;
+  }
+
   function normalizePosts(input) {
     return (input || [])
       .filter(Boolean)
@@ -537,15 +583,14 @@
       );
     }
 
-    // 高光粒子节点：外圈光晕 + 细环 + 中心白点 + 四周粒子
+    // 高光粒子节点：外圈光晕 + 四季图形 + 四周粒子
     function glowNode(cx, wy, scale) {
       var s = scale || 1;
       return (
         '<g class="river-glow" transform="translate(' + cx.toFixed(1) + " " + wy.toFixed(1) + ')">' +
         '<circle class="river-glow-halo" r="' + (19 * s).toFixed(1) + '"' +
         (useGlow ? ' filter="url(#' + uid + '-glow)"' : "") + "></circle>" +
-        '<circle class="river-glow-ring" r="' + (8 * s).toFixed(1) + '"></circle>' +
-        '<circle class="river-glow-core" r="' + (3.2 * s).toFixed(1) + '"></circle>' +
+        seasonShapes(s) +
         spark(15, 0, 3, -0.3, s) +
         spark(-12, 8, 2.6, -1.4, s) +
         spark(9, -13, 2.8, -2.1, s) +
@@ -568,7 +613,7 @@
           '<button type="button" class="river-num" data-level="' +
           (item.type === "year" ? "month" : "day") +
           '" data-value="' + item.value + '" style="left:' + cx.toFixed(1) + "px;top:" + wyTop.toFixed(1) + 'px">' +
-          esc(item.value) +
+          '<span class="river-num-text">' + esc(item.value) + "</span>" +
           "</button>"
         );
         return;

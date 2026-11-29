@@ -28,7 +28,7 @@
   var revealFallbackTimer = null;
 
   /* ---------------- 四季状态 ---------------- */
-  /* shape 约定：petal 春花瓣 / dot 夏萤火 / leaf 秋落叶 / star 冬雪。
+  /* shape 约定：petal 春花瓣 / dot 夏萤火 / leaf 秋枫叶 / star 冬雪。
      粒子全部由 Canvas 程序绘制，不依赖图片素材；颜色取 flake / ember。 */
   var SEASON_KEYS = ['spring', 'summer', 'autumn', 'winter'];
   var SEASON_INTERVAL = 4 * 60 * 1000; // 四分钟轮换一次
@@ -906,12 +906,53 @@
       ctx.restore();
     }
 
+    // 夏天点击：提灯萤火（光晕 + 双翅 + 发光腹部 + 尾灯）
+    function drawFirefly(x, y, r, alpha, rot) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot * 0.35);
+
+      var glow = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 2);
+      glow.addColorStop(0, 'rgba(255, 248, 176, ' + (alpha * 0.85) + ')');
+      glow.addColorStop(0.45, 'rgba(214, 244, 196, ' + (alpha * 0.32) + ')');
+      glow.addColorStop(1, 'rgba(214, 244, 196, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(238, 252, 214, ' + (alpha * 0.6) + ')';
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.55, -r * 0.52, r * 0.55, r * 0.26, -0.55, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(r * 0.55, -r * 0.52, r * 0.55, r * 0.26, 0.55, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(255, 232, 132, ' + alpha + ')';
+      ctx.beginPath();
+      ctx.ellipse(0, r * 0.12, r * 0.32, r * 0.62, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(255, 253, 220, ' + alpha + ')';
+      ctx.beginPath();
+      ctx.arc(0, r * 0.68, r * 0.24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
     function drawFlake(x, y, r, alpha, rot, lw) {
       var shape = seasonMeta().shape;
 
       // 春天点击：长出一株绿芽 / 草
       if (currentSeason === 'spring') {
         drawSprout(x, y, r, alpha, rot);
+        return;
+      }
+
+      // 夏天点击：提灯萤火
+      if (currentSeason === 'summer') {
+        drawFirefly(x, y, r, alpha, rot);
         return;
       }
 
@@ -925,11 +966,40 @@
           ctx.ellipse(0, 0, r * 1.15, r * 0.58, 0, 0, Math.PI * 2);
           ctx.fill();
         } else if (shape === 'leaf') {
+          // 秋天点击：五裂枫叶 + 叶脉
           ctx.beginPath();
           ctx.moveTo(0, -r * 1.5);
-          ctx.quadraticCurveTo(r * 1.05, -r * 0.15, 0, r * 1.5);
-          ctx.quadraticCurveTo(-r * 1.05, -r * 0.15, 0, -r * 1.5);
+          ctx.lineTo(r * 0.28, -r * 0.72);
+          ctx.lineTo(r * 0.95, -r * 1.02);
+          ctx.lineTo(r * 0.66, -r * 0.25);
+          ctx.lineTo(r * 1.35, -r * 0.12);
+          ctx.lineTo(r * 0.72, r * 0.28);
+          ctx.lineTo(r * 0.95, r * 0.96);
+          ctx.lineTo(r * 0.2, r * 0.62);
+          ctx.lineTo(0, r * 1.5);
+          ctx.lineTo(-r * 0.2, r * 0.62);
+          ctx.lineTo(-r * 0.95, r * 0.96);
+          ctx.lineTo(-r * 0.72, r * 0.28);
+          ctx.lineTo(-r * 1.35, -r * 0.12);
+          ctx.lineTo(-r * 0.66, -r * 0.25);
+          ctx.lineTo(-r * 0.95, -r * 1.02);
+          ctx.lineTo(-r * 0.28, -r * 0.72);
+          ctx.closePath();
           ctx.fill();
+
+          if (r > 4) {
+            ctx.strokeStyle = 'rgba(126, 66, 40, ' + (alpha * 0.7) + ')';
+            ctx.lineWidth = Math.max(0.6, r * 0.09);
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(0, r * 1.3);
+            ctx.lineTo(0, -r * 0.8);
+            ctx.moveTo(0, r * 0.15);
+            ctx.lineTo(-r * 0.6, -r * 0.48);
+            ctx.moveTo(0, r * 0.15);
+            ctx.lineTo(r * 0.6, -r * 0.48);
+            ctx.stroke();
+          }
         } else {
           ctx.beginPath();
           ctx.arc(0, 0, r * 0.9, 0, Math.PI * 2);
