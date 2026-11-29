@@ -91,7 +91,8 @@
       for (var i = 0; i < sorted.length; i++) {
         var item = sorted[i];
         var fs = base * (0.7 + 0.55 * item.norm);
-        var width = measure(item.text, fs) + fs * 1.1;
+        /* 彩色标签有 11px 左右内边距与 1px 边框，宽度估算要计入，避免相邻色块重叠 */
+        var width = measure(item.text, fs) + fs * 0.7 + 26;
 
         if (width > W * 0.9) return null;
 
@@ -163,6 +164,20 @@
     });
   }
 
+  /* 按标签名哈希取一个稳定色相：同一标签每次刷新颜色一致，视觉上彩色分布 */
+  var TAG_HUES = [8, 28, 46, 88, 142, 175, 200, 224, 262, 292, 322, 344];
+  function hashText(text) {
+    var h = 0;
+    for (var i = 0; i < text.length; i++) {
+      h = (h * 31 + text.charCodeAt(i)) >>> 0;
+    }
+    return h;
+  }
+  function paintTag(el, text) {
+    var hue = TAG_HUES[hashText(text) % TAG_HUES.length];
+    el.style.setProperty("--tag-hue", String(hue));
+  }
+
   function init() {
     var box = document.getElementById("tag-heart");
     if (!box || box.__tagHeartReady) return;
@@ -170,9 +185,11 @@
     var items = Array.prototype.slice
       .call(box.querySelectorAll(".tag-heart-item"))
       .map(function (el) {
+        var text = el.textContent.trim();
+        paintTag(el, text);
         return {
           el: el,
-          text: el.textContent.trim(),
+          text: text,
           count: parseInt(el.getAttribute("data-count"), 10) || 1
         };
       });

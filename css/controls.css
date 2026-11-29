@@ -1,0 +1,422 @@
+/* ============================================================
+   统一悬浮控件层（最后注入，集中覆盖 custom.css / winter.css）
+   1. 去除链接悬浮时左侧小图标（保留下侧横线）
+   2. 右侧竖向工具栏 #w-dock：季节切换 + Butterfly rightside 按钮
+   3. 圆形音乐播放器 #wmp：可拖动 / 点击展开 / 5 秒无操作收起
+   兼容 winter-day 日间主题与四季色板，遵循 prefers-reduced-motion。
+   ============================================================ */
+
+/* ---------- 1. 去除悬浮左侧小图标 ---------- */
+/* 旧层 custom.css 用 ::before 画爪印，hover 时从左侧滑入；这里统一清除。 */
+#nav a::before,
+#nav a:hover::before,
+#nav .active::before,
+#article-container a::before,
+#article-container a:hover::before,
+.tag-cloud a::before,
+.tag-cloud a:hover::before,
+.search-result-list li::before,
+.search-result-list li:hover::before,
+.vuser:hover::before,
+.tk-nick:hover::before {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+}
+
+/* 图标移除后，旧层预留的 padding 会造成文字右侧多余空白 */
+#nav a,
+#article-container a,
+.tag-cloud a {
+  padding-left: 0 !important;
+}
+
+/* 下侧横线去重：文章内链接旧层 ::after 与 winter 的下划线叠加，只留一条 */
+#article-container a::after,
+#article-container a:hover::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* ---------- 2. 右侧统一竖向工具栏 ---------- */
+/* 用 --w-dock-* 令牌随四季换色；默认沿用暖冬琥珀 */
+#w-dock {
+  --w-dock-accent: var(--w-amber, #f2b36d);
+  --w-dock-accent-soft: rgba(242, 179, 109, 0.18);
+  --w-dock-bg: rgba(20, 26, 35, 0.66);
+  --w-dock-brd: rgba(242, 179, 109, 0.2);
+  --w-dock-ink: var(--w-mist, #d6cec2);
+  position: fixed;
+  right: 16px;
+  top: 50%;
+  z-index: 99960;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 6px;
+  box-sizing: border-box;
+  border: 1px solid var(--w-dock-brd);
+  border-radius: 999px;
+  background: var(--w-dock-bg);
+  box-shadow: 0 20px 48px -24px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: blur(16px) saturate(1.25);
+  backdrop-filter: blur(16px) saturate(1.25);
+  transform: translateY(-50%);
+  font-family: var(--w-font-body);
+}
+
+/* 四季换色：只覆盖令牌，不动结构 */
+html[data-season="spring"] #w-dock {
+  --w-dock-accent: #f3a9b8;
+  --w-dock-accent-soft: rgba(243, 169, 184, 0.18);
+  --w-dock-brd: rgba(243, 169, 184, 0.24);
+}
+html[data-season="summer"] #w-dock {
+  --w-dock-accent: #cfe57e;
+  --w-dock-accent-soft: rgba(207, 229, 126, 0.18);
+  --w-dock-brd: rgba(207, 229, 126, 0.24);
+}
+html[data-season="autumn"] #w-dock {
+  --w-dock-accent: #f0a060;
+  --w-dock-accent-soft: rgba(240, 160, 96, 0.18);
+  --w-dock-brd: rgba(240, 160, 96, 0.26);
+}
+html[data-season="winter"] #w-dock {
+  --w-dock-accent: #bfe9ff;
+  --w-dock-accent-soft: rgba(191, 233, 255, 0.18);
+  --w-dock-brd: rgba(191, 233, 255, 0.24);
+}
+
+html.winter-day #w-dock {
+  --w-dock-bg: rgba(255, 253, 249, 0.9);
+  --w-dock-brd: rgba(150, 111, 70, 0.22);
+  --w-dock-ink: #5a4a38;
+  box-shadow: 0 16px 40px -22px rgba(92, 73, 52, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* 工具条内所有按钮统一为圆形 */
+#w-dock button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50% !important;
+  background: transparent !important;
+  color: var(--w-dock-ink) !important;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.28s var(--w-ease-out, ease),
+    color 0.2s ease, background 0.2s ease, border-color 0.28s ease !important;
+}
+
+html.winter-day #w-dock button,
+html.winter-day #w-dock #winter-season .ws-toggle {
+  color: #5a4a38 !important;
+}
+
+/* 悬浮：柔和抬升 + 季节色描边，不再旋转 */
+#w-dock button:hover {
+  transform: translateX(-4px) !important;
+  color: var(--w-dock-accent) !important;
+  background: var(--w-dock-accent-soft) !important;
+  border-color: var(--w-dock-brd) !important;
+}
+
+/* 季节控件：从右上角 fixed 改为工具条内静态项 */
+#w-dock #winter-season {
+  position: static !important;
+  top: auto !important;
+  right: auto !important;
+  z-index: auto !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  font-family: inherit;
+}
+
+#w-dock #winter-season .ws-toggle {
+  width: 42px;
+  height: 42px;
+  border-color: var(--w-dock-brd);
+  background: var(--w-dock-accent-soft) !important;
+  color: var(--w-dock-accent) !important;
+}
+
+html.winter-day #w-dock #winter-season .ws-toggle {
+  border-color: rgba(150, 111, 70, 0.28);
+}
+
+#w-dock #winter-season .ws-cur {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* 季节面板浮在工具条上方展开，不占用竖排空间、不遮挡其它按钮 */
+#w-dock #winter-season .ws-panel {
+  position: absolute;
+  top: 0;
+  right: 54px;
+  transform-origin: top right;
+  z-index: 2;
+}
+
+#w-dock #winter-season.is-open .ws-panel {
+  transform: translateY(0) scale(1);
+}
+
+#w-dock #winter-season .ws-opt,
+#w-dock #winter-season .ws-lock {
+  width: 42px;
+  height: 34px;
+}
+
+/* Butterfly rightside：并入工具条后常显，取消主题位移/透明度控制 */
+#w-dock #rightside {
+  position: static !important;
+  right: auto !important;
+  bottom: auto !important;
+  z-index: auto !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+#w-dock #rightside > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+}
+
+/* 保留“设置”展开/收起子按钮的原有交互，只去掉位移与高度动画 */
+#w-dock #rightside #rightside-config-hide {
+  height: auto;
+  opacity: 1;
+  transform: none !important;
+  transition: opacity var(--w-base) var(--w-ease-soft) !important;
+}
+
+#w-dock #rightside #rightside-config-hide:not(.show):not(.status) {
+  height: 0;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#w-dock #rightside button {
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  border-radius: 50% !important;
+}
+
+#w-dock #rightside button i,
+#w-dock #rightside button .scroll-percent {
+  line-height: 40px;
+}
+
+/* 回到顶部的进度环保持可读 */
+#w-dock #rightside #go-up .scroll-percent {
+  border-radius: 50%;
+  font-size: 11px;
+}
+
+/* ---------- 3. 圆形音乐播放器 ---------- */
+/* 收起态：季节色唱片；展开态：精致胶囊。令牌随四季变化。 */
+#wmp {
+  --wmp-accent: var(--w-amber, #f2b36d);
+  --wmp-glow: rgba(242, 179, 109, 0.45);
+  box-sizing: border-box;
+  border-radius: 999px !important;
+  transition: width 340ms var(--w-ease-out, ease), height 340ms var(--w-ease-out, ease),
+    border-radius 340ms var(--w-ease-out, ease), border-color 0.2s ease,
+    background-color 0.2s ease, box-shadow 0.3s ease !important;
+}
+html[data-season="spring"] #wmp { --wmp-accent: #f3a9b8; --wmp-glow: rgba(243, 169, 184, 0.45); }
+html[data-season="summer"] #wmp { --wmp-accent: #cfe57e; --wmp-glow: rgba(207, 229, 126, 0.45); }
+html[data-season="autumn"] #wmp { --wmp-accent: #f0a060; --wmp-glow: rgba(240, 160, 96, 0.45); }
+html[data-season="winter"] #wmp { --wmp-accent: #bfe9ff; --wmp-glow: rgba(191, 233, 255, 0.5); }
+
+#wmp.is-collapsed {
+  width: 58px !important;
+  height: 58px !important;
+  min-width: 58px;
+  padding: 0 !important;
+  border: 1px solid var(--wmp-glow) !important;
+  border-radius: 50% !important;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.22), transparent 46%),
+    linear-gradient(150deg, color-mix(in srgb, var(--wmp-accent) 32%, #171d26), #121822 78%) !important;
+  box-shadow: 0 14px 34px -14px var(--wmp-glow), 0 0 0 4px rgba(255, 255, 255, 0.03),
+    inset 0 0 12px -4px var(--wmp-glow) !important;
+}
+
+html.winter-day #wmp.is-collapsed {
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.9), transparent 46%),
+    linear-gradient(150deg, color-mix(in srgb, var(--wmp-accent) 30%, #fff), #f3ece0 80%) !important;
+  box-shadow: 0 12px 28px -14px rgba(92, 73, 52, 0.55), inset 0 0 10px -4px var(--wmp-glow) !important;
+}
+
+#wmp.is-expanded {
+  width: 236px !important;
+  height: 48px !important;
+  min-width: 236px;
+  padding: 0 8px !important;
+  border-color: var(--wmp-glow) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 16px 38px -18px var(--wmp-glow);
+}
+
+/* 圆形本体按钮 */
+#wmp .wmp-orb {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--wmp-accent);
+  cursor: grab;
+  touch-action: none;
+  transition: color 0.2s ease;
+}
+
+#wmp .wmp-orb:hover { color: #fff; }
+html.winter-day #wmp .wmp-orb:hover { color: #7a4a20; }
+
+#wmp.is-collapsed .wmp-orb {
+  display: flex;
+}
+
+#wmp .wmp-orb svg {
+  width: 29px;
+  height: 29px;
+  filter: drop-shadow(0 0 8px var(--wmp-glow));
+}
+
+/* 播放时唱片缓慢旋转，暂停时静止 */
+#wmp.is-playing.is-collapsed .wmp-orb svg {
+  animation: wmpOrbSpin 7s linear infinite;
+}
+
+@keyframes wmpOrbSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* 展开态内容：收起时完全隐藏 */
+#wmp .wmp-body {
+  display: none;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+}
+
+#wmp.is-expanded .wmp-body {
+  display: flex;
+}
+
+#wmp .wmp-body .wmp-grip {
+  width: 10px;
+}
+
+#wmp .wmp-track {
+  font-size: 12px;
+}
+
+/* 展开态按钮 hover 跟随季节色（覆盖 winter.css 固定琥珀） */
+#wmp .wmp-btn:hover {
+  color: var(--wmp-accent);
+  background: color-mix(in srgb, var(--wmp-accent) 16%, transparent);
+}
+
+/* 展开态下的拖动条 */
+#wmp.is-expanded {
+  cursor: grab;
+}
+
+#wmp.is-dragging,
+#wmp.is-dragging * {
+  cursor: grabbing !important;
+}
+
+/* 圆形态也保留拖动光标 */
+#wmp.is-collapsed {
+  cursor: grab;
+}
+
+/* ---------------- 移动端 ---------------- */
+@media (max-width: 900px) {
+  #w-dock {
+    right: 8px;
+    gap: 4px;
+    padding: 7px 5px;
+    border-radius: 999px;
+  }
+
+  #w-dock button,
+  #w-dock #rightside button,
+  #w-dock #winter-season .ws-toggle {
+    width: 38px;
+    height: 38px;
+  }
+
+  #w-dock #winter-season .ws-panel {
+    right: 46px;
+  }
+
+  #wmp.is-collapsed {
+    width: 52px !important;
+    height: 52px !important;
+    min-width: 52px;
+  }
+
+  #wmp .wmp-orb {
+    width: 50px;
+    height: 50px;
+  }
+}
+
+@media (max-width: 768px) {
+  #wmp.is-expanded {
+    width: 214px !important;
+    min-width: 214px;
+  }
+}
+
+/* ---------------- 减少动态效果 ---------------- */
+@media (prefers-reduced-motion: reduce) {
+  #wmp,
+  #w-dock button,
+  #w-dock #rightside button {
+    transition: none !important;
+  }
+
+  #wmp.is-playing.is-collapsed .wmp-orb svg {
+    animation: none;
+  }
+}

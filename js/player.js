@@ -14,6 +14,8 @@
   var PLAYLIST_API = 'https://api.injahow.cn/meting/?server=netease&type=playlist&id=3778678';
   var MAX_TRACKS = 80;
   var LRC_KEY = 'wmp-lrc';
+  var POS_KEY = 'wmp-pos';
+  var COLLAPSE_MS = 5000;
 
   var root = null;
   var aplayer = null;
@@ -28,6 +30,10 @@
   var lrcToken = 0;
   var lrcTrackIndex = -1;
 
+  var collapseTimer = null;
+  var dragState = null;
+  var suppressClick = false;
+
   /* ---------------- 容器 ---------------- */
   function build() {
     if (root) return;
@@ -38,23 +44,37 @@
     root.setAttribute('role', 'region');
     root.setAttribute('aria-label', '悬浮音乐播放器');
     root.innerHTML =
-      '<button class="wmp-btn wmp-prev" type="button" aria-label="上一首" title="上一首">' +
-      '  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M19 6.2v11.6L9.8 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>' +
+      /* 圆形本体：未展开时唯一可见元素，点击展开 */
+      '<button class="wmp-orb" type="button" aria-label="展开播放器" title="展开播放器">' +
+      '  <svg viewBox="0 0 24 24" aria-hidden="true">' +
+      '    <circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.7" opacity="0.85"/>' +
+      '    <circle cx="12" cy="12" r="3.1" fill="currentColor"/>' +
+      '    <path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.65"/>' +
+      '  </svg>' +
       '</button>' +
-      '<button class="wmp-btn wmp-toggle" type="button" aria-label="播放" title="播放">' +
-      '  <svg class="wmp-icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>' +
-      '  <svg class="wmp-icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5h3v13H8zM13.5 5.5h3v13h-3z" fill="currentColor"/></svg>' +
-      '</button>' +
-      '<button class="wmp-btn wmp-next" type="button" aria-label="下一首" title="下一首">' +
-      '  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5v14M5 6.2v11.6L14.2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>' +
-      '</button>' +
-      '<span class="wmp-track"><span class="wmp-title">四季电台</span></span>' +
-      '<button class="wmp-btn wmp-lrc is-on" type="button" aria-label="隐藏歌词" title="隐藏歌词">词</button>' +
+      '<div class="wmp-body">' +
+      '  <button class="wmp-btn wmp-prev" type="button" aria-label="上一首" title="上一首">' +
+      '    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M19 6.2v11.6L9.8 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>' +
+      '  </button>' +
+      '  <button class="wmp-btn wmp-toggle" type="button" aria-label="播放" title="播放">' +
+      '    <svg class="wmp-icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>' +
+      '    <svg class="wmp-icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5h3v13H8zM13.5 5.5h3v13h-3z" fill="currentColor"/></svg>' +
+      '  </button>' +
+      '  <button class="wmp-btn wmp-next" type="button" aria-label="下一首" title="下一首">' +
+      '    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5v14M5 6.2v11.6L14.2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>' +
+      '  </button>' +
+      '  <span class="wmp-track"><span class="wmp-title">四季电台</span></span>' +
+      '  <button class="wmp-btn wmp-lrc is-on" type="button" aria-label="隐藏歌词" title="隐藏歌词">词</button>' +
+      '</div>' +
       '<div class="wmp-engine" aria-hidden="true"><div id="wmp-aplayer"></div></div>';
 
     document.body.appendChild(root);
     buildLyrics();
+    restorePosition();
     bindControls();
+    bindShell();
+    /* 默认收起为圆形 */
+    root.classList.add('is-collapsed');
   }
 
   function buildLyrics() {
@@ -339,6 +359,152 @@
         cover: item.pic || '',
         lrc: item.lrc || ''
       };
+    });
+  }
+
+  /* ---------------- 展开 / 收起 / 拖动 ---------------- */
+  function scheduleCollapse() {
+    if (collapseTimer) clearTimeout(collapseTimer);
+    collapseTimer = setTimeout(function () {
+      collapseTimer = null;
+      if (dragState) return;
+      root.classList.remove('is-expanded');
+      root.classList.add('is-collapsed');
+    }, COLLAPSE_MS);
+  }
+
+  function expand() {
+    root.classList.remove('is-collapsed');
+    root.classList.add('is-expanded');
+    scheduleCollapse();
+  }
+
+  function savePosition() {
+    try {
+      var rect = root.getBoundingClientRect();
+      localStorage.setItem(POS_KEY, JSON.stringify({
+        left: Math.round(rect.left),
+        top: Math.round(rect.top)
+      }));
+    } catch (err) {}
+  }
+
+  function restorePosition() {
+    var raw;
+    try { raw = localStorage.getItem(POS_KEY); } catch (err) { return; }
+    if (!raw) return;
+    var pos;
+    try { pos = JSON.parse(raw); } catch (err) { return; }
+    if (!pos || typeof pos.left !== 'number' || typeof pos.top !== 'number') return;
+    /* 换算成 left/top 定位，覆盖 CSS 的 right/bottom */
+    root.style.left = Math.max(4, Math.min(pos.left, window.innerWidth - 56)) + 'px';
+    root.style.top = Math.max(4, Math.min(pos.top, window.innerHeight - 56)) + 'px';
+    root.style.right = 'auto';
+    root.style.bottom = 'auto';
+  }
+
+  function clampPosition(x, y) {
+    var w = root.offsetWidth || 52;
+    var h = root.offsetHeight || 52;
+    return {
+      x: Math.max(4, Math.min(x, window.innerWidth - w - 4)),
+      y: Math.max(4, Math.min(y, window.innerHeight - h - 4))
+    };
+  }
+
+  function bindShell() {
+    var orb = root.querySelector('.wmp-orb');
+    if (orb) {
+      orb.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (suppressClick) { suppressClick = false; return; }
+        if (root.classList.contains('is-collapsed')) expand();
+        else scheduleCollapse();
+      });
+    }
+
+    /* 展开后任意按钮点击都算“有操作”，重置收起计时 */
+    Array.prototype.forEach.call(root.querySelectorAll('.wmp-btn'), function (btn) {
+      btn.addEventListener('click', function () {
+        if (root.classList.contains('is-expanded')) scheduleCollapse();
+      });
+    });
+
+    /* 拖动：用 pointer 事件，圆形与展开态都可拖动；按钮点击不触发拖动。
+       关键：不在 pointerdown 立即 setPointerCapture，否则 click 会被重定向到
+       root，圆形按钮的 click handler 收不到事件（表现为"点击不展开"）。 */
+    function ensureCapture() {
+      if (!dragState || dragState.captured) return;
+      dragState.captured = true;
+      if (root.setPointerCapture && dragState.id !== undefined) {
+        try { root.setPointerCapture(dragState.id); } catch (err) {}
+      }
+    }
+
+    function pointerDown(e) {
+      if (e.button !== undefined && e.button !== 0) return;
+      /* 圆形本体可作为拖动手柄；控制按钮不触发拖动 */
+      var target = e.target;
+      if (target.closest && target.closest('.wmp-btn')) return;
+      var rect = root.getBoundingClientRect();
+      dragState = {
+        id: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        originX: rect.left,
+        originY: rect.top,
+        moved: false,
+        captured: false
+      };
+    }
+
+    function pointerMove(e) {
+      if (!dragState || (e.pointerId !== undefined && e.pointerId !== dragState.id)) return;
+      var dx = e.clientX - dragState.startX;
+      var dy = e.clientY - dragState.startY;
+      if (!dragState.moved && Math.abs(dx) + Math.abs(dy) < 4) return;
+      if (!dragState.moved) {
+        dragState.moved = true;
+        root.classList.add('is-dragging');
+        ensureCapture();
+        if (collapseTimer) { clearTimeout(collapseTimer); collapseTimer = null; }
+      }
+      var pos = clampPosition(dragState.originX + dx, dragState.originY + dy);
+      root.style.left = pos.x + 'px';
+      root.style.top = pos.y + 'px';
+      root.style.right = 'auto';
+      root.style.bottom = 'auto';
+    }
+
+    function pointerUp(e) {
+      if (!dragState || (e.pointerId !== undefined && e.pointerId !== dragState.id)) return;
+      var moved = dragState.moved;
+      var captured = dragState.captured;
+      dragState = null;
+      root.classList.remove('is-dragging');
+      if (captured && root.releasePointerCapture && e.pointerId !== undefined) {
+        try { root.releasePointerCapture(e.pointerId); } catch (err) {}
+      }
+      if (moved) {
+        suppressClick = true;
+        savePosition();
+        if (root.classList.contains('is-expanded')) scheduleCollapse();
+        /* 拖拽后抑制紧随的 click，避免误展开/误收起 */
+        setTimeout(function () { suppressClick = false; }, 0);
+      }
+    }
+
+    root.addEventListener('pointerdown', pointerDown);
+    root.addEventListener('pointermove', pointerMove);
+    root.addEventListener('pointerup', pointerUp);
+    root.addEventListener('pointercancel', pointerUp);
+
+    /* 窗口尺寸变化时把播放器拉回可视区 */
+    window.addEventListener('resize', function () {
+      var rect = root.getBoundingClientRect();
+      var pos = clampPosition(rect.left, rect.top);
+      root.style.left = pos.x + 'px';
+      root.style.top = pos.y + 'px';
     });
   }
 

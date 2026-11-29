@@ -729,16 +729,33 @@
     var startTranslate = 0;
     var moved = 0;
     var pointerId = null;
+    var captured = false;
 
+    /* 关键：按下时不立刻 setPointerCapture。
+       一旦在 pointerdown 捕获，浏览器会把随后的 click 重定向到 viewport，
+       导致年/月按钮自身的 click handler 收不到事件（表现为"点击无跳转"）。
+       这里延迟到指针真正移动超过阈值后才捕获，纯点击不捕获。 */
     function onDown(event) {
       if (event.pointerType === "mouse" && event.button !== 0) return;
-      self.dragging = true;
+      /* 落在年/月按钮、命中区或文章链接上时，不启动拖动，让 click 正常触发 */
+      if (event.target && event.target.closest &&
+          event.target.closest(".river-num, .river-node-hit, a")) {
+        pointerId = null;
+        return;
+      }
       moved = 0;
       startX = event.clientX;
       startTranslate = self.translateX;
       pointerId = event.pointerId;
+      captured = false;
+    }
+
+    function ensureCapture() {
+      if (captured) return;
+      captured = true;
+      self.dragging = true;
       self.viewport.classList.add("is-dragging");
-      if (self.viewport.setPointerCapture) {
+      if (self.viewport.setPointerCapture && pointerId !== null) {
         try {
           self.viewport.setPointerCapture(pointerId);
         } catch (err) {
@@ -748,25 +765,33 @@
     }
 
     function onMove(event) {
-      if (!self.dragging) return;
+      if (pointerId === null) return;
+      if (event.pointerId !== undefined && event.pointerId !== pointerId) return;
       var delta = event.clientX - startX;
       moved = Math.max(moved, Math.abs(delta));
+      if (moved < 4) return;
+      ensureCapture();
       self.setTranslate(startTranslate + delta, false);
     }
 
-    function onUp() {
-      if (!self.dragging) return;
+    function onUp(event) {
+      if (pointerId === null) return;
+      if (event && event.pointerId !== undefined && event.pointerId !== pointerId) return;
+      pointerId = null;
+      var wasDragging = self.dragging;
       self.dragging = false;
       self.viewport.classList.remove("is-dragging");
-      if (pointerId !== null && self.viewport.releasePointerCapture) {
+      if (captured && self.viewport.releasePointerCapture) {
+        var releasedId = event && event.pointerId !== undefined ? event.pointerId : null;
         try {
-          self.viewport.releasePointerCapture(pointerId);
+          if (releasedId !== null) self.viewport.releasePointerCapture(releasedId);
         } catch (err) {
           /* 忽略 */
         }
       }
-      pointerId = null;
+      captured = false;
       if (moved > 6) self.suppressClickUntil = Date.now() + 250;
+      void wasDragging;
     }
 
     this.viewport.addEventListener("pointerdown", onDown);
