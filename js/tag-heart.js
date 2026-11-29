@@ -164,18 +164,18 @@
     });
   }
 
-  /* 按标签名哈希取一个稳定色相：同一标签每次刷新颜色一致，视觉上彩色分布 */
-  var TAG_HUES = [8, 28, 46, 88, 142, 175, 200, 224, 262, 292, 322, 344];
-  function hashText(text) {
-    var h = 0;
-    for (var i = 0; i < text.length; i++) {
-      h = (h * 31 + text.charCodeAt(i)) >>> 0;
-    }
-    return h;
-  }
-  function paintTag(el, text) {
-    var hue = TAG_HUES[hashText(text) % TAG_HUES.length];
-    el.style.setProperty("--tag-hue", String(hue));
+  /* 每个标签一个独立颜色：按序号用黄金角(137.5°)铺满色环，
+     相邻标签色相间隔最大，119 个标签也不易撞色；序号来自按文章数的稳定排序，
+     因此同一标签刷新后颜色一致。 */
+  var GOLDEN_ANGLE = 137.508;
+  function paintTag(el, index) {
+    var hue = (index * GOLDEN_ANGLE) % 360;
+    // 黄金角在末尾会绕回，加一点序号偏移让相邻序号永远不重合
+    var sat = 66 + (index % 3) * 6;
+    var light = 56 + (index % 4) * 3;
+    el.style.setProperty("--tag-hue", hue.toFixed(1));
+    el.style.setProperty("--tag-sat", String(sat));
+    el.style.setProperty("--tag-light", String(light));
   }
 
   function init() {
@@ -184,9 +184,9 @@
 
     var items = Array.prototype.slice
       .call(box.querySelectorAll(".tag-heart-item"))
-      .map(function (el) {
+      .map(function (el, index) {
         var text = el.textContent.trim();
-        paintTag(el, text);
+        paintTag(el, index);
         return {
           el: el,
           text: text,

@@ -70,6 +70,14 @@
       shape: 'star'
     }
   };
+  /* 四季鼠标图标内联 data URI：不依赖 /img 绝对路径，file:// 与线上都能显示 */
+  var SEASON_CURSOR_ICON = {
+    spring: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABmUlEQVR42u3VTyiDcRzH8U2ZJ6XUkj8H5Shx2G3l4uAizWlJLVFzkRJz2eyw4xgOcxkOUtQcFE2UdnAhCUnEgfLnoJUcFNta9vP55Ts9ac9qs+2b2q9epz3b572e/dHpSqd0/us5vl8sByuYuAICICAO5mKP10KCAsTBXWB7YNXeDMZiBXSmxqXwzbzAuJSEc3BAFUeAWgT68j4+c+iq3rj0tahvQfB0Kl1Aig/0fx2tAQ9cwycktq5mUwFxV2jsKUOANJnrsB5G4A3Eb+5Nh/DuOocx0AgXGQKi0JDtuAGC6YYlT3hC9PhtwuK3DcrrMaCAF2IaER3ZBixojUOsf9n+bPkOGFU/D0P14IYjeIUXWIHKbMbNkNQY/4BuDO9QgFvrdeSHD8pyufdOjfETaJXXYHidAqYL8VUzwQONvsMeWOHn3WB4iQICBfmxwVgF1MkPY7rHMTxHAWssf0YY9lBAiCtgnAL2uQKGKOCMK6CXAm65ArooIMIV0E4BUa6ANgqQDBwBTaoAI0eAAo9E4boNCtt46eTrfAHqfspffjWUvAAAAABJRU5ErkJggg==',
+    summer: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABJUlEQVR42mNgGAUUgP8PumxBeCAdcA2EB9IBN0F4eDoAaHAOEM8AYjZyHQDSCzUjhxwHgDT+B+KNuByBzwFQyzdCzZhBjgOQDcDqCKBYBgiTo5ccR6yHiX9a5GEGxK1AvAaKQWwzJH3rKbYczREgA198WRsiB7RoMxD//7La7//3raFgDGKDxEByIDUgtVA9bFRLlFDL735Z5fv/z6mk//+vZaFgkBhIDqwGqJbquQLsO6AF/y5nYFgOwyA5qCM2U9tyUJxj9Tm2kIBGhxk1HdAKimdClsMwNE20klOxXIPlbSScAUrpoMRGrANAakF6oNkU3bxrWCuwAXfAgEfBoE6EA54NB7QgGtCieEArowGvjgdDg2Rgm2SjreKh0jEZ2K7ZsAAAkpVuOraRH4MAAAAASUVORK5CYII=',
+    autumn: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACCUlEQVR42mNgGAVDGVzLsDEA4YF0wHwQHijLBYD4PRQL0MOnCcgWgfi3S1z/3yl1+Q9iozksgaohAzXwP9S386Fxf/5pV8j/Z50BIPHzULH5UDUojqJmcP9HxiAHvJ4U8v96lu1/NDnqRwvUdxgOeDMl9P+dYkd0B8yn1LJ+IN4Pou9VeZY+7QxxA7IdcDngcb3H/5u59v/vV7j8f1jjBpJzAOkB6UUyK4AsH98qdP7/dk7S/1tFzv9xOeBpqxccg0IDpBaspxCuJ4GiYIcbiOYIdAc8afb8f7vEBV1tAlXiHpsjMBzQ4kM9y6HZChR/92EWojsC2QHPO33/v5uHEUqg7FkAxApkW4qOkR0BcwDY8tkxWNMJSY4hxgHIjng5Jeb/uxkR/9/Pivp/u8gJn+XUDw2QI76syf3/eXHi/wfVbtSxFI9DsFrwrDccWBKG4vO1AU1KQBhGqoxw4fk0qQNgeEKwGRjjcQBldQJSLYgSnzBHNfub/K/zM/l/Ic0aZhm2dJNAafBjJCJo2f6/L9gU7ICjyVYgi/bjSMTradFAARn8f1qo2ReQA3YlWIIc0E/P5hgoVN63B5ouBDlgfYwFyAEF9HQAqGqeD7S8EOSAJZHm4CqY3g1SA6DlQSAHTAwxe0jzhik2ALTcCOQAIL44IE1zoMVCUAd8HLDOCdDyUyA82k8kFwAAj1APr/PKIqAAAAAASUVORK5CYII=',
+    winter: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABTklEQVR42mNgGAWjgALw6vv/ySA8kA64CcJ0t3jThUdVQLwU5gAQGyRGTweoAPHnKy++/AJhEBskRu9QSNx66fF/EAaxqR237EDsC6KBhi8A4jJs6vbdfPEAhHE4sAykF9ksUhwQCsT/gfj26YfvVwMNegnEHMQmQpBakB6QXpAZULNCSQ2BeiD++vLbv/87rjz9v+XS40xiHQBSC9ID0gsyA2oWO6lxHLLr2rO9B2+9+rft8pP/u64++w00ZCoQC+FyAEgOpAakFqQHpBdkBsgschJZHBBPAuLK7VeeZt168/0MNCjfAnEOELMC8S0oZoWKgeT+g9SC9ID0Qs2Io0bCZALiRCB+DnXIUyiNzH4OVcNEy9KPDxoV/9EwSIyPHsXvwDiA7lEw4IlwQLPhgBdEg6UoHrjKaMCr40HfIBnwJtmAN0oHTbN8FAwLAABKsQMaTI0v7gAAAABJRU5ErkJggg=='
+  };
+
   var currentSeason = 'winter';
   var seasonLocked = false;
   var seasonTimer = null;
@@ -718,7 +726,7 @@
     box.id = 'winter-season';
     box.innerHTML =
       '<button class="ws-toggle" type="button" aria-label="切换四季主题" aria-expanded="false" title="点击选择季节">' +
-      '  <img class="ws-cur-icon" src="/img/season/' + currentSeason + '/cursor.png" alt="" aria-hidden="true">' +
+      '  <img class="ws-cur-icon" src="' + SEASON_CURSOR_ICON[currentSeason] + '" alt="" aria-hidden="true">' +
       '</button>' +
       '<div class="ws-panel" role="group" aria-label="选择季节">' +
       '  <button class="ws-opt" type="button" data-season="spring" title="春" aria-label="春">春</button>' +
@@ -751,7 +759,7 @@
     var box = document.getElementById('winter-season');
     if (box) {
       var curIcon = box.querySelector('.ws-cur-icon');
-      if (curIcon) curIcon.setAttribute('src', '/img/season/' + name + '/cursor.png');
+      if (curIcon) curIcon.setAttribute('src', SEASON_CURSOR_ICON[name]);
       var options = box.querySelectorAll('.ws-opt');
       for (var i = 0; i < options.length; i++) {
         options[i].classList.toggle('is-active', options[i].getAttribute('data-season') === name);

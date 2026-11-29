@@ -24,19 +24,21 @@
 
 .tag-heart-item {
   --tag-hue: 30;
+  --tag-sat: 70;
+  --tag-light: 58;
   position: absolute;
   left: 0;
   top: 0;
   transform: translate(-50%, -50%);
   padding: 4px 11px;
-  border: 1px solid hsl(var(--tag-hue) 68% 62% / 0.38);
+  border: 1px solid hsl(var(--tag-hue) var(--tag-sat) 62% / 0.55);
   border-radius: 999px;
   background: linear-gradient(
     145deg,
-    hsl(var(--tag-hue) 72% 58% / 0.24),
-    hsl(var(--tag-hue) 68% 46% / 0.12)
+    hsl(var(--tag-hue) var(--tag-sat) var(--tag-light) / 0.42),
+    hsl(var(--tag-hue) var(--tag-sat) 42% / 0.24)
   );
-  color: hsl(var(--tag-hue) 88% 82%);
+  color: hsl(var(--tag-hue) 92% 88%);
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: 0.02em;
@@ -58,11 +60,11 @@
 .tag-heart-item:hover,
 .tag-heart-item:focus-visible {
   transform: translate(-50%, calc(-50% - 3px));
-  border-color: hsl(var(--tag-hue) 82% 68% / 0.9);
+  border-color: hsl(var(--tag-hue) 88% 70% / 0.95);
   background: linear-gradient(
     145deg,
-    hsl(var(--tag-hue) 78% 62% / 0.46),
-    hsl(var(--tag-hue) 72% 50% / 0.3)
+    hsl(var(--tag-hue) var(--tag-sat) var(--tag-light) / 0.7),
+    hsl(var(--tag-hue) var(--tag-sat) 50% / 0.45)
   );
   color: #fff;
   box-shadow: 0 14px 26px -10px hsl(var(--tag-hue) 72% 48% / 0.95),
