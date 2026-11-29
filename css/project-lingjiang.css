@@ -1,0 +1,697 @@
+/* ============================================================
+   灵江项目定制展示层（/projects/lingjiang/）
+   - 与 winter.css 主题令牌一致，配色随 data-season 变化
+   - 作用域限定 .lj-*，不污染普通文章与其他项目页
+   - 加载顺序：winter.css -> project-lingjiang.css
+   ============================================================ */
+
+/* ---------- 0. 令牌 ---------- */
+#page:has(.lj-page) .page-title {
+  display: none;
+}
+
+.lj-page {
+  --lj-accent: var(--w-amber, #f2b36d);
+  --lj-accent-2: var(--w-ice, #a8c7d9);
+  --lj-ink: var(--w-snow, #f8f4ec);
+  --lj-mist: var(--w-mist, #d6cec2);
+  --lj-muted: var(--w-muted, #a9a294);
+  --lj-line: rgba(242, 179, 109, 0.18);
+  --lj-line-strong: rgba(242, 179, 109, 0.4);
+  --lj-glass: rgba(23, 29, 38, 0.56);
+  --lj-glass-2: rgba(26, 33, 43, 0.72);
+  --lj-shadow: 0 18px 44px -18px rgba(0, 0, 0, 0.65);
+  --lj-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  color: var(--lj-ink);
+  font-family: var(--w-font-body, inherit);
+}
+
+.lj-page a {
+  color: inherit;
+  text-decoration: none;
+}
+
+html[data-season="spring"] .lj-page {
+  --lj-accent: #f3c9c4;
+  --lj-accent-2: #9dbfa9;
+  --lj-line: rgba(243, 201, 196, 0.2);
+  --lj-line-strong: rgba(243, 201, 196, 0.44);
+}
+html[data-season="summer"] .lj-page {
+  --lj-accent: #d9e8a8;
+  --lj-accent-2: #7fc9c0;
+  --lj-line: rgba(217, 232, 168, 0.2);
+  --lj-line-strong: rgba(217, 232, 168, 0.44);
+}
+html[data-season="autumn"] .lj-page {
+  --lj-accent: #ffba78;
+  --lj-accent-2: #c75d52;
+  --lj-line: rgba(255, 186, 120, 0.22);
+  --lj-line-strong: rgba(255, 186, 120, 0.46);
+}
+html[data-season="winter"] .lj-page {
+  --lj-accent: #bfe9ff;
+  --lj-accent-2: #f2b36d;
+  --lj-line: rgba(191, 233, 255, 0.22);
+  --lj-line-strong: rgba(191, 233, 255, 0.46);
+}
+
+/* ---------- 1. 顶部导航 ---------- */
+.lj-nav {
+  position: sticky;
+  top: 62px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -8px 0 30px;
+  padding: 8px 10px;
+  border: 1px solid var(--lj-line);
+  border-radius: 999px;
+  background: var(--lj-nav-bg, rgba(16, 20, 27, 0.78));
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.lj-nav::-webkit-scrollbar { display: none; }
+
+.lj-nav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px;
+  margin-right: 4px;
+  font-family: var(--w-font-display, inherit);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--lj-accent);
+  white-space: nowrap;
+}
+.lj-nav-brand i { font-size: 15px; }
+
+.lj-nav a {
+  flex: 0 0 auto;
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  color: var(--lj-muted);
+  white-space: nowrap;
+  transition: color var(--w-fast, 140ms), background var(--w-fast, 140ms);
+}
+.lj-nav a:hover,
+.lj-nav a.is-on {
+  color: var(--lj-accent);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* ---------- 2. Hero ---------- */
+.lj-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 58px 44px 48px;
+  border: 1px solid var(--lj-line);
+  border-radius: var(--w-radius-xl, 22px);
+  background:
+    radial-gradient(680px 320px at 8% -12%, color-mix(in srgb, var(--lj-accent) 22%, transparent), transparent 64%),
+    radial-gradient(520px 300px at 100% 0%, color-mix(in srgb, var(--lj-accent-2) 16%, transparent), transparent 62%),
+    linear-gradient(158deg, rgba(26, 33, 43, 0.94), rgba(16, 20, 27, 0.97));
+  box-shadow: var(--lj-shadow);
+}
+.lj-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.45;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent 88%);
+  mask-image: linear-gradient(180deg, #000, transparent 88%);
+}
+
+.lj-hero-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(220px, 0.75fr);
+  gap: 36px;
+  align-items: center;
+}
+
+.lj-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 18px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--lj-accent);
+}
+.lj-eyebrow::before {
+  content: "";
+  width: 26px;
+  height: 1px;
+  background: var(--lj-accent);
+}
+
+.lj-title {
+  margin: 0;
+  font-family: var(--w-font-display, inherit);
+  font-size: clamp(44px, 7vw, 76px);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: 0.02em;
+}
+.lj-title em {
+  font-style: normal;
+  color: var(--lj-accent);
+}
+.lj-title small {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--w-font-body, inherit);
+  font-size: clamp(15px, 2.2vw, 21px);
+  font-weight: 400;
+  letter-spacing: 0.32em;
+  color: var(--lj-muted);
+}
+
+.lj-lead {
+  max-width: 640px;
+  margin: 22px 0 0;
+  font-size: 15px;
+  line-height: 1.9;
+  color: var(--lj-mist);
+}
+
+.lj-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.lj-chips li {
+  padding: 5px 12px;
+  border: 1px solid var(--lj-line-strong);
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--lj-mist);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.lj-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 30px;
+}
+.lj-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border: 1px solid var(--lj-accent);
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--w-night, #10141b);
+  background: var(--lj-accent);
+  transition: transform var(--w-fast, 140ms), box-shadow var(--w-base, 260ms);
+}
+.lj-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -10px var(--lj-accent);
+}
+.lj-btn--ghost {
+  color: var(--lj-accent);
+  background: transparent;
+}
+.lj-btn--ghost:hover {
+  background: color-mix(in srgb, var(--lj-accent) 12%, transparent);
+}
+
+/* Hero 右侧：小灵角色视觉 */
+.lj-avatar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 260px;
+}
+.lj-avatar-ring {
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  border: 1px dashed var(--lj-line-strong);
+  border-radius: 50%;
+  animation: lj-spin 26s linear infinite;
+}
+.lj-avatar-ring::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--lj-accent);
+  box-shadow: 0 0 14px var(--lj-accent);
+}
+.lj-avatar-core {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  border: 1px solid var(--lj-line-strong);
+  border-radius: 50% 50% 46% 46%;
+  background:
+    radial-gradient(circle at 50% 36%, color-mix(in srgb, var(--lj-accent) 30%, transparent), transparent 62%),
+    linear-gradient(160deg, rgba(40, 48, 60, 0.9), rgba(18, 23, 30, 0.95));
+  box-shadow: 0 0 60px -18px var(--lj-accent), inset 0 0 30px -14px var(--lj-accent-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--w-font-display, inherit);
+  font-size: 54px;
+  color: var(--lj-accent);
+}
+.lj-avatar-tag {
+  position: absolute;
+  bottom: 14px;
+  padding: 5px 12px;
+  border: 1px solid var(--lj-line);
+  border-radius: 999px;
+  background: var(--lj-glass-2);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--lj-mist);
+}
+@keyframes lj-spin { to { transform: rotate(360deg); } }
+
+/* ---------- 3. 统计条 ---------- */
+.lj-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  margin: 22px 0 0;
+  border: 1px solid var(--lj-line);
+  border-radius: var(--w-radius-lg, 16px);
+  overflow: hidden;
+  background: var(--lj-line);
+}
+.lj-stat {
+  padding: 26px 20px;
+  background: rgba(19, 24, 32, 0.82);
+  text-align: center;
+}
+.lj-stat strong {
+  display: block;
+  font-family: var(--w-font-display, inherit);
+  font-size: 36px;
+  line-height: 1;
+  color: var(--lj-accent);
+}
+.lj-stat span {
+  display: block;
+  margin-top: 10px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--lj-muted);
+}
+
+/* ---------- 4. 通用章节 ---------- */
+.lj-section {
+  margin-top: 64px;
+  scroll-margin-top: 120px;
+}
+.lj-section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 26px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--lj-line);
+}
+.lj-section-no {
+  font-family: var(--w-font-display, inherit);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: var(--lj-accent);
+}
+.lj-section-head h2 {
+  margin: 0;
+  font-family: var(--w-font-display, inherit);
+  font-size: 27px;
+  font-weight: 600;
+}
+.lj-section-head h2::after { display: none; }
+.lj-section-head p {
+  margin: 0 0 0 auto;
+  font-size: 12px;
+  color: var(--lj-muted);
+}
+
+/* ---------- 5. 能力矩阵 ---------- */
+.lj-features {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+.lj-feature {
+  position: relative;
+  overflow: hidden;
+  padding: 26px;
+  border: 1px solid var(--lj-line);
+  border-radius: var(--w-radius-lg, 16px);
+  background: var(--lj-glass);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition: transform var(--w-base, 260ms) var(--lj-ease), border-color var(--w-base, 260ms), box-shadow var(--w-base, 260ms);
+}
+.lj-feature::after {
+  content: attr(data-no);
+  position: absolute;
+  top: -8px;
+  right: 12px;
+  font-family: var(--w-font-display, inherit);
+  font-size: 76px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--lj-accent);
+  opacity: 0.07;
+  pointer-events: none;
+}
+.lj-feature:hover {
+  transform: translateY(-4px);
+  border-color: var(--lj-line-strong);
+  box-shadow: 0 22px 44px -22px rgba(0, 0, 0, 0.8);
+}
+.lj-feature > i {
+  font-size: 26px;
+  color: var(--lj-accent);
+}
+.lj-feature h3 {
+  margin: 16px 0 10px;
+  font-family: var(--w-font-display, inherit);
+  font-size: 18px;
+  font-weight: 600;
+}
+.lj-feature p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.85;
+  color: var(--lj-mist);
+}
+.lj-feature code {
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+  color: var(--lj-accent);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* ---------- 6. 开发脉络时间线 ---------- */
+.lj-timeline {
+  position: relative;
+  margin: 0;
+  padding: 0 0 0 30px;
+  list-style: none;
+}
+.lj-timeline::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 6px;
+  bottom: 6px;
+  width: 1px;
+  background: linear-gradient(180deg, var(--lj-accent), var(--lj-line));
+}
+.lj-timeline li {
+  position: relative;
+  padding: 0 0 24px 12px;
+}
+.lj-timeline li::before {
+  content: "";
+  position: absolute;
+  left: -27px;
+  top: 6px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--lj-accent);
+  border-radius: 50%;
+  background: var(--w-night, #10141b);
+  box-shadow: 0 0 12px -2px var(--lj-accent);
+}
+.lj-timeline h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--lj-ink);
+}
+.lj-timeline p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--lj-mist);
+}
+.lj-timeline b {
+  color: var(--lj-accent);
+  font-weight: 600;
+}
+
+/* ---------- 7. 架构分层 ---------- */
+.lj-arch {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+}
+.lj-layer {
+  padding: 20px 16px;
+  border: 1px solid var(--lj-line);
+  border-radius: var(--w-radius-md, 12px);
+  background: linear-gradient(160deg, rgba(30, 37, 48, 0.72), rgba(18, 23, 30, 0.8));
+}
+.lj-layer h3 {
+  margin: 0 0 4px;
+  font-family: var(--w-font-display, inherit);
+  font-size: 15px;
+  color: var(--lj-accent);
+}
+.lj-layer > span {
+  display: block;
+  margin-bottom: 14px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--lj-muted);
+}
+.lj-layer ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lj-layer li {
+  padding: 5px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 12px;
+  color: var(--lj-mist);
+}
+.lj-layer li::before {
+  content: "·";
+  margin-right: 6px;
+  color: var(--lj-accent-2);
+}
+
+/* ---------- 8. 契约高亮 ---------- */
+.lj-contracts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+.lj-contract {
+  padding: 22px 24px;
+  border: 1px solid var(--lj-line);
+  border-left: 3px solid var(--lj-accent);
+  border-radius: 0 var(--w-radius-md, 12px) var(--w-radius-md, 12px) 0;
+  background: var(--lj-glass);
+}
+.lj-contract h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.lj-contract p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--lj-mist);
+}
+
+/* ---------- 9. 小灵语音试听 ---------- */
+.lj-voice-note {
+  margin: 0 0 20px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--lj-mist);
+}
+.lj-voice-note b { color: var(--lj-accent); }
+.lj-voice-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.lj-voice-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--lj-line);
+  border-radius: var(--w-radius-md, 12px);
+  background: var(--lj-glass);
+  color: var(--lj-ink);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--w-fast, 140ms), background var(--w-fast, 140ms), transform var(--w-fast, 140ms);
+}
+.lj-voice-item:hover {
+  border-color: var(--lj-line-strong);
+  background: var(--lj-glass-2);
+  transform: translateX(3px);
+}
+.lj-voice-item.is-playing {
+  border-color: var(--lj-accent);
+  background: color-mix(in srgb, var(--lj-accent) 10%, transparent);
+}
+.lj-voice-icon {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 14px;
+  color: var(--lj-accent);
+  background: color-mix(in srgb, var(--lj-accent) 14%, transparent);
+}
+.lj-voice-body { min-width: 0; }
+.lj-voice-line {
+  font-size: 12.5px;
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lj-voice-meta {
+  margin-top: 3px;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--lj-muted);
+}
+
+/* ---------- 10. 文档索引 ---------- */
+.lj-docs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.lj-doc {
+  padding: 16px 18px;
+  border: 1px solid var(--lj-line);
+  border-radius: var(--w-radius-md, 12px);
+  background: rgba(255, 255, 255, 0.02);
+  transition: border-color var(--w-fast, 140ms), transform var(--w-fast, 140ms);
+}
+.lj-doc:hover {
+  border-color: var(--lj-line-strong);
+  transform: translateY(-2px);
+}
+.lj-doc i {
+  font-size: 17px;
+  color: var(--lj-accent);
+}
+.lj-doc strong {
+  display: block;
+  margin: 8px 0 4px;
+  font-size: 13.5px;
+}
+.lj-doc span {
+  font-size: 11.5px;
+  color: var(--lj-muted);
+}
+
+/* ---------- 11. 页脚 ---------- */
+.lj-end {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 64px;
+  padding-top: 24px;
+  border-top: 1px solid var(--lj-line);
+}
+.lj-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--lj-muted);
+  transition: color var(--w-fast, 140ms);
+}
+.lj-back:hover { color: var(--lj-accent); }
+.lj-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 1px solid var(--lj-line-strong);
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--lj-accent);
+  transition: background var(--w-fast, 140ms);
+}
+.lj-next:hover { background: color-mix(in srgb, var(--lj-accent) 10%, transparent); }
+
+/* ---------- 12. 滚动揭示 ---------- */
+.lj-reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.7s var(--lj-ease), transform 0.7s var(--lj-ease);
+}
+.lj-reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- 13. 响应式 ---------- */
+@media (max-width: 900px) {
+  .lj-hero { padding: 40px 26px 34px; }
+  .lj-hero-grid { grid-template-columns: 1fr; }
+  .lj-avatar { display: none; }
+  .lj-stats { grid-template-columns: repeat(2, 1fr); }
+  .lj-arch { grid-template-columns: repeat(2, 1fr); }
+  .lj-docs { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 640px) {
+  .lj-features,
+  .lj-contracts,
+  .lj-voice-list { grid-template-columns: 1fr; }
+  .lj-arch,
+  .lj-docs { grid-template-columns: 1fr; }
+  .lj-section-head { flex-wrap: wrap; }
+  .lj-section-head p { margin-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lj-reveal { opacity: 1; transform: none; transition: none; }
+  .lj-avatar-ring { animation: none; }
+}

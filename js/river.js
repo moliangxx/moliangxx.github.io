@@ -618,7 +618,7 @@
 
         // 指引线 + 流动粒子：从河流节点指向河道外侧的年份/月份标签
         var guideDot = "";
-        if (!this.reduceMotion) {
+        if (!self.reduceMotion) {
           guideDot =
             '<circle class="river-guide-dot" r="2.4">' +
             '<animateMotion dur="1.8s" repeatCount="indefinite">' +
