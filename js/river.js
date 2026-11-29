@@ -409,9 +409,10 @@
 
     var layout = this.layoutItems(items, cfg, viewWidth);
 
-    var svgTop = numericLevel ? 0 : -100;
+    // 数字节点移到河道上下两侧，需要额外的上下空间
+    var svgTop = numericLevel ? -80 : -100;
     var svgHeight = numericLevel
-      ? cfg.riverY + cfg.amplitude + 120
+      ? cfg.riverY + cfg.amplitude + 160 - svgTop
       : cfg.riverY + cfg.amplitude + cfg.cardHeight + 150 - svgTop;
 
     var viewport = document.createElement("div");
@@ -574,6 +575,7 @@
     var svgTop = this.svgTop;
     var uid = this.uid;
     var useGlow = this.useGlow;
+    var labelOffset = cfg.mobile ? 72 : 92;
 
     function spark(dx, dy, r, delay, scale) {
       return (
@@ -608,11 +610,36 @@
       var wyTop = wy - svgTop;
 
       if (item.type === "year" || item.type === "month") {
-        svgNodes.push(glowNode(cx, wy, 1.65));
+        var level = item.type === "year" ? "month" : "day";
+        var above = index % 2 === 0;
+        var labelY = wy + (above ? -labelOffset : labelOffset);
+        var guideEndY = labelY + (above ? 38 : -38);
+        var guideId = uid + "-guide-" + index;
+
+        // 指引线 + 流动粒子：从河流节点指向河道外侧的年份/月份标签
+        var guideDot = "";
+        if (!this.reduceMotion) {
+          guideDot =
+            '<circle class="river-guide-dot" r="2.4">' +
+            '<animateMotion dur="1.8s" repeatCount="indefinite">' +
+            '<mpath href="#' + guideId + '"></mpath>' +
+            "</animateMotion></circle>";
+        }
+
+        svgNodes.push(
+          '<path id="' + guideId + '" class="river-guide" d="M ' + cx.toFixed(1) + " " +
+          wy.toFixed(1) + " L " + cx.toFixed(1) + " " + guideEndY.toFixed(1) + '"></path>' +
+          guideDot +
+          glowNode(cx, wy, 1.65) +
+          '<circle class="river-node-hit" data-level="' + level +
+          '" data-value="' + item.value + '" cx="' + cx.toFixed(1) +
+          '" cy="' + wy.toFixed(1) + '" r="26"></circle>'
+        );
+
         html.push(
-          '<button type="button" class="river-num" data-level="' +
-          (item.type === "year" ? "month" : "day") +
-          '" data-value="' + item.value + '" style="left:' + cx.toFixed(1) + "px;top:" + wyTop.toFixed(1) + 'px">' +
+          '<button type="button" class="river-num" data-level="' + level +
+          '" data-value="' + item.value + '" style="left:' + cx.toFixed(1) +
+          "px;top:" + (labelY - svgTop).toFixed(1) + 'px">' +
           '<span class="river-num-text">' + esc(item.value) + "</span>" +
           "</button>"
         );
@@ -665,18 +692,24 @@
     this.itemsLayer.innerHTML = svgNodes.join("");
     this.cards.innerHTML = html.join("");
 
-    Array.prototype.forEach.call(this.cards.querySelectorAll(".river-num"), function (btn) {
-      btn.addEventListener("click", function (event) {
-        event.preventDefault();
-        var level = btn.getAttribute("data-level");
-        var value = parseInt(btn.getAttribute("data-value"), 10);
-        if (level === "month") {
-          self.setLevel("month", value, null);
-        } else {
-          self.setLevel("day", self.year, value);
-        }
+    // 河流上的季节节点与外侧的年份/月份按钮共用下钻逻辑
+    function bindDive(selector) {
+      Array.prototype.forEach.call(self.root.querySelectorAll(selector), function (node) {
+        node.addEventListener("click", function (event) {
+          event.preventDefault();
+          var level = node.getAttribute("data-level");
+          var value = parseInt(node.getAttribute("data-value"), 10);
+          if (level === "month") {
+            self.setLevel("month", value, null);
+          } else {
+            self.setLevel("day", self.year, value);
+          }
+        });
       });
-    });
+    }
+
+    bindDive(".river-num");
+    bindDive(".river-node-hit");
   };
 
   River.prototype.setTranslate = function (value, animate) {
