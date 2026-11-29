@@ -851,8 +851,46 @@
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     }
 
+    function drawSprout(x, y, r, alpha, rot) {
+      var h = Math.max(7, r * 1.7);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot * 0.22);
+      ctx.lineCap = 'round';
+
+      // 草茎
+      ctx.strokeStyle = 'rgba(116, 172, 108, ' + alpha + ')';
+      ctx.lineWidth = Math.max(1, r * 0.16);
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.8);
+      ctx.quadraticCurveTo(r * 0.14, 0, 0, -h * 0.45);
+      ctx.stroke();
+
+      // 两片嫩叶
+      ctx.fillStyle = 'rgba(141, 194, 126, ' + alpha + ')';
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.52, -h * 0.12, r * 0.62, r * 0.28, -0.7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(r * 0.56, -h * 0.34, r * 0.64, r * 0.3, 0.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 芽尖
+      ctx.fillStyle = 'rgba(184, 221, 150, ' + alpha + ')';
+      ctx.beginPath();
+      ctx.ellipse(0, -h * 0.58, r * 0.2, r * 0.36, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
     function drawFlake(x, y, r, alpha, rot, lw) {
       var shape = seasonMeta().shape;
+
+      // 春天点击：长出一株绿芽 / 草
+      if (currentSeason === 'spring') {
+        drawSprout(x, y, r, alpha, rot);
+        return;
+      }
 
       if (shape !== 'star') {
         ctx.save();

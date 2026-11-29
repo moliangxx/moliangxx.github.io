@@ -496,7 +496,7 @@
       [0, 0.34, 0.68].forEach(function (offset, index) {
         var dur = 9 + index * 1.6;
         particles +=
-          '<circle class="river-dot" r="3" filter="url(#' + uid + '-dot)">' +
+          '<circle class="river-dot" r="4" filter="url(#' + uid + '-dot)">' +
           '<animateMotion dur="' + dur + 's" repeatCount="indefinite" begin="' +
           (offset * dur).toFixed(1) + 's">' +
           '<mpath href="#' + uid + '-flow"></mpath>' +
@@ -506,17 +506,19 @@
 
     var paths =
       '<path class="river-path river-path-bottom" d="' + bottomPath +
-      '" fill="none" stroke="url(#' + uid + '-grad-dim)" stroke-width="1" opacity="0.18"></path>' +
+      '" fill="none" stroke="url(#' + uid + '-grad-dim)" stroke-width="2" opacity="0.18"></path>' +
       (useGlow
         ? '<path class="river-path river-path-glow" d="' + mainPath +
-          '" fill="none" stroke="url(#' + uid + '-grad)" stroke-width="18" opacity="0.3" filter="url(#' +
+          '" fill="none" stroke="url(#' + uid + '-grad)" stroke-width="26" opacity="0.26" filter="url(#' +
           uid + '-glow)"></path>'
         : "") +
       '<path class="river-path river-path-main" d="' + mainPath +
-      '" fill="none" stroke="url(#' + uid + '-grad)" stroke-width="3" stroke-linecap="round"></path>';
+      '" fill="none" stroke="url(#' + uid + '-grad)" stroke-width="' + (cfg.mobile ? 4.5 : 6.5) +
+      '" stroke-linecap="round"></path>';
 
     this.svg.innerHTML = defs + particles + paths + '<g class="river-items"></g>';
     this.itemsLayer = this.svg.querySelector(".river-items");
+    this.useGlow = useGlow;
   };
 
   River.prototype.renderItems = function (cfg, layout) {
@@ -524,6 +526,35 @@
     var html = [];
     var svgNodes = [];
     var svgTop = this.svgTop;
+    var uid = this.uid;
+    var useGlow = this.useGlow;
+
+    function spark(dx, dy, r, delay, scale) {
+      return (
+        '<circle class="river-glow-spark" cx="' + (dx * scale).toFixed(1) +
+        '" cy="' + (dy * scale).toFixed(1) + '" r="' + r +
+        '" style="animation-delay:' + delay + 's"></circle>'
+      );
+    }
+
+    // 高光粒子节点：外圈光晕 + 细环 + 中心白点 + 四周粒子
+    function glowNode(cx, wy, scale) {
+      var s = scale || 1;
+      return (
+        '<g class="river-glow" transform="translate(' + cx.toFixed(1) + " " + wy.toFixed(1) + ')">' +
+        '<circle class="river-glow-halo" r="' + (19 * s).toFixed(1) + '"' +
+        (useGlow ? ' filter="url(#' + uid + '-glow)"' : "") + "></circle>" +
+        '<circle class="river-glow-ring" r="' + (8 * s).toFixed(1) + '"></circle>' +
+        '<circle class="river-glow-core" r="' + (3.2 * s).toFixed(1) + '"></circle>' +
+        spark(15, 0, 3, -0.3, s) +
+        spark(-12, 8, 2.6, -1.4, s) +
+        spark(9, -13, 2.8, -2.1, s) +
+        spark(-10, -11, 2.2, -0.9, s) +
+        spark(0, 16, 2, -1.8, s) +
+        spark(-15, -4, 1.9, -2.5, s) +
+        "</g>"
+      );
+    }
 
     this.items.forEach(function (item, index) {
       var x = layout.positions[index];
@@ -532,9 +563,7 @@
       var wyTop = wy - svgTop;
 
       if (item.type === "year" || item.type === "month") {
-        svgNodes.push(
-          '<circle class="river-node-halo" cx="' + cx.toFixed(1) + '" cy="' + wy.toFixed(1) + '" r="26"></circle>'
-        );
+        svgNodes.push(glowNode(cx, wy, 1.65));
         html.push(
           '<button type="button" class="river-num" data-level="' +
           (item.type === "year" ? "month" : "day") +
@@ -546,9 +575,7 @@
       }
 
       if (item.type === "day") {
-        svgNodes.push(
-          '<circle class="river-node" cx="' + cx.toFixed(1) + '" cy="' + wy.toFixed(1) + '" r="4"></circle>'
-        );
+        svgNodes.push(glowNode(cx, wy, 1.0));
         html.push(
           '<span class="river-day" style="left:' + cx.toFixed(1) + "px;top:" + (wyTop - 20).toFixed(1) + 'px">' +
           '<span>' + esc(item.label) + "</span></span>"
@@ -565,8 +592,7 @@
       svgNodes.push(
         '<line class="river-connector" x1="' + cx.toFixed(1) + '" y1="' + lineStartY.toFixed(1) +
         '" x2="' + cx.toFixed(1) + '" y2="' + wy.toFixed(1) + '"></line>' +
-        '<circle class="river-node" cx="' + cx.toFixed(1) + '" cy="' + wy.toFixed(1) + '" r="5"></circle>' +
-        '<circle class="river-node-halo" cx="' + cx.toFixed(1) + '" cy="' + wy.toFixed(1) + '" r="9"></circle>' +
+        glowNode(cx, wy, 1.35) +
         '<text class="river-time" x="' + cx.toFixed(1) + '" y="' + (wy + (above ? 18 : -10)).toFixed(1) +
         '" text-anchor="middle">' + esc(formatDate(post.date)) + "</text>"
       );

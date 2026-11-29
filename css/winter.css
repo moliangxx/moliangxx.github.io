@@ -982,13 +982,17 @@ button:active,
   background: linear-gradient(180deg, #ffd9a8, var(--w-amber));
 }
 
-/* ---------- 9. 自定义光标（暖冬猫爪） ---------- */
-html.winter-cursor, html.winter-cursor body {
-  cursor: url("/img/cursor/cursor-paw.svg") 6 6, auto;
+/* ---------- 9. 自定义光标（暖冬猫爪 · PNG 版） ---------- */
+/* Chrome 不支持 SVG 光标，会退化成手掌；这里统一用导出的 PNG。 */
+html.winter-cursor,
+html.winter-cursor body {
+  cursor: url("/img/cursor/cursor-paw.png") 6 6, auto;
 }
 
 html.winter-cursor a,
 html.winter-cursor button,
+html.winter-cursor summary,
+html.winter-cursor [role="button"],
 html.winter-cursor .btn,
 html.winter-cursor .recent-post-item,
 html.winter-cursor .card-widget,
@@ -999,15 +1003,24 @@ html.winter-cursor .category-list a,
 html.winter-cursor .article-title,
 html.winter-cursor .menus_item_child li,
 html.winter-cursor #rightside button,
-html.winter-cursor input[type="submit"] {
-  cursor: url("/img/cursor/cursor-paw-hover.svg") 8 8, pointer;
+html.winter-cursor input[type="submit"],
+html.winter-cursor .river-viewport,
+html.winter-cursor .river-card,
+html.winter-cursor .river-num,
+html.winter-cursor .tag-heart-item,
+html.winter-cursor .wproj-card,
+html.winter-cursor .wproj-btn,
+html.winter-cursor .wproj-back,
+html.winter-cursor .wproj-next {
+  cursor: url("/img/cursor/cursor-paw-hover.png") 8 8, pointer;
 }
 
 html.winter-cursor.winter-pressing,
 html.winter-cursor.winter-pressing body,
 html.winter-cursor.winter-pressing a,
-html.winter-cursor.winter-pressing button {
-  cursor: url("/img/cursor/cursor-paw-press.svg") 5 5, pointer;
+html.winter-cursor.winter-pressing button,
+html.winter-cursor.winter-pressing .river-viewport {
+  cursor: url("/img/cursor/cursor-paw-press.png") 5 5, pointer;
 }
 
 html.winter-cursor input,
