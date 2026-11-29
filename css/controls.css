@@ -302,13 +302,56 @@ html.winter-day #wmp.is-collapsed {
 }
 
 #wmp.is-expanded {
-  width: 236px !important;
+  width: 272px !important;
   height: 48px !important;
-  min-width: 236px;
+  min-width: 272px;
   padding: 0 8px !important;
   border-color: var(--wmp-glow) !important;
   border-radius: 999px !important;
   box-shadow: 0 16px 38px -18px var(--wmp-glow);
+}
+
+/* 展开态旋转唱片：中心用当前歌曲封面，无封面时回退到黑胶纹理 */
+#wmp .wmp-disc {
+  position: relative;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  margin-right: 2px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle at 50% 50%,
+    #202630 0 2px, #171c25 2px 3.6px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 2px 6px -2px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+}
+#wmp .wmp-disc-art {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+}
+#wmp .wmp-disc-art.has-cover::after {
+  /* 封面时叠加中心孔，保持唱片观感 */
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #141922;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.18);
+  transform: translate(-50%, -50%);
+}
+/* 播放时唱片缓慢旋转，暂停时静止 */
+#wmp.is-playing.is-expanded .wmp-disc {
+  animation: wmpDiscSpin 5s linear infinite;
+}
+@keyframes wmpDiscSpin {
+  to { transform: rotate(360deg); }
 }
 
 /* 圆形本体按钮 */
@@ -428,8 +471,8 @@ html.winter-day #wmp .wmp-orb:hover { color: #7a4a20; }
 
 @media (max-width: 768px) {
   #wmp.is-expanded {
-    width: 214px !important;
-    min-width: 214px;
+    width: 240px !important;
+    min-width: 240px;
   }
 }
 
@@ -441,7 +484,8 @@ html.winter-day #wmp .wmp-orb:hover { color: #7a4a20; }
     transition: none !important;
   }
 
-  #wmp.is-playing.is-collapsed .wmp-orb svg {
+  #wmp.is-playing.is-collapsed .wmp-orb svg,
+  #wmp.is-playing.is-expanded .wmp-disc {
     animation: none;
   }
 }

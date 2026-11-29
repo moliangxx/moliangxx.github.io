@@ -53,6 +53,7 @@
       '  </svg>' +
       '</button>' +
       '<div class="wmp-body">' +
+      '  <span class="wmp-disc" aria-hidden="true"><span class="wmp-disc-art"></span></span>' +
       '  <button class="wmp-btn wmp-prev" type="button" aria-label="上一首" title="上一首">' +
       '    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M19 6.2v11.6L9.8 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>' +
       '  </button>' +
@@ -254,8 +255,31 @@
 
   function updateTrack() {
     var item = currentItem();
-    if (item) setTitle(item.name, item.artist);
+    if (item) {
+      setTitle(item.name, item.artist);
+      setCover(item.cover);
+    }
     ensureLyrics();
+  }
+
+  /* 展开态唱片封面：优先用歌曲封面，加载失败或缺失时回退到默认黑胶纹理 */
+  function setCover(url) {
+    if (!root) return;
+    var art = root.querySelector('.wmp-disc-art');
+    if (!art) return;
+    art.style.backgroundImage = '';
+    art.classList.remove('has-cover');
+    if (!url || typeof url !== 'string') return;
+    var probe = new Image();
+    probe.onload = function () {
+      art.style.backgroundImage = 'url("' + url + '")';
+      art.classList.add('has-cover');
+    };
+    probe.onerror = function () {
+      art.style.backgroundImage = '';
+      art.classList.remove('has-cover');
+    };
+    probe.src = url;
   }
 
   /* ---------------- 歌单与 APlayer ---------------- */
@@ -376,7 +400,27 @@
   function expand() {
     root.classList.remove('is-collapsed');
     root.classList.add('is-expanded');
+    /* 展开后胶囊变宽，立即按展开态尺寸把整个播放器拉回可视区 */
+    keepInView();
     scheduleCollapse();
+  }
+
+  /* 按当前形态的目标尺寸把播放器完整钳制在视口内。
+     展开态用固定尺寸而非 offsetWidth：CSS 宽度有 340ms 过渡，
+     切换瞬间读 offsetWidth 仍是旧值，会算错边界。 */
+  function keepInView() {
+    if (!root) return;
+    var expanded = root.classList.contains('is-expanded');
+    var narrow = window.innerWidth <= 768;
+    var w = expanded ? (narrow ? 240 : 272) : (window.innerWidth <= 900 ? 52 : 58);
+    var h = expanded ? 48 : (window.innerWidth <= 900 ? 52 : 58);
+    var rect = root.getBoundingClientRect();
+    var x = Math.max(4, Math.min(rect.left, window.innerWidth - w - 4));
+    var y = Math.max(4, Math.min(rect.top, window.innerHeight - h - 4));
+    root.style.left = x + 'px';
+    root.style.top = y + 'px';
+    root.style.right = 'auto';
+    root.style.bottom = 'auto';
   }
 
   function savePosition() {
@@ -499,13 +543,8 @@
     root.addEventListener('pointerup', pointerUp);
     root.addEventListener('pointercancel', pointerUp);
 
-    /* 窗口尺寸变化时把播放器拉回可视区 */
-    window.addEventListener('resize', function () {
-      var rect = root.getBoundingClientRect();
-      var pos = clampPosition(rect.left, rect.top);
-      root.style.left = pos.x + 'px';
-      root.style.top = pos.y + 'px';
-    });
+    /* 窗口尺寸变化时把播放器完整拉回可视区 */
+    window.addEventListener('resize', keepInView);
   }
 
   /* ---------------- 启动 ---------------- */

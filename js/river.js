@@ -161,11 +161,11 @@
         return !!post.date;
       })
       .sort(function (a, b) {
-        return b.date.getTime() - a.date.getTime();
+        return a.date.getTime() - b.date.getTime();
       });
   }
 
-  /** 把文章整理成 年 → 月 → 天 的树，年/月/天都倒序 */
+  /** 把文章整理成 年 → 月 → 天 的树，年/月/天都升序（左旧右新，时间从左到右递增） */
   function buildTree(posts) {
     var years = {};
 
@@ -194,7 +194,7 @@
         return years[key];
       })
       .sort(function (a, b) {
-        return b.value - a.value;
+        return a.value - b.value;
       })
       .map(function (yearNode) {
         yearNode.months = Object.keys(yearNode.months)
@@ -202,7 +202,7 @@
             return yearNode.months[k];
           })
           .sort(function (a, b) {
-            return b.value - a.value;
+            return a.value - b.value;
           })
           .map(function (monthNode) {
             monthNode.days = Object.keys(monthNode.days)
@@ -210,7 +210,7 @@
                 return monthNode.days[k];
               })
               .sort(function (a, b) {
-                return b.value - a.value;
+                return a.value - b.value;
               });
             return monthNode;
           });
@@ -241,8 +241,10 @@
     this.totalPosts = this.posts.length;
 
     this.level = "year";
-    this.year = this.tree.length ? this.tree[0].value : null;
-    this.month = this.tree.length && this.tree[0].months.length ? this.tree[0].months[0].value : null;
+    /* 时间升序后最新在末尾，默认定位到最新年/月（与原倒序体验一致） */
+    var lastYear = this.tree.length ? this.tree[this.tree.length - 1] : null;
+    this.year = lastYear ? lastYear.value : null;
+    this.month = lastYear && lastYear.months.length ? lastYear.months[lastYear.months.length - 1].value : null;
 
     this.translateX = 0;
     this.minTranslate = 0;
@@ -459,7 +461,8 @@
       self.minTranslate = Math.min(0, vw - layout.totalWidth);
       var initial = 0;
       if (self.level === "day") {
-        initial = -(cfg.padding - (vw - cfg.cardWidth) / 2);
+        /* 时间升序后最新在最右，默认滚到最右端先看最新 */
+        initial = self.minTranslate;
       }
       self.setTranslate(clamp(initial, self.minTranslate, 0), false);
     };
