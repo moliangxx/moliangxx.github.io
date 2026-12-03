@@ -1,13 +1,13 @@
-<!DOCTYPE html><html lang="zh-CN" data-theme="dark"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>江灵 | 莫良的小窝</title><meta name="author" content="Liang_Mo"><meta name="copyright" content="Liang_Mo"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#0d0d0d"><meta name="description" content="江灵 JiangLing —— ESP32-S3 智能小车：Android 控制端 + 主板 + 副板。">
+<!DOCTYPE html><html lang="zh-CN" data-theme="dark"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>江灵 · 项目详解 | 莫良的小窝</title><meta name="author" content="Liang_Mo"><meta name="copyright" content="Liang_Mo"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#0d0d0d"><meta name="description" content="江灵 JiangLing —— ESP32-S3 智能小车：Android 控制端 + 主板 + 副板，从硬件到 App 全链路自研。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="江灵">
+<meta property="og:title" content="江灵 · 项目详解">
 <meta property="og:url" content="https://moliangxx.github.io/projects/jiangling/index.html">
 <meta property="og:site_name" content="莫良的小窝">
-<meta property="og:description" content="江灵 JiangLing —— ESP32-S3 智能小车：Android 控制端 + 主板 + 副板。">
+<meta property="og:description" content="江灵 JiangLing —— ESP32-S3 智能小车：Android 控制端 + 主板 + 副板，从硬件到 App 全链路自研。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://moliangxx.github.io/img/brand/avatar.jpg">
 <meta property="article:published_time" content="2026-11-25T02:20:00.000Z">
-<meta property="article:modified_time" content="2026-11-25T09:00:23.155Z">
+<meta property="article:modified_time" content="2026-12-03T14:19:52.387Z">
 <meta property="article:author" content="Liang_Mo">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://moliangxx.github.io/img/brand/avatar.jpg"><script type="application/ld+json"></script><link rel="shortcut icon" href="/img/brand/favicon.webp"><link rel="canonical" href="https://moliangxx.github.io/projects/jiangling/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.5.3"><link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.1.0/css/all.min.css"><script>
@@ -139,125 +139,172 @@
   },
   autoDarkmode: false
 }</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
-  title: '江灵',
+  title: '江灵 · 项目详解',
   isHighlightShrink: false,
   isToc: true,
   pageType: 'page'
-}</script><link rel="stylesheet" href="/css/remixicon/remixicon.css"><link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.css"><link rel="stylesheet" href="/css/custom.css?v=20261129e"><link rel="stylesheet" href="/css/winter.css?v=20261129e"><link rel="stylesheet" href="/css/river.css?v=20261129e"><link rel="stylesheet" href="/css/tag-heart.css?v=20261129e"><link rel="stylesheet" href="/css/category-cards.css?v=20261129e"><link rel="stylesheet" href="/css/project-lingjiang.css?v=20261129e"><link rel="stylesheet" href="/css/controls.css?v=20261129e"><meta name="generator" content="Hexo 8.1.1"></head><body><div class="bg-animation" id="web_bg" style="background-image: url(/img/season/winter/background.jpg);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/brand/avatar.jpg" onerror="this.onerror=null;this.src='/img/error/error-2.jpg'" alt="avatar"/ loading='lazy'></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">86</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">119</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">27</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw ri-home-4-line"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/projects/"><i class="fa-fw ri-layout-grid-line"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw ri-archive-line"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw ri-price-tag-3-line"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw ri-folder-open-line"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/study/"><i class="fa-fw ri-book-open-line"></i><span> 学习</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw ri-links-line"></i><span> 友链</span></a></div></div></div></div><div class="page type-page" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">莫良的小窝</span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw ri-home-4-line"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/projects/"><i class="fa-fw ri-layout-grid-line"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw ri-archive-line"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw ri-price-tag-3-line"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw ri-folder-open-line"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/study/"><i class="fa-fw ri-book-open-line"></i><span> 学习</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw ri-links-line"></i><span> 友链</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><h1 class="title-seo">江灵</h1></header><main class="layout hide-aside" id="content-inner"><div id="page"><div class="page-title">江灵</div><div class="container" id="article-container"><div class="wproj wproj-detail">
+}</script><link rel="stylesheet" href="/css/remixicon/remixicon.css"><link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.css"><link rel="stylesheet" href="/css/custom.css?v=20261203a"><link rel="stylesheet" href="/css/winter.css?v=20261203a"><link rel="stylesheet" href="/css/river.css?v=20261203a"><link rel="stylesheet" href="/css/tag-heart.css?v=20261203a"><link rel="stylesheet" href="/css/category-cards.css?v=20261203a"><link rel="stylesheet" href="/css/project-lingjiang.css?v=20261203a"><link rel="stylesheet" href="/css/project-jiangling.css?v=20261203a"><link rel="stylesheet" href="/css/controls.css?v=20261203a"><link rel="stylesheet" href="/css/profile-card.css?v=20261203a"><meta name="generator" content="Hexo 8.1.1"></head><body><div class="bg-animation" id="web_bg" style="background-image: url(/img/season/winter/background.jpg);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/brand/avatar.jpg" onerror="this.onerror=null;this.src='/img/error/error-2.jpg'" alt="avatar"/ loading='lazy'></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">86</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">119</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">27</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw ri-home-4-line"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/projects/"><i class="fa-fw ri-layout-grid-line"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw ri-archive-line"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw ri-price-tag-3-line"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw ri-folder-open-line"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/study/"><i class="fa-fw ri-book-open-line"></i><span> 学习</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw ri-links-line"></i><span> 友链</span></a></div></div></div></div><div class="page type-page" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">莫良的小窝</span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw ri-home-4-line"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/projects/"><i class="fa-fw ri-layout-grid-line"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw ri-archive-line"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw ri-price-tag-3-line"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw ri-folder-open-line"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/study/"><i class="fa-fw ri-book-open-line"></i><span> 学习</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw ri-links-line"></i><span> 友链</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><h1 class="title-seo">江灵 · 项目详解</h1></header><main class="layout hide-aside" id="content-inner"><div id="page"><div class="page-title">江灵 · 项目详解</div><div class="container" id="article-container"><div class="jl-page">
 
-<p><a class="wproj-back" href="/projects/"><i class="ri-arrow-left-line"></i> 返回项目</a></p>
-<header class="wproj-hero">
-<p class="wproj-eyebrow">Project 02 · ESP32-S3</p>
-<h1 class="wproj-title">江灵 <span>JiangLing</span></h1>
-<p class="wproj-lead">
+<nav class="jl-nav jl-reveal">
+<span class="jl-nav-brand"><i class="ri-robot-2-line"></i> JIANGLING</span>
+<a href="#jl-overview">概览</a>
+<a href="#jl-triad">三端分工</a>
+<a href="#jl-arch">架构取舍</a>
+<a href="#jl-protocol">协议模型</a>
+<a href="#jl-repo">仓库结构</a>
+<a href="#jl-notes">相关笔记</a>
+</nav>
+
+<header class="jl-hero jl-reveal">
+<div class="jl-hero-grid">
+<div>
+
+<p class="jl-eyebrow">Project 02 · ESP32-S3 · IoT</p>
+<h1 class="jl-title">江灵 <em>JiangLing</em><small>从一块主板，到自己掌控的整车</small></h1>
+<p class="jl-lead">
 一台从硬件到 App 全链路自己完成的智能小车：主板负责运动控制、云台、语音与协议汇总，
-副板带摄像头负责视频推流，手机 App 负责操控与状态展示。
+副板带摄像头负责视频推流，手机 App 负责操控与状态展示。三端一套协议，命令与视频分流，稳定比花哨更重要。
 </p>
-<div class="wproj-meta">
-<span><i class="ri-user-line"></i>独立开发</span>
-<span><i class="ri-cpu-line"></i>ESP32-S3 · PlatformIO</span>
-<span><i class="ri-smartphone-line"></i>Kotlin · Compose</span>
+<ul class="jl-chips">
+<li>ESP32-S3 × 2</li><li>PlatformIO</li><li>Kotlin · Compose</li>
+<li>V21 命令会话</li><li>MJPEG · :81</li><li>UART1 921600</li>
+</ul>
+<div class="jl-actions">
+<a class="jl-btn" href="https://github.com/moliangxx/jiangling" target="_blank" rel="noopener noreferrer"><i class="ri-github-fill"></i>GitHub 仓库</a>
+<a class="jl-btn jl-btn--ghost" href="https://gitee.com/moliangxx/jiangling" target="_blank" rel="noopener noreferrer"><i class="ri-git-repository-line"></i>Gitee 镜像</a>
 </div>
-<div class="wproj-actions">
-<a class="wproj-btn" href="https://github.com/moliangxx/jiangling" target="_blank" rel="noopener noreferrer"><i class="ri-github-fill"></i>GitHub 仓库</a>
-<a class="wproj-btn wproj-btn--ghost" href="https://gitee.com/moliangxx/jiangling" target="_blank" rel="noopener noreferrer"><i class="ri-git-repository-line"></i>Gitee 镜像</a>
+</div>
+
+<div class="jl-vehicle" aria-hidden="true">
+<div class="jl-vehicle-orbit"></div>
+<div class="jl-vehicle-body">
+<span class="jl-vehicle-cam"></span>
+<span class="jl-vehicle-core">江</span>
+<span class="jl-vehicle-ant"></span>
+</div>
+<div class="jl-vehicle-wheels"><i></i><i></i></div>
+<span class="jl-vehicle-tag">CTRL ⇄ VIDEO · 双板链路</span>
+</div>
 </div>
 </header>
 
-<section class="wproj-section">
-<h2>项目概览</h2>
-<p>
+<div class="jl-stats jl-reveal">
+<div class="jl-stat"><strong data-jl-count="3">3</strong><span>端：App / 主板 / 副板</span></div>
+<div class="jl-stat"><strong data-jl-count="2">2</strong><span>块 ESP32-S3</span></div>
+<div class="jl-stat"><strong data-jl-count="22">22</strong><span>协议版本</span></div>
+<div class="jl-stat"><strong data-jl-count="921600">921600</strong><span>双板串口波特率</span></div>
+</div>
+
+<section class="jl-section jl-reveal" id="jl-overview">
+<div class="jl-section-head"><span class="jl-section-no">01 / OVERVIEW</span><h2>项目概览</h2><p>单仓库 · 三端 · 一条协议</p></div>
+<p style="font-size:14px;line-height:1.95;color:var(--jl-mist);margin:0">
 江灵用单仓库管理三端：Android 控制端、主板固件、副板固件，以及唯一的协议与硬件文档区。
 上电后主板与副板作为 STA 连入手机热点，App 只与主板建立一条命令会话；
 副板状态经板间串口上行到主板，再由主板汇总推给 App，只有视频流由 App 直连副板。
+设计上坚持三件事：<b>通道收敛、协议先行、视频旁路</b>。
 </p>
-<div class="wproj-stats">
-<div class="wproj-stat"><strong>3</strong><span>端：App / 主板 / 副板</span></div>
-<div class="wproj-stat"><strong>2</strong><span>块 ESP32-S3</span></div>
-<div class="wproj-stat"><strong>22</strong><span>协议版本</span></div>
-<div class="wproj-stat"><strong>921600</strong><span>双板串口波特率</span></div>
-</div>
 </section>
 
-<section class="wproj-section">
-<h2>三端分工</h2>
-<div class="wproj-features">
+<section class="jl-section jl-reveal" id="jl-triad">
+<div class="jl-section-head"><span class="jl-section-no">02 / TRIAD</span><h2>三端分工</h2><p>各司其职，边界清晰</p></div>
+<div class="jl-features">
 
-<article class="wproj-feature">
+<article class="jl-feature" data-no="01">
 <i class="ri-smartphone-line"></i>
 <h3>Android 控制端</h3>
-<p>
-Kotlin + Compose：差速轮盘与云台操控、视频播放、语音对讲、状态与日志展示。
-只与主板建立唯一 V21 会话，SEQ 全局唯一并去重。
-</p>
+<p>Kotlin + Compose：差速轮盘与云台操控、视频播放、语音对讲、状态与日志展示。只与主板建立唯一 <code>V21</code> 会话，SEQ 全局唯一并去重。</p>
 </article>
 
-<article class="wproj-feature">
+<article class="jl-feature" data-no="02">
 <i class="ri-cpu-line"></i>
 <h3>主板固件</h3>
-<p>
-ESP32-S3 + PlatformIO：命令解析与执行、电机差速、云台、超声波、音频与语音，
-汇总副板状态后以 0x8A / 0x88 上报 App。
-</p>
+<p>ESP32-S3 + PlatformIO：命令解析执行、电机差速、云台、超声波、音频与语音，汇总副板状态后以 <code>0x8A / 0x88</code> 上报 App。</p>
 </article>
 
-<article class="wproj-feature">
+<article class="jl-feature" data-no="03">
 <i class="ri-camera-line"></i>
 <h3>副板固件</h3>
-<p>
-ESP32-S3 + OV3660：MJPEG 视频推流，串口从机上报心跳（0xF3，含内存）与视频端点（0xF4），
-不监听命令端口、不参与 V21。
-</p>
+<p>ESP32-S3 + OV3660：MJPEG 视频推流；串口从机上报心跳 <code>0xF3</code>（含内存）与视频端点 <code>0xF4</code>，不监听命令端口、不参与 V21。</p>
 </article>
 
-<article class="wproj-feature">
+<article class="jl-feature" data-no="04">
 <i class="ri-route-line"></i>
 <h3>双板链路</h3>
-<p>
-UART1 921600 8N1：主板 TX / RX ↔ 副板 RX / TX，共地。凭据、命令、状态走串口，
-ACK 原帧、AI 音频与视频不经过板间。
-</p>
+<p>UART1 <code>921600 8N1</code>：主板 TX / RX ↔ 副板 RX / TX，共地。凭据、命令、状态走串口，ACK 原帧、AI 音频与视频不经过板间。</p>
 </article>
 
 </div>
 </section>
 
-<section class="wproj-section">
-<h2>架构与取舍</h2>
-<ul class="wproj-list">
-<li><b>通道收敛：</b>2026-11-11 起取消 BLE，只保留 WiFi 一条通道，配网也走 WiFi；上电默认 STA，AP 仅作兜底配网口。</li>
-<li><b>协议先行：</b>新增或修改 TYPE / LEN / ACK 先在协议文档定稿，再改 <code>Protocol.h</code> 与两端代码，文档是唯一事实来源。</li>
-<li><b>命令两段式：</b>主命令区 + 0x00 CMD_EXT 扩展区，新功能一律先进扩展区，避免主命令区膨胀。</li>
-<li><b>可靠性：</b>回执并入 DAT_ACK（0x8E）、执行结果独立 DAT_ACTION_STATE（0x8F）；通道优先级、断链停车、心跳与对时都有明确口径。</li>
-<li><b>视频旁路：</b>视频不走命令通道，App 直连副板 :81，避免大流量挤占控制帧。</li>
-</ul>
-</section>
-
-<section class="wproj-section">
-<h2>仓库结构</h2>
-<table class="wproj-table">
-<thead>
-<tr><th>目录</th><th>内容</th></tr>
-</thead>
-<tbody>
-<tr><td><code>JiangLing_app/</code></td><td>Android 控制端（Kotlin + Compose）</td></tr>
-<tr><td><code>JiangLing_ctrl/</code></td><td>主板固件（ESP32-S3 / PlatformIO）</td></tr>
-<tr><td><code>JiangLing_vedio/</code></td><td>副板固件（ESP32-S3 + OV3660，MJPEG / 板间串口）</td></tr>
-<tr><td><code>index/</code></td><td>协议、硬件接线、项目策略与图纸，唯一文档区</td></tr>
-</tbody>
-</table>
-</section>
-
-<footer class="wproj-end">
-<div class="wproj-actions">
-<a class="wproj-btn" href="https://github.com/moliangxx/jiangling" target="_blank" rel="noopener noreferrer"><i class="ri-github-fill"></i>GitHub</a>
-<a class="wproj-btn wproj-btn--ghost" href="https://gitee.com/moliangxx/jiangling" target="_blank" rel="noopener noreferrer"><i class="ri-git-repository-line"></i>Gitee</a>
+<section class="jl-section jl-reveal" id="jl-arch">
+<div class="jl-section-head"><span class="jl-section-no">03 / ARCHITECTURE</span><h2>架构与取舍</h2><p>把复杂度挡在协议层之外</p></div>
+<div class="jl-decisions">
+<div class="jl-decision"><span class="jl-decision-tag">取舍 01</span><h3>通道收敛</h3><p>2026-11-11 起取消 BLE，只保留 WiFi 一条通道，配网也走 WiFi；上电默认 STA，AP 仅作兜底配网口。</p></div>
+<div class="jl-decision"><span class="jl-decision-tag">取舍 02</span><h3>协议先行</h3><p>新增或修改 TYPE / LEN / ACK 先在协议文档定稿，再改 <code>Protocol.h</code> 与两端代码，文档是唯一事实来源。</p></div>
+<div class="jl-decision"><span class="jl-decision-tag">取舍 03</span><h3>命令两段式</h3><p>主命令区 + <code>0x00 CMD_EXT</code> 扩展区，新功能一律先进扩展区，避免主命令区膨胀。</p></div>
+<div class="jl-decision"><span class="jl-decision-tag">取舍 04</span><h3>可靠性</h3><p>回执并入 <code>DAT_ACK 0x8E</code>、执行结果独立 <code>DAT_ACTION_STATE 0x8F</code>；通道优先级、断链停车、心跳与对时都有明确口径。</p></div>
+<div class="jl-decision jl-decision--wide"><span class="jl-decision-tag">取舍 05</span><h3>视频旁路</h3><p>视频不走命令通道，App 直连副板 <code>:81</code>，避免大流量挤占控制帧——控制归控制，画面归画面。</p></div>
 </div>
-<a class="wproj-next" href="/projects/lingjiang/"><i class="ri-arrow-left-line"></i> 上一个项目：灵江</a>
+</section>
+
+<section class="jl-section jl-reveal" id="jl-protocol">
+<div class="jl-section-head"><span class="jl-section-no">04 / PROTOCOL</span><h2>协议模型</h2><p>帧结构、会话与状态口径</p></div>
+<div class="jl-protocol-grid">
+
+<div class="jl-frame">
+<h3><i class="ri-file-code-line"></i> 命令帧结构</h3>
+<div class="jl-frame-fields">
+<span class="jl-field"><b>TYPE</b><em>命令类型</em></span>
+<span class="jl-field"><b>LEN</b><em>负载长度</em></span>
+<span class="jl-field"><b>SEQ</b><em>全局序号 · 去重</em></span>
+<span class="jl-field"><b>PAYLOAD</b><em>参数区</em></span>
+<span class="jl-field"><b>ACK</b><em>回执标记</em></span>
+</div>
+<p>主命令区承载常用操作，扩展区 <code>0x00 CMD_EXT</code> 承接新功能；每次变更先落协议文档。</p>
+</div>
+
+<div class="jl-codes">
+<h3><i class="ri-qr-code-line"></i> 关键码位</h3>
+<ul class="jl-code-list">
+<li><code>0x8A / 0x88</code><span>主板 → App 状态上报</span></li>
+<li><code>0x8E</code><span>DAT_ACK 回执</span></li>
+<li><code>0x8F</code><span>DAT_ACTION_STATE 执行结果</span></li>
+<li><code>0xF3</code><span>副板心跳（含内存）</span></li>
+<li><code>0xF4</code><span>副板视频端点</span></li>
+<li><code>0x00</code><span>CMD_EXT 扩展命令</span></li>
+</ul>
+</div>
+
+</div>
+</section>
+
+<section class="jl-section jl-reveal" id="jl-repo">
+<div class="jl-section-head"><span class="jl-section-no">05 / REPOSITORY</span><h2>仓库结构</h2><p>一仓三端，文档唯一</p></div>
+<div class="jl-repo-list">
+<div class="jl-repo-item"><i class="ri-smartphone-line"></i><div><h3>JiangLing_app/</h3><p>Android 控制端 · Kotlin + Compose</p></div><span class="jl-repo-no">01</span></div>
+<div class="jl-repo-item"><i class="ri-cpu-line"></i><div><h3>JiangLing_ctrl/</h3><p>主板固件 · ESP32-S3 / PlatformIO</p></div><span class="jl-repo-no">02</span></div>
+<div class="jl-repo-item"><i class="ri-camera-line"></i><div><h3>JiangLing_vedio/</h3><p>副板固件 · OV3660 / MJPEG / 板间串口</p></div><span class="jl-repo-no">03</span></div>
+<div class="jl-repo-item"><i class="ri-book-open-line"></i><div><h3>index/</h3><p>协议、硬件接线、项目策略与图纸 · 唯一文档区</p></div><span class="jl-repo-no">04</span></div>
+</div>
+</section>
+
+<section class="jl-section jl-reveal" id="jl-notes">
+<div class="jl-section-head"><span class="jl-section-no">06 / NOTES</span><h2>相关笔记</h2><p>从点灯到联网的两篇实战</p></div>
+<div class="jl-notes">
+
+<a href="/2026/11/02/ESP32/ESP32-S3%20%E5%85%A5%E9%97%A8%EF%BC%9A%E5%BC%80%E5%8F%91%E7%8E%AF%E5%A2%83%E3%80%81GPIO%20%E4%B8%8E%20FreeRTOS/" title="ESP32-S3 入门：开发环境、GPIO 与 FreeRTOS">ESP32-S3 入门：开发环境、GPIO 与 FreeRTOS</a>
+<a href="/2026/11/02/ESP32/ESP32-S3%20%E8%81%94%E7%BD%91%E5%AE%9E%E6%88%98%EF%BC%9AWiFi%E3%80%81MQTT%20%E4%B8%8E%20OTA/" title="ESP32-S3 联网实战：Wi-Fi、MQTT 与 OTA">ESP32-S3 联网实战：Wi-Fi、MQTT 与 OTA</a>
+
+</div>
+</section>
+
+<footer class="jl-end jl-reveal">
+<a class="jl-back" href="/projects/"><i class="ri-arrow-left-line"></i> 返回项目列表</a>
+<a class="jl-next" href="/projects/lingjiang/">下一个项目：灵江 <i class="ri-arrow-right-line"></i></a>
 </footer>
 
 </div>
-</div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By Liang_Mo</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.1</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.5.3</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="translateLink" type="button" title="简繁转换">繁</button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.5.3"></script><script src="/js/main.js?v=5.5.3"></script><script src="/js/tw_cn.js?v=5.5.3"></script><script src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js"></script><div class="js-pjax"></div><script src="/js/custom.js?v=20261129e"></script><script src="/js/winter.js?v=20261129e"></script><script src="/js/river.js?v=20261129e"></script><script src="/js/tag-heart.js?v=20261129e"></script><script src="/js/category-cards.js?v=20261129e"></script><script src="/js/project-lingjiang.js?v=20261129e"></script><script src="/js/controls.js?v=20261129e"></script><script src="https://fastly.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.js"></script><script src="/js/player.js?v=20261129e"></script><script src="https://fastly.jsdelivr.net/npm/live2d-widgets@1.0.1/dist/autoload.js"></script><script src="https://cdn.jsdelivr.net/npm/pjax@0.2.8/pjax.min.js" defer="defer"></script><script>document.addEventListener('DOMContentLoaded', () => {
+</div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By Liang_Mo</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.1</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.5.3</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="translateLink" type="button" title="简繁转换">繁</button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.5.3"></script><script src="/js/main.js?v=5.5.3"></script><script src="/js/tw_cn.js?v=5.5.3"></script><script src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js"></script><div class="js-pjax"></div><script src="/js/custom.js?v=20261203a"></script><script src="/js/winter.js?v=20261203a"></script><script src="/js/river.js?v=20261203a"></script><script src="/js/tag-heart.js?v=20261203a"></script><script src="/js/category-cards.js?v=20261203a"></script><script src="/js/project-lingjiang.js?v=20261203a"></script><script src="/js/project-jiangling.js?v=20261203a"></script><script src="/js/controls.js?v=20261203a"></script><script src="https://fastly.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.js"></script><script src="/js/player.js?v=20261203a"></script><script src="https://fastly.jsdelivr.net/npm/live2d-widgets@1.0.1/dist/autoload.js"></script><script src="https://cdn.jsdelivr.net/npm/pjax@0.2.8/pjax.min.js" defer="defer"></script><script>document.addEventListener('DOMContentLoaded', () => {
   const pjaxSelectors = ["meta[property=\"og:image\"]","meta[property=\"og:title\"]","meta[property=\"og:url\"]","meta[property=\"og:description\"]","link[rel=\"canonical\"]","head > title","#config-diff","#body-wrap","#rightside-config-hide","#rightside-config-show",".js-pjax"]
 
   window.pjax = new Pjax({

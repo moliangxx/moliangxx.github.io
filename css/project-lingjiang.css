@@ -56,6 +56,31 @@ html[data-season="winter"] .lj-page {
   --lj-line-strong: rgba(191, 233, 255, 0.46);
 }
 
+/* 日间主题：深一点的季节色，保证浅底可读 */
+html.winter-day .lj-page {
+  --lj-ink: #2b2822;
+  --lj-mist: #4f4940;
+  --lj-muted: #6f675b;
+  --lj-glass: rgba(255, 252, 246, 0.78);
+  --lj-glass-2: rgba(255, 251, 244, 0.92);
+  --lj-shadow: 0 16px 40px -22px rgba(92, 73, 52, 0.42);
+}
+html.winter-day[data-season="spring"] .lj-page { --lj-accent: #c67b7b; --lj-accent-2: #5f8271; --lj-line: rgba(198, 123, 112, 0.34); --lj-line-strong: rgba(198, 123, 112, 0.56); }
+html.winter-day[data-season="summer"] .lj-page { --lj-accent: #7e9e4a; --lj-accent-2: #5f8271; --lj-line: rgba(126, 158, 74, 0.34); --lj-line-strong: rgba(126, 158, 74, 0.56); }
+html.winter-day[data-season="autumn"] .lj-page { --lj-accent: #c67b3c; --lj-accent-2: #a84b47; --lj-line: rgba(198, 123, 60, 0.34); --lj-line-strong: rgba(198, 123, 60, 0.56); }
+html.winter-day[data-season="winter"] .lj-page { --lj-accent: #6f95ad; --lj-accent-2: #a8602a; --lj-line: rgba(111, 149, 173, 0.34); --lj-line-strong: rgba(111, 149, 173, 0.56); }
+html.winter-day .lj-hero {
+  background:
+    radial-gradient(680px 320px at 8% -12%, color-mix(in srgb, var(--lj-accent) 14%, transparent), transparent 64%),
+    linear-gradient(158deg, rgba(255, 252, 246, 0.96), rgba(246, 239, 228, 0.97));
+}
+html.winter-day .lj-nav {
+  background: var(--lj-glass-2);
+}
+html.winter-day .lj-btn {
+  color: #fff;
+}
+
 /* ---------- 1. 顶部导航 ---------- */
 .lj-nav {
   position: sticky;

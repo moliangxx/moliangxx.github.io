@@ -307,7 +307,7 @@ html {
   background: linear-gradient(180deg, rgba(16, 20, 27, 0.78), rgba(16, 20, 27, 0.4));
   backdrop-filter: blur(14px) saturate(1.2);
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
-  border-bottom: 1px solid rgba(242, 179, 109, 0.12);
+  border-bottom: 1px solid var(--w-line);
   transition: background var(--w-base) var(--w-ease-soft), box-shadow var(--w-base) var(--w-ease-soft);
 }
 
@@ -772,13 +772,13 @@ button:active,
   background: rgba(242, 179, 109, 0.14) !important;
   color: #ffdcaa !important;
   font-size: 0.88em;
-  border: 1px solid rgba(242, 179, 109, 0.16);
+  border: 1px solid var(--w-line);
 }
 
 #article-container .highlight,
 #article-container .code-wrap {
   border-radius: var(--w-radius-md) !important;
-  border: 1px solid rgba(242, 179, 109, 0.14) !important;
+  border: 1px solid var(--w-line) !important;
   background: rgba(14, 18, 24, 0.86) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 12px 30px -18px rgba(0, 0, 0, 0.8);
 }
@@ -794,7 +794,7 @@ button:active,
 #article-container table {
   border-radius: var(--w-radius-md);
   overflow: hidden;
-  border: 1px solid rgba(242, 179, 109, 0.16) !important;
+  border: 1px solid var(--w-line) !important;
   background: rgba(23, 29, 38, 0.55);
   box-shadow: 0 10px 28px -20px rgba(0, 0, 0, 0.8);
 }
@@ -808,7 +808,7 @@ button:active,
 
 #article-container table th,
 #article-container table td {
-  border-color: rgba(242, 179, 109, 0.14) !important;
+  border-color: var(--w-line) !important;
   padding: 10px 14px;
 }
 
@@ -852,7 +852,7 @@ button:active,
 /* note 模块 */
 #article-container .note {
   border-radius: var(--w-radius-md) !important;
-  border: 1px solid rgba(242, 179, 109, 0.16) !important;
+  border: 1px solid var(--w-line) !important;
   background: rgba(23, 29, 38, 0.62) !important;
   backdrop-filter: blur(10px);
 }
@@ -923,7 +923,7 @@ button:active,
 
 /* 头像与作者卡 */
 #aside_content .card-widget .card-info-data {
-  border-top-color: rgba(242, 179, 109, 0.12);
+  border-top-color: var(--w-line);
 }
 
 /* 页脚：只保留底色，不要描边与顶部装饰线 */
@@ -2188,6 +2188,13 @@ html {
 }
 
 html[data-season="spring"] {
+  /* 边框 / 描边随季节变化（此前四季块缺失，全站永远琥珀色） */
+  --w-line: rgba(243, 201, 196, 0.18);
+  --w-line-strong: rgba(243, 201, 196, 0.4);
+  --w-card-line: rgba(255, 235, 238, 0.28);
+  --w-card-line-hover: rgba(255, 255, 255, 0.5);
+  --w-avatar-ring: rgba(255, 233, 236, 0.62);
+  --w-avatar-halo: rgba(243, 201, 196, 0.26);
   --w-season-bg: url("/img/season/spring/background.jpg");
   --w-click-flake: 255, 208, 222;
   --w-cursor: url("/img/season/spring/cursor.png") 16 16, auto;
@@ -2206,6 +2213,12 @@ html[data-season="spring"] {
 }
 
 html[data-season="summer"] {
+  --w-line: rgba(217, 232, 168, 0.2);
+  --w-line-strong: rgba(217, 232, 168, 0.42);
+  --w-card-line: rgba(236, 248, 200, 0.28);
+  --w-card-line-hover: rgba(244, 255, 222, 0.5);
+  --w-avatar-ring: rgba(236, 250, 205, 0.6);
+  --w-avatar-halo: rgba(217, 232, 168, 0.26);
   --w-season-bg: url("/img/season/summer/background.jpg");
   --w-click-flake: 236, 248, 200;
   --w-cursor: url("/img/season/summer/cursor.png") 16 16, auto;
@@ -2224,6 +2237,12 @@ html[data-season="summer"] {
 }
 
 html[data-season="autumn"] {
+  --w-line: rgba(255, 186, 120, 0.2);
+  --w-line-strong: rgba(255, 186, 120, 0.44);
+  --w-card-line: rgba(255, 220, 186, 0.3);
+  --w-card-line-hover: rgba(255, 236, 210, 0.52);
+  --w-avatar-ring: rgba(255, 224, 190, 0.62);
+  --w-avatar-halo: rgba(240, 167, 106, 0.28);
   --w-season-bg: url("/img/season/autumn/background.jpg");
   --w-click-flake: 255, 186, 120;
   --w-cursor: url("/img/season/autumn/cursor.png") 16 16, auto;
@@ -2242,6 +2261,12 @@ html[data-season="autumn"] {
 }
 
 html[data-season="winter"] {
+  --w-line: rgba(191, 233, 255, 0.18);
+  --w-line-strong: rgba(191, 233, 255, 0.4);
+  --w-card-line: rgba(222, 242, 255, 0.28);
+  --w-card-line-hover: rgba(240, 250, 255, 0.5);
+  --w-avatar-ring: rgba(226, 244, 255, 0.6);
+  --w-avatar-halo: rgba(168, 199, 217, 0.28);
   --w-season-bg: url("/img/season/winter/background.jpg");
   --w-click-flake: 255, 250, 240;
   --w-cursor: url("/img/season/winter/cursor.png") 16 16, auto;
@@ -2484,6 +2509,12 @@ html[data-season="winter"] {
 
 /* 四季转场：夜间令牌见第 29 节；日间只覆盖令牌，不重复写组件规则 */
 html.winter-day[data-season="spring"] {
+  /* 日间季节边框：浅底上加深，保证可见 */
+  --w-line: rgba(198, 123, 112, 0.32);
+  --w-line-strong: rgba(198, 123, 112, 0.56);
+  --w-card-line: rgba(198, 123, 112, 0.32);
+  --w-card-line-hover: rgba(198, 123, 112, 0.56);
+  --w-avatar-ring: rgba(198, 123, 112, 0.56);
   --w-tr-bg:
     radial-gradient(ellipse at 28% 22%, rgba(255, 236, 240, 0.96), transparent 68%),
     linear-gradient(145deg, #fff8f6 0%, #f7e9e6 100%);
@@ -2495,6 +2526,12 @@ html.winter-day[data-season="spring"] {
 }
 
 html.winter-day[data-season="summer"] {
+  /* 日间季节边框：浅底上加深，保证可见 */
+  --w-line: rgba(126, 158, 74, 0.34);
+  --w-line-strong: rgba(126, 158, 74, 0.56);
+  --w-card-line: rgba(126, 158, 74, 0.34);
+  --w-card-line-hover: rgba(126, 158, 74, 0.56);
+  --w-avatar-ring: rgba(126, 158, 74, 0.56);
   --w-tr-bg:
     radial-gradient(ellipse at 30% 20%, rgba(246, 252, 232, 0.96), transparent 68%),
     linear-gradient(145deg, #fbfdf4 0%, #e9f0dd 100%);
@@ -2506,6 +2543,12 @@ html.winter-day[data-season="summer"] {
 }
 
 html.winter-day[data-season="autumn"] {
+  /* 日间季节边框：浅底上加深，保证可见 */
+  --w-line: rgba(190, 106, 46, 0.34);
+  --w-line-strong: rgba(190, 106, 46, 0.56);
+  --w-card-line: rgba(190, 106, 46, 0.34);
+  --w-card-line-hover: rgba(190, 106, 46, 0.56);
+  --w-avatar-ring: rgba(190, 106, 46, 0.56);
   --w-tr-bg:
     radial-gradient(ellipse at 30% 20%, rgba(255, 243, 228, 0.96), transparent 68%),
     linear-gradient(145deg, #fff8ee 0%, #f4e3d2 100%);
@@ -2517,6 +2560,12 @@ html.winter-day[data-season="autumn"] {
 }
 
 html.winter-day[data-season="winter"] {
+  /* 日间季节边框：浅底上加深，保证可见 */
+  --w-line: rgba(150, 111, 70, 0.32);
+  --w-line-strong: rgba(150, 111, 70, 0.54);
+  --w-card-line: rgba(150, 111, 70, 0.32);
+  --w-card-line-hover: rgba(150, 111, 70, 0.54);
+  --w-avatar-ring: rgba(150, 111, 70, 0.54);
   --w-tr-bg:
     radial-gradient(ellipse at 30% 20%, rgba(252, 248, 240, 0.96), transparent 68%),
     linear-gradient(145deg, #fdfaf4 0%, #eee4d5 100%);
@@ -2904,7 +2953,7 @@ html.winter-day[data-season="winter"] {
 
 .wproj-tags li {
   padding: 4px 9px;
-  border: 1px solid rgba(242, 179, 109, 0.14);
+  border: 1px solid var(--w-line);
   border-radius: 6px;
   background: rgba(242, 179, 109, 0.08);
   font-size: 11.5px;

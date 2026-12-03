@@ -1,0 +1,260 @@
+/* ============================================================
+   头像框 + 侧栏个人卡（card-info）四季定制层
+   - 作用域：#aside-content 的 .card-info 与 .avatar-img，不污染其他卡片
+   - 加载顺序：winter.css -> controls.css -> profile-card.css（最后注入，覆盖旧头像样式）
+   - 全部配色走 html[data-season] 令牌，日夜各有取值
+   ============================================================ */
+
+/* ---------- 0. 令牌：头像框 / 个人卡 ---------- */
+:root {
+  --av-c1: #f2b36d;                       /* 琥珀（冬默认） */
+  --av-c2: #e07a4f;
+  --av-c3: #a8c7d9;
+  --av-halo: rgba(242, 179, 109, 0.28);
+  --av-frame-size: 3px;                   /* 渐变环宽度 */
+  --av-ink: var(--w-snow, #f8f4ec);
+  --av-muted: var(--w-muted, #a9a294);
+  --pc-btn-ink: #2a1a10;                  /* 按钮文字（渐变深底上） */
+}
+html[data-season="spring"] {
+  --av-c1: #f3c9c4;
+  --av-c2: #e8a3a6;
+  --av-c3: #7fa08c;
+  --av-halo: rgba(243, 201, 196, 0.3);
+}
+html[data-season="summer"] {
+  --av-c1: #d9e8a8;
+  --av-c2: #7fc9c0;
+  --av-c3: #b6d96a;
+  --av-halo: rgba(217, 232, 168, 0.3);
+}
+html[data-season="autumn"] {
+  --av-c1: #ffba78;
+  --av-c2: #c75d52;
+  --av-c3: #e07a4f;
+  --av-halo: rgba(255, 186, 120, 0.32);
+}
+html[data-season="winter"] {
+  --av-c1: #bfe9ff;
+  --av-c2: #a8c7d9;
+  --av-c3: #f2b36d;
+  --av-halo: rgba(168, 199, 217, 0.3);
+}
+
+/* 日间：浅底上用更深的季节色，保证对比可读 */
+html.winter-day {
+  --av-ink: #2b2822;
+  --av-muted: #6f675b;
+  --pc-btn-ink: #ffffff;
+  --av-halo: rgba(198, 123, 60, 0.18);
+}
+html.winter-day[data-season="spring"] { --av-c1: #c67b7b; --av-c2: #a84b62; --av-c3: #5f8271; }
+html.winter-day[data-season="summer"] { --av-c2: #5f8271; --av-c1: #7e9e4a; --av-c3: #8a6a2e; }
+html.winter-day[data-season="autumn"] { --av-c1: #c67b3c; --av-c2: #a84b47; --av-c3: #c95f3b; }
+html.winter-day[data-season="winter"] { --av-c1: #6f95ad; --av-c2: #a8602a; --av-c3: #8f9aa4; }
+
+/* ---------- 1. 头像框：旋转渐变环 + 呼吸光晕 ---------- */
+#aside-content .card-info .avatar-img,
+#aside-content .card-widget.card-info .avatar-img {
+  position: relative;
+  isolation: isolate;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 12px;
+  padding: var(--av-frame-size);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.18);
+  box-shadow: 0 10px 30px -14px var(--av-halo), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  transition: transform var(--w-base, 260ms) var(--w-ease-out, ease);
+}
+
+/* 光晕：季节色，缓慢呼吸 */
+#aside-content .card-info .avatar-img::before {
+  content: "";
+  position: absolute;
+  inset: -8px !important;
+  border-radius: 50% !important;
+  background: radial-gradient(circle, var(--av-halo) 0%, transparent 68%) !important;
+  background-size: auto !important;
+  z-index: -1;
+  animation: avBreathe 4.4s ease-in-out infinite !important;
+  pointer-events: none;
+}
+
+/* 渐变环：conic 三色，遮罩成环，缓慢旋转 */
+#aside-content .card-info .avatar-img::after {
+  content: "";
+  position: absolute;
+  inset: 0 !important;
+  border-radius: 50% !important;
+  border: 0 !important;
+  background: conic-gradient(
+    from 0deg,
+    var(--av-c1),
+    var(--av-c2) 30%,
+    var(--av-c3) 58%,
+    var(--av-c1) 82%,
+    var(--av-c2)
+  ) !important;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--av-frame-size)), #000 calc(100% - var(--av-frame-size) + 0.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--av-frame-size)), #000 calc(100% - var(--av-frame-size) + 0.5px));
+  animation: avRingSpin 12s linear infinite !important;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* 头像本体：裁切圆 + 内细描边 */
+#aside-content .card-info .avatar-img img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 0 !important;
+  border-radius: 50% !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28) !important;
+}
+
+#aside-content .card-info .avatar-img:hover {
+  transform: translateY(-3px) scale(1.02);
+}
+#aside-content .card-info .avatar-img:hover::before {
+  animation-duration: 2.2s !important;
+}
+
+@keyframes avRingSpin {
+  to { transform: rotate(360deg); }
+}
+@keyframes avBreathe {
+  0%, 100% { transform: scale(1); opacity: 0.8; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
+/* ---------- 2. 个人卡：名字 / 描述 / 数据条 / 按钮 ---------- */
+/* 名字：季节渐变文字 + 两侧小饰线 */
+#aside-content .card-info .author-info-name {
+  color: var(--av-ink) !important;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: linear-gradient(120deg, var(--av-c1), var(--av-c2) 60%, var(--av-c3));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  position: relative;
+  display: inline-block;
+  padding: 0 22px;
+}
+#aside-content .card-info .author-info-name::before,
+#aside-content .card-info .author-info-name::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--av-c2));
+  -webkit-text-fill-color: currentColor;
+}
+#aside-content .card-info .author-info-name::before { right: 100%; }
+#aside-content .card-info .author-info-name::after {
+  left: 100%;
+  transform: rotate(180deg);
+}
+
+/* 描述：柔和字号与行距，颜色跟随主题 */
+#aside-content .card-info .author-info-description {
+  color: var(--av-muted) !important;
+  font-size: 12.5px;
+  line-height: 1.8;
+  letter-spacing: 0.02em;
+  padding: 0 6px;
+}
+
+/* 数据条：三项之间加季节色分隔点，数字更醒目 */
+#aside-content .card-info .site-data {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--w-line, rgba(242, 179, 109, 0.16)) !important;
+}
+#aside-content .card-info .site-data a {
+  position: relative;
+}
+#aside-content .card-info .site-data a + a::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 18%;
+  height: 64%;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, var(--av-c2), transparent);
+  opacity: 0.7;
+}
+#aside-content .card-info .site-data .length-num {
+  color: var(--av-c1) !important;
+  font-size: 19px;
+  font-weight: 700;
+  transition: transform var(--w-fast, 140ms) ease, color var(--w-fast, 140ms) ease;
+}
+#aside-content .card-info .site-data .headline {
+  color: var(--av-muted) !important;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+#aside-content .card-info .site-data a:hover .length-num {
+  color: var(--av-c2) !important;
+  transform: translateY(-2px);
+}
+
+/* Follow 按钮：季节渐变胶囊 + 高光扫过 */
+#aside-content .card-info #card-info-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 9px 20px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--pc-btn-ink) !important;
+  font-weight: 600;
+  font-size: 13px;
+  background: linear-gradient(120deg, var(--av-c1), var(--av-c2) 55%, var(--av-c3));
+  box-shadow: 0 10px 24px -12px var(--av-halo), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  overflow: hidden;
+  position: relative;
+  transition: transform var(--w-base, 260ms) var(--w-ease-out, ease), box-shadow var(--w-base, 260ms) ease;
+}
+#aside-content .card-info #card-info-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.42) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 600ms ease;
+}
+#aside-content .card-info #card-info-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 32px -12px var(--av-halo), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+#aside-content .card-info #card-info-btn:hover::after {
+  transform: translateX(120%);
+}
+
+/* 社交图标：季节色悬停 */
+#aside-content .card-info .card-info-social-icons a {
+  transition: transform var(--w-base, 260ms) ease, color var(--w-fast, 140ms) ease;
+}
+#aside-content .card-info .card-info-social-icons a:hover {
+  color: var(--av-c1) !important;
+  transform: translateY(-4px) rotate(-6deg) scale(1.14);
+}
+
+/* ---------- 3. 减少动态效果：关闭旋转与呼吸 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  #aside-content .card-info .avatar-img::before,
+  #aside-content .card-info .avatar-img::after {
+    animation: none;
+  }
+  #aside-content .card-info #card-info-btn::after { display: none; }
+}

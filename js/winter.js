@@ -914,37 +914,49 @@
       ctx.restore();
     }
 
-    // 夏天点击：提灯萤火（光晕 + 双翅 + 发光腹部 + 尾灯）
+    // 夏天点击：提灯萤火（上浮尾迹 + 柔光晕 + 双翅 + 发光腹部 + 尾灯）
     function drawFirefly(x, y, r, alpha, rot) {
       ctx.save();
       ctx.translate(x, y);
-      ctx.rotate(rot * 0.35);
 
-      var glow = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 2);
-      glow.addColorStop(0, 'rgba(255, 248, 176, ' + (alpha * 0.85) + ')');
-      glow.addColorStop(0.45, 'rgba(214, 244, 196, ' + (alpha * 0.32) + ')');
+      // 向上的微光尾迹，呼应上浮运动
+      var trail = ctx.createLinearGradient(0, r * 1.4, 0, -r * 3.2);
+      trail.addColorStop(0, 'rgba(255, 246, 178, ' + (alpha * 0.34) + ')');
+      trail.addColorStop(1, 'rgba(255, 246, 178, 0)');
+      ctx.fillStyle = trail;
+      ctx.beginPath();
+      ctx.ellipse(0, -r * 0.9, r * 0.22, r * 2.3, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.rotate((rot || 0) * 0.35);
+      var glow = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 2.2);
+      glow.addColorStop(0, 'rgba(255, 250, 184, ' + (alpha * 0.9) + ')');
+      glow.addColorStop(0.4, 'rgba(222, 248, 176, ' + (alpha * 0.38) + ')');
       glow.addColorStop(1, 'rgba(214, 244, 196, 0)');
       ctx.fillStyle = glow;
       ctx.beginPath();
-      ctx.arc(0, 0, r * 2, 0, Math.PI * 2);
+      ctx.arc(0, 0, r * 2.2, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = 'rgba(238, 252, 214, ' + (alpha * 0.6) + ')';
+      // 振翅：半透明双翅
+      ctx.fillStyle = 'rgba(240, 253, 220, ' + (alpha * 0.55) + ')';
       ctx.beginPath();
-      ctx.ellipse(-r * 0.55, -r * 0.52, r * 0.55, r * 0.26, -0.55, 0, Math.PI * 2);
+      ctx.ellipse(-r * 0.6, -r * 0.55, r * 0.6, r * 0.26, -0.6, 0, Math.PI * 2);
       ctx.fill();
       ctx.beginPath();
-      ctx.ellipse(r * 0.55, -r * 0.52, r * 0.55, r * 0.26, 0.55, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = 'rgba(255, 232, 132, ' + alpha + ')';
-      ctx.beginPath();
-      ctx.ellipse(0, r * 0.12, r * 0.32, r * 0.62, 0, 0, Math.PI * 2);
+      ctx.ellipse(r * 0.6, -r * 0.55, r * 0.6, r * 0.26, 0.6, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = 'rgba(255, 253, 220, ' + alpha + ')';
+      // 暖色发光腹部
+      ctx.fillStyle = 'rgba(255, 230, 116, ' + alpha + ')';
       ctx.beginPath();
-      ctx.arc(0, r * 0.68, r * 0.24, 0, Math.PI * 2);
+      ctx.ellipse(0, r * 0.12, r * 0.34, r * 0.66, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 尾灯高光点
+      ctx.fillStyle = 'rgba(255, 254, 226, ' + alpha + ')';
+      ctx.beginPath();
+      ctx.arc(0, r * 0.7, r * 0.26, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
@@ -1049,6 +1061,33 @@
 
     function spawn(x, y) {
       var now = performance.now();
+
+      // 夏天：点亮一群萤火——向上漂浮、左右摇曳、明暗闪烁，不再用重力的碎片
+      if (currentSeason === 'summer') {
+        var fireflies = 16;
+        for (var f = 0; f < fireflies; f++) {
+          var fa = Math.random() * Math.PI * 2;
+          var spread = 6 + Math.random() * 30;
+          flakes.push({
+            type: 'firefly',
+            x: x + Math.cos(fa) * spread,
+            y: y + Math.sin(fa) * spread * 0.7,
+            bx: x + Math.cos(fa) * spread,
+            vy: -(0.25 + Math.random() * 0.5),
+            rise: 26 + Math.random() * 46,
+            r: 2.2 + Math.random() * 2.8,
+            phase: Math.random() * Math.PI * 2,
+            blink: 0.0035 + Math.random() * 0.0035,
+            sway: 0.5 + Math.random() * 1.4,
+            rot: Math.random() * Math.PI,
+            start: now + f * 26,
+            dur: 1300 + Math.random() * 900
+          });
+        }
+        if (!raf) raf = requestAnimationFrame(tick);
+        return;
+      }
+
       flakes.push({
         type: 'core',
         x: x,
@@ -1087,7 +1126,15 @@
         var t = (now - p.start) / p.dur;
         if (t < 0 || t >= 1) return t < 0;
 
-        if (p.type === 'core') {
+        if (p.type === 'firefly') {
+          // 明暗闪烁：正弦呼吸，两端淡入淡出
+          var glow = 0.5 + 0.5 * Math.sin(t * Math.PI * 2 * (1 + p.blink * 1000) + p.phase);
+          var edge = t < 0.18 ? t / 0.18 : (t > 0.82 ? (1 - t) / 0.18 : 1);
+          var alpha = edge * (0.28 + glow * 0.72);
+          p.y += p.vy;
+          p.x = p.bx + Math.sin(t * Math.PI * 3 + p.phase) * p.sway;
+          drawFlake(p.x, p.y, p.r * (0.8 + glow * 0.3), alpha, p.rot + t * 0.6, 1);
+        } else if (p.type === 'core') {
           var grow = t < 0.4 ? t / 0.4 : 1;
           var fade = t < 0.4 ? 0 : (t - 0.4) / 0.6;
           var radius = 6 + (p.max - 6) * grow * (1 - fade * 0.55);

@@ -1,107 +1,283 @@
 /*!
- * 标签页 · 爱心拼图（彩色标签版）
- * 标签仍由 tag-heart.js 按爱心形状布局并写入 --tag-hue；
- * 这里负责彩色容器背景、文字与 hover。已移除 SVG 爱心轮廓。
+ * 标签页 · Kirameku 风格标签花园
+ * ------------------------------------------------------------------
+ * 与分类页 category-cards.css 同设计语言：
+ *   GlassCard 玻璃卡片 + PostCard 3D 倾斜/光斑 + KiraSparkle 微光点 + 黄金角独立色相。
+ * Hero 保留爱心（ri-heart-3-fill）作为装饰，去掉旧 SVG 爱心轮廓。
+ * 配色走本地令牌，随四季主题与日夜切换。
+ * DOM 由 themes/butterfly/layout/includes/page/tags.pug 生成。
  */
 
-.tag-heart-wrap {
+/* 兼容旧结构：残留的爱心轮廓 / 心形容器不显示 */
+.tag-heart-outline,
+.tag-heart-wrap,
+#tag-heart.tag-heart { display: none !important; }
+
+.tag-garden {
+  --season-hue: 198;
+  --season-hue-2: 262;
+  --tag-card-bg: rgba(24, 31, 42, 0.66);
+  --tag-card-bg-2: rgba(18, 24, 33, 0.82);
+  --tag-line: rgba(255, 255, 255, 0.12);
+  --tag-line-strong: rgba(255, 255, 255, 0.22);
+  --tag-text: var(--w-snow, #e8edf5);
+  --tag-title: #ffffff;
+  --tag-muted: #93a1b3;
+  --tag-blur: 14px;
+  --tag-radius: 20px;
+  --tag-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   position: relative;
-  max-width: 940px;
-  margin: 8px auto 18px;
+  max-width: 1120px;
+  margin: 4px auto 12px;
   padding: 0 2px;
+  color: var(--tag-text);
 }
 
-/* 兼容旧结构：轮廓元素即使残留也不显示 */
-.tag-heart-outline {
-  display: none !important;
-}
+html[data-season="spring"] .tag-garden { --season-hue: 340; --season-hue-2: 24; }
+html[data-season="summer"] .tag-garden { --season-hue: 74;  --season-hue-2: 158; }
+html[data-season="autumn"] .tag-garden { --season-hue: 24;  --season-hue-2: 44; }
+html[data-season="winter"] .tag-garden { --season-hue: 198; --season-hue-2: 262; }
 
-.tag-heart {
+/* ---------- Hero ---------- */
+.tag-hero {
   position: relative;
-  width: 100%;
-  min-height: 420px;
+  min-height: 190px;
+  display: flex;
+  align-items: center;
+  padding: 34px 38px;
+  margin-bottom: 20px;
+  border: 1px solid var(--tag-line-strong);
+  border-radius: calc(var(--tag-radius) + 6px);
+  overflow: hidden;
+  background:
+    radial-gradient(120% 160% at 88% -30%, hsl(var(--season-hue) 88% 60% / 0.28), transparent 58%),
+    radial-gradient(90% 140% at 8% 120%, hsl(var(--season-hue-2) 80% 55% / 0.18), transparent 60%),
+    linear-gradient(135deg, var(--tag-card-bg), var(--tag-card-bg-2));
+  box-shadow: 0 24px 54px -28px hsl(var(--season-hue) 70% 40% / 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(var(--tag-blur));
+  backdrop-filter: blur(var(--tag-blur));
 }
-
-.tag-heart-item {
-  --tag-hue: 30;
-  --tag-sat: 70;
-  --tag-light: 58;
+.tag-hero::before {
+  content: "";
   position: absolute;
-  left: 0;
-  top: 0;
-  transform: translate(-50%, -50%);
-  padding: 4px 11px;
-  border: 1px solid hsl(var(--tag-hue) var(--tag-sat) 62% / 0.55);
-  border-radius: 999px;
-  background: linear-gradient(
-    145deg,
-    hsl(var(--tag-hue) var(--tag-sat) var(--tag-light) / 0.42),
-    hsl(var(--tag-hue) var(--tag-sat) 42% / 0.24)
-  );
-  color: hsl(var(--tag-hue) 92% 88%);
-  font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: 0.02em;
+  left: 0; right: 0; bottom: 0;
+  height: 3px;
+  background: linear-gradient(90deg, hsl(var(--season-hue) 92% 64%), hsl(var(--season-hue-2) 90% 68%), transparent);
+}
+.tag-hero-glow {
+  position: absolute;
+  width: 380px; height: 380px;
+  right: -90px; top: -150px;
+  border-radius: 50%;
+  background: radial-gradient(circle, hsl(var(--season-hue) 90% 70% / 0.22), transparent 68%);
+  pointer-events: none;
+}
+.tag-hero-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%, #000);
+  mask-image: linear-gradient(90deg, transparent, #000 40%, #000);
+}
+.tag-hero-content { position: relative; z-index: 2; }
+.tag-hero-kicker {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.28em;
+  color: hsl(var(--season-hue) 85% 76%); margin-bottom: 12px;
+}
+.tag-hero-title {
+  margin: 0;
+  font-size: clamp(30px, 5vw, 48px);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: 0.01em;
+  color: var(--tag-title);
+  text-shadow: 0 6px 30px hsl(var(--season-hue) 80% 40% / 0.35);
+}
+.tag-hero-sub {
+  display: flex; align-items: center; gap: 10px;
+  margin-top: 14px; font-size: 13px; color: var(--tag-muted); letter-spacing: 0.06em;
+}
+.tag-hero-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: hsl(var(--season-hue) 92% 68%);
+  box-shadow: 0 0 0 4px hsl(var(--season-hue) 90% 68% / 0.18), 0 0 14px hsl(var(--season-hue) 92% 66%);
+  animation: tagHeroPulse 2.6s ease-in-out infinite;
+}
+@keyframes tagHeroPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.8); } }
+.tag-hero-heart {
+  position: absolute;
+  right: 30px; bottom: 4px;
+  font-size: 128px; line-height: 1;
+  color: hsl(var(--season-hue) 90% 78% / 0.13);
+  transform: rotate(-8deg);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ---------- 统计条 ---------- */
+.tag-stats {
+  display: flex; align-items: center; justify-content: center;
+  gap: 18px; flex-wrap: wrap;
+  margin-bottom: 24px; padding: 16px 24px;
+  border: 1px solid var(--tag-line);
+  border-radius: var(--tag-radius);
+  background: linear-gradient(135deg, var(--tag-card-bg), var(--tag-card-bg-2));
+  box-shadow: 0 16px 38px -24px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: blur(var(--tag-blur));
+  backdrop-filter: blur(var(--tag-blur));
+  position: relative; overflow: hidden;
+}
+.tag-stats::before {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(120% 180% at 50% -40%, hsl(var(--season-hue) 90% 62% / 0.16), transparent 60%);
+  pointer-events: none;
+}
+.tag-stat { display: inline-flex; align-items: baseline; gap: 8px; position: relative; }
+.tag-stat-num {
+  font-size: 28px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums;
+  background: linear-gradient(135deg, #fff, hsl(var(--season-hue) 90% 78%));
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.tag-stat-label { font-size: 12px; color: var(--tag-muted); letter-spacing: 0.08em; }
+.tag-stat-sep { width: 1px; height: 20px; background: var(--tag-line); }
+
+/* ---------- 标签卡片网格（3D 倾斜 + 光斑 + 渐入）---------- */
+.tag-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+
+.tag-card {
+  --tag-hue: 198;
+  --lift: 18px;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --glare-x: 50%;
+  --glare-y: 50%;
+  --glare-opacity: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 96px;
+  padding: 16px 12px;
+  border: 1px solid var(--tag-line);
+  border-radius: var(--tag-radius);
+  overflow: hidden;
   text-decoration: none;
-  white-space: nowrap;
+  text-align: center;
+  background:
+    radial-gradient(circle at 82% 8%, hsl(var(--tag-hue) 85% 60% / 0.22), transparent 46%),
+    linear-gradient(150deg, var(--tag-card-bg), var(--tag-card-bg-2));
+  box-shadow: 0 16px 36px -24px hsl(var(--tag-hue) 70% 40% / 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: blur(var(--tag-blur)) saturate(1.1);
+  backdrop-filter: blur(var(--tag-blur)) saturate(1.1);
+  transform: perspective(1000px) translateY(var(--lift)) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transform-style: preserve-3d;
+  will-change: transform;
   opacity: 0;
-  box-shadow: 0 8px 18px -12px hsl(var(--tag-hue) 70% 45% / 0.85),
-    inset 0 1px 0 hsl(var(--tag-hue) 90% 92% / 0.16);
-  -webkit-backdrop-filter: blur(6px) saturate(1.15);
-  backdrop-filter: blur(6px) saturate(1.15);
-  transition: color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease,
-    border-color 0.25s ease, transform 0.25s var(--w-ease-out, ease), opacity 0.4s ease;
+  transition: opacity 0.6s var(--tag-ease), transform 0.18s ease-out,
+    border-color 0.3s ease, box-shadow 0.35s ease;
+}
+.tag-card.is-in { opacity: 1; --lift: 0px; }
+.tag-card:hover {
+  --lift: -5px;
+  border-color: hsl(var(--tag-hue) 85% 68% / 0.6);
+  box-shadow: 0 28px 52px -22px hsl(var(--tag-hue) 78% 48% / 0.95),
+    0 0 0 1px hsl(var(--tag-hue) 85% 68% / 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
-.tag-heart.is-ready .tag-heart-item {
-  opacity: 1;
+/* 光斑（PostCard glare） */
+.tag-card::after {
+  content: "";
+  position: absolute; inset: 0;
+  border-radius: inherit; pointer-events: none; z-index: 3;
+  background: radial-gradient(200px circle at var(--glare-x) var(--glare-y),
+    rgba(255, 255, 255, var(--glare-opacity)), transparent 62%);
+  transition: background 0.2s ease-out;
+}
+.tag-card-aura {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(200px circle at var(--tag-mx, 50%) var(--tag-my, 50%),
+    hsl(var(--tag-hue) 90% 72% / 0.2), transparent 60%);
+  opacity: 0; transition: opacity 0.3s ease;
+}
+.tag-card:hover .tag-card-aura { opacity: 1; }
+
+.tag-card-hash {
+  position: relative; z-index: 2;
+  font-size: 22px; font-weight: 800; line-height: 1;
+  color: hsl(var(--tag-hue) 88% 70% / 0.55);
+  transition: transform 0.35s var(--tag-ease), color 0.25s ease;
+}
+.tag-card:hover .tag-card-hash { transform: rotate(-10deg) scale(1.12); color: hsl(var(--tag-hue) 92% 78%); }
+.tag-card-name {
+  position: relative; z-index: 2;
+  max-width: 100%;
+  font-size: 14px; font-weight: 750; line-height: 1.35;
+  color: var(--tag-title);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  transition: color 0.25s ease;
+}
+.tag-card:hover .tag-card-name { color: hsl(var(--tag-hue) 95% 84%); }
+.tag-card-count {
+  position: relative; z-index: 2;
+  font-size: 10px; font-variant-numeric: tabular-nums;
+  padding: 2px 9px; border-radius: 999px;
+  color: hsl(var(--tag-hue) 82% 84%);
+  background: hsl(var(--tag-hue) 70% 58% / 0.16);
+  border: 1px solid hsl(var(--tag-hue) 72% 66% / 0.3);
 }
 
-.tag-heart-item:hover,
-.tag-heart-item:focus-visible {
-  transform: translate(-50%, calc(-50% - 3px));
-  border-color: hsl(var(--tag-hue) 88% 70% / 0.95);
-  background: linear-gradient(
-    145deg,
-    hsl(var(--tag-hue) var(--tag-sat) var(--tag-light) / 0.7),
-    hsl(var(--tag-hue) var(--tag-sat) 50% / 0.45)
-  );
-  color: #fff;
-  box-shadow: 0 14px 26px -10px hsl(var(--tag-hue) 72% 48% / 0.95),
-    inset 0 1px 0 hsl(var(--tag-hue) 90% 94% / 0.28);
-  outline: none;
+/* ---------- 日间主题 ---------- */
+html.winter-day .tag-garden {
+  --tag-card-bg: rgba(255, 253, 249, 0.92);
+  --tag-card-bg-2: rgba(246, 239, 228, 0.94);
+  --tag-line: rgba(120, 90, 60, 0.18);
+  --tag-line-strong: rgba(120, 90, 60, 0.26);
+  --tag-text: #4a3b2c;
+  --tag-title: #3c2f22;
+  --tag-muted: #7c6a56;
 }
+html.winter-day .tag-card {
+  box-shadow: 0 14px 30px -22px rgba(92, 73, 52, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+html.winter-day .tag-card-name { color: var(--tag-title); }
+html.winter-day .tag-card:hover .tag-card-name { color: hsl(var(--tag-hue) 68% 38%); }
+html.winter-day .tag-card-hash,
+html.winter-day .tag-card-count { color: hsl(var(--tag-hue) 58% 42%); }
+html.winter-day .tag-stat-num {
+  background: linear-gradient(135deg, #5c4732, hsl(var(--season-hue) 62% 38%));
+  -webkit-background-clip: text; background-clip: text;
+}
+html.winter-day .tag-hero-title { text-shadow: none; }
+html.winter-day .tag-hero-heart { color: hsl(var(--season-hue) 62% 42% / 0.12); }
+html.winter-day .tag-hero-kicker { color: hsl(var(--season-hue) 62% 42%); }
 
-/* 日间主题：加深文字、提亮背景，保证可读 */
-html.winter-day .tag-heart-item {
-  background: linear-gradient(
-    145deg,
-    hsl(var(--tag-hue) 78% 62% / 0.16),
-    hsl(var(--tag-hue) 70% 52% / 0.08)
-  );
-  color: hsl(var(--tag-hue) 62% 34%);
-}
-html.winter-day .tag-heart-item:hover,
-html.winter-day .tag-heart-item:focus-visible {
-  color: hsl(var(--tag-hue) 72% 24%);
-}
-
+/* ---------- 响应式 ---------- */
 @media (max-width: 767px) {
-  .tag-heart {
-    min-height: 380px;
-  }
-
-  .tag-heart-item {
-    padding: 3px 8px;
-  }
+  .tag-garden { padding: 0; }
+  .tag-stats { gap: 12px; padding: 12px 14px; }
+  .tag-stat-num { font-size: 22px; }
+  .tag-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+  .tag-card { min-height: 84px; padding: 14px 8px; }
+  .tag-card-name { font-size: 12.5px; }
+  .tag-hero { min-height: 0; padding: 26px 22px 30px; }
+  .tag-hero-heart { font-size: 88px; right: 12px; }
 }
 
+/* ---------- 减少动态效果 ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .tag-heart-item {
-    transition: opacity 0.4s ease;
-  }
-  .tag-heart-item:hover,
-  .tag-heart-item:focus-visible {
-    transform: translate(-50%, -50%);
-  }
+  .tag-card { transition: opacity 0.3s ease !important; transform: none !important; }
+  .tag-card:hover { transform: none !important; }
+  .tag-card-hash, .tag-card-name { transition: none !important; }
+  .tag-hero-dot { animation: none; }
+  .tag-card::after { content: none; }
 }

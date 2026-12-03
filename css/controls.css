@@ -491,49 +491,55 @@ html.winter-day #wmp .wmp-orb:hover { color: #7a4a20; }
 }
 
 /* ============================================================
-   4. 首页容器四季皮肤
-   文章卡片 / 侧栏卡片 / 分页 / 评论盒随季节换色：
-   边框、鼠标光斑、hover 阴影与背景微色调都走 --card-season-* 令牌。
-   覆盖 winter.css 第 6 节写死的冬季琥珀，最后注入保证生效。
+   4. 首页容器四季皮肤（可见版）
+   文章卡片 / 侧栏卡片 / 分页 / 评论盒随季节换色。
+   上一版 --card-tint 仅 6~8% 叠在深色玻璃上、光斑只在 hover 显示，
+   日常浏览几乎看不出差异。这一版加强为：
+     · 边框色更饱和（0.42）
+     · 卡片::before 常驻季节色顶边 + 角落光晕（无需 hover 即可见）
+     · 背景色用明显百分比的 color-mix（18%）
+     · 光斑 hover 时更亮
+   全部走 --card-* 令牌，由 html[data-season] 切换，最后注入保证覆盖。
    ============================================================ */
-:root {
-  /* 默认（冬）*/
+:root,
+html[data-season="winter"] {
   --card-glow: 191, 233, 255;
-  --card-line: rgba(191, 233, 255, 0.22);
-  --card-line-hover: rgba(191, 233, 255, 0.42);
-  --card-tint: rgba(168, 199, 217, 0.06);
-  --card-hover-bg: rgba(30, 41, 52, 0.74);
+  --card-line: rgba(191, 233, 255, 0.42);
+  --card-line-hover: rgba(191, 233, 255, 0.82);
+  --card-tint: rgba(168, 199, 217, 0.18);
+  --card-tint-2: rgba(120, 170, 210, 0.10);
+  --card-hover-bg: rgba(34, 50, 64, 0.88);
+  --card-veil: rgba(191, 233, 255, 0.20);   /* 顶边/光晕常驻色 */
 }
 html[data-season="spring"] {
   --card-glow: 243, 169, 184;
-  --card-line: rgba(243, 169, 184, 0.24);
-  --card-line-hover: rgba(243, 169, 184, 0.46);
-  --card-tint: rgba(243, 169, 184, 0.07);
-  --card-hover-bg: rgba(42, 32, 38, 0.74);
+  --card-line: rgba(243, 169, 184, 0.44);
+  --card-line-hover: rgba(243, 169, 184, 0.85);
+  --card-tint: rgba(243, 169, 184, 0.18);
+  --card-tint-2: rgba(220, 130, 160, 0.10);
+  --card-hover-bg: rgba(58, 38, 48, 0.88);
+  --card-veil: rgba(243, 169, 184, 0.22);
 }
 html[data-season="summer"] {
   --card-glow: 207, 229, 126;
-  --card-line: rgba(207, 229, 126, 0.24);
-  --card-line-hover: rgba(207, 229, 126, 0.46);
-  --card-tint: rgba(207, 229, 126, 0.07);
-  --card-hover-bg: rgba(32, 42, 30, 0.74);
+  --card-line: rgba(207, 229, 126, 0.44);
+  --card-line-hover: rgba(207, 229, 126, 0.85);
+  --card-tint: rgba(207, 229, 126, 0.17);
+  --card-tint-2: rgba(150, 190, 90, 0.10);
+  --card-hover-bg: rgba(40, 52, 34, 0.88);
+  --card-veil: rgba(207, 229, 126, 0.20);
 }
 html[data-season="autumn"] {
   --card-glow: 240, 160, 96;
-  --card-line: rgba(240, 160, 96, 0.26);
-  --card-line-hover: rgba(240, 160, 96, 0.48);
-  --card-tint: rgba(240, 160, 96, 0.08);
-  --card-hover-bg: rgba(46, 34, 27, 0.74);
-}
-html[data-season="winter"] {
-  --card-glow: 191, 233, 255;
-  --card-line: rgba(191, 233, 255, 0.22);
-  --card-line-hover: rgba(191, 233, 255, 0.42);
-  --card-tint: rgba(168, 199, 217, 0.06);
-  --card-hover-bg: rgba(30, 41, 52, 0.74);
+  --card-line: rgba(240, 160, 96, 0.46);
+  --card-line-hover: rgba(240, 160, 96, 0.88);
+  --card-tint: rgba(240, 160, 96, 0.19);
+  --card-tint-2: rgba(200, 110, 60, 0.11);
+  --card-hover-bg: rgba(60, 40, 28, 0.88);
+  --card-veil: rgba(240, 160, 96, 0.24);
 }
 
-/* 夜间：卡片边框 / 背景微色 / 跟随光斑 */
+/* 夜间：卡片背景明显带季节色 + 饱和边框 */
 .recent-post-item,
 .card-widget,
 #pagination,
@@ -541,14 +547,28 @@ html[data-season="winter"] {
 #aside_content .card-widget,
 #aside_content .card-toc {
   border-color: var(--card-line) !important;
-  background-color: color-mix(in srgb, var(--w-glass) 94%, var(--card-tint)) !important;
+  background-color: color-mix(in srgb, var(--w-glass) 78%, var(--card-tint)) !important;
 }
 
-/* 鼠标跟随光斑改为季节色（winter.css 第 6 节写死琥珀，这里覆盖） */
+/* 常驻季节色：顶边 + 角落光晕（::before 空闲，用它；::after 留给 winter.js 光斑） */
+.recent-post-item::before,
+.card-widget::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    linear-gradient(180deg, var(--card-veil) 0%, transparent 22%),
+    radial-gradient(220px circle at 92% 6%, var(--card-veil), transparent 62%);
+}
+
+/* 鼠标跟随光斑改为季节色，并提高亮度（winter.css 写死琥珀，这里覆盖） */
 .recent-post-item::after,
 .card-widget::after {
   background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(var(--card-glow), 0.18), rgba(var(--card-glow), 0.06) 38%, transparent 62%) !important;
+    rgba(var(--card-glow), 0.30), rgba(var(--card-glow), 0.12) 38%, transparent 62%) !important;
 }
 
 .recent-post-item:hover,
@@ -561,25 +581,37 @@ html[data-season="winter"] {
   box-shadow:
     0 28px 60px -20px rgba(0, 0, 0, 0.7),
     0 0 0 1px var(--card-line-hover),
-    0 0 42px -12px rgba(var(--card-glow), 0.4),
+    0 0 52px -10px rgba(var(--card-glow), 0.6),
     inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
 }
 
-/* 文章标题 hover 跟随季节色 */
+/* 文章标题常态带一点季节色，hover 更明显 */
+.recent-post-item .article-title {
+  color: color-mix(in srgb, var(--w-snow, #e8edf5) 82%, rgb(var(--card-glow))) !important;
+}
 .recent-post-item:hover .article-title,
 .card .card-title a:hover {
   color: rgb(var(--card-glow)) !important;
 }
 
-/* 日间主题：更浅的边框与微光，文字保持深色可读 */
+/* 日间主题：季节色边框 + 浅色渐变，文字保持深色可读 */
 html.winter-day .recent-post-item,
 html.winter-day .card-widget,
 html.winter-day #pagination,
 html.winter-day #comments {
   border-color: var(--card-line-hover) !important;
-  background-color: color-mix(in srgb, rgba(255, 253, 249, 0.92) 92%, var(--card-tint)) !important;
+  background-color: color-mix(in srgb, rgba(255, 253, 249, 0.88) 76%, var(--card-tint)) !important;
+}
+html.winter-day .recent-post-item::before,
+html.winter-day .card-widget::before {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--card-veil) 45%, transparent) 0%, transparent 20%),
+    radial-gradient(220px circle at 92% 6%, color-mix(in srgb, var(--card-veil) 45%, transparent), transparent 62%);
+}
+html.winter-day .recent-post-item .article-title {
+  color: color-mix(in srgb, #4a3b2c 84%, rgb(var(--card-glow))) !important;
 }
 html.winter-day .recent-post-item:hover .article-title,
 html.winter-day .card .card-title a:hover {
-  color: color-mix(in srgb, rgb(var(--card-glow)) 60%, #6b4a2e) !important;
+  color: color-mix(in srgb, rgb(var(--card-glow)) 62%, #5c4732) !important;
 }

@@ -1,0 +1,774 @@
+/* ============================================================
+   江灵项目定制展示层（/projects/jiangling/）
+   - 与灵江页同设计语言，硬件 / 电路主题，配色随 data-season 变化
+   - 作用域限定 .jl-*，不污染普通文章与其他项目页
+   - 加载顺序：winter.css -> project-jiangling.css
+   ============================================================ */
+
+/* ---------- 0. 令牌 ---------- */
+#page:has(.jl-page) .page-title {
+  display: none;
+}
+
+.jl-page {
+  --jl-accent: var(--w-amber, #f2b36d);
+  --jl-accent-2: var(--w-ice, #a8c7d9);
+  --jl-ink: var(--w-snow, #f8f4ec);
+  --jl-mist: var(--w-mist, #d6cec2);
+  --jl-muted: var(--w-muted, #a9a294);
+  --jl-line: rgba(242, 179, 109, 0.18);
+  --jl-line-strong: rgba(242, 179, 109, 0.4);
+  --jl-glass: rgba(23, 29, 38, 0.56);
+  --jl-glass-2: rgba(26, 33, 43, 0.72);
+  --jl-shadow: 0 18px 44px -18px rgba(0, 0, 0, 0.65);
+  --jl-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  color: var(--jl-ink);
+  font-family: var(--w-font-body, inherit);
+}
+
+.jl-page a {
+  color: inherit;
+  text-decoration: none;
+}
+
+html[data-season="spring"] .jl-page {
+  --jl-accent: #f3c9c4;
+  --jl-accent-2: #9dbfa9;
+  --jl-line: rgba(243, 201, 196, 0.2);
+  --jl-line-strong: rgba(243, 201, 196, 0.44);
+}
+html[data-season="summer"] .jl-page {
+  --jl-accent: #d9e8a8;
+  --jl-accent-2: #7fc9c0;
+  --jl-line: rgba(217, 232, 168, 0.2);
+  --jl-line-strong: rgba(217, 232, 168, 0.44);
+}
+html[data-season="autumn"] .jl-page {
+  --jl-accent: #ffba78;
+  --jl-accent-2: #c75d52;
+  --jl-line: rgba(255, 186, 120, 0.22);
+  --jl-line-strong: rgba(255, 186, 120, 0.46);
+}
+html[data-season="winter"] .jl-page {
+  --jl-accent: #bfe9ff;
+  --jl-accent-2: #a8c7d9;
+  --jl-line: rgba(191, 233, 255, 0.22);
+  --jl-line-strong: rgba(191, 233, 255, 0.46);
+}
+
+/* 日间主题：深一点的季节色，保证浅底可读 */
+html.winter-day .jl-page {
+  --jl-ink: #2b2822;
+  --jl-mist: #4f4940;
+  --jl-muted: #6f675b;
+  --jl-glass: rgba(255, 252, 246, 0.78);
+  --jl-glass-2: rgba(255, 251, 244, 0.92);
+  --jl-shadow: 0 16px 40px -22px rgba(92, 73, 52, 0.42);
+}
+html.winter-day[data-season="spring"] .jl-page { --jl-accent: #c67b7b; --jl-accent-2: #5f8271; --jl-line: rgba(198, 123, 112, 0.34); --jl-line-strong: rgba(198, 123, 112, 0.56); }
+html.winter-day[data-season="summer"] .jl-page { --jl-accent: #7e9e4a; --jl-accent-2: #5f8271; --jl-line: rgba(126, 158, 74, 0.34); --jl-line-strong: rgba(126, 158, 74, 0.56); }
+html.winter-day[data-season="autumn"] .jl-page { --jl-accent: #c67b3c; --jl-accent-2: #a84b47; --jl-line: rgba(198, 123, 60, 0.34); --jl-line-strong: rgba(198, 123, 60, 0.56); }
+html.winter-day[data-season="winter"] .jl-page { --jl-accent: #6f95ad; --jl-accent-2: #a8602a; --jl-line: rgba(111, 149, 173, 0.34); --jl-line-strong: rgba(111, 149, 173, 0.56); }
+
+/* ---------- 1. 顶部导航 ---------- */
+.jl-nav {
+  position: sticky;
+  top: 62px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -8px 0 30px;
+  padding: 8px 10px;
+  border: 1px solid var(--jl-line);
+  border-radius: 999px;
+  background: var(--jl-glass-2);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.jl-nav::-webkit-scrollbar { display: none; }
+
+.jl-nav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px;
+  margin-right: 4px;
+  font-family: var(--w-font-display, inherit);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--jl-accent);
+  white-space: nowrap;
+}
+.jl-nav-brand i { font-size: 15px; }
+
+.jl-nav a {
+  flex: 0 0 auto;
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  color: var(--jl-muted);
+  white-space: nowrap;
+  transition: color var(--w-fast, 140ms), background var(--w-fast, 140ms);
+}
+.jl-nav a:hover,
+.jl-nav a.is-on {
+  color: var(--jl-accent);
+  background: color-mix(in srgb, var(--jl-accent) 10%, transparent);
+}
+
+/* ---------- 2. Hero ---------- */
+.jl-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 58px 44px 48px;
+  border: 1px solid var(--jl-line);
+  border-radius: var(--w-radius-xl, 22px);
+  background:
+    radial-gradient(680px 320px at 8% -12%, color-mix(in srgb, var(--jl-accent) 22%, transparent), transparent 64%),
+    radial-gradient(520px 300px at 100% 0%, color-mix(in srgb, var(--jl-accent-2) 16%, transparent), transparent 62%),
+    linear-gradient(158deg, rgba(26, 33, 43, 0.94), rgba(16, 20, 27, 0.97));
+  box-shadow: var(--jl-shadow);
+}
+html.winter-day .jl-hero {
+  background:
+    radial-gradient(680px 320px at 8% -12%, color-mix(in srgb, var(--jl-accent) 14%, transparent), transparent 64%),
+    linear-gradient(158deg, rgba(255, 252, 246, 0.96), rgba(246, 239, 228, 0.97));
+}
+.jl-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.45;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--jl-accent) 12%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--jl-accent) 12%, transparent) 1px, transparent 1px);
+  background-size: 26px 26px;
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent 88%);
+  mask-image: linear-gradient(180deg, #000, transparent 88%);
+}
+
+.jl-hero-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(220px, 0.75fr);
+  gap: 36px;
+  align-items: center;
+}
+
+.jl-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 18px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--jl-accent);
+}
+.jl-eyebrow::before {
+  content: "";
+  width: 26px;
+  height: 1px;
+  background: var(--jl-accent);
+}
+
+.jl-title {
+  margin: 0;
+  font-family: var(--w-font-display, inherit);
+  font-size: clamp(44px, 7vw, 76px);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: 0.02em;
+}
+.jl-title em {
+  font-style: normal;
+  color: var(--jl-accent);
+}
+.jl-title small {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--w-font-body, inherit);
+  font-size: clamp(15px, 2.2vw, 21px);
+  font-weight: 400;
+  letter-spacing: 0.32em;
+  color: var(--jl-muted);
+}
+
+.jl-lead {
+  max-width: 640px;
+  margin: 22px 0 0;
+  font-size: 15px;
+  line-height: 1.9;
+  color: var(--jl-mist);
+}
+
+.jl-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.jl-chips li {
+  padding: 5px 12px;
+  border: 1px solid var(--jl-line-strong);
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--jl-mist);
+  background: color-mix(in srgb, var(--jl-accent) 6%, transparent);
+}
+
+.jl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 30px;
+}
+.jl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border: 1px solid var(--jl-accent);
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--w-night, #10141b);
+  background: var(--jl-accent);
+  transition: transform var(--w-fast, 140ms), box-shadow var(--w-base, 260ms);
+}
+.jl-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -10px var(--jl-accent);
+}
+.jl-btn--ghost {
+  color: var(--jl-accent);
+  background: transparent;
+}
+.jl-btn--ghost:hover {
+  background: color-mix(in srgb, var(--jl-accent) 12%, transparent);
+}
+
+/* Hero 右侧：智能小车视觉（纯 CSS） */
+.jl-vehicle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 280px;
+}
+.jl-vehicle-orbit {
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  border: 1px dashed var(--jl-line-strong);
+  border-radius: 50%;
+  animation: jl-spin 26s linear infinite;
+}
+.jl-vehicle-body {
+  position: relative;
+  width: 168px;
+  height: 92px;
+  border: 1px solid var(--jl-line-strong);
+  border-radius: 16px 16px 10px 10px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--jl-accent) 18%, transparent), transparent 60%),
+    linear-gradient(160deg, rgba(40, 48, 60, 0.92), rgba(18, 23, 30, 0.96));
+  box-shadow: 0 0 60px -18px var(--jl-accent), inset 0 0 26px -14px var(--jl-accent-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+html.winter-day .jl-vehicle-body {
+  background: linear-gradient(160deg, rgba(255, 253, 248, 0.96), rgba(238, 230, 217, 0.96));
+}
+.jl-vehicle-cam {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  border: 1px solid var(--jl-line-strong);
+  border-radius: 6px;
+  background: var(--jl-glass-2);
+}
+.jl-vehicle-cam::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: var(--jl-accent);
+  box-shadow: 0 0 8px var(--jl-accent);
+}
+.jl-vehicle-core {
+  font-family: var(--w-font-display, inherit);
+  font-size: 42px;
+  font-weight: 700;
+  color: var(--jl-accent);
+}
+.jl-vehicle-ant {
+  position: absolute;
+  right: -6px;
+  top: -36px;
+  width: 1px;
+  height: 38px;
+  background: var(--jl-line-strong);
+}
+.jl-vehicle-ant::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--jl-accent);
+  box-shadow: 0 0 12px var(--jl-accent);
+  animation: jl-blink 2.4s ease-in-out infinite;
+}
+.jl-vehicle-wheels {
+  position: absolute;
+  bottom: 74px;
+  width: 220px;
+  display: flex;
+  justify-content: space-between;
+}
+.jl-vehicle-wheels i {
+  width: 26px;
+  height: 26px;
+  border: 3px solid var(--jl-line-strong);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.3);
+}
+.jl-vehicle-tag {
+  position: absolute;
+  bottom: 16px;
+  padding: 5px 12px;
+  border: 1px solid var(--jl-line);
+  border-radius: 999px;
+  background: var(--jl-glass-2);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--jl-mist);
+}
+@keyframes jl-spin { to { transform: rotate(360deg); } }
+@keyframes jl-blink { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+
+/* ---------- 3. 统计条 ---------- */
+.jl-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  margin: 22px 0 0;
+  border: 1px solid var(--jl-line);
+  border-radius: var(--w-radius-lg, 16px);
+  overflow: hidden;
+  background: var(--jl-line);
+}
+.jl-stat {
+  padding: 26px 20px;
+  background: var(--jl-glass-2);
+  text-align: center;
+}
+.jl-stat strong {
+  display: block;
+  font-family: var(--w-font-display, inherit);
+  font-size: 34px;
+  line-height: 1;
+  color: var(--jl-accent);
+}
+.jl-stat span {
+  display: block;
+  margin-top: 10px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--jl-muted);
+}
+
+/* ---------- 4. 通用章节 ---------- */
+.jl-section {
+  margin-top: 64px;
+  scroll-margin-top: 120px;
+}
+.jl-section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 26px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--jl-line);
+}
+.jl-section-no {
+  font-family: var(--w-font-display, inherit);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: var(--jl-accent);
+}
+.jl-section-head h2 {
+  margin: 0;
+  font-family: var(--w-font-display, inherit);
+  font-size: 27px;
+  font-weight: 600;
+}
+.jl-section-head h2::after { display: none; }
+.jl-section-head p {
+  margin: 0 0 0 auto;
+  font-size: 12px;
+  color: var(--jl-muted);
+}
+.jl-section b { color: var(--jl-accent); }
+
+/* ---------- 5. 能力矩阵 ---------- */
+.jl-features {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+.jl-feature {
+  position: relative;
+  overflow: hidden;
+  padding: 26px;
+  border: 1px solid var(--jl-line);
+  border-radius: var(--w-radius-lg, 16px);
+  background: var(--jl-glass);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition: transform var(--w-base, 260ms) var(--jl-ease), border-color var(--w-base, 260ms), box-shadow var(--w-base, 260ms);
+}
+.jl-feature::after {
+  content: attr(data-no);
+  position: absolute;
+  top: -8px;
+  right: 12px;
+  font-family: var(--w-font-display, inherit);
+  font-size: 76px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--jl-accent);
+  opacity: 0.07;
+  pointer-events: none;
+}
+.jl-feature:hover {
+  transform: translateY(-4px);
+  border-color: var(--jl-line-strong);
+  box-shadow: 0 22px 44px -22px rgba(0, 0, 0, 0.8);
+}
+.jl-feature > i {
+  font-size: 26px;
+  color: var(--jl-accent);
+}
+.jl-feature h3 {
+  margin: 16px 0 10px;
+  font-family: var(--w-font-display, inherit);
+  font-size: 18px;
+  font-weight: 600;
+}
+.jl-feature p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.85;
+  color: var(--jl-mist);
+}
+.jl-feature code,
+.jl-decision code,
+.jl-frame code,
+.jl-codes code {
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+  color: var(--jl-accent);
+  background: color-mix(in srgb, var(--jl-accent) 10%, transparent);
+}
+
+/* ---------- 6. 架构取舍 ---------- */
+.jl-decisions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+.jl-decision {
+  position: relative;
+  padding: 22px 24px;
+  border: 1px solid var(--jl-line);
+  border-radius: var(--w-radius-lg, 16px);
+  background: var(--jl-glass);
+  transition: border-color var(--w-fast, 140ms), transform var(--w-fast, 140ms);
+}
+.jl-decision:hover { border-color: var(--jl-line-strong); transform: translateY(-2px); }
+.jl-decision--wide { grid-column: 1 / -1; }
+.jl-decision-tag {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 3px 9px;
+  border: 1px solid var(--jl-line-strong);
+  border-radius: 999px;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--jl-accent);
+}
+.jl-decision h3 {
+  margin: 0 0 8px;
+  font-family: var(--w-font-display, inherit);
+  font-size: 17px;
+  font-weight: 600;
+}
+.jl-decision p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.85;
+  color: var(--jl-mist);
+}
+
+/* ---------- 7. 协议模型 ---------- */
+.jl-protocol-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 16px;
+}
+.jl-frame,
+.jl-codes {
+  padding: 26px;
+  border: 1px solid var(--jl-line);
+  border-radius: var(--w-radius-lg, 16px);
+  background: var(--jl-glass);
+}
+.jl-frame h3,
+.jl-codes h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 20px;
+  font-family: var(--w-font-display, inherit);
+  font-size: 18px;
+  font-weight: 600;
+}
+.jl-frame h3 i,
+.jl-codes h3 i {
+  font-size: 20px;
+  color: var(--jl-accent);
+}
+.jl-frame-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.jl-field {
+  display: inline-flex;
+  flex-direction: column;
+  min-width: 88px;
+  padding: 10px 12px;
+  border: 1px solid var(--jl-line-strong);
+  border-radius: var(--w-radius-md, 12px);
+  background: color-mix(in srgb, var(--jl-accent) 7%, transparent);
+}
+.jl-field b {
+  font-family: var(--w-font-display, inherit);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--jl-accent);
+}
+.jl-field em {
+  margin-top: 4px;
+  font-size: 10.5px;
+  font-style: normal;
+  color: var(--jl-muted);
+}
+.jl-frame > p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.8;
+  color: var(--jl-mist);
+}
+.jl-code-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.jl-code-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--jl-line);
+  font-size: 12.5px;
+}
+.jl-code-list li:last-child { border-bottom: 0; }
+.jl-code-list code {
+  flex: 0 0 auto;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+.jl-code-list span { color: var(--jl-mist); text-align: right; }
+
+/* ---------- 8. 仓库结构 ---------- */
+.jl-repo-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.jl-repo-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 22px;
+  border: 1px solid var(--jl-line);
+  border-radius: var(--w-radius-lg, 16px);
+  background: var(--jl-glass);
+  transition: border-color var(--w-fast, 140ms), transform var(--w-fast, 140ms);
+}
+.jl-repo-item:hover { border-color: var(--jl-line-strong); transform: translateX(3px); }
+.jl-repo-item > i {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--jl-line-strong);
+  border-radius: 12px;
+  font-size: 20px;
+  color: var(--jl-accent);
+  background: color-mix(in srgb, var(--jl-accent) 8%, transparent);
+}
+.jl-repo-item h3 {
+  margin: 0 0 4px;
+  font-family: var(--w-font-display, inherit);
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.jl-repo-item p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--jl-muted);
+}
+.jl-repo-no {
+  margin-left: auto;
+  font-family: var(--w-font-display, inherit);
+  font-size: 22px;
+  color: var(--jl-accent);
+  opacity: 0.5;
+}
+
+/* ---------- 9. 相关笔记 ---------- */
+.jl-notes {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.jl-notes a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  border: 1px solid var(--jl-line);
+  border-radius: var(--w-radius-lg, 16px);
+  background: var(--jl-glass);
+  transition: border-color var(--w-fast, 140ms), transform var(--w-fast, 140ms);
+}
+.jl-notes a:hover { border-color: var(--jl-line-strong); transform: translateY(-3px); }
+.jl-notes a::before {
+  content: "\f13a";
+  font-family: "remixicon", sans-serif;
+  font-style: normal;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--jl-line-strong);
+  border-radius: 10px;
+  font-size: 18px;
+  color: var(--jl-accent);
+}
+.jl-notes a::after {
+  content: "\f3d1";
+  font-family: "remixicon", sans-serif;
+  font-style: normal;
+  margin-left: auto;
+  font-size: 16px;
+  color: var(--jl-accent);
+  transition: transform var(--w-fast, 140ms);
+}
+.jl-notes a:hover::after { transform: translateX(4px); }
+
+/* ---------- 10. 页脚 ---------- */
+.jl-end {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 64px;
+  padding-top: 24px;
+  border-top: 1px solid var(--jl-line);
+}
+.jl-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--jl-muted);
+  transition: color var(--w-fast, 140ms);
+}
+.jl-back:hover { color: var(--jl-accent); }
+.jl-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 1px solid var(--jl-line-strong);
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--jl-accent);
+  transition: background var(--w-fast, 140ms);
+}
+.jl-next:hover { background: color-mix(in srgb, var(--jl-accent) 10%, transparent); }
+
+/* ---------- 11. 滚动揭示 ---------- */
+.jl-reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.7s var(--jl-ease), transform 0.7s var(--jl-ease);
+}
+.jl-reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- 12. 响应式 ---------- */
+@media (max-width: 900px) {
+  .jl-hero { padding: 40px 26px 34px; }
+  .jl-hero-grid { grid-template-columns: 1fr; }
+  .jl-vehicle { display: none; }
+  .jl-stats { grid-template-columns: repeat(2, 1fr); }
+  .jl-protocol-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .jl-features,
+  .jl-decisions,
+  .jl-repo-list,
+  .jl-notes { grid-template-columns: 1fr; }
+  .jl-section-head { flex-wrap: wrap; }
+  .jl-section-head p { margin-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jl-reveal { opacity: 1; transform: none; transition: none; }
+  .jl-vehicle-orbit,
+  .jl-vehicle-ant::after { animation: none; }
+}
