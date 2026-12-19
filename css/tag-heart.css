@@ -1,9 +1,11 @@
 /*!
- * 标签页 · Kirameku 风格标签花园
+ * 标签页 · 标签花园（技术花圃增强版）
  * ------------------------------------------------------------------
  * 与分类页 category-cards.css 同设计语言：
- *   GlassCard 玻璃卡片 + PostCard 3D 倾斜/光斑 + KiraSparkle 微光点 + 黄金角独立色相。
- * Hero 保留爱心（ri-heart-3-fill）作为装饰，去掉旧 SVG 爱心轮廓。
+ *   GlassCard 玻璃卡片 + PostCard 3D 倾斜/光斑 + 黄金角独立色相。
+ * 增强：按技术类别分区成「花圃」，每圃专属植物图标 + 花圃色相（--bed-hue），
+ *       每张标签卡是一朵花（tag-card-flower），不再用 # 井号。
+ * Hero 保留爱心（ri-heart-3-fill）作为装饰。
  * 配色走本地令牌，随四季主题与日夜切换。
  * DOM 由 themes/butterfly/layout/includes/page/tags.pug 生成。
  */
@@ -144,6 +146,66 @@ html[data-season="winter"] .tag-garden { --season-hue: 198; --season-hue-2: 262;
 .tag-stat-label { font-size: 12px; color: var(--tag-muted); letter-spacing: 0.08em; }
 .tag-stat-sep { width: 1px; height: 20px; background: var(--tag-line); }
 
+/* ---------- 技术花圃分区 ---------- */
+.tag-bed {
+  position: relative;
+  margin: 0 0 30px;
+  padding: 20px 22px 22px;
+  border: 1px solid var(--tag-line);
+  border-radius: calc(var(--tag-radius) + 4px);
+  background:
+    radial-gradient(120% 150% at 4% 0%, hsl(var(--bed-hue, 198) 85% 60% / 0.12), transparent 58%),
+    linear-gradient(150deg, rgba(24, 31, 42, 0.42), rgba(18, 24, 33, 0.55));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+html.winter-day .tag-bed {
+  background:
+    radial-gradient(120% 150% at 4% 0%, hsl(var(--bed-hue, 198) 75% 60% / 0.1), transparent 58%),
+    linear-gradient(150deg, rgba(255, 253, 249, 0.7), rgba(246, 239, 228, 0.75));
+}
+.tag-bed::before {
+  content: "";
+  position: absolute; left: 22px; right: 22px; top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, hsl(var(--bed-hue, 198) 88% 62%), hsl(var(--bed-hue, 198) 88% 62% / 0.1), transparent);
+}
+.tag-bed-head {
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 18px; padding-bottom: 14px;
+  border-bottom: 1px dashed var(--tag-line);
+}
+.tag-bed-icon {
+  flex: 0 0 auto;
+  width: 44px; height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; line-height: 1;
+  border-radius: 14px;
+  color: hsl(var(--bed-hue, 198) 88% 72%);
+  background: hsl(var(--bed-hue, 198) 80% 58% / 0.14);
+  border: 1px solid hsl(var(--bed-hue, 198) 82% 66% / 0.35);
+  box-shadow: 0 8px 20px -12px hsl(var(--bed-hue, 198) 80% 52% / 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+html.winter-day .tag-bed-icon { color: hsl(var(--bed-hue, 198) 62% 42%); }
+.tag-bed-titles { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.tag-bed-name {
+  margin: 0;
+  font-size: 17px; font-weight: 800; letter-spacing: 0.02em;
+  color: hsl(var(--bed-hue, 198) 90% 82%);
+}
+html.winter-day .tag-bed-name { color: hsl(var(--bed-hue, 198) 58% 38%); }
+.tag-bed-desc { font-size: 11px; letter-spacing: 0.08em; color: var(--tag-muted); }
+.tag-bed-count {
+  margin-left: auto; flex: 0 0 auto;
+  font-size: 11px; font-variant-numeric: tabular-nums;
+  padding: 4px 12px; border-radius: 999px;
+  color: hsl(var(--bed-hue, 198) 85% 80%);
+  background: hsl(var(--bed-hue, 198) 75% 58% / 0.14);
+  border: 1px solid hsl(var(--bed-hue, 198) 78% 66% / 0.3);
+}
+html.winter-day .tag-bed-count { color: hsl(var(--bed-hue, 198) 58% 40%); }
+
 /* ---------- 标签卡片网格（3D 倾斜 + 光斑 + 渐入）---------- */
 .tag-grid {
   display: grid;
@@ -211,13 +273,13 @@ html[data-season="winter"] .tag-garden { --season-hue: 198; --season-hue-2: 262;
 }
 .tag-card:hover .tag-card-aura { opacity: 1; }
 
-.tag-card-hash {
+.tag-card-flower {
   position: relative; z-index: 2;
-  font-size: 22px; font-weight: 800; line-height: 1;
-  color: hsl(var(--tag-hue) 88% 70% / 0.55);
+  font-size: 24px; line-height: 1;
+  color: hsl(var(--tag-hue) 88% 70% / 0.62);
   transition: transform 0.35s var(--tag-ease), color 0.25s ease;
 }
-.tag-card:hover .tag-card-hash { transform: rotate(-10deg) scale(1.12); color: hsl(var(--tag-hue) 92% 78%); }
+.tag-card:hover .tag-card-flower { transform: rotate(-10deg) scale(1.18); color: hsl(var(--tag-hue) 92% 78%); }
 .tag-card-name {
   position: relative; z-index: 2;
   max-width: 100%;
@@ -251,7 +313,7 @@ html.winter-day .tag-card {
 }
 html.winter-day .tag-card-name { color: var(--tag-title); }
 html.winter-day .tag-card:hover .tag-card-name { color: hsl(var(--tag-hue) 68% 38%); }
-html.winter-day .tag-card-hash,
+html.winter-day .tag-card-flower,
 html.winter-day .tag-card-count { color: hsl(var(--tag-hue) 58% 42%); }
 html.winter-day .tag-stat-num {
   background: linear-gradient(135deg, #5c4732, hsl(var(--season-hue) 62% 38%));
@@ -271,13 +333,19 @@ html.winter-day .tag-hero-kicker { color: hsl(var(--season-hue) 62% 42%); }
   .tag-card-name { font-size: 12.5px; }
   .tag-hero { min-height: 0; padding: 26px 22px 30px; }
   .tag-hero-heart { font-size: 88px; right: 12px; }
+  .tag-bed { padding: 16px 14px 18px; margin-bottom: 22px; }
+  .tag-bed::before { left: 14px; right: 14px; }
+  .tag-bed-head { gap: 10px; margin-bottom: 14px; }
+  .tag-bed-icon { width: 38px; height: 38px; font-size: 19px; border-radius: 12px; }
+  .tag-bed-name { font-size: 15px; }
+  .tag-bed-count { font-size: 10px; padding: 3px 9px; }
 }
 
 /* ---------- 减少动态效果 ---------- */
 @media (prefers-reduced-motion: reduce) {
   .tag-card { transition: opacity 0.3s ease !important; transform: none !important; }
   .tag-card:hover { transform: none !important; }
-  .tag-card-hash, .tag-card-name { transition: none !important; }
+  .tag-card-flower, .tag-card-name { transition: none !important; }
   .tag-hero-dot { animation: none; }
   .tag-card::after { content: none; }
 }

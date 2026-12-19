@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-season="winter">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="googlebot" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b1018">
+  <title>liangmo的工作台</title>
+  <link rel="icon" type="image/webp" href="/img/brand/favicon.webp">
+  <link rel="stylesheet" href="/workbench/workbench.css">
+  <script src="/workbench/workbench.js" defer></script>
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3.5v3M16 3.5v3M3.5 10h17"/><path d="m8.8 15 2.2 2.2 4.2-4.4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3Z"/><path d="m13.5 6.5 3 3"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.8h6V7M6.5 7l.8 12.2h9.4L17.5 7M10 11v5M14 11v5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5 5 6v6c0 4.2 2.9 7.3 7 8.5 4.1-1.2 7-4.3 7-8.5V6l-7-2.5Z"/><path d="m9.2 12.2 2 2 3.6-3.8"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3.5c.8 3-.8 4.6-2.2 6.2C8.3 11.4 7 13 7 15.4A5.2 5.2 0 0 0 12.2 20c3 0 5.3-2.1 5.3-5.1 0-2.2-1.1-3.7-2.3-5.1-.5 1.3-1.3 2-2.2 2.3.4-2.8-.1-5.6-1-8.6Z"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5.5 12.5 4.2 4.2 8.8-9.2"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  </svg>
+
+  <div class="wb-bg" aria-hidden="true"></div>
+
+  <!-- 访问门禁：口令只在本机校验，数据加密存储 -->
+  <section id="gate" class="gate" aria-labelledby="gate-title">
+    <div class="gate-card" id="gate-card">
+      <div class="gate-brand">
+        <span class="brand-mark" aria-hidden="true">墨</span>
+        <div class="gate-brand-text">
+          <p class="gate-kicker">PRIVATE WORKBENCH</p>
+          <h1 id="gate-title">liangmo的工作台</h1>
+        </div>
+      </div>
+
+      <p class="gate-desc" id="gate-desc">私人工作台，仅自己可见。</p>
+
+      <form id="gate-form" novalidate autocomplete="off">
+        <div class="field">
+          <label for="gate-pass" id="gate-pass-label">访问口令</label>
+          <div class="input-wrap">
+            <input id="gate-pass" type="password" autocomplete="current-password" placeholder="输入访问口令" required>
+            <button type="button" class="eye-btn" id="gate-eye" aria-label="显示口令">显示</button>
+          </div>
+        </div>
+        <div class="field" id="gate-confirm-field" hidden>
+          <label for="gate-pass2">确认口令</label>
+          <div class="input-wrap">
+            <input id="gate-pass2" type="password" autocomplete="new-password" placeholder="再输入一次口令">
+          </div>
+        </div>
+        <p class="gate-error" id="gate-error" role="alert"></p>
+        <button type="submit" class="btn btn-primary btn-block" id="gate-submit">进入工作台</button>
+      </form>
+
+      <p class="gate-hint" id="gate-hint">口令只用于本机加密，不会上传，也无法找回。</p>
+
+      <div class="gate-foot">
+        <svg class="ic"><use href="#i-lock"/></svg>
+        <span>本地加密存储</span>
+        <i></i>
+        <span>仅自己可见</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 工作台主体：解锁后才显示 -->
+  <div id="app" class="app" hidden>
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="icon-btn sidebar-toggle" id="sidebar-toggle" aria-label="打开板块菜单">
+          <svg class="ic"><use href="#i-menu"/></svg>
+        </button>
+        <a class="brand" href="#/" aria-label="liangmo的工作台">
+          <span class="brand-mark brand-mark-sm" aria-hidden="true">墨</span>
+          <span class="brand-text">
+            <strong>liangmo的工作台</strong>
+            <em>私人工作台</em>
+          </span>
+        </a>
+      </div>
+      <div class="topbar-right">
+        <div class="today-chip" title="今天">
+          <svg class="ic"><use href="#i-calendar"/></svg>
+          <span id="topbar-date">12月19日 周六</span>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="lock-btn">
+          <svg class="ic"><use href="#i-lock"/></svg>
+          <span>锁定</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="shell">
+      <aside class="sidebar" id="sidebar" aria-label="工作台导航">
+        <nav class="side-nav">
+          <p class="side-label">个人板块</p>
+          <button type="button" class="nav-item is-active" data-section="checkin" aria-current="page">
+            <svg class="ic"><use href="#i-calendar"/></svg>
+            <span>打卡任务</span>
+            <em class="nav-idx">01</em>
+          </button>
+          <p class="side-soon"><span>更多板块</span><span>待添加</span></p>
+        </nav>
+
+        <div class="side-security">
+          <div class="sec-head">
+            <svg class="ic"><use href="#i-shield"/></svg>
+            <span>仅自己可见</span>
+          </div>
+          <p>数据经口令加密后，只保存在当前浏览器。</p>
+          <div class="sec-actions">
+            <button type="button" class="mini-btn" id="change-pass-btn">修改口令</button>
+            <button type="button" class="mini-btn" id="export-btn">导出备份</button>
+            <button type="button" class="mini-btn" id="import-btn">导入备份</button>
+            <input type="file" id="import-file" accept="application/json,.json" hidden>
+          </div>
+        </div>
+      </aside>
+      <div class="sidebar-mask" id="sidebar-mask" hidden></div>
+
+      <main class="main" id="main">
+        <section class="hero">
+          <div class="hero-text">
+            <p class="eyebrow">PERSONAL DASHBOARD <span>/</span> 01</p>
+            <h1>打卡任务</h1>
+            <p class="hero-sub">把想坚持的事，放进每一天。</p>
+          </div>
+          <div class="hero-date" aria-label="今天日期">
+            <span>今天</span>
+            <strong id="hero-day">12月19日</strong>
+            <em id="hero-week">周六</em>
+          </div>
+        </section>
+
+        <section class="stats" id="stats" aria-label="打卡统计"></section>
+
+        <div class="workspace">
+          <section class="card calendar-card" aria-labelledby="cal-title">
+            <header class="card-head cal-head">
+              <div>
+                <h2 class="cal-month" id="cal-title">2026年12月</h2>
+                <p class="card-sub">点选日期查看当天记录</p>
+              </div>
+              <div class="cal-controls">
+                <button type="button" class="icon-btn" id="cal-prev" aria-label="上个月">
+                  <svg class="ic"><use href="#i-chevron-left"/></svg>
+                </button>
+                <button type="button" class="pill-btn" id="cal-today">今天</button>
+                <button type="button" class="icon-btn" id="cal-next" aria-label="下个月">
+                  <svg class="ic"><use href="#i-chevron-right"/></svg>
+                </button>
+              </div>
+            </header>
+            <div class="cal-weekdays" aria-hidden="true">
+              <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+            </div>
+            <div class="cal-grid" id="cal-grid"></div>
+            <footer class="cal-legend">
+              <span><i class="lg-dot"></i>已打卡</span>
+              <span><i class="lg-note">”</i>有记录</span>
+              <span><i class="lg-today"></i>今天</span>
+            </footer>
+          </section>
+
+          <section class="card day-card" id="day-card" aria-labelledby="day-title">
+            <header class="day-head">
+              <div>
+                <p class="day-kicker" id="day-kicker">TODAY</p>
+                <h2 id="day-title">12月19日</h2>
+                <p class="day-week" id="day-week">星期六</p>
+              </div>
+              <span class="status-chip" id="day-chip">今日未打卡</span>
+            </header>
+
+            <div class="day-body">
+              <div class="day-section">
+                <div class="sec-title-row">
+                  <h3 id="day-tasks-title">今日任务</h3>
+                  <span class="count-pill" id="day-tasks-count">0 / 0</span>
+                </div>
+                <div id="day-tasks" class="day-tasks"></div>
+                <p class="day-hint" id="day-hint" hidden>仅可对今天进行打卡；其他日期仅供回看。</p>
+              </div>
+
+              <div class="day-section note-section">
+                <div class="sec-title-row">
+                  <h3 id="note-title">今日一句话</h3>
+                  <span class="note-count" id="note-count">0 / 80</span>
+                </div>
+                <div id="note-editor">
+                  <textarea id="note-input" maxlength="80" rows="3" placeholder="不管打没打卡，都可以记下一句话……"></textarea>
+                  <div class="note-actions">
+                    <button type="button" class="btn btn-primary btn-sm" id="note-submit">发表记录</button>
+                    <span class="note-saved" id="note-saved" hidden></span>
+                  </div>
+                </div>
+                <div id="note-view" class="note-view" hidden></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section class="card tasks-card" aria-labelledby="tasks-title">
+          <header class="card-head">
+            <div>
+              <h2 id="tasks-title">任务管理</h2>
+              <p class="card-sub">设置任务的开启时间与结束时间，在有效期内为当天打卡</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="add-task-btn">
+              <svg class="ic"><use href="#i-plus"/></svg>
+              <span>新建任务</span>
+            </button>
+          </header>
+          <div id="task-list" class="task-list"></div>
+        </section>
+
+        <footer class="wb-foot">
+          <span>liangmo的工作台</span><i></i><span>数据仅加密保存在此浏览器</span>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- 新建 / 编辑任务弹窗 -->
+  <div class="modal-layer" id="task-modal" hidden>
+    <div class="modal-backdrop" data-close="task"></div>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="task-modal-title">
+      <header class="modal-head">
+        <div>
+          <p class="modal-kicker">TASK</p>
+          <h2 id="task-modal-title">新建任务</h2>
+        </div>
+        <button type="button" class="icon-btn" id="task-modal-close" aria-label="关闭弹窗">
+          <svg class="ic"><use href="#i-x"/></svg>
+        </button>
+      </header>
+      <form id="task-form" novalidate autocomplete="off">
+        <input type="hidden" id="task-id">
+        <div class="field">
+          <label for="task-name">任务名称</label>
+          <input id="task-name" type="text" maxlength="30" placeholder="例如：每天背 20 个单词">
+          <p class="field-err" id="task-name-err"></p>
+        </div>
+        <div class="field">
+          <label>标记颜色</label>
+          <div class="color-row" id="task-colors" role="radiogroup" aria-label="任务标记颜色"></div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="task-start">开启时间</label>
+            <input id="task-start" type="datetime-local">
+            <p class="field-err" id="task-start-err"></p>
+          </div>
+          <div class="field">
+            <label for="task-end">结束时间</label>
+            <input id="task-end" type="datetime-local">
+            <p class="field-err" id="task-end-err"></p>
+          </div>
+        </div>
+        <p class="form-tip">只有在开启时间与结束时间之间，当天才可以为这个任务打卡。</p>
+        <footer class="modal-foot">
+          <button type="button" class="btn btn-ghost" id="task-cancel">取消</button>
+          <button type="submit" class="btn btn-primary">保存任务</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <!-- 修改口令弹窗 -->
+  <div class="modal-layer" id="pass-modal" hidden>
+    <div class="modal-backdrop" data-close="pass"></div>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="pass-modal-title">
+      <header class="modal-head">
+        <div>
+          <p class="modal-kicker">SECURITY</p>
+          <h2 id="pass-modal-title">修改访问口令</h2>
+        </div>
+        <button type="button" class="icon-btn" id="pass-modal-close" aria-label="关闭弹窗">
+          <svg class="ic"><use href="#i-x"/></svg>
+        </button>
+      </header>
+      <form id="pass-form" novalidate autocomplete="off">
+        <div class="field">
+          <label for="pass-old">当前口令</label>
+          <input id="pass-old" type="password" autocomplete="current-password" placeholder="输入当前口令">
+        </div>
+        <div class="field">
+          <label for="pass-new">新口令</label>
+          <input id="pass-new" type="password" autocomplete="new-password" placeholder="至少 4 位">
+        </div>
+        <div class="field">
+          <label for="pass-new2">确认新口令</label>
+          <input id="pass-new2" type="password" autocomplete="new-password" placeholder="再输入一次新口令">
+        </div>
+        <p class="field-err" id="pass-err" role="alert"></p>
+        <footer class="modal-foot">
+          <button type="button" class="btn btn-ghost" id="pass-cancel">取消</button>
+          <button type="submit" class="btn btn-primary" id="pass-submit">更新口令</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <!-- 通用确认弹窗 -->
+  <div class="modal-layer" id="confirm-modal" hidden>
+    <div class="modal-backdrop" data-confirm="cancel"></div>
+    <div class="modal modal-xs" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-msg">
+      <h2 id="confirm-title">确认操作</h2>
+      <p class="confirm-msg" id="confirm-msg"></p>
+      <footer class="modal-foot">
+        <button type="button" class="btn btn-ghost" id="confirm-cancel">取消</button>
+        <button type="button" class="btn btn-danger" id="confirm-ok">确认</button>
+      </footer>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toast-wrap" aria-live="polite"></div>
+</body>
+</html>
