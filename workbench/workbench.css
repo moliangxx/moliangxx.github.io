@@ -159,7 +159,7 @@ a {
 
 .gate-card {
   position: relative;
-  width: min(430px, 100%);
+  width: min(470px, 100%);
   padding: 34px 32px 24px;
   border-radius: 26px;
   border: 1px solid rgba(var(--accent-rgb), 0.22);
@@ -288,6 +288,37 @@ a {
   font-size: 12.5px;
   line-height: 1.5;
   color: #ff9f96;
+}
+
+.field-hint {
+  margin: 8px 0 0;
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--text-3);
+}
+
+.field-hint strong {
+  color: var(--text-2);
+  font-weight: 600;
+}
+
+.field-hint code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--accent-2);
+}
+
+.field-hint a {
+  color: var(--accent);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.field-hint a:hover {
+  text-decoration: underline;
 }
 
 .gate-hint {
@@ -760,6 +791,41 @@ a {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+
+.side-security .sync-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: -3px 0 11px;
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.sync-line i {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #7fc9c2;
+  box-shadow: 0 0 0 3px rgba(127, 201, 194, 0.14);
+}
+
+.sync-line.is-pending i {
+  background: #f0c674;
+  box-shadow: 0 0 0 3px rgba(240, 198, 116, 0.14);
+  animation: syncPulse 1.4s ease-in-out infinite;
+}
+
+.sync-line.is-error i {
+  background: #e58f7a;
+  box-shadow: 0 0 0 3px rgba(229, 143, 122, 0.14);
+}
+
+@keyframes syncPulse {
+  50% {
+    opacity: 0.45;
+  }
 }
 
 .sidebar-mask {

@@ -1,18 +1,29 @@
 /* ==========================================================================
    liangmo的工作台 · 打卡任务
-   - 门禁：口令经 PBKDF2 派生密钥，任务/打卡/记录使用 AES-GCM 加密后存 localStorage
+   - 门禁：口令经 PBKDF2 派生密钥；任务/打卡/记录使用 AES-GCM 加密
+   - 同步：密文数据文件存放在 GitHub 仓库独立分支 workbench-data（部署不会覆盖），
+           换设备输入同一口令即可拉取；GitHub 令牌也随口令一起加密，不单独存明文
    - 功能：任务设置（名称 / 开启时间 / 结束时间）、月历、当天打卡、一句话记录、统计
    ========================================================================== */
 (function () {
   'use strict';
 
-  const STORAGE_KEY = 'lm_workbench_vault_v1';
-  const CHECK_TEXT = 'liangmo-workbench-check-v1';
-  const PBKDF2_ITER = 210000;
+  const STORAGE_KEY = 'lm_workbench_cloud_v2';
+  const PENDING_KEY = 'lm_workbench_cloud_pending_v1';
+  const CHECK_TEXT = 'liangmo-workbench-check-v2';
+  const PBKDF2_ITER = 310000;
   const IDLE_LOCK_MS = 20 * 60 * 1000;
   const NOTE_MAX = 80;
   const PALETTE = ['#f2b36d', '#e8a3a6', '#a9d6b0', '#8fbfe0', '#c9a7eb', '#f0c674', '#7fc9c2', '#e58f7a'];
   const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
+  const GH = {
+    owner: 'moliangxx',
+    repo: 'moliangxx.github.io',
+    branch: 'workbench-data',
+    path: 'vault.json',
+    api: 'https://api.github.com/repos/moliangxx/moliangxx.github.io',
+    raw: 'https://raw.githubusercontent.com/moliangxx/moliangxx.github.io/workbench-data/vault.json',
+  };
 
   const te = new TextEncoder();
   const td = new TextDecoder();
@@ -20,7 +31,10 @@
   const state = {
     key: null,
     meta: null,
+    token: null,
+    remoteSha: null,
     vault: null,
+    dirty: false,
     gateMode: 'setup',
     selectedDate: null,
     viewYear: 0,
@@ -33,6 +47,8 @@
   };
 
   let writeQueue = Promise.resolve();
+  let retryTimer = null;
+  let retryCount = 0;
   const els = {};
 
   /* ---------- 小工具 ---------- */
@@ -153,7 +169,7 @@
     return td.decode(pt);
   }
 
-  /* ---------- 数据模型 ---------- */
+  /* ---------- 数据模型 / 云端加密仓库 ---------- */
   function emptyVault() {
     return { version: 1, tasks: [], checkins: {}, notes: {} };
   }
@@ -162,22 +178,23 @@
     return !!b && typeof b === 'object' && typeof b.iv === 'string' && typeof b.data === 'string';
   }
 
-  function isMeta(o) {
+  function isMetaV2(o) {
     return (
       !!o &&
       typeof o === 'object' &&
       o.app === 'liangmo-workbench' &&
-      o.v === 1 &&
+      o.v === 2 &&
       typeof o.salt === 'string' &&
       !!o.salt &&
       typeof o.iter === 'number' &&
       isFinite(o.iter) &&
       blobOk(o.check) &&
-      blobOk(o.vault)
+      blobOk(o.payload) &&
+      typeof o.updatedAt === 'string'
     );
   }
 
-  function readMetaInfo() {
+  function readLocalMetaInfo() {
     let raw = null;
     try {
       raw = localStorage.getItem(STORAGE_KEY);
@@ -187,11 +204,196 @@
     if (!raw) return { empty: true, meta: null };
     try {
       const obj = JSON.parse(raw);
-      if (!isMeta(obj)) return { invalid: true, meta: null };
+      if (!isMetaV2(obj)) return { invalid: true, meta: null };
       return { meta: obj };
     } catch (e) {
       return { invalid: true, meta: null };
     }
+  }
+
+  function saveLocalMeta(meta) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(meta));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function getPending() {
+    try {
+      return localStorage.getItem(PENDING_KEY) === '1';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function setPending(on) {
+    try {
+      if (on) localStorage.setItem(PENDING_KEY, '1');
+      else localStorage.removeItem(PENDING_KEY);
+    } catch (e) {}
+  }
+
+  function passProblem(pass) {
+    if (typeof pass !== 'string' || pass.length < 8) return '访问口令至少需要 8 位。';
+    if (!/[A-Za-z]/.test(pass) || !/\d/.test(pass)) return '访问口令需同时包含字母和数字。';
+    return '';
+  }
+
+  function errText(err) {
+    const m = err && err.message ? String(err.message) : '';
+    if (!m || m === 'NETWORK' || /Failed to fetch|NetworkError|Load failed|fetch failed/i.test(m)) {
+      return '无法连接 GitHub，请检查网络后重试。';
+    }
+    return m;
+  }
+
+  /* ---------- GitHub 仓库读写：密文放在独立数据分支，避免被博客部署覆盖 ---------- */
+  async function ghFetch(method, path, token, body) {
+    const headers = {
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+    };
+    if (token) headers.Authorization = 'Bearer ' + token;
+    const opts = { method: method, headers: headers, cache: 'no-store' };
+    if (body !== undefined) {
+      headers['Content-Type'] = 'application/json';
+      opts.body = JSON.stringify(body);
+    }
+    let res;
+    try {
+      res = await fetch(GH.api + path, opts);
+    } catch (e) {
+      throw new Error('NETWORK');
+    }
+    let data = null;
+    try {
+      data = await res.json();
+    } catch (e) {}
+    return { ok: res.ok, status: res.status, data: data };
+  }
+
+  function ghErrorText(r, fallback) {
+    const msg = r && r.data && r.data.message ? String(r.data.message) : '';
+    if (r && r.status === 401) return 'GitHub 令牌无效或已过期，请重新创建。';
+    if (r && r.status === 403 && /rate limit/i.test(msg)) return 'GitHub 接口访问受限，请稍后再试。';
+    if (r && r.status === 403) return '令牌权限不足：需要仓库 moliangxx.github.io 的 Contents 读写权限。';
+    if (r && r.status === 404) return '找不到 GitHub 仓库，或令牌没有该仓库的访问权限。';
+    if (fallback) return fallback;
+    return 'GitHub 接口错误（' + (r ? r.status : '?') + '）' + (msg ? '：' + msg : '');
+  }
+
+  async function ensureDataBranch(token) {
+    const ref = await ghFetch('GET', '/git/ref/heads/' + GH.branch, token);
+    if (ref.ok) return;
+    if (ref.status !== 404 && ref.status !== 409) throw new Error(ghErrorText(ref));
+    const repo = await ghFetch('GET', '', token);
+    if (!repo.ok) throw new Error(ghErrorText(repo));
+    const defBranch = (repo.data && repo.data.default_branch) || 'main';
+    const base = await ghFetch('GET', '/git/ref/heads/' + defBranch, token);
+    if (!base.ok) throw new Error(ghErrorText(base, '无法读取仓库默认分支。'));
+    const sha = base.data && base.data.object && base.data.object.sha;
+    if (!sha) throw new Error('无法读取仓库默认分支。');
+    const created = await ghFetch('POST', '/git/refs', token, {
+      ref: 'refs/heads/' + GH.branch,
+      sha: sha,
+    });
+    if (created.ok || created.status === 422) return;
+    throw new Error(ghErrorText(created, '创建云端数据分支失败。'));
+  }
+
+  function decodeMetaFromApi(j) {
+    let meta;
+    try {
+      const text = td.decode(b64ToBuf(String(j.content || '').replace(/\s+/g, '')));
+      meta = JSON.parse(text);
+    } catch (e) {
+      throw new Error('云端数据结构异常。');
+    }
+    if (!isMetaV2(meta)) throw new Error('云端数据结构异常。');
+    return meta;
+  }
+
+  async function fetchRemoteMeta(token) {
+    let apiErr = null;
+    try {
+      const r = await ghFetch('GET', '/contents/' + GH.path + '?ref=' + GH.branch + '&t=' + Date.now(), token);
+      if (r.ok && r.data && typeof r.data.content === 'string') {
+        return { meta: decodeMetaFromApi(r.data), sha: r.data.sha || null };
+      }
+      if (r.status === 404) return null;
+      apiErr = new Error(token ? ghErrorText(r) : 'GitHub API 暂时不可用（' + r.status + '）');
+      if (token && r.status !== 403 && r.status !== 429 && r.status !== 500 && r.status !== 502 && r.status !== 503) {
+        throw apiErr;
+      }
+    } catch (e) {
+      if (e && (e.message === '云端数据结构异常。' || /令牌/.test(e.message))) throw e;
+      if (!apiErr) apiErr = e;
+    }
+    // API 不可用时回退到 raw 只读通道
+    try {
+      const res = await fetch(GH.raw + '?t=' + Date.now(), { cache: 'no-store' });
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const obj = JSON.parse(await res.text());
+      if (!isMetaV2(obj)) throw new Error('云端数据结构异常。');
+      return { meta: obj, sha: null };
+    } catch (e) {
+      if (e && e.message === '云端数据结构异常。') throw e;
+      if (apiErr && /令牌/.test(apiErr.message)) throw apiErr;
+      throw new Error('无法读取云端数据，请检查网络后重试。');
+    }
+  }
+
+  async function putRemoteMeta(token, meta, sha) {
+    const content = bufToB64(te.encode(JSON.stringify(meta)));
+    let currentSha = sha || null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const body = {
+        message: 'workbench: sync vault',
+        content: content,
+        branch: GH.branch,
+      };
+      if (currentSha) body.sha = currentSha;
+      const r = await ghFetch('PUT', '/contents/' + GH.path, token, body);
+      if (r.ok && r.data && r.data.content) {
+        return { sha: r.data.content.sha || null };
+      }
+      if (attempt === 0 && (r.status === 409 || r.status === 422)) {
+        const latest = await fetchRemoteMeta(token);
+        currentSha = latest && latest.sha ? latest.sha : null;
+        if (currentSha) continue;
+      }
+      throw new Error(ghErrorText(r, '云端保存失败。'));
+    }
+    throw new Error('云端保存失败：数据版本冲突，请重试。');
+  }
+
+  async function makeMeta(key, saltB64, iter, checkBlob, token, vault) {
+    const payload = await encryptText(key, JSON.stringify({ token: token, vault: vault }));
+    return {
+      app: 'liangmo-workbench',
+      v: 2,
+      iter: iter,
+      salt: saltB64,
+      check: checkBlob,
+      payload: payload,
+      updatedAt: new Date().toISOString(),
+    };
+  }
+
+  async function decryptPayload(key, meta) {
+    let payload;
+    try {
+      payload = JSON.parse(await decryptText(key, meta.payload));
+    } catch (e) {
+      throw new Error('云端数据解密失败。');
+    }
+    if (!payload || typeof payload !== 'object' || typeof payload.token !== 'string' || !payload.token) {
+      throw new Error('云端凭据缺失，无法同步。');
+    }
+    return payload;
   }
 
   function normalizeVault(raw) {
@@ -249,23 +451,73 @@
     return out;
   }
 
-  function persistVault() {
+  function setSyncState(mode) {
+    if (!els.syncLine || !els.syncText) return;
+    els.syncLine.classList.toggle('is-pending', mode === 'pending' || mode === 'syncing');
+    els.syncLine.classList.toggle('is-error', mode === 'error');
+    els.syncText.textContent =
+      mode === 'syncing' ? '正在同步到 GitHub…' : mode === 'pending' ? '待同步，将自动重试' : '已同步到 GitHub';
+  }
+
+  function scheduleSyncRetry() {
+    clearTimeout(retryTimer);
+    if (retryCount >= 6) return;
+    retryTimer = setTimeout(function () {
+      if (!state.key || !state.token || !state.dirty) return;
+      retryCount++;
+      persistVault(true);
+    }, 6000);
+  }
+
+  function persistVault(quiet) {
     const key = state.key;
     const meta = state.meta;
-    if (!key || !meta) return Promise.resolve(false);
-    const snapshot = JSON.stringify(state.vault);
+    const token = state.token;
+    if (!key || !meta || !token) return Promise.resolve(false);
+    const snapshot = JSON.parse(JSON.stringify(state.vault));
+    const saltB64 = meta.salt;
+    const iter = meta.iter;
+    const check = meta.check;
     const run = writeQueue
       .catch(function () {})
       .then(async function () {
-        const blob = await encryptText(key, snapshot);
-        meta.vault = blob;
-        meta.updatedAt = new Date().toISOString();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(meta));
-        return true;
+        setSyncState('syncing');
+        const payload = await encryptText(key, JSON.stringify({ token: token, vault: snapshot }));
+        const nextMeta = {
+          app: 'liangmo-workbench',
+          v: 2,
+          iter: iter,
+          salt: saltB64,
+          check: check,
+          payload: payload,
+          updatedAt: new Date().toISOString(),
+        };
+        state.meta = nextMeta;
+        if (!saveLocalMeta(nextMeta) && !quiet) {
+          showToast('本机缓存写入失败，请检查浏览器存储设置', 'error');
+        }
+        try {
+          const res = await putRemoteMeta(token, nextMeta, state.remoteSha);
+          if (res.sha) state.remoteSha = res.sha;
+          setPending(false);
+          state.dirty = false;
+          retryCount = 0;
+          setSyncState('synced');
+          return true;
+        } catch (err) {
+          console.error('云端保存失败', err);
+          state.dirty = true;
+          setPending(true);
+          setSyncState('pending');
+          if (!quiet) showToast('云端同步失败：' + errText(err) + '（已暂存在本机，稍后自动重试）', 'error');
+          scheduleSyncRetry();
+          return false;
+        }
       })
       .catch(function (err) {
         console.error('保存失败', err);
-        showToast('保存失败：浏览器存储不可用', 'error');
+        setSyncState('pending');
+        if (!quiet) showToast('保存失败，请稍后重试', 'error');
         return false;
       });
     writeQueue = run;
@@ -382,14 +634,24 @@
 
   function configureGate() {
     const setup = state.gateMode === 'setup';
+    const checking = state.gateMode === 'checking';
     els.gateConfirmField.hidden = !setup;
+    els.gateTokenField.hidden = !setup;
     els.gatePassLabel.textContent = setup ? '设置访问口令' : '访问口令';
-    els.gatePass.placeholder = setup ? '至少 4 位，建议字母加数字' : '输入访问口令';
+    els.gatePass.placeholder = checking ? '正在连接云端…' : setup ? '至少 8 位，需含字母和数字' : '输入访问口令';
     els.gatePass.autocomplete = setup ? 'new-password' : 'current-password';
+    els.gatePass.disabled = checking;
     els.gatePass2.required = setup;
-    els.gateDesc.textContent = setup ? '第一次来到工作台，设置一个只属于你的访问口令。' : '私人工作台，仅自己可见。请输入访问口令。';
-    els.gateSubmit.textContent = setup ? '创建并进入' : '进入工作台';
-    els.gateHint.textContent = setup ? '口令只用于本机加密，不会上传，也无法找回，请牢记。' : '口令只在本机校验，不会上传；连续 20 分钟无操作会自动锁定。';
+    els.gateToken.required = setup;
+    els.gateToken.disabled = checking;
+    els.gateDesc.textContent = setup
+      ? '第一次使用：设置访问口令并绑定你的 GitHub 仓库。之后在任何设备输入口令，都能看到同一份数据。'
+      : '私人工作台，仅自己可见。请输入访问口令。';
+    els.gateSubmit.textContent = checking ? '正在连接…' : setup ? '创建并进入' : '进入工作台';
+    els.gateSubmit.disabled = checking;
+    els.gateHint.textContent = setup
+      ? '口令至少 8 位且包含字母和数字，用于加密数据，忘记无法找回。'
+      : '数据加密后同步在 GitHub 仓库；连续 20 分钟无操作会自动锁定。';
   }
 
   function setGateError(msg, shake) {
@@ -405,6 +667,7 @@
     els.gateSubmit.disabled = busy;
     els.gatePass.disabled = busy;
     els.gatePass2.disabled = busy;
+    els.gateToken.disabled = busy;
     if (busy) {
       els.gateSubmit.textContent = state.gateMode === 'setup' ? '正在创建…' : '正在解锁…';
     } else {
@@ -412,129 +675,230 @@
     }
   }
 
-  function openGate(message) {
+  async function openGate(message) {
     if (els.app) els.app.hidden = true;
     els.gate.hidden = false;
     els.gateCard.classList.remove('shake');
-    const info = readMetaInfo();
-    state.gateMode = info.empty ? 'setup' : 'unlock';
+    const info = readLocalMetaInfo();
+    const hadLocal = !!info.meta;
+    state.gateMode = hadLocal ? 'unlock' : 'checking';
     configureGate();
     els.gatePass.value = '';
     els.gatePass2.value = '';
+    els.gateToken.value = '';
     els.gatePass.type = 'password';
     els.gatePass2.type = 'password';
+    els.gateToken.type = 'password';
     els.gateEye.textContent = '显示';
     els.gateEye.setAttribute('aria-label', '显示口令');
-    setGateBusy(false);
-    els.gateError.textContent = message || (info.invalid ? '本地数据无法读取，请尝试导入备份或清除站点数据。' : '');
+    els.gateTokenEye.textContent = '显示';
+    els.gateTokenEye.setAttribute('aria-label', '显示令牌');
+    els.gateError.textContent = message || (info.invalid ? '本机缓存无法读取，将尝试从云端恢复。' : '');
     setTimeout(function () {
       try {
         els.gatePass.focus();
       } catch (e) {}
     }, 80);
+    if (!hadLocal) {
+      let remote = null;
+      let checkFailed = false;
+      try {
+        remote = await fetchRemoteMeta(null);
+      } catch (e) {
+        checkFailed = true;
+      }
+      if (els.gate.hidden) return;
+      state.gateMode = checkFailed ? 'unlock' : remote ? 'unlock' : 'setup';
+      configureGate();
+    }
   }
 
   async function onGateSubmit(e) {
     e.preventDefault();
     if (!hasCrypto()) {
-      setGateError('当前环境不支持本地加密，请使用 HTTPS 访问。', true);
+      setGateError('当前环境不支持加密，请使用 HTTPS 访问。', true);
       return;
     }
+    if (state.gateMode === 'checking') return;
     const pass = els.gatePass.value;
     const setup = state.gateMode === 'setup';
 
     if (setup) {
-      if (pass.length < 4) {
-        setGateError('访问口令至少需要 4 位。', true);
+      const p = passProblem(pass);
+      if (p) {
+        setGateError(p, true);
         return;
       }
       if (pass !== els.gatePass2.value) {
         setGateError('两次输入的口令不一致。', true);
         return;
       }
+      const token = (els.gateToken.value || '').trim();
+      if (token.length < 20 || /\s/.test(token)) {
+        setGateError('请填写有效的 GitHub 访问令牌（Fine-grained token）。', true);
+        els.gateToken.focus();
+        return;
+      }
       setGateBusy(true);
       try {
+        await ensureDataBranch(token);
+        let exists = null;
+        try {
+          exists = await fetchRemoteMeta(token);
+        } catch (e) {
+          exists = null;
+        }
+        if (exists) {
+          state.gateMode = 'unlock';
+          configureGate();
+          setGateError('云端已存在工作台数据，请直接输入访问口令解锁。', true);
+          return;
+        }
         const salt = crypto.getRandomValues(new Uint8Array(16));
+        const saltB64 = bufToB64(salt);
         const key = await deriveKey(pass, salt, PBKDF2_ITER);
         const check = await encryptText(key, CHECK_TEXT);
         const vault = emptyVault();
-        const vaultBlob = await encryptText(key, JSON.stringify(vault));
-        const meta = {
-          app: 'liangmo-workbench',
-          v: 1,
-          iter: PBKDF2_ITER,
-          salt: bufToB64(salt),
-          check: check,
-          vault: vaultBlob,
-          updatedAt: new Date().toISOString(),
-        };
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(meta));
-        } catch (storeErr) {
-          setGateError('无法写入本地存储，请检查浏览器隐私设置。', true);
-          return;
-        }
+        const meta = await makeMeta(key, saltB64, PBKDF2_ITER, check, token, vault);
+        const res = await putRemoteMeta(token, meta, null);
+        saveLocalMeta(meta);
+        setPending(false);
         state.key = key;
         state.meta = meta;
+        state.token = token;
+        state.remoteSha = res.sha || null;
         state.vault = vault;
+        state.dirty = false;
         enterWorkbench();
+        showToast('云端工作台已创建', 'success');
       } catch (err) {
         console.error(err);
-        setGateError('无法创建本地加密数据，请稍后重试。', true);
+        setGateError(errText(err), true);
       } finally {
         setGateBusy(false);
       }
       return;
     }
 
-    // 解锁
+    // 解锁：云端拉取 → 口令解密 → 用令牌取最新版本
     if (!pass) {
       setGateError('请输入访问口令。', true);
       return;
     }
-    const info = readMetaInfo();
-    if (info.empty) {
-      state.gateMode = 'setup';
-      configureGate();
-      setGateError('未发现本地数据，请先设置访问口令。');
-      return;
-    }
-    if (info.invalid) {
-      setGateError('本地数据无法读取，请尝试导入备份恢复。', true);
-      return;
-    }
     setGateBusy(true);
     try {
-      const meta = info.meta;
-      const key = await deriveKey(pass, b64ToBuf(meta.salt), meta.iter || PBKDF2_ITER);
-      let ok = false;
-      try {
-        ok = (await decryptText(key, meta.check)) === CHECK_TEXT;
-      } catch (e) {
-        ok = false;
-      }
-      if (!ok) {
-        setGateError('口令不正确，请再试一次。', true);
-        els.gatePass.select();
+      const res = await loadUnlocked(pass);
+      if (res.empty) {
+        state.gateMode = 'setup';
+        configureGate();
+        setGateError('云端还没有数据，请先完成首次设置。');
         return;
       }
-      let vault;
-      try {
-        vault = normalizeVault(JSON.parse(await decryptText(key, meta.vault)));
-      } catch (e) {
-        setGateError('本地数据读取失败，可能已损坏，请尝试导入备份。', true);
-        return;
-      }
-      state.key = key;
-      state.meta = meta;
-      state.vault = vault;
+      state.key = res.key;
+      state.meta = res.meta;
+      state.token = res.payload.token;
+      state.vault = normalizeVault(res.payload.vault);
+      state.remoteSha = res.sha || null;
+      state.dirty = !!res.shouldPush;
+      saveLocalMeta(res.meta);
+      if (!res.shouldPush) setPending(false);
       enterWorkbench();
+      if (res.shouldPush) persistVault(true);
     } catch (err) {
       console.error(err);
-      setGateError('解锁失败，请稍后重试。', true);
+      if (err && err.message === 'WRONG_PASS') {
+        setGateError('口令不正确（若刚在其他设备改过口令，请用新口令）。', true);
+        els.gatePass.select();
+      } else if (err && err.message === 'PASS_CHANGED') {
+        setGateError('这个口令已失效：云端口令已更新，请使用新口令。', true);
+      } else {
+        setGateError(errText(err), true);
+      }
     } finally {
       setGateBusy(false);
     }
+  }
+
+  async function loadUnlocked(pass) {
+    const localInfo = readLocalMetaInfo();
+    const pending = getPending();
+    let source = null;
+    let usedLocal = false;
+    let shouldPush = false;
+
+    if (pending && localInfo.meta) {
+      source = { meta: localInfo.meta, sha: null };
+      usedLocal = true;
+      shouldPush = true;
+    } else {
+      let netErr = null;
+      let remote = null;
+      try {
+        remote = await fetchRemoteMeta(null);
+      } catch (e) {
+        netErr = e;
+      }
+      if (remote) {
+        source = remote;
+      } else if (netErr) {
+        if (localInfo.meta) {
+          source = { meta: localInfo.meta, sha: null };
+          usedLocal = true;
+          shouldPush = true;
+        } else {
+          throw netErr;
+        }
+      } else if (localInfo.meta) {
+        source = { meta: localInfo.meta, sha: null };
+        usedLocal = true;
+        shouldPush = true;
+      } else {
+        return { empty: true };
+      }
+    }
+
+    let meta = source.meta;
+    let sha = source.sha || null;
+    let key = await deriveKey(pass, b64ToBuf(meta.salt), meta.iter || PBKDF2_ITER);
+    let ok = false;
+    try {
+      ok = (await decryptText(key, meta.check)) === CHECK_TEXT;
+    } catch (e) {
+      ok = false;
+    }
+    if (!ok) throw new Error('WRONG_PASS');
+    let payload = await decryptPayload(key, meta);
+
+    if (!usedLocal) {
+      try {
+        const latest = await fetchRemoteMeta(payload.token);
+        if (latest && latest.meta) {
+          if (latest.meta.updatedAt !== meta.updatedAt) {
+            const latestKey = await deriveKey(pass, b64ToBuf(latest.meta.salt), latest.meta.iter || PBKDF2_ITER);
+            let latestOk = false;
+            try {
+              latestOk = (await decryptText(latestKey, latest.meta.check)) === CHECK_TEXT;
+            } catch (e) {
+              latestOk = false;
+            }
+            if (!latestOk) throw new Error('PASS_CHANGED');
+            const latestPayload = await decryptPayload(latestKey, latest.meta);
+            meta = latest.meta;
+            key = latestKey;
+            payload = latestPayload;
+            sha = latest.sha || sha;
+          } else if (latest.sha) {
+            sha = latest.sha;
+          }
+        }
+      } catch (e) {
+        if (e && (e.message === 'PASS_CHANGED' || e.message === '云端数据结构异常。' || e.message === '云端凭据缺失，无法同步。')) {
+          throw e;
+        }
+      }
+    }
+
+    return { meta: meta, key: key, payload: payload, sha: sha, shouldPush: shouldPush, usedLocal: usedLocal };
   }
 
   function enterWorkbench() {
@@ -550,15 +914,21 @@
     closeSidebar();
     closeAllModals();
     renderAll();
+    setSyncState(state.dirty ? 'pending' : 'synced');
     resetIdleTimer();
   }
 
   function lockWorkbench(message) {
     clearTimeout(state.idleTimer);
     state.idleTimer = null;
+    clearTimeout(retryTimer);
+    retryTimer = null;
     state.key = null;
     state.meta = null;
+    state.token = null;
+    state.remoteSha = null;
     state.vault = null;
+    state.dirty = false;
     state.todayDraft = '';
     state.editTaskId = null;
     closeAllModals();
@@ -1089,8 +1459,9 @@
       els.passErr.textContent = '请输入当前口令。';
       return;
     }
-    if (newPass.length < 4) {
-      els.passErr.textContent = '新口令至少需要 4 位。';
+    const p = passProblem(newPass);
+    if (p) {
+      els.passErr.textContent = '新' + p;
       return;
     }
     if (newPass !== newPass2) {
@@ -1114,28 +1485,25 @@
         return;
       }
       const salt = crypto.getRandomValues(new Uint8Array(16));
+      const saltB64 = bufToB64(salt);
       const newKey = await deriveKey(newPass, salt, PBKDF2_ITER);
       const check = await encryptText(newKey, CHECK_TEXT);
-      const vault = await encryptText(newKey, JSON.stringify(state.vault));
-      const nextMeta = {
-        app: 'liangmo-workbench',
-        v: 1,
-        iter: PBKDF2_ITER,
-        salt: bufToB64(salt),
-        check: check,
-        vault: vault,
-        updatedAt: new Date().toISOString(),
-      };
+      const nextMeta = await makeMeta(newKey, saltB64, PBKDF2_ITER, check, state.token, state.vault);
       await writeQueue.catch(function () {});
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextMeta));
+      const res = await putRemoteMeta(state.token, nextMeta, state.remoteSha);
+      saveLocalMeta(nextMeta);
+      setPending(false);
       state.key = newKey;
       state.meta = nextMeta;
+      state.remoteSha = res.sha || state.remoteSha;
+      state.dirty = false;
+      setSyncState('synced');
       closeModal(els.passModal);
-      showToast('访问口令已更新', 'success');
+      showToast('访问口令已更新，所有设备请使用新口令', 'success');
       resetIdleTimer();
     } catch (err) {
       console.error(err);
-      els.passErr.textContent = '更新失败，请重试。';
+      els.passErr.textContent = '更新失败：' + errText(err);
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = '更新口令';
@@ -1183,24 +1551,23 @@
       showToast('备份文件不是有效的 JSON', 'error');
       return;
     }
-    if (!isMeta(obj)) {
-      showToast('备份文件格式不正确', 'error');
+    if (!isMetaV2(obj)) {
+      showToast('备份文件格式不正确（仅支持新版云端备份）', 'error');
       return;
     }
     const ok = await askConfirm({
       title: '导入备份',
-      message: '导入会覆盖当前浏览器里的工作台数据，并需要重新用该备份对应的口令解锁。确定继续吗？',
+      message: '导入会用备份覆盖云端和本地的工作台数据，并需要重新用该备份对应的口令解锁。确定继续吗？',
       confirmText: '导入并覆盖',
     });
     if (!ok) return;
     await writeQueue.catch(function () {});
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
-    } catch (err) {
+    if (!saveLocalMeta(obj)) {
       showToast('写入本地存储失败', 'error');
       return;
     }
-    lockWorkbench('备份已导入，请使用该备份对应的口令解锁。');
+    setPending(true);
+    lockWorkbench('备份已导入，请用该备份对应的口令解锁（解锁后会自动同步到云端）。');
   }
 
   /* ---------- 侧栏 ---------- */
@@ -1225,6 +1592,9 @@
     els.gatePass2 = document.getElementById('gate-pass2');
     els.gatePassLabel = document.getElementById('gate-pass-label');
     els.gateConfirmField = document.getElementById('gate-confirm-field');
+    els.gateTokenField = document.getElementById('gate-token-field');
+    els.gateToken = document.getElementById('gate-token');
+    els.gateTokenEye = document.getElementById('gate-token-eye');
     els.gateEye = document.getElementById('gate-eye');
     els.gateError = document.getElementById('gate-error');
     els.gateSubmit = document.getElementById('gate-submit');
@@ -1296,6 +1666,8 @@
     els.exportBtn = document.getElementById('export-btn');
     els.importBtn = document.getElementById('import-btn');
     els.importFile = document.getElementById('import-file');
+    els.syncLine = document.getElementById('sync-line');
+    els.syncText = document.getElementById('sync-text');
     els.toastWrap = document.getElementById('toast-wrap');
   }
 
@@ -1307,6 +1679,15 @@
       els.gatePass2.type = show ? 'text' : 'password';
       els.gateEye.textContent = show ? '隐藏' : '显示';
       els.gateEye.setAttribute('aria-label', show ? '隐藏口令' : '显示口令');
+    });
+    els.gateTokenEye.addEventListener('click', function () {
+      const show = els.gateToken.type === 'password';
+      els.gateToken.type = show ? 'text' : 'password';
+      els.gateTokenEye.textContent = show ? '隐藏' : '显示';
+      els.gateTokenEye.setAttribute('aria-label', show ? '隐藏令牌' : '显示令牌');
+    });
+    window.addEventListener('online', function () {
+      if (state.key && state.token && state.dirty) persistVault(true);
     });
 
     els.lockBtn.addEventListener('click', function () {

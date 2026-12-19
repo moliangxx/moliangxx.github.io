@@ -9,8 +9,8 @@
   <meta name="theme-color" content="#0b1018">
   <title>liangmo的工作台</title>
   <link rel="icon" type="image/webp" href="/img/brand/favicon.webp">
-  <link rel="stylesheet" href="/workbench/workbench.css">
-  <script src="/workbench/workbench.js" defer></script>
+  <link rel="stylesheet" href="/workbench/workbench.css?v=20261219a">
+  <script src="/workbench/workbench.js?v=20261219a" defer></script>
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
@@ -32,7 +32,7 @@
 
   <div class="wb-bg" aria-hidden="true"></div>
 
-  <!-- 访问门禁：口令只在本机校验，数据加密存储 -->
+  <!-- 访问门禁：口令加密数据；密文同步在 GitHub 仓库独立分支 -->
   <section id="gate" class="gate" aria-labelledby="gate-title">
     <div class="gate-card" id="gate-card">
       <div class="gate-brand">
@@ -59,15 +59,28 @@
             <input id="gate-pass2" type="password" autocomplete="new-password" placeholder="再输入一次口令">
           </div>
         </div>
+        <div class="field" id="gate-token-field" hidden>
+          <label for="gate-token">GitHub 访问令牌（仅首次绑定）</label>
+          <div class="input-wrap">
+            <input id="gate-token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_... 或 ghp_...">
+            <button type="button" class="eye-btn" id="gate-token-eye" aria-label="显示令牌">显示</button>
+          </div>
+          <p class="field-hint">
+            在 GitHub 创建 Fine-grained token：仅授权仓库 <code>moliangxx.github.io</code>，权限选 <strong>Contents → Read and write</strong>。<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">去创建 ↗</a><br>
+            令牌会用口令加密后存入仓库数据分支；换设备只需输入口令。
+          </p>
+        </div>
         <p class="gate-error" id="gate-error" role="alert"></p>
         <button type="submit" class="btn btn-primary btn-block" id="gate-submit">进入工作台</button>
       </form>
 
-      <p class="gate-hint" id="gate-hint">口令只用于本机加密，不会上传，也无法找回。</p>
+      <p class="gate-hint" id="gate-hint">口令用于加密数据，忘记无法找回。</p>
 
       <div class="gate-foot">
         <svg class="ic"><use href="#i-lock"/></svg>
-        <span>本地加密存储</span>
+        <span>GitHub 云端同步</span>
+        <i></i>
+        <span>端到端加密</span>
         <i></i>
         <span>仅自己可见</span>
       </div>
@@ -118,7 +131,8 @@
             <svg class="ic"><use href="#i-shield"/></svg>
             <span>仅自己可见</span>
           </div>
-          <p>数据经口令加密后，只保存在当前浏览器。</p>
+          <p>数据经口令加密后同步到 GitHub 仓库；换设备输入口令即可查看。</p>
+          <p class="sync-line" id="sync-line"><i aria-hidden="true"></i><span id="sync-text">已同步到 GitHub</span></p>
           <div class="sec-actions">
             <button type="button" class="mini-btn" id="change-pass-btn">修改口令</button>
             <button type="button" class="mini-btn" id="export-btn">导出备份</button>
@@ -226,7 +240,7 @@
         </section>
 
         <footer class="wb-foot">
-          <span>liangmo的工作台</span><i></i><span>数据仅加密保存在此浏览器</span>
+          <span>liangmo的工作台</span><i></i><span>数据加密同步于 GitHub</span>
         </footer>
       </main>
     </div>
@@ -297,7 +311,7 @@
         </div>
         <div class="field">
           <label for="pass-new">新口令</label>
-          <input id="pass-new" type="password" autocomplete="new-password" placeholder="至少 4 位">
+          <input id="pass-new" type="password" autocomplete="new-password" placeholder="至少 8 位，需含字母和数字">
         </div>
         <div class="field">
           <label for="pass-new2">确认新口令</label>
