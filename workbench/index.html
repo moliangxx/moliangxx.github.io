@@ -9,8 +9,8 @@
   <meta name="theme-color" content="#0b1018">
   <title>liangmo的工作台</title>
   <link rel="icon" type="image/webp" href="/img/brand/favicon.webp">
-  <link rel="stylesheet" href="/workbench/workbench.css?v=20261219a">
-  <script src="/workbench/workbench.js?v=20261219a" defer></script>
+  <link rel="stylesheet" href="/workbench/workbench.css?v=20261220a">
+  <script src="/workbench/workbench.js?v=20261220a" defer></script>
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
@@ -32,7 +32,7 @@
 
   <div class="wb-bg" aria-hidden="true"></div>
 
-  <!-- 访问门禁：口令加密数据；密文同步在 GitHub 仓库独立分支 -->
+  <!-- 访问门禁：仅需 GitHub 访问令牌；数据用令牌派生密钥加密，密文同步在 GitHub 仓库独立分支 -->
   <section id="gate" class="gate" aria-labelledby="gate-title">
     <div class="gate-card" id="gate-card">
       <div class="gate-brand">
@@ -43,44 +43,31 @@
         </div>
       </div>
 
-      <p class="gate-desc" id="gate-desc">私人工作台，仅自己可见。</p>
+      <p class="gate-desc" id="gate-desc">仅凭 GitHub 访问令牌进入；首次进入会自动创建云端加密的工作台，其他设备输入同一令牌即可查看。</p>
 
       <form id="gate-form" novalidate autocomplete="off">
         <div class="field">
-          <label for="gate-pass" id="gate-pass-label">访问口令</label>
+          <label for="gate-token">GitHub 访问令牌</label>
           <div class="input-wrap">
-            <input id="gate-pass" type="password" autocomplete="current-password" placeholder="输入访问口令" required>
-            <button type="button" class="eye-btn" id="gate-eye" aria-label="显示口令">显示</button>
-          </div>
-        </div>
-        <div class="field" id="gate-confirm-field" hidden>
-          <label for="gate-pass2">确认口令</label>
-          <div class="input-wrap">
-            <input id="gate-pass2" type="password" autocomplete="new-password" placeholder="再输入一次口令">
-          </div>
-        </div>
-        <div class="field" id="gate-token-field" hidden>
-          <label for="gate-token">GitHub 访问令牌（仅首次绑定）</label>
-          <div class="input-wrap">
-            <input id="gate-token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_... 或 ghp_...">
+            <input id="gate-token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_... 或 ghp_..." required>
             <button type="button" class="eye-btn" id="gate-token-eye" aria-label="显示令牌">显示</button>
           </div>
           <p class="field-hint">
-            在 GitHub 创建 Fine-grained token：仅授权仓库 <code>moliangxx.github.io</code>，权限选 <strong>Contents → Read and write</strong>。<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">去创建 ↗</a><br>
-            令牌会用口令加密后存入仓库数据分支；换设备只需输入口令。
+            在 GitHub 创建 Fine-grained token：仅授权仓库 <code>moliangxx.github.io</code>，权限选 <strong>Contents → Read and write</strong>；有效期可选 <strong>No expiration</strong>。<a href="https://github.com/settings/personal-access-tokens/new?name=liangmo-workbench&amp;description=liangmo%20workbench%20vault&amp;expires_in=none&amp;contents=write" target="_blank" rel="noopener noreferrer">去创建 ↗</a><br>
+            令牌只保存在当前浏览器内存中，既用于解锁（派生加密密钥），也用于同步云端数据；换设备输入同一令牌即可。
           </p>
         </div>
         <p class="gate-error" id="gate-error" role="alert"></p>
         <button type="submit" class="btn btn-primary btn-block" id="gate-submit">进入工作台</button>
       </form>
 
-      <p class="gate-hint" id="gate-hint">口令用于加密数据，忘记无法找回。</p>
+      <p class="gate-hint" id="gate-hint">令牌同时用于解密与同步，请妥善保管；连续 20 分钟无操作会自动锁定。</p>
 
       <div class="gate-foot">
         <svg class="ic"><use href="#i-lock"/></svg>
-        <span>GitHub 云端同步</span>
+        <span>GitHub 同步</span>
         <i></i>
-        <span>端到端加密</span>
+        <span>令牌加密</span>
         <i></i>
         <span>仅自己可见</span>
       </div>
@@ -131,10 +118,10 @@
             <svg class="ic"><use href="#i-shield"/></svg>
             <span>仅自己可见</span>
           </div>
-          <p>数据经口令加密后同步到 GitHub 仓库；换设备输入口令即可查看。</p>
+          <p>数据用令牌派生密钥加密后同步到 GitHub 仓库；换设备输入同一令牌即可查看。</p>
           <p class="sync-line" id="sync-line"><i aria-hidden="true"></i><span id="sync-text">已同步到 GitHub</span></p>
           <div class="sec-actions">
-            <button type="button" class="mini-btn" id="change-pass-btn">修改口令</button>
+            <button type="button" class="mini-btn" id="change-token-btn">更换令牌</button>
             <button type="button" class="mini-btn" id="export-btn">导出备份</button>
             <button type="button" class="mini-btn" id="import-btn">导入备份</button>
             <input type="file" id="import-file" accept="application/json,.json" hidden>
@@ -291,36 +278,29 @@
     </div>
   </div>
 
-  <!-- 修改口令弹窗 -->
-  <div class="modal-layer" id="pass-modal" hidden>
-    <div class="modal-backdrop" data-close="pass"></div>
-    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="pass-modal-title">
+  <!-- 更换令牌弹窗 -->
+  <div class="modal-layer" id="token-modal" hidden>
+    <div class="modal-backdrop" data-close="token"></div>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="token-modal-title">
       <header class="modal-head">
         <div>
           <p class="modal-kicker">SECURITY</p>
-          <h2 id="pass-modal-title">修改访问口令</h2>
+          <h2 id="token-modal-title">更换 GitHub 令牌</h2>
         </div>
-        <button type="button" class="icon-btn" id="pass-modal-close" aria-label="关闭弹窗">
+        <button type="button" class="icon-btn" id="token-modal-close" aria-label="关闭弹窗">
           <svg class="ic"><use href="#i-x"/></svg>
         </button>
       </header>
-      <form id="pass-form" novalidate autocomplete="off">
+      <form id="token-form" novalidate autocomplete="off">
         <div class="field">
-          <label for="pass-old">当前口令</label>
-          <input id="pass-old" type="password" autocomplete="current-password" placeholder="输入当前口令">
+          <label for="token-new">新的 GitHub 访问令牌</label>
+          <input id="token-new" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_... 或 ghp_...">
+          <p class="field-hint">更换后会用新令牌重新加密云端数据；其他设备需输入新令牌。旧令牌可到 GitHub 设置里删除。</p>
         </div>
-        <div class="field">
-          <label for="pass-new">新口令</label>
-          <input id="pass-new" type="password" autocomplete="new-password" placeholder="至少 8 位，需含字母和数字">
-        </div>
-        <div class="field">
-          <label for="pass-new2">确认新口令</label>
-          <input id="pass-new2" type="password" autocomplete="new-password" placeholder="再输入一次新口令">
-        </div>
-        <p class="field-err" id="pass-err" role="alert"></p>
+        <p class="field-err" id="token-err" role="alert"></p>
         <footer class="modal-foot">
-          <button type="button" class="btn btn-ghost" id="pass-cancel">取消</button>
-          <button type="submit" class="btn btn-primary" id="pass-submit">更新口令</button>
+          <button type="button" class="btn btn-ghost" id="token-cancel">取消</button>
+          <button type="submit" class="btn btn-primary" id="token-submit">更新令牌</button>
         </footer>
       </form>
     </div>

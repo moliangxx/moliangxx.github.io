@@ -1,16 +1,16 @@
 /* ==========================================================================
    liangmo的工作台 · 打卡任务
-   - 门禁：口令经 PBKDF2 派生密钥；任务/打卡/记录使用 AES-GCM 加密
+   - 门禁：仅需 GitHub 访问令牌；令牌经 PBKDF2 派生密钥，任务/打卡/记录使用 AES-GCM 加密
    - 同步：密文数据文件存放在 GitHub 仓库独立分支 workbench-data（部署不会覆盖），
-           换设备输入同一口令即可拉取；GitHub 令牌也随口令一起加密，不单独存明文
+           换设备输入同一令牌即可拉取；令牌不写入云端文件，仅保存在页面内存
    - 功能：任务设置（名称 / 开启时间 / 结束时间）、月历、当天打卡、一句话记录、统计
    ========================================================================== */
 (function () {
   'use strict';
 
-  const STORAGE_KEY = 'lm_workbench_cloud_v2';
-  const PENDING_KEY = 'lm_workbench_cloud_pending_v1';
-  const CHECK_TEXT = 'liangmo-workbench-check-v2';
+  const STORAGE_KEY = 'lm_workbench_cloud_v3';
+  const PENDING_KEY = 'lm_workbench_cloud_pending_v3';
+  const CHECK_TEXT = 'liangmo-workbench-check-v3';
   const PBKDF2_ITER = 310000;
   const IDLE_LOCK_MS = 20 * 60 * 1000;
   const NOTE_MAX = 80;
@@ -35,7 +35,6 @@
     remoteSha: null,
     vault: null,
     dirty: false,
-    gateMode: 'setup',
     selectedDate: null,
     viewYear: 0,
     viewMonth: 0,
@@ -145,8 +144,8 @@
     return bytes;
   }
 
-  async function deriveKey(pass, salt, iter) {
-    const base = await crypto.subtle.importKey('raw', te.encode(pass), 'PBKDF2', false, ['deriveKey']);
+  async function deriveKey(secret, salt, iter) {
+    const base = await crypto.subtle.importKey('raw', te.encode(secret), 'PBKDF2', false, ['deriveKey']);
     return crypto.subtle.deriveKey(
       { name: 'PBKDF2', salt: salt, iterations: iter, hash: 'SHA-256' },
       base,
@@ -178,12 +177,12 @@
     return !!b && typeof b === 'object' && typeof b.iv === 'string' && typeof b.data === 'string';
   }
 
-  function isMetaV2(o) {
+  function isMeta(o) {
     return (
       !!o &&
       typeof o === 'object' &&
       o.app === 'liangmo-workbench' &&
-      o.v === 2 &&
+      o.v === 3 &&
       typeof o.salt === 'string' &&
       !!o.salt &&
       typeof o.iter === 'number' &&
@@ -204,7 +203,7 @@
     if (!raw) return { empty: true, meta: null };
     try {
       const obj = JSON.parse(raw);
-      if (!isMetaV2(obj)) return { invalid: true, meta: null };
+      if (!isMeta(obj)) return { invalid: true, meta: null };
       return { meta: obj };
     } catch (e) {
       return { invalid: true, meta: null };
@@ -235,9 +234,10 @@
     } catch (e) {}
   }
 
-  function passProblem(pass) {
-    if (typeof pass !== 'string' || pass.length < 8) return '访问口令至少需要 8 位。';
-    if (!/[A-Za-z]/.test(pass) || !/\d/.test(pass)) return '访问口令需同时包含字母和数字。';
+  function tokenProblem(token) {
+    if (typeof token !== 'string' || !token) return '请输入 GitHub 访问令牌。';
+    if (/\s/.test(token)) return '令牌中不能包含空格或换行，请重新复制。';
+    if (token.length < 20) return '请填写有效的 GitHub 访问令牌（Fine-grained token）。';
     return '';
   }
 
@@ -276,7 +276,7 @@
 
   function ghErrorText(r, fallback) {
     const msg = r && r.data && r.data.message ? String(r.data.message) : '';
-    if (r && r.status === 401) return 'GitHub 令牌无效或已过期，请重新创建。';
+    if (r && r.status === 401) return 'GitHub 令牌无效、已过期或输入有误，请检查后重试。';
     if (r && r.status === 403 && /rate limit/i.test(msg)) return 'GitHub 接口访问受限，请稍后再试。';
     if (r && r.status === 403) return '令牌权限不足：需要仓库 moliangxx.github.io 的 Contents 读写权限。';
     if (r && r.status === 404) return '找不到 GitHub 仓库，或令牌没有该仓库的访问权限。';
@@ -311,7 +311,7 @@
     } catch (e) {
       throw new Error('云端数据结构异常。');
     }
-    if (!isMetaV2(meta)) throw new Error('云端数据结构异常。');
+    if (!isMeta(meta)) throw new Error('云端数据结构异常。');
     return meta;
   }
 
@@ -337,7 +337,7 @@
       if (res.status === 404) return null;
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const obj = JSON.parse(await res.text());
-      if (!isMetaV2(obj)) throw new Error('云端数据结构异常。');
+      if (!isMeta(obj)) throw new Error('云端数据结构异常。');
       return { meta: obj, sha: null };
     } catch (e) {
       if (e && e.message === '云端数据结构异常。') throw e;
@@ -370,11 +370,11 @@
     throw new Error('云端保存失败：数据版本冲突，请重试。');
   }
 
-  async function makeMeta(key, saltB64, iter, checkBlob, token, vault) {
-    const payload = await encryptText(key, JSON.stringify({ token: token, vault: vault }));
+  async function makeMeta(key, saltB64, iter, checkBlob, vault) {
+    const payload = await encryptText(key, JSON.stringify(vault));
     return {
       app: 'liangmo-workbench',
-      v: 2,
+      v: 3,
       iter: iter,
       salt: saltB64,
       check: checkBlob,
@@ -384,16 +384,13 @@
   }
 
   async function decryptPayload(key, meta) {
-    let payload;
     try {
-      payload = JSON.parse(await decryptText(key, meta.payload));
+      const raw = JSON.parse(await decryptText(key, meta.payload));
+      return normalizeVault(raw);
     } catch (e) {
+      if (e && e.message === '云端数据解密失败。') throw e;
       throw new Error('云端数据解密失败。');
     }
-    if (!payload || typeof payload !== 'object' || typeof payload.token !== 'string' || !payload.token) {
-      throw new Error('云端凭据缺失，无法同步。');
-    }
-    return payload;
   }
 
   function normalizeVault(raw) {
@@ -482,16 +479,7 @@
       .catch(function () {})
       .then(async function () {
         setSyncState('syncing');
-        const payload = await encryptText(key, JSON.stringify({ token: token, vault: snapshot }));
-        const nextMeta = {
-          app: 'liangmo-workbench',
-          v: 2,
-          iter: iter,
-          salt: saltB64,
-          check: check,
-          payload: payload,
-          updatedAt: new Date().toISOString(),
-        };
+        const nextMeta = await makeMeta(key, saltB64, iter, check, snapshot);
         state.meta = nextMeta;
         if (!saveLocalMeta(nextMeta) && !quiet) {
           showToast('本机缓存写入失败，请检查浏览器存储设置', 'error');
@@ -583,7 +571,7 @@
       resolve(false);
     }
     if (els.taskModal) els.taskModal.hidden = true;
-    if (els.passModal) els.passModal.hidden = true;
+    if (els.tokenModal) els.tokenModal.hidden = true;
     if (els.confirmModal) els.confirmModal.hidden = true;
   }
 
@@ -622,7 +610,7 @@
     }, 2400);
   }
 
-  /* ---------- 门禁 ---------- */
+  /* ---------- 门禁（仅 GitHub 访问令牌） ---------- */
   function setSeason() {
     let season = 'winter';
     try {
@@ -630,28 +618,6 @@
       if (SEASONS.indexOf(saved) !== -1) season = saved;
     } catch (e) {}
     document.documentElement.dataset.season = season;
-  }
-
-  function configureGate() {
-    const setup = state.gateMode === 'setup';
-    const checking = state.gateMode === 'checking';
-    els.gateConfirmField.hidden = !setup;
-    els.gateTokenField.hidden = !setup;
-    els.gatePassLabel.textContent = setup ? '设置访问口令' : '访问口令';
-    els.gatePass.placeholder = checking ? '正在连接云端…' : setup ? '至少 8 位，需含字母和数字' : '输入访问口令';
-    els.gatePass.autocomplete = setup ? 'new-password' : 'current-password';
-    els.gatePass.disabled = checking;
-    els.gatePass2.required = setup;
-    els.gateToken.required = setup;
-    els.gateToken.disabled = checking;
-    els.gateDesc.textContent = setup
-      ? '第一次使用：设置访问口令并绑定你的 GitHub 仓库。之后在任何设备输入口令，都能看到同一份数据。'
-      : '私人工作台，仅自己可见。请输入访问口令。';
-    els.gateSubmit.textContent = checking ? '正在连接…' : setup ? '创建并进入' : '进入工作台';
-    els.gateSubmit.disabled = checking;
-    els.gateHint.textContent = setup
-      ? '口令至少 8 位且包含字母和数字，用于加密数据，忘记无法找回。'
-      : '数据加密后同步在 GitHub 仓库；连续 20 分钟无操作会自动锁定。';
   }
 
   function setGateError(msg, shake) {
@@ -665,52 +631,99 @@
 
   function setGateBusy(busy) {
     els.gateSubmit.disabled = busy;
-    els.gatePass.disabled = busy;
-    els.gatePass2.disabled = busy;
     els.gateToken.disabled = busy;
-    if (busy) {
-      els.gateSubmit.textContent = state.gateMode === 'setup' ? '正在创建…' : '正在解锁…';
-    } else {
-      els.gateSubmit.textContent = state.gateMode === 'setup' ? '创建并进入' : '进入工作台';
-    }
+    els.gateSubmit.textContent = busy ? '正在连接…' : '进入工作台';
   }
 
-  async function openGate(message) {
+  function openGate(message) {
     if (els.app) els.app.hidden = true;
     els.gate.hidden = false;
     els.gateCard.classList.remove('shake');
-    const info = readLocalMetaInfo();
-    const hadLocal = !!info.meta;
-    state.gateMode = hadLocal ? 'unlock' : 'checking';
-    configureGate();
-    els.gatePass.value = '';
-    els.gatePass2.value = '';
     els.gateToken.value = '';
-    els.gatePass.type = 'password';
-    els.gatePass2.type = 'password';
     els.gateToken.type = 'password';
-    els.gateEye.textContent = '显示';
-    els.gateEye.setAttribute('aria-label', '显示口令');
+    els.gateToken.disabled = false;
     els.gateTokenEye.textContent = '显示';
     els.gateTokenEye.setAttribute('aria-label', '显示令牌');
-    els.gateError.textContent = message || (info.invalid ? '本机缓存无法读取，将尝试从云端恢复。' : '');
+    setGateBusy(false);
+    els.gateError.textContent = message || '';
     setTimeout(function () {
       try {
-        els.gatePass.focus();
+        els.gateToken.focus();
       } catch (e) {}
     }, 80);
-    if (!hadLocal) {
-      let remote = null;
-      let checkFailed = false;
-      try {
-        remote = await fetchRemoteMeta(null);
-      } catch (e) {
-        checkFailed = true;
-      }
-      if (els.gate.hidden) return;
-      state.gateMode = checkFailed ? 'unlock' : remote ? 'unlock' : 'setup';
-      configureGate();
+  }
+
+  async function unlockWithMeta(token, meta, sha) {
+    const key = await deriveKey(token, b64ToBuf(meta.salt), meta.iter || PBKDF2_ITER);
+    let ok = false;
+    try {
+      ok = (await decryptText(key, meta.check)) === CHECK_TEXT;
+    } catch (e) {
+      ok = false;
     }
+    if (!ok) throw new Error('TOKEN_MISMATCH');
+    const vault = await decryptPayload(key, meta);
+    return { meta: meta, key: key, vault: vault, sha: sha || null };
+  }
+
+  async function unlockOrSetup(token) {
+    const localInfo = readLocalMetaInfo();
+    const pending = getPending();
+    let netErr = null;
+    let remote = null;
+    if (!(pending && localInfo.meta)) {
+      try {
+        remote = await fetchRemoteMeta(token);
+      } catch (e) {
+        netErr = e;
+      }
+    }
+
+    if (remote && remote.meta) {
+      const res = await unlockWithMeta(token, remote.meta, remote.sha);
+      saveLocalMeta(res.meta);
+      return { created: false, meta: res.meta, key: res.key, vault: res.vault, sha: res.sha, dirty: false };
+    }
+
+    if (netErr) {
+      const msg = netErr && netErr.message ? String(netErr.message) : '';
+      const offlineLike = /无法连接 GitHub|无法读取云端数据|HTTP \d+|NETWORK|Failed to fetch/i.test(msg);
+      if (localInfo.meta && offlineLike) {
+        const res = await unlockWithMeta(token, localInfo.meta, null);
+        return { created: false, meta: res.meta, key: res.key, vault: res.vault, sha: null, dirty: true };
+      }
+      throw netErr;
+    }
+
+    // 云端还没有 vault.json：若本机缓存能用该令牌解密，则恢复并重新推送
+    if (localInfo.meta) {
+      try {
+        const res = await unlockWithMeta(token, localInfo.meta, null);
+        return { created: false, meta: res.meta, key: res.key, vault: res.vault, sha: null, dirty: true };
+      } catch (e) {
+        if (!e || e.message !== 'TOKEN_MISMATCH') throw e;
+      }
+    }
+
+    // 首次创建：建分支 → 再查一次避免并发重复创建 → 写入空 vault 密文
+    await ensureDataBranch(token);
+    const again = await fetchRemoteMeta(token);
+    if (again && again.meta) {
+      const res = await unlockWithMeta(token, again.meta, again.sha);
+      saveLocalMeta(res.meta);
+      return { created: false, meta: res.meta, key: res.key, vault: res.vault, sha: res.sha, dirty: false };
+    }
+
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const saltB64 = bufToB64(salt);
+    const key = await deriveKey(token, salt, PBKDF2_ITER);
+    const check = await encryptText(key, CHECK_TEXT);
+    const vault = emptyVault();
+    const meta = await makeMeta(key, saltB64, PBKDF2_ITER, check, vault);
+    const put = await putRemoteMeta(token, meta, null);
+    saveLocalMeta(meta);
+    setPending(false);
+    return { created: true, meta: meta, key: key, vault: vault, sha: put.sha || null, dirty: false };
   }
 
   async function onGateSubmit(e) {
@@ -719,186 +732,40 @@
       setGateError('当前环境不支持加密，请使用 HTTPS 访问。', true);
       return;
     }
-    if (state.gateMode === 'checking') return;
-    const pass = els.gatePass.value;
-    const setup = state.gateMode === 'setup';
-
-    if (setup) {
-      const p = passProblem(pass);
-      if (p) {
-        setGateError(p, true);
-        return;
-      }
-      if (pass !== els.gatePass2.value) {
-        setGateError('两次输入的口令不一致。', true);
-        return;
-      }
-      const token = (els.gateToken.value || '').trim();
-      if (token.length < 20 || /\s/.test(token)) {
-        setGateError('请填写有效的 GitHub 访问令牌（Fine-grained token）。', true);
-        els.gateToken.focus();
-        return;
-      }
-      setGateBusy(true);
-      try {
-        await ensureDataBranch(token);
-        let exists = null;
-        try {
-          exists = await fetchRemoteMeta(token);
-        } catch (e) {
-          exists = null;
-        }
-        if (exists) {
-          state.gateMode = 'unlock';
-          configureGate();
-          setGateError('云端已存在工作台数据，请直接输入访问口令解锁。', true);
-          return;
-        }
-        const salt = crypto.getRandomValues(new Uint8Array(16));
-        const saltB64 = bufToB64(salt);
-        const key = await deriveKey(pass, salt, PBKDF2_ITER);
-        const check = await encryptText(key, CHECK_TEXT);
-        const vault = emptyVault();
-        const meta = await makeMeta(key, saltB64, PBKDF2_ITER, check, token, vault);
-        const res = await putRemoteMeta(token, meta, null);
-        saveLocalMeta(meta);
-        setPending(false);
-        state.key = key;
-        state.meta = meta;
-        state.token = token;
-        state.remoteSha = res.sha || null;
-        state.vault = vault;
-        state.dirty = false;
-        enterWorkbench();
-        showToast('云端工作台已创建', 'success');
-      } catch (err) {
-        console.error(err);
-        setGateError(errText(err), true);
-      } finally {
-        setGateBusy(false);
-      }
-      return;
-    }
-
-    // 解锁：云端拉取 → 口令解密 → 用令牌取最新版本
-    if (!pass) {
-      setGateError('请输入访问口令。', true);
+    const token = els.gateToken.value.trim();
+    const prob = tokenProblem(token);
+    if (prob) {
+      setGateError(prob, true);
+      els.gateToken.focus();
       return;
     }
     setGateBusy(true);
+    setGateError('');
     try {
-      const res = await loadUnlocked(pass);
-      if (res.empty) {
-        state.gateMode = 'setup';
-        configureGate();
-        setGateError('云端还没有数据，请先完成首次设置。');
-        return;
-      }
+      const res = await unlockOrSetup(token);
       state.key = res.key;
       state.meta = res.meta;
-      state.token = res.payload.token;
-      state.vault = normalizeVault(res.payload.vault);
+      state.token = token;
+      state.vault = res.vault;
       state.remoteSha = res.sha || null;
-      state.dirty = !!res.shouldPush;
-      saveLocalMeta(res.meta);
-      if (!res.shouldPush) setPending(false);
+      state.dirty = !!res.dirty;
+      if (!res.dirty) setPending(false);
       enterWorkbench();
-      if (res.shouldPush) persistVault(true);
+      if (res.dirty) persistVault(true);
+      if (res.created) showToast('云端工作台已创建', 'success');
     } catch (err) {
       console.error(err);
-      if (err && err.message === 'WRONG_PASS') {
-        setGateError('口令不正确（若刚在其他设备改过口令，请用新口令）。', true);
-        els.gatePass.select();
-      } else if (err && err.message === 'PASS_CHANGED') {
-        setGateError('这个口令已失效：云端口令已更新，请使用新口令。', true);
+      if (err && err.message === 'TOKEN_MISMATCH') {
+        setGateError('令牌不正确，或用该令牌无法解密云端数据。', true);
       } else {
         setGateError(errText(err), true);
       }
+      try {
+        els.gateToken.select();
+      } catch (e) {}
     } finally {
       setGateBusy(false);
     }
-  }
-
-  async function loadUnlocked(pass) {
-    const localInfo = readLocalMetaInfo();
-    const pending = getPending();
-    let source = null;
-    let usedLocal = false;
-    let shouldPush = false;
-
-    if (pending && localInfo.meta) {
-      source = { meta: localInfo.meta, sha: null };
-      usedLocal = true;
-      shouldPush = true;
-    } else {
-      let netErr = null;
-      let remote = null;
-      try {
-        remote = await fetchRemoteMeta(null);
-      } catch (e) {
-        netErr = e;
-      }
-      if (remote) {
-        source = remote;
-      } else if (netErr) {
-        if (localInfo.meta) {
-          source = { meta: localInfo.meta, sha: null };
-          usedLocal = true;
-          shouldPush = true;
-        } else {
-          throw netErr;
-        }
-      } else if (localInfo.meta) {
-        source = { meta: localInfo.meta, sha: null };
-        usedLocal = true;
-        shouldPush = true;
-      } else {
-        return { empty: true };
-      }
-    }
-
-    let meta = source.meta;
-    let sha = source.sha || null;
-    let key = await deriveKey(pass, b64ToBuf(meta.salt), meta.iter || PBKDF2_ITER);
-    let ok = false;
-    try {
-      ok = (await decryptText(key, meta.check)) === CHECK_TEXT;
-    } catch (e) {
-      ok = false;
-    }
-    if (!ok) throw new Error('WRONG_PASS');
-    let payload = await decryptPayload(key, meta);
-
-    if (!usedLocal) {
-      try {
-        const latest = await fetchRemoteMeta(payload.token);
-        if (latest && latest.meta) {
-          if (latest.meta.updatedAt !== meta.updatedAt) {
-            const latestKey = await deriveKey(pass, b64ToBuf(latest.meta.salt), latest.meta.iter || PBKDF2_ITER);
-            let latestOk = false;
-            try {
-              latestOk = (await decryptText(latestKey, latest.meta.check)) === CHECK_TEXT;
-            } catch (e) {
-              latestOk = false;
-            }
-            if (!latestOk) throw new Error('PASS_CHANGED');
-            const latestPayload = await decryptPayload(latestKey, latest.meta);
-            meta = latest.meta;
-            key = latestKey;
-            payload = latestPayload;
-            sha = latest.sha || sha;
-          } else if (latest.sha) {
-            sha = latest.sha;
-          }
-        }
-      } catch (e) {
-        if (e && (e.message === 'PASS_CHANGED' || e.message === '云端数据结构异常。' || e.message === '云端凭据缺失，无法同步。')) {
-          throw e;
-        }
-      }
-    }
-
-    return { meta: meta, key: key, payload: payload, sha: sha, shouldPush: shouldPush, usedLocal: usedLocal };
   }
 
   function enterWorkbench() {
@@ -1437,76 +1304,62 @@
     showToast('任务已删除', 'info');
   }
 
-  /* ---------- 修改口令 ---------- */
-  function openPassModal() {
-    els.passForm.reset();
-    els.passErr.textContent = '';
-    openModal(els.passModal);
+  /* ---------- 更换 GitHub 令牌 ---------- */
+  function openTokenModal() {
+    els.tokenForm.reset();
+    els.tokenErr.textContent = '';
+    openModal(els.tokenModal);
     setTimeout(function () {
       try {
-        els.passOld.focus();
+        els.tokenNew.focus();
       } catch (e) {}
     }, 60);
   }
 
-  async function onChangePass(e) {
+  async function onChangeToken(e) {
     e.preventDefault();
-    els.passErr.textContent = '';
-    const oldPass = els.passOld.value;
-    const newPass = els.passNew.value;
-    const newPass2 = els.passNew2.value;
-    if (!oldPass) {
-      els.passErr.textContent = '请输入当前口令。';
+    els.tokenErr.textContent = '';
+    const newToken = (els.tokenNew.value || '').trim();
+    const prob = tokenProblem(newToken);
+    if (prob) {
+      els.tokenErr.textContent = prob;
       return;
     }
-    const p = passProblem(newPass);
-    if (p) {
-      els.passErr.textContent = '新' + p;
+    if (newToken === state.token) {
+      els.tokenErr.textContent = '新令牌与当前令牌相同，无需更换。';
       return;
     }
-    if (newPass !== newPass2) {
-      els.passErr.textContent = '两次输入的新口令不一致。';
-      return;
-    }
-    const submitBtn = els.passSubmit;
+    const submitBtn = els.tokenSubmit;
     submitBtn.disabled = true;
     submitBtn.textContent = '更新中…';
     try {
-      const meta = state.meta;
-      const oldKey = await deriveKey(oldPass, b64ToBuf(meta.salt), meta.iter || PBKDF2_ITER);
-      let ok = false;
-      try {
-        ok = (await decryptText(oldKey, meta.check)) === CHECK_TEXT;
-      } catch (err) {
-        ok = false;
-      }
-      if (!ok) {
-        els.passErr.textContent = '当前口令不正确。';
-        return;
-      }
+      await ensureDataBranch(newToken);
+      const remote = await fetchRemoteMeta(newToken);
+      if (!remote || !remote.meta) throw new Error('未找到云端工作台数据，无法更换令牌。');
       const salt = crypto.getRandomValues(new Uint8Array(16));
       const saltB64 = bufToB64(salt);
-      const newKey = await deriveKey(newPass, salt, PBKDF2_ITER);
+      const newKey = await deriveKey(newToken, salt, PBKDF2_ITER);
       const check = await encryptText(newKey, CHECK_TEXT);
-      const nextMeta = await makeMeta(newKey, saltB64, PBKDF2_ITER, check, state.token, state.vault);
       await writeQueue.catch(function () {});
-      const res = await putRemoteMeta(state.token, nextMeta, state.remoteSha);
+      const nextMeta = await makeMeta(newKey, saltB64, PBKDF2_ITER, check, state.vault);
+      const res = await putRemoteMeta(newToken, nextMeta, remote.sha || state.remoteSha || null);
       saveLocalMeta(nextMeta);
       setPending(false);
       state.key = newKey;
+      state.token = newToken;
       state.meta = nextMeta;
-      state.remoteSha = res.sha || state.remoteSha;
+      state.remoteSha = res.sha || remote.sha || state.remoteSha || null;
       state.dirty = false;
       setSyncState('synced');
-      closeModal(els.passModal);
-      showToast('访问口令已更新，所有设备请使用新口令', 'success');
+      closeModal(els.tokenModal);
+      showToast('令牌已更新，其他设备请使用新令牌', 'success');
       resetIdleTimer();
     } catch (err) {
       console.error(err);
-      els.passErr.textContent = '更新失败：' + errText(err);
+      els.tokenErr.textContent = '更新失败：' + errText(err);
     } finally {
       submitBtn.disabled = false;
-      submitBtn.textContent = '更新口令';
+      submitBtn.textContent = '更新令牌';
     }
   }
 
@@ -1551,13 +1404,13 @@
       showToast('备份文件不是有效的 JSON', 'error');
       return;
     }
-    if (!isMetaV2(obj)) {
+    if (!isMeta(obj)) {
       showToast('备份文件格式不正确（仅支持新版云端备份）', 'error');
       return;
     }
     const ok = await askConfirm({
       title: '导入备份',
-      message: '导入会用备份覆盖云端和本地的工作台数据，并需要重新用该备份对应的口令解锁。确定继续吗？',
+      message: '导入会用备份覆盖云端和本地的工作台数据，并需要输入该备份对应的 GitHub 令牌解锁。确定继续吗？',
       confirmText: '导入并覆盖',
     });
     if (!ok) return;
@@ -1567,7 +1420,7 @@
       return;
     }
     setPending(true);
-    lockWorkbench('备份已导入，请用该备份对应的口令解锁（解锁后会自动同步到云端）。');
+    lockWorkbench('备份已导入，请输入该备份对应的 GitHub 令牌解锁（解锁后会自动同步到云端）。');
   }
 
   /* ---------- 侧栏 ---------- */
@@ -1588,14 +1441,8 @@
     els.gateCard = document.getElementById('gate-card');
     els.gateDesc = document.getElementById('gate-desc');
     els.gateForm = document.getElementById('gate-form');
-    els.gatePass = document.getElementById('gate-pass');
-    els.gatePass2 = document.getElementById('gate-pass2');
-    els.gatePassLabel = document.getElementById('gate-pass-label');
-    els.gateConfirmField = document.getElementById('gate-confirm-field');
-    els.gateTokenField = document.getElementById('gate-token-field');
     els.gateToken = document.getElementById('gate-token');
     els.gateTokenEye = document.getElementById('gate-token-eye');
-    els.gateEye = document.getElementById('gate-eye');
     els.gateError = document.getElementById('gate-error');
     els.gateSubmit = document.getElementById('gate-submit');
     els.gateHint = document.getElementById('gate-hint');
@@ -1646,15 +1493,13 @@
     els.taskModalClose = document.getElementById('task-modal-close');
     els.taskCancel = document.getElementById('task-cancel');
 
-    els.passModal = document.getElementById('pass-modal');
-    els.passForm = document.getElementById('pass-form');
-    els.passOld = document.getElementById('pass-old');
-    els.passNew = document.getElementById('pass-new');
-    els.passNew2 = document.getElementById('pass-new2');
-    els.passErr = document.getElementById('pass-err');
-    els.passSubmit = document.getElementById('pass-submit');
-    els.passModalClose = document.getElementById('pass-modal-close');
-    els.passCancel = document.getElementById('pass-cancel');
+    els.tokenModal = document.getElementById('token-modal');
+    els.tokenForm = document.getElementById('token-form');
+    els.tokenNew = document.getElementById('token-new');
+    els.tokenErr = document.getElementById('token-err');
+    els.tokenSubmit = document.getElementById('token-submit');
+    els.tokenModalClose = document.getElementById('token-modal-close');
+    els.tokenCancel = document.getElementById('token-cancel');
 
     els.confirmModal = document.getElementById('confirm-modal');
     els.confirmTitle = document.getElementById('confirm-title');
@@ -1662,7 +1507,7 @@
     els.confirmOk = document.getElementById('confirm-ok');
     els.confirmCancel = document.getElementById('confirm-cancel');
 
-    els.changePassBtn = document.getElementById('change-pass-btn');
+    els.changeTokenBtn = document.getElementById('change-token-btn');
     els.exportBtn = document.getElementById('export-btn');
     els.importBtn = document.getElementById('import-btn');
     els.importFile = document.getElementById('import-file');
@@ -1673,13 +1518,6 @@
 
   function bindEvents() {
     els.gateForm.addEventListener('submit', onGateSubmit);
-    els.gateEye.addEventListener('click', function () {
-      const show = els.gatePass.type === 'password';
-      els.gatePass.type = show ? 'text' : 'password';
-      els.gatePass2.type = show ? 'text' : 'password';
-      els.gateEye.textContent = show ? '隐藏' : '显示';
-      els.gateEye.setAttribute('aria-label', show ? '隐藏口令' : '显示口令');
-    });
     els.gateTokenEye.addEventListener('click', function () {
       const show = els.gateToken.type === 'password';
       els.gateToken.type = show ? 'text' : 'password';
@@ -1795,16 +1633,16 @@
       inp.addEventListener('change', handler);
     });
 
-    els.changePassBtn.addEventListener('click', openPassModal);
-    els.passForm.addEventListener('submit', onChangePass);
-    els.passModalClose.addEventListener('click', function () {
-      closeModal(els.passModal);
+    els.changeTokenBtn.addEventListener('click', openTokenModal);
+    els.tokenForm.addEventListener('submit', onChangeToken);
+    els.tokenModalClose.addEventListener('click', function () {
+      closeModal(els.tokenModal);
     });
-    els.passCancel.addEventListener('click', function () {
-      closeModal(els.passModal);
+    els.tokenCancel.addEventListener('click', function () {
+      closeModal(els.tokenModal);
     });
-    els.passModal.addEventListener('click', function (e) {
-      if (e.target.matches('[data-close="pass"]')) closeModal(els.passModal);
+    els.tokenModal.addEventListener('click', function (e) {
+      if (e.target.matches('[data-close="token"]')) closeModal(els.tokenModal);
     });
 
     els.confirmOk.addEventListener('click', function () {
@@ -1833,8 +1671,8 @@
           closeModal(els.taskModal);
           return;
         }
-        if (!els.passModal.hidden) {
-          closeModal(els.passModal);
+        if (!els.tokenModal.hidden) {
+          closeModal(els.tokenModal);
           return;
         }
         if (els.app.classList.contains('side-open')) closeSidebar();
