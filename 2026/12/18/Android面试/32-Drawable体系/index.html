@@ -1,0 +1,1853 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="dark"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>32 · Drawable 体系与图形资源（艺术探索补全 · 原书第 6 章） | 莫良的小窝</title><meta name="author" content="Liang_Mo"><meta name="copyright" content="Liang_Mo"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#0d0d0d"><meta name="description" content="从使用到原理梳理 Drawable 家族：shape、layer-list、selector、ripple、level-list、.9 图、BitmapDrawable、帧动画与 VectorDrawable，以及 ConstantState 与 mutate 的坑。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="32 · Drawable 体系与图形资源（艺术探索补全 · 原书第 6 章）">
+<meta property="og:url" content="https://moliangxx.github.io/2026/12/18/Android%E9%9D%A2%E8%AF%95/32-Drawable%E4%BD%93%E7%B3%BB/index.html">
+<meta property="og:site_name" content="莫良的小窝">
+<meta property="og:description" content="从使用到原理梳理 Drawable 家族：shape、layer-list、selector、ripple、level-list、.9 图、BitmapDrawable、帧动画与 VectorDrawable，以及 ConstantState 与 mutate 的坑。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://moliangxx.github.io/img/banner/banner-post.jpg">
+<meta property="article:published_time" content="2026-12-18T04:30:00.000Z">
+<meta property="article:modified_time" content="2026-12-21T13:37:04.960Z">
+<meta property="article:author" content="Liang_Mo">
+<meta property="article:tag" content="Drawable">
+<meta property="article:tag" content="Selector">
+<meta property="article:tag" content="VectorDrawable">
+<meta property="article:tag" content="图形资源">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://moliangxx.github.io/img/banner/banner-post.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "32 · Drawable 体系与图形资源（艺术探索补全 · 原书第 6 章）",
+  "url": "https://moliangxx.github.io/2026/12/18/Android%E9%9D%A2%E8%AF%95/32-Drawable%E4%BD%93%E7%B3%BB/",
+  "image": "https://moliangxx.github.io/img/banner/banner-post.jpg",
+  "datePublished": "2026-12-18T04:30:00.000Z",
+  "dateModified": "2026-12-21T13:37:04.960Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Liang_Mo",
+      "url": "https://moliangxx.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/brand/favicon.webp"><link rel="canonical" href="https://moliangxx.github.io/2026/12/18/Android%E9%9D%A2%E8%AF%95/32-Drawable%E4%BD%93%E7%B3%BB/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.5.3"><link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.1.0/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!true && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: {"defaultEncoding":2,"translateDelay":0,"msgToTraditionalChinese":"繁","msgToSimplifiedChinese":"簡"},
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":500,"highlightFullpage":true,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '天',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: {"limitCount":50,"languages":{"author":"作者: Liang_Mo","link":"链接: ","source":"来源: 莫良的小窝","info":"著作权归作者所有。商业转载请联系作者获得授权，非商业转载请注明出处。"}},
+  lightbox: 'medium_zoom',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.12.0/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '32 · Drawable 体系与图形资源（艺术探索补全 · 原书第 6 章）',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/remixicon/remixicon.css"><link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.css"><link rel="stylesheet" href="/css/custom.css?v=20261216a"><link rel="stylesheet" href="/css/winter.css?v=20261216a"><link rel="stylesheet" href="/css/river.css?v=20261216a"><link rel="stylesheet" href="/css/tag-heart.css?v=20261216a"><link rel="stylesheet" href="/css/category-cards.css?v=20261216a"><link rel="stylesheet" href="/css/project-lingjiang.css?v=20261216a"><link rel="stylesheet" href="/css/project-jiangling.css?v=20261216a"><link rel="stylesheet" href="/css/controls.css?v=20261216a"><link rel="stylesheet" href="/css/profile-card.css?v=20261216a"><meta name="generator" content="Hexo 8.1.1"></head><body><div class="bg-animation" id="web_bg" style="background-image: url(/img/season/winter/background.jpg);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/brand/avatar.jpg" onerror="this.onerror=null;this.src='/img/error/error-2.jpg'" alt="avatar"/ loading='lazy'></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">115</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">221</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">38</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw ri-home-4-line"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/projects/"><i class="fa-fw ri-layout-grid-line"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw ri-archive-line"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw ri-price-tag-3-line"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw ri-folder-open-line"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/study/"><i class="fa-fw ri-book-open-line"></i><span> 学习</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw ri-links-line"></i><span> 友链</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">莫良的小窝</span></a><a class="nav-page-title" href="/"><span class="site-name">32 · Drawable 体系与图形资源（艺术探索补全 · 原书第 6 章）</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw ri-home-4-line"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/projects/"><i class="fa-fw ri-layout-grid-line"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw ri-archive-line"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw ri-price-tag-3-line"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw ri-folder-open-line"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/study/"><i class="fa-fw ri-book-open-line"></i><span> 学习</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw ri-links-line"></i><span> 友链</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout hide-aside" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">32 · Drawable 体系与图形资源（艺术探索补全 · 原书第 6 章）<a class="post-edit-link" href="https://github.com/moliangxx/moliangxx.github.io/edit/main/source/_posts_posts/Android面试/32-Drawable体系.md" title="编辑" target="_blank"><i class="fas fa-pencil-alt"></i></a></h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-18T04:30:00.000Z" title="发表于 2026-12-18 12:30:00">2026-12-18</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-21T13:37:04.960Z" title="更新于 2026-12-21 21:37:04">2026-12-21</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/Android/">Android</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/Android/UI%E5%BC%80%E5%8F%91/">UI开发</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div><article class="container post-content" id="article-container"><h1 id="32-·-Drawable-体系与图形资源（艺术探索补全-·-原书第-6-章）"><a href="#32-·-Drawable-体系与图形资源（艺术探索补全-·-原书第-6-章）" class="headerlink" title="32 · Drawable 体系与图形资源（艺术探索补全 · 原书第 6 章）"></a>32 · Drawable 体系与图形资源（艺术探索补全 · 原书第 6 章）</h1><blockquote>
+<p>覆盖：Drawable 与 View 的边界、核心回调、bounds 与 intrinsic、ConstantState 与 <code>mutate()</code>、shape &#x2F; layer-list &#x2F; inset &#x2F; ripple、selector 与 ColorStateList、level-list &#x2F; transition &#x2F; clip &#x2F; scale &#x2F; rotate、<code>.9</code> 图与 NinePatchDrawable、BitmapDrawable、帧动画与 VectorDrawable、自定义 Drawable。</p>
+<p>前置：<a href="31-View%E4%BD%93%E7%B3%BB%E4%B8%8E%E4%BA%8B%E4%BB%B6%E5%88%86%E5%8F%91.md">31 View 体系、事件分发与渲染</a>（5.1 绘制流程、5.5 自定义 View、5.10 Window&#x2F;Insets）｜ 同源补全：<a href="30-Android%E5%9F%BA%E7%A1%80%E4%B8%8E%E5%9B%9B%E5%A4%A7%E7%BB%84%E4%BB%B6.md">30 Android 基础与四大组件</a>｜ 源码&#x2F;性能延伸：<a href="60-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96.md">60 性能优化</a>、<a href="80-%E9%9F%B3%E8%A7%86%E9%A2%91%E4%B8%8E%E5%9B%BE%E5%BD%A2.md">80 音视频与图形</a></p>
+<p>本文按《Android 开发艺术探索》第 6 章「Android 的 Drawable」的考点面补齐，同时遵守本目录 <code>README.md</code> 的八段模板、★五层标准与零基础可读规则。版本基线：compileSdk 36 &#x2F; targetSdk 36、Kotlin 2.x、AGP 8.x、JDK 17。</p>
+<p>下一篇补全预告：<code>33-Bitmap 加载与缓存</code>（原书第 12 章）、<code>WindowManager 与 Window 创建</code>（第 8 章）、<code>RemoteViews</code>（第 5 章）。</p>
+</blockquote>
+<hr>
+<h2 id="本章速览"><a href="#本章速览" class="headerlink" title="本章速览"></a>本章速览</h2><table>
+<thead>
+<tr>
+<th>小节</th>
+<th>考点</th>
+<th>难度</th>
+<th>频率</th>
+<th>一句话主线</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>32.1</td>
+<td>Drawable 是什么、与 View 的边界、<code>mutate</code> &#x2F; ConstantState</td>
+<td>★★★★（4）</td>
+<td>高</td>
+<td>Drawable 只负责「画」，View 才负责「交互与布局」</td>
+</tr>
+<tr>
+<td>32.2</td>
+<td>shape、layer-list、inset、ripple：形状与叠加</td>
+<td>★★★★（4）</td>
+<td>高</td>
+<td>能声明式画出来，就别切图</td>
+</tr>
+<tr>
+<td>32.3</td>
+<td>selector &#x2F; ColorStateList &#x2F; level-list &#x2F; clip &#x2F; rotate：状态与等级</td>
+<td>★★★★（4）</td>
+<td>高</td>
+<td>离散状态走 state，连续数值走 level</td>
+</tr>
+<tr>
+<td>32.4</td>
+<td><code>.9</code> 图与 BitmapDrawable：拉伸区与内容区</td>
+<td>★★★★（4）</td>
+<td>高</td>
+<td>黑线标出哪几行哪几列能拉伸</td>
+</tr>
+<tr>
+<td>32.5</td>
+<td>帧动画与矢量图：AnimationDrawable、VectorDrawable</td>
+<td>★★★★（4）</td>
+<td>中高</td>
+<td>换图逐帧吃内存，矢量省包体但吃 CPU</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>阅读建议：先读 32.1 把「Drawable 不是 View、draw 由宿主调、bounds 决定画在哪」立住；32.2→32.3 是日常 XML 最高频；32.4 是 <code>.9</code> 图连环追问的根源；32.5 接 <a href="31-View%E4%BD%93%E7%B3%BB%E4%B8%8E%E4%BA%8B%E4%BB%B6%E5%88%86%E5%8F%91.md">31 章 5.8 动画体系</a>（属性动画已在那边讲过，这里只补位图类与矢量类）。</p>
+</blockquote>
+<hr>
+<h2 id="32-1-Drawable-是什么：与-View-的边界、mutate-与-ConstantState"><a href="#32-1-Drawable-是什么：与-View-的边界、mutate-与-ConstantState" class="headerlink" title="32.1 Drawable 是什么：与 View 的边界、mutate 与 ConstantState"></a>32.1 Drawable 是什么：与 View 的边界、mutate 与 ConstantState</h2><blockquote>
+<p>来源：改编（官方文档 + AOSP 源码形态） ｜ 难度：★★★★（4&#x2F;5） ｜ 频率：高 ｜ <strong>★真题级</strong></p>
+</blockquote>
+<p><strong>面试考点</strong></p>
+<ul>
+<li>「Drawable 和 View 有什么区别？Drawable 能接收点击事件吗？」</li>
+<li>「Drawable 的 <code>draw(Canvas)</code> 是谁调的？为什么 <code>setBounds()</code> 之后才显示？」</li>
+<li>「<code>getIntrinsicWidth()</code> 返回什么？返回 <code>-1</code> 代表什么？」</li>
+<li>「<code>getOpacity()</code> 有什么用？返回值有哪几种？」</li>
+<li>「<code>mutate()</code> 解决什么问题？<code>ConstantState</code> 是什么？」</li>
+<li>「同一张资源图给两个 ImageView 分别染不同颜色，为什么会串色？」</li>
+<li>「自定义 Drawable 要重写哪些方法？在 <code>draw()</code> 里 <code>new Paint()</code> 有什么问题？」</li>
+<li>「用了 Drawable 就一定比 Bitmap 省内存吗？」</li>
+</ul>
+<p><strong>详细解析</strong></p>
+<blockquote>
+<p><strong>读这节前你只需要知道</strong>：View 的绘制由父容器调用它的 <code>draw(Canvas)</code>，Canvas 是画布，Paint 决定颜色与笔触（31 章 5.1 &#x2F; 5.5）。ImageView 可以接收一个图片或背景。本节从「Drawable 自己是什么」讲起。</p>
+</blockquote>
+<p><strong>1）先问一句：没有 Drawable，会卡在哪。</strong></p>
+<p>假设没有 Drawable 这个概念，一个按钮要有「默认 &#x2F; 按下 &#x2F; 禁用」三套背景，一个卡片要圆角加描边，一个进度条要按进度裁剪，一张纹理要平铺：</p>
+<ul>
+<li>每个控件都要在 <code>onDraw()</code> 里手写「现在是什么状态 → 画哪个形状 → 边框多宽 → 内容要缩进多少」；</li>
+<li>同一套外观想给 <code>TextView</code>、<code>ImageView</code>、<code>ViewGroup</code> 复用，只能复制代码；</li>
+<li>图片的缩放、平铺、九宫格拉伸这些通用逻辑，每个 View 各写一遍。</li>
+</ul>
+<p>于是框架把「<strong>一块可以被画出来的东西</strong>」抽象出来，官方叫法 <strong>Drawable（可绘制对象）</strong>：它不继承 View，不参与测量&#x2F;布局，不接收触摸事件；只提供一个 <code>draw(Canvas)</code>，让宿主（View、ImageView、TextView 的背景、自定义 View）在需要时把它画到 Canvas 上。</p>
+<p><strong>2）Drawable 与 View 的分工，用一张表立住。</strong></p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Drawable</th>
+<th>View</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>本质</td>
+<td>可绘制对象，官方原话「something that can be drawn」</td>
+<td>界面组件，负责测量、布局、触摸、焦点、无障碍</td>
+</tr>
+<tr>
+<td>是否继承 View</td>
+<td>否</td>
+<td>是</td>
+</tr>
+<tr>
+<td>能否接收点击</td>
+<td><strong>不能</strong>，没有 <code>onTouchEvent</code></td>
+<td>能</td>
+</tr>
+<tr>
+<td>谁调用绘制</td>
+<td>宿主 View（如 <code>View.draw()</code> 先画 background，再画 content）</td>
+<td>父容器的 <code>drawChild</code> &#x2F; 自身 <code>onDraw</code></td>
+</tr>
+<tr>
+<td>有没有尺寸概念</td>
+<td>只有「固有尺寸」与「绘制边界 bounds」</td>
+<td>有 <code>measure</code> 后的宽高、<code>layout</code> 后的位置</td>
+</tr>
+<tr>
+<td>复用方式</td>
+<td>一个资源可生成多个 Drawable 实例；可以单独 <code>setBackground</code> &#x2F; <code>setImageDrawable</code></td>
+<td>每个控件是 View 树里的一个节点</td>
+</tr>
+<tr>
+<td>典型用途</td>
+<td>背景、按钮状态、图片、图标、分割线、水波纹、进度裁剪、矢量图</td>
+<td>页面上的可交互元素</td>
+</tr>
+</tbody></table>
+<p>一句话分工：<strong>View 决定「放在哪、多大、谁来点」；Drawable 只决定「这块区域里画出什么」</strong>。所以「给 Drawable 设置 <code>setOnClickListener</code>」这个说法本身就是错的，点击永远由持有它的 View 处理。</p>
+<p><strong>3）核心回调：自绘时到底重写哪些方法。</strong></p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>作用</th>
+<th>必须知道的细节</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>draw(canvas: Canvas)</code></td>
+<td>把内容画到 canvas 上</td>
+<td>每帧都调用；<strong>不能用 <code>width()</code>&#x2F;<code>height()</code> 取尺寸</strong>，用 <code>bounds.width()/height()</code>；不要在里面 new 对象</td>
+</tr>
+<tr>
+<td><code>setBounds(Rect)</code> &#x2F; <code>setBounds(l,t,r,b)</code></td>
+<td>指定绘制区域</td>
+<td>没设置 bounds 时区域是 0×0，<code>draw</code> 画不出来；View 在布局后会把自己的内容区域设给 background&#x2F;foreground Drawable</td>
+</tr>
+<tr>
+<td><code>getIntrinsicWidth()</code> &#x2F; <code>getIntrinsicHeight()</code></td>
+<td>固有尺寸（内容希望多大）</td>
+<td>位图是像素尺寸；shape&#x2F;自绘无固定尺寸时返回 <code>-1</code>；<code>ImageView</code> 的 <code>wrap_content</code> 与 <code>adjustViewBounds</code> 会参考它</td>
+</tr>
+<tr>
+<td><code>setAlpha(alpha: Int)</code> &#x2F; <code>getAlpha()</code></td>
+<td>整体透明度 0~255</td>
+<td>内部通常自己乘到 paint 上；改完要 <code>invalidateSelf()</code></td>
+</tr>
+<tr>
+<td><code>setColorFilter(cf)</code> &#x2F; <code>clearColorFilter()</code></td>
+<td>着色、滤镜</td>
+<td>tint 也是通过颜色滤镜实现（<code>setTintList</code> 内部走 filter）</td>
+</tr>
+<tr>
+<td><code>getOpacity()</code></td>
+<td>返回像素格式常量，告诉宿主「是否需要混合」</td>
+<td>常见返回值：<code>PixelFormat.TRANSLUCENT</code>（半透明，需混合）、<code>OPAQUE</code>（完全不透明，可跳过混合优化）、<code>TRANSPARENT</code>（全透明）、<code>UNKNOWN</code></td>
+</tr>
+<tr>
+<td><code>getConstantState()</code></td>
+<td>返回一份可共享的「常量状态」</td>
+<td>框架用它做资源缓存与 <code>newDrawable</code>；自定义 Drawable 想被正确缓存时重写</td>
+</tr>
+<tr>
+<td><code>mutate()</code></td>
+<td>让本实例脱离共享状态</td>
+<td>返回自身；调用后再改颜色&#x2F;alpha 不影响其他实例</td>
+</tr>
+<tr>
+<td><code>invalidateSelf()</code></td>
+<td>通知宿主「我变了，重新画我」</td>
+<td>自绘属性变化后不调它，画面不会刷新</td>
+</tr>
+<tr>
+<td><code>setCallback(Callback)</code></td>
+<td>宿主回调，通常由 View 设置</td>
+<td>一个 Drawable 实例在同一时刻只挂一个 Callback；<strong>不要把一个 Drawable 实例同时当多个 View 的背景</strong></td>
+</tr>
+</tbody></table>
+<p><strong>4）bounds、intrinsic 与 View 尺寸：三个概念不要混。</strong></p>
+<ul>
+<li><strong>intrinsic（固有尺寸）</strong>：Drawable「自己希望多大」。位图是像素宽高；<code>VectorDrawable</code> 是 <code>android:width/height</code> 转换后的像素；<code>ShapeDrawable</code>、<code>ColorDrawable</code>、<code>LayerDrawable</code>（大多）没有固有尺寸，返回 <code>-1</code>。</li>
+<li><strong>bounds（绘制边界）</strong>：宿主分配给它画画的矩形。<code>ImageView</code> 的 <code>scaleType</code>、<code>Gravity</code>、<code>adjustViewBounds</code> 都是围绕「intrinsic 和 bounds 如何映射」计算矩阵。</li>
+<li><strong>View 的 measuredWidth&#x2F;Height</strong>：View 自己测量出来的大小。</li>
+</ul>
+<p>为什么自绘 Drawable 必须用 <code>bounds</code>：宿主可能把它放到任意大小的区域（背景会被拉伸为 View 大小），如果拿固有尺寸或屏幕宽度去算，换了容器就会画歪。<code>getIntrinsicWidth()</code> 返回 <code>-1</code> 的含义是「没有固有宽度，请宿主自行决定或按 fill 处理」：给一个 <code>ImageView</code> 设置 <code>wrap_content</code> 的自绘 Drawable 却没实现 <code>getIntrinsicWidth()</code>，ImageView 可能量出 0 或按默认逻辑处理，表现为「图标不见了」。</p>
+<p><strong>5）ConstantState 与 <code>mutate()</code>：共享的是数据，改的时候要分开。</strong></p>
+<p>同一个资源（<code>R.drawable.ic_star</code>、一个 shape XML）被多处加载时，框架为了省内存，可以让多个 Drawable 实例<strong>共享同一份 ConstantState</strong>（装着颜色、路径、位图、描边这些不随实例变的「常量数据」）。资源共享没问题，问题出在<strong>可变属性</strong>：</p>
+<ul>
+<li>当你对某个 Drawable 调 <code>setTint()</code> &#x2F; <code>setColorFilter()</code> &#x2F; <code>setAlpha()</code>（或把 <code>GradientDrawable</code> 强转出来 <code>setColor()</code>）时，改动的字段可能落在共享状态里；</li>
+<li>现象：RecyclerView 里给某一行图标染成红色，滑过去另一行也变红；或者同一个 shape 在 A 页面改了颜色，B 页面跟着变。根因不是 RecyclerView 复用，而是<strong>共享 ConstantState 被就地修改</strong>。</li>
+</ul>
+<p><code>mutate()</code> 的作用：<strong>给这个 Drawable 复制一份独立的 ConstantState</strong>，之后的修改只影响自己。要点：</p>
+<ul>
+<li><code>mutate()</code> 不复制位图像素，只复制状态对象（对 BitmapDrawable 而言 Bitmap 仍可共享；若改的是像素内容，要另外 <code>bitmap.copy()</code>）。</li>
+<li>链式写法 <code>drawable.mutate()</code> 返回自身；官方文档也提示调用前若需保持原状要自己处理；某些 Drawable（如 <code>StateListDrawable</code>）的 mutate 可能逐层处理。</li>
+<li><code>constantState.newDrawable(resources)</code>：用共享状态创建新实例；想要各自独立再 <code>mutate()</code>。若需要不同主题的属性，用 <code>newDrawable(resources, theme)</code>。</li>
+</ul>
+<p><strong>6）用了 Drawable 不一定省内存。</strong></p>
+<ul>
+<li><code>Drawable</code> 对象本身很小，但 <code>BitmapDrawable</code> 里面挂着一个 <code>Bitmap</code>：<code>4000×3000</code> 的 ARGB_8888 位图约占 <code>4000×3000×4 = 48,000,000 B ≈ 45.8 MB</code>，换不换 Drawable 都在。</li>
+<li><code>ShapeDrawable</code>、<code>GradientDrawable</code>、<code>ColorDrawable</code> 是纯参数对象（几个 float、颜色、Path），相比多张 png 是真省。</li>
+<li><code>VectorDrawable</code> 省掉多套分辨率位图，但绘制时要把路径转成填充&#x2F;描边指令，吃 CPU；它不保证比位图「快」。</li>
+<li>自定义 Drawable 如果在 <code>draw()</code> 里 <code>Paint()</code>、<code>Path()</code>、<code>RectF()</code> 每帧 new，会制造持续的对象分配与 GC 抖动——它们应当作为字段复用。</li>
+</ul>
+<p><strong>7）Drawable ↔ Bitmap 转换的边界。</strong></p>
+<p><code>Drawable</code> 转 <code>Bitmap</code> 的通用做法是建一张空 Bitmap、建 Canvas、<strong>先 <code>setBounds(0, 0, w, h)</code> 再 <code>draw(canvas)</code></strong>。忘设 bounds 会得到一张全透明图，这是最常见的坑。反过来 <code>Bitmap</code> 转 Drawable 用 <code>BitmapDrawable(resources, bitmap)</code>，注意构造时传 <code>resources</code>（不同密度下固有尺寸会按资源密度换算）。</p>
+<p><strong>代码</strong></p>
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 1) 最小可用的自定义 Drawable：字段复用、按 bounds 画、正确实现回调 =====</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">CircleDrawable</span>(</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">val</span> color: <span class="built_in">Int</span>,</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">val</span> diameterPx: <span class="built_in">Int</span></span><br><span class="line">) : Drawable() &#123;</span><br><span class="line">    <span class="comment">// Paint 放字段复用：draw() 每帧都会被调用，在里面 new Paint 会产生持续 GC</span></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">val</span> paint = Paint(Paint.ANTI_ALIAS_FLAG).apply &#123; <span class="keyword">this</span>.color = color &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">override</span> <span class="function"><span class="keyword">fun</span> <span class="title">draw</span><span class="params">(canvas: <span class="type">Canvas</span>)</span></span> &#123;</span><br><span class="line">        <span class="comment">// 用 bounds 的宽高与中心，而不是假设宿主给了多大</span></span><br><span class="line">        <span class="keyword">val</span> radius = min(bounds.width(), bounds.height()) / <span class="number">2f</span></span><br><span class="line">        canvas.drawCircle(bounds.exactCenterX(), bounds.exactCenterY(), radius, paint)</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// alpha 写进 paint，并通知宿主重绘；不调 invalidateSelf() 画面不会更新</span></span><br><span class="line">    <span class="keyword">override</span> <span class="function"><span class="keyword">fun</span> <span class="title">setAlpha</span><span class="params">(alpha: <span class="type">Int</span>)</span></span> &#123;</span><br><span class="line">        paint.alpha = alpha</span><br><span class="line">        invalidateSelf()</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">override</span> <span class="function"><span class="keyword">fun</span> <span class="title">setColorFilter</span><span class="params">(colorFilter: <span class="type">ColorFilter</span>?)</span></span> &#123;</span><br><span class="line">        paint.colorFilter = colorFilter</span><br><span class="line">        invalidateSelf()</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 返回「半透明」：告诉宿主画我的时候需要考虑混合</span></span><br><span class="line">    <span class="keyword">override</span> <span class="function"><span class="keyword">fun</span> <span class="title">getOpacity</span><span class="params">()</span></span>: <span class="built_in">Int</span> = PixelFormat.TRANSLUCENT</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 有固有尺寸，ImageView 的 wrap_content 才能量出合理大小；不实现默认返回 -1</span></span><br><span class="line">    <span class="keyword">override</span> <span class="function"><span class="keyword">fun</span> <span class="title">getIntrinsicWidth</span><span class="params">()</span></span>: <span class="built_in">Int</span> = diameterPx</span><br><span class="line">    <span class="keyword">override</span> <span class="function"><span class="keyword">fun</span> <span class="title">getIntrinsicHeight</span><span class="params">()</span></span>: <span class="built_in">Int</span> = diameterPx</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 用：作为 background 时 View 会把它设为 bounds 并调用 draw</span></span><br><span class="line">imageView.background = CircleDrawable(Color.RED, <span class="number">48</span>)</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 2) ❌ 错例 vs ✅ 正例：忘记设置 bounds 就转 Bitmap =====</span></span><br><span class="line"><span class="function"><span class="keyword">fun</span> Drawable.<span class="title">toBitmapBad</span><span class="params">(width: <span class="type">Int</span>, height: <span class="type">Int</span>)</span></span>: Bitmap &#123;</span><br><span class="line">    <span class="keyword">val</span> bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)</span><br><span class="line">    <span class="keyword">val</span> canvas = Canvas(bmp)</span><br><span class="line">    draw(canvas)   <span class="comment">// ❌ bounds 仍是 0×0：canvas 上什么都没画，得到一张全透明图</span></span><br><span class="line">    <span class="keyword">return</span> bmp</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">fun</span> Drawable.<span class="title">toBitmapGood</span><span class="params">(width: <span class="type">Int</span>, height: <span class="type">Int</span>)</span></span>: Bitmap &#123;</span><br><span class="line">    <span class="keyword">val</span> bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)</span><br><span class="line">    <span class="keyword">val</span> canvas = Canvas(bmp)</span><br><span class="line">    setBounds(<span class="number">0</span>, <span class="number">0</span>, width, height)   <span class="comment">// ✅ 先告诉 Drawable 画在多大范围里</span></span><br><span class="line">    draw(canvas)</span><br><span class="line">    <span class="keyword">return</span> bmp</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 3) ❌ 共享状态被就地修改 vs ✅ mutate 后再改 =====</span></span><br><span class="line"><span class="comment">// 两张图标来自同一个资源/同一个 shape，共享 ConstantState</span></span><br><span class="line"><span class="keyword">val</span> iconA = ContextCompat.getDrawable(context, R.drawable.ic_badge)!!</span><br><span class="line"><span class="keyword">val</span> iconB = ContextCompat.getDrawable(context, R.drawable.ic_badge)!!</span><br><span class="line"></span><br><span class="line"><span class="comment">// ❌ 直接改：可能把 iconB 一起改红（RecyclerView 里表现为「串色」）</span></span><br><span class="line">iconA.setTint(Color.RED)</span><br><span class="line"></span><br><span class="line"><span class="comment">// ✅ 先 mutate 断开共享状态，再改；两个 View 各用各的实例</span></span><br><span class="line"><span class="keyword">val</span> iconSafe = ContextCompat.getDrawable(context, R.drawable.ic_badge)!!.mutate()</span><br><span class="line">iconSafe.setTint(Color.RED)</span><br><span class="line">imageViewA.setImageDrawable(iconSafe)</span><br><span class="line">imageViewB.setImageDrawable(ContextCompat.getDrawable(context, R.drawable.ic_badge)!!.mutate())</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 4) ❌ 一个 Drawable 实例挂给多个 View =====</span></span><br><span class="line"><span class="keyword">val</span> shared = CircleDrawable(Color.BLUE, <span class="number">48</span>)</span><br><span class="line">viewA.background = shared      <span class="comment">// View 会把 shared 的 Callback 设成自己</span></span><br><span class="line">viewB.background = shared      <span class="comment">// ❌ 同一个实例的 Callback 被覆盖，viewA 的状态变化/重绘通知丢了</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// ✅ 每个 View 用独立实例（共享 ConstantState 也没关系，别共享可变状态）</span></span><br><span class="line">viewA.background = CircleDrawable(Color.BLUE, <span class="number">48</span>)</span><br><span class="line">viewB.background = CircleDrawable(Color.BLUE, <span class="number">48</span>)</span><br></pre></td></tr></table></figure>
+
+<p><strong>同类辨析</strong></p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>它是什么</th>
+<th>谁负责绘制</th>
+<th>能交互吗</th>
+<th>内存大头</th>
+<th>典型用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Drawable</td>
+<td>可绘制对象（非 View）</td>
+<td>宿主 View 调 <code>draw(canvas)</code></td>
+<td>不能</td>
+<td>Bitmap &#x2F; 路径 &#x2F; 状态对象</td>
+<td>背景、图标、shape、selector、向量</td>
+</tr>
+<tr>
+<td>View</td>
+<td>界面组件</td>
+<td>自己的 <code>onDraw</code> + 子 View</td>
+<td>能（事件、焦点）</td>
+<td>View 树 + 背景等</td>
+<td>页面元素、容器、自定义控件</td>
+</tr>
+<tr>
+<td>Bitmap</td>
+<td>像素缓冲区</td>
+<td>作为纹理&#x2F;被画进 Canvas</td>
+<td>不能</td>
+<td>宽×高×每像素字节</td>
+<td>图片数据、截图、离屏缓存</td>
+</tr>
+<tr>
+<td>Canvas</td>
+<td>画布，封装绘制 API</td>
+<td>由系统&#x2F;你提供</td>
+<td>不能</td>
+<td>取决于后端（Bitmap&#x2F;Surface）</td>
+<td>画图、测量文字、截图</td>
+</tr>
+<tr>
+<td>GradientDrawable</td>
+<td>Drawable 子类，对应 <code>&lt;shape&gt;</code> XML</td>
+<td>宿主调 <code>draw</code></td>
+<td>不能</td>
+<td>很小（参数对象）</td>
+<td>圆角矩形、渐变、描边背景</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>判据</strong>：需要处理触摸、测量、焦点、可访问性 → 自定义 <strong>View</strong>；只是「提供一段可复用的画面&#x2F;背景&#x2F;图标」→ <strong>Drawable</strong>；需要直接操作像素或作为图像数据源 → <strong>Bitmap</strong>。</li>
+</ul>
+<p><strong>易错混淆点</strong></p>
+<table>
+<thead>
+<tr>
+<th>错误写法 &#x2F; 说法</th>
+<th>现象</th>
+<th>原因</th>
+<th>正确写法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>「Drawable 就是 View 的另一种写法」</td>
+<td>被追问「能拦截触摸吗」直接答错</td>
+<td>Drawable 不继承 View，没有事件体系</td>
+<td>记住分工：View 管交互与布局，Drawable 管画</td>
+</tr>
+<tr>
+<td>自定义 Drawable 的 <code>draw()</code> 里 <code>Paint()</code>、<code>Path()</code>、<code>RectF()</code></td>
+<td>滑动掉帧、GC 次数升高</td>
+<td><code>draw</code> 每帧调用，每帧 new 会产生大量短命对象</td>
+<td>全部提到字段里复用</td>
+</tr>
+<tr>
+<td>自绘 Drawable 用 <code>width()</code> 取宽或写死尺寸</td>
+<td>换容器&#x2F;换尺寸后画偏或只画一角</td>
+<td>Drawable 没有 View 的 width，只有 <code>bounds</code></td>
+<td>用 <code>bounds.width()</code> &#x2F; <code>bounds.height()</code>，支持 <code>getIntrinsicWidth</code></td>
+</tr>
+<tr>
+<td>自绘 Drawable 返回 <code>getIntrinsicWidth = -1</code> 却配合 <code>wrap_content</code> 的 ImageView</td>
+<td>图标尺寸为 0 或显示异常</td>
+<td>宿主拿不到固有尺寸，无法确定 wrap 大小</td>
+<td>给出合理的固有尺寸，或在布局里给固定 dp</td>
+</tr>
+<tr>
+<td>自绘 Drawable 改了颜色&#x2F;进度字段但不调 <code>invalidateSelf()</code></td>
+<td>数据变了界面不刷新</td>
+<td>宿主不知道 Drawable 内容变了</td>
+<td>改完调用 <code>invalidateSelf()</code></td>
+</tr>
+<tr>
+<td>直接对共享资源 <code>setTint</code> &#x2F; <code>setColor</code></td>
+<td>别的页面&#x2F;别的列表项一起变色</td>
+<td>多个实例共享 ConstantState，被就地修改</td>
+<td>修改前 <code>mutate()</code>；每个 View 用独立实例</td>
+</tr>
+<tr>
+<td>一个 Drawable 实例同时给多个 View 当背景</td>
+<td>某些 View 的状态变化&#x2F;重绘不跟随</td>
+<td>Drawable 只有一个 Callback，被最后一个 View 覆盖</td>
+<td>每个 View 各自创建&#x2F;<code>newDrawable</code> 一个实例</td>
+</tr>
+<tr>
+<td>认为「换成 Drawable 就不会 OOM」</td>
+<td>大图照样 OOM</td>
+<td>BitmapDrawable 仍持有整张 Bitmap 像素</td>
+<td>对大图做采样加载（<code>inSampleSize</code>）并使用合适尺寸的图片</td>
+</tr>
+<tr>
+<td><code>getOpacity()</code> 随便返回 <code>OPAQUE</code></td>
+<td>半透明边缘发黑&#x2F;混合异常</td>
+<td>宿主按「不透明」跳过了混合</td>
+<td>按实际透明度返回 <code>TRANSLUCENT</code>&#x2F;<code>TRANSPARENT</code>&#x2F;<code>OPAQUE</code></td>
+</tr>
+<tr>
+<td><code>Drawable.toBitmap()</code> 不设 bounds 就 <code>draw</code></td>
+<td>得到全透明图片</td>
+<td>bounds 为 0</td>
+<td>先 <code>setBounds(0, 0, w, h)</code> 再 <code>draw</code></td>
+</tr>
+</tbody></table>
+<p><strong>变式提问</strong></p>
+<ul>
+<li><strong>为什么自定义 Drawable 通常还要重写 <code>getConstantState()</code>？</strong> → 框架资源缓存、<code>newDrawable</code> 依赖它；不重写时某些缓存路径无法正确复用&#x2F;重建（尤其带状态或资源的 Drawable）。常见做法是返回一个保存绘制参数的 <code>ConstantState</code>，实现里 <code>newDrawable</code> 返回新实例。</li>
+<li><strong><code>Drawable.mutate()</code> 会不会复制一张 Bitmap？</strong> → 不会复制像素数据，它只是让状态部分独立；如果需要独立像素修改，要 <code>bitmap.copy(config, true)</code>。</li>
+<li><strong>为什么 <code>&lt;shape&gt;</code> 作为 background 之后，TextView 的内容自动有了内边距？</strong> → shape 的 <code>&lt;padding&gt;</code> 成为 Drawable 的 padding，View 在解析背景时会把它当作自己的默认 padding；View 自己显式设置 padding 时以 View 为准（32.2 细讲）。</li>
+<li><strong><code>getIntrinsicWidth()</code> 与 <code>bounds.width()</code> 到底用哪一个？</strong> → 决定「内容希望多大」用 intrinsic；决定「画到分配的区域」用 bounds。<code>draw()</code> 里永远按 bounds 画，尺寸约束由宿主通过测量决定。</li>
+<li><strong>把一张大图作为 background，和用 Shape 画同尺寸纯色背景，内存差别在哪？</strong> → Bitmap 像素按宽×高×每像素字节常驻（还有资源密度换算可能再放大）；Shape 只是参数对象，绘制时现算，几乎没有像素级内存。</li>
+<li><strong>Drawable 能保存状态（如动画进度）并在配置变更后恢复吗？</strong> → 不能依赖它保存业务状态；Drawable 通常随 View 重建重新 inflate，<code>level/state</code> 由 View 或代码重新设置；需要跨配置保留的状态放 ViewModel &#x2F; <code>onSaveInstanceState</code>。</li>
+</ul>
+<p><strong>拓展思考</strong></p>
+<ul>
+<li><strong>Drawable 作为资源缓存</strong>：<code>Resources</code> 对同主题同资源可能共享 ConstantState，这让「多次 inflate 同一个 shape」内存开销很低，但也埋下「就地改色串色」的隐患。团队规范：凡在代码里改 Drawable 外观（tint&#x2F;alpha&#x2F;color），一律先 <code>mutate()</code>。</li>
+<li><strong>自定义 Drawable vs 自定义 View 的选型边界</strong>：纯视觉、无交互、要被多个宿主复用、要支持 <code>setBackground</code>&#x2F;状态&#x2F;level → Drawable；要滑动拖动、要处理 <code>onTouchEvent</code>、要参与测量&#x2F;焦点&#x2F;无障碍 → View。两者可以组合：在 Drawable 里完成视觉，在 View 里处理交互。</li>
+<li><strong>在 Compose 项目中</strong>：Compose 不再用 Drawable 做背景，而是 <code>Modifier.background</code> + <code>Brush</code>&#x2F;<code>Shape</code>；但存量 drawable 资源仍可通过 <code>painterResource(R.drawable.xxx)</code> 使用，<code>Drawable</code> 与 <code>ImageBitmap</code> 互转时注意密度与 bounds。迁移时不要把「资源里的 shape&#x2F;selector」原样概念搬进 Compose 的 <code>Color</code>&#x2F;<code>Shape</code>，而是按状态建模成 <code>if/else</code> 或 <code>animateAsState</code>。</li>
+</ul>
+<p><strong>面试常问</strong></p>
+<p><strong>主题目：Drawable 和 View 有什么区别？<code>mutate()</code> 是干什么的？</strong></p>
+<p><strong>答法 A（30 秒）</strong>：Drawable 是可绘制对象，不继承 View，不能处理触摸，也不参与测量布局，只负责在宿主给的 Canvas 上按 bounds 画内容；View 是界面组件，负责测量、布局、触摸、焦点。<code>mutate()</code> 用来打破多个 Drawable 实例对同一份 ConstantState 的共享，让改颜色、alpha、filter 只影响当前实例，避免列表里图标串色。</p>
+<p><strong>答法 B（2 分钟）</strong>：补机制。Drawable 的核心是 <code>draw(Canvas)</code>、<code>setBounds</code>、<code>getIntrinsicWidth/Height</code>、<code>setAlpha</code>、<code>setColorFilter</code>、<code>getOpacity</code>；宿主在布局后设置 bounds，在每帧调用 draw，所以自绘时必须按 bounds 取大小、在字段里复用 Paint。同一资源加载出的多个实例可能共享 ConstantState，直接 <code>setTint</code> 或 <code>setColor</code> 会改到共享状态，现象是「一个 View 改色，另一个也变」；<code>mutate()</code> 复制状态后各自独立，且不会复制 Bitmap 像素。另外 Drawable 只是更轻的绘制对象，BitmapDrawable 仍旧持有整张 Bitmap，不能以为用了 Drawable 就省内存。</p>
+<p><strong>答法 C（3 分钟）</strong>：再加边界与场景。自定义 Drawable 如果 <code>draw</code> 里 new Paint&#x2F;Path，会带来每帧分配与 GC 抖动；如果没有实现 <code>getIntrinsicWidth()</code>，配 <code>wrap_content</code> 的 ImageView 会量出异常尺寸；一个 Drawable 实例只有一个 Callback，不能同时挂多个 View。项目里做图标按状态&#x2F;选中染色时，一律从资源拿到后先 <code>mutate()</code> 再改，并且每个列表项独立实例；资源侧能声明式解决的（shape&#x2F;selector）不写代码。最后补一句 Drawable 与 Bitmap 的转换必须 <code>setBounds</code> 后再 <code>draw</code>，否则得到全透明图。</p>
+<blockquote>
+<p><strong>面试官在听什么</strong></p>
+<ul>
+<li>听你会不会主动说「Drawable 不是 View，不处理触摸、不参与测量布局」——只背「Drawable 是图片」的人这里就断了。</li>
+<li>听你知不知道「ConstantState 共享 → 直接改色会串」这个线上问题，以及 <code>mutate()</code> 的准确定义（复制状态，不复制像素）。</li>
+<li>听你能不能说出自绘 Drawable 的两个硬点：用 <code>bounds</code> 不用 <code>width()</code>、<code>invalidateSelf()</code> 才会刷新。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>加分点</strong></p>
+<ul>
+<li>补一句「<code>mutate()</code> 不复制 Bitmap 像素，所以大图本身并不会因此变两份」——说明你理解它复制的是 ConstantState。</li>
+<li>补一句「一个 Drawable 实例只能有一个 Callback，所以不要共享实例给多个 View」——这是 RecyclerView 里真会遇到的坑。</li>
+<li>补一句「<code>getOpacity()</code> 返回 <code>OPAQUE</code> 能让宿主跳过混合；返回错会出边缘发黑」。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>常见减分点</strong></p>
+<ul>
+<li>说「Drawable 就是图片」——漏掉 shape、selector、vector、level 这些非位图类型，说明没在资源层解决过问题。</li>
+<li>说「用了 Drawable 就不占内存」——不清楚 BitmapDrawable 仍持有 Bitmap。</li>
+<li>说「<code>mutate()</code> 是把 Drawable 复制一份 &#x2F; 把图片复制一份」——概念错，后续并发&#x2F;内存判断都会错。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>如果你只记住一句话</strong>：<strong>Drawable 是「交给宿主去画的绘制对象」而不是 View；改外观前先 <code>mutate()</code>，自绘时按 <code>bounds</code> 画、复用 Paint、改完 <code>invalidateSelf()</code>。</strong></p>
+</blockquote>
+<hr>
+<h2 id="32-2-形状与图层：shape、layer-list、inset、ripple"><a href="#32-2-形状与图层：shape、layer-list、inset、ripple" class="headerlink" title="32.2 形状与图层：shape、layer-list、inset、ripple"></a>32.2 形状与图层：shape、layer-list、inset、ripple</h2><blockquote>
+<p>来源：改编（官方文档 + AOSP 源码形态） ｜ 难度：★★★☆（3.5&#x2F;5） ｜ 频率：高</p>
+</blockquote>
+<p><strong>面试考点</strong></p>
+<ul>
+<li>「<code>&lt;shape&gt;</code> 支持哪几种类型、哪些子标签？gradient 的 <code>angle</code> 方向怎么算？」</li>
+<li>「<code>&lt;corners&gt;</code> 同时写了 <code>radius</code> 和单独角半径，以谁为准？」</li>
+<li>「shape 里的 <code>&lt;padding&gt;</code> 对 View 有什么影响？」</li>
+<li>「<code>&lt;layer-list&gt;</code> 的绘制顺序是什么？怎么用它画边框&#x2F;角标&#x2F;下划线？」</li>
+<li>「layer-list 的 item 里 <code>android:left</code>&#x2F;<code>top</code> 改的是什么？会变成 View 的 padding 吗？」</li>
+<li>「<code>&lt;ripple&gt;</code> 怎么用？<code>@android:id/mask</code> 是干什么的？为什么点击没有水波纹？」</li>
+<li>「inset 和 layer-list 都能留白，什么时候用哪个？」</li>
+</ul>
+<p><strong>详细解析</strong></p>
+<blockquote>
+<p><strong>读这节前你只需要知道</strong>：Drawable 是交给 View 画的绘制对象，shape 对应 <code>GradientDrawable</code>，layer-list 对应 <code>LayerDrawable</code>（32.1）。本节讲这些 XML 声明各自生成什么、有哪些边界。</p>
+</blockquote>
+<p><strong>1）先问一句：不用这些 XML，会怎样。</strong></p>
+<p>一个按钮要「圆角 + 描边 + 按下变色 + 点击水波纹」，一个标签要「左上角小圆点 + 底部下划线」，如果只能切图：</p>
+<ul>
+<li>每种尺寸、每个颜色一套 png，包体膨胀、改主色要重新出全套图；</li>
+<li>换个圆角半径就要重新切图；</li>
+<li>文字长度不同，背景拉伸变形。</li>
+</ul>
+<p><code>&lt;shape&gt;</code> 用几何参数描述背景；<code>&lt;layer-list&gt;</code> 把多个 Drawable 叠起来；<code>&lt;ripple&gt;</code> 做按压反馈；<code>&lt;inset&gt;</code> 给已有 Drawable 留出内缩距离。它们最终都 inflate 成 <code>GradientDrawable</code> &#x2F; <code>LayerDrawable</code> &#x2F; <code>RippleDrawable</code> &#x2F; <code>InsetDrawable</code>，在运行时现算形状，天然适配不同尺寸。</p>
+<p><strong>2）<code>&lt;shape&gt;</code> → <code>GradientDrawable</code>。</strong></p>
+<p><code>&lt;shape android:shape=&quot;rectangle|oval|line|ring&quot;&gt;</code> 下可放的子标签：</p>
+<table>
+<thead>
+<tr>
+<th>子标签</th>
+<th>作用</th>
+<th>关键属性</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&lt;solid&gt;</code></td>
+<td>纯色填充</td>
+<td><code>android:color</code></td>
+</tr>
+<tr>
+<td><code>&lt;gradient&gt;</code></td>
+<td>渐变填充</td>
+<td><code>android:type</code>：<code>linear</code>（默认）&#x2F; <code>radial</code> &#x2F; <code>sweep</code>；<code>android:angle</code>（线性渐变方向，<strong>必须是 45 的倍数</strong>）；<code>startColor</code> &#x2F; <code>centerColor</code> &#x2F; <code>endColor</code>；<code>gradientRadius</code>（radial 必填）；<code>centerX</code> &#x2F; <code>centerY</code>（0~1）</td>
+</tr>
+<tr>
+<td><code>&lt;stroke&gt;</code></td>
+<td>描边</td>
+<td><code>android:width</code>、<code>android:color</code>、<code>dashWidth</code>&#x2F;<code>dashGap</code>（虚线）</td>
+</tr>
+<tr>
+<td><code>&lt;corners&gt;</code></td>
+<td>圆角</td>
+<td><code>android:radius</code> 统一设置，或 <code>topLeftRadius</code> 等单独设置；<strong>单独设置会覆盖统一 radius</strong></td>
+</tr>
+<tr>
+<td><code>&lt;padding&gt;</code></td>
+<td>Drawable 自己的内边距</td>
+<td>左、上、右、下（单位 dp）。<strong>Drawable 作为 View 背景时，这个 padding 会成为 View 未显式设置时的默认 padding</strong></td>
+</tr>
+<tr>
+<td><code>&lt;size&gt;</code></td>
+<td>固有尺寸</td>
+<td><code>android:width</code> &#x2F; <code>android:height</code>，影响 <code>getIntrinsicWidth/Height</code></td>
+</tr>
+</tbody></table>
+<p><strong>最容易错的是 <code>angle</code></strong>：官方文档定义 <code>0</code> 是「从左到右」，<code>90</code> 是「从下到上」（逆时针），<code>180</code> 是从右到左，<code>270</code> 是从上到下。想写「从上往下渐变」要写 <code>angle=270</code>，或者把 <code>startColor/endColor</code> 对调配合 <code>angle=90</code>。很多人凭直觉写 90 以为是从上到下，结果颜色反了。</p>
+<p>为什么「径向」要 <code>gradientRadius</code>：径向渐变是同心圆扩散，必须知道从中心扩散到多大半径；漏写会 inflate 报错。<code>sweep</code> 是绕中心转一圈的扫描渐变（做圆环&#x2F;雷达效果）。</p>
+<p>代码样式（Kotlin）通过 <code>GradientDrawable</code> 直接操作时：<code>cornerRadius</code>、<code>setColor()</code>、<code>setStroke(width, color)</code>、<code>setGradientType()</code>、<code>orientation</code>（<code>GradientDrawable.Orientation.TOP_BOTTOM</code> 等）。运行时改色前记得 <code>mutate()</code>（32.1）。</p>
+<p><strong>3）Drawable 的 padding 怎么影响 View。</strong></p>
+<p>View 在 <code>resolvePadding()</code> 里会读取背景 Drawable 的 padding 作为默认 padding；只有 View 自己显式写了 <code>padding</code> &#x2F; <code>paddingLeft</code> 等才覆盖。这意味着：</p>
+<ul>
+<li>给 <code>TextView</code> 一个 shape 背景，你希望文字离边 16dp，可以写在 shape 的 <code>&lt;padding&gt;</code> 里，整个 App 复用该背景时文字自动留白；</li>
+<li>但如果某个 <code>TextView</code> 自己写了 <code>android:padding=&quot;4dp&quot;</code>，以 View 的 4dp 为准，shape 的 padding 不会叠加；</li>
+<li>只有作为 <strong>background</strong>（或 foreground）的 Drawable 参与；<code>ImageView</code> 的 <code>src</code> 图片的 padding 不会变成 View 的 padding；</li>
+<li><code>&lt;layer-list&gt;</code> 里子层如果带 padding，<code>LayerDrawable</code> 会汇总这些 padding 作为背景 padding（常见嵌套 shape 时「间距好像不对」的来源）。</li>
+</ul>
+<p><strong>4）<code>&lt;layer-list&gt;</code> → <code>LayerDrawable</code>：从下往上叠。</strong></p>
+<p><code>&lt;layer-list&gt;</code> 里每个 <code>&lt;item&gt;</code> 是一层，<strong>先写的在下面，后写的盖在上面</strong>。item 可配置：</p>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">item</span></span></span><br><span class="line"><span class="tag">    <span class="attr">android:drawable</span>=<span class="string">&quot;@drawable/xxx&quot;</span>       &lt;!<span class="attr">--</span> <span class="attr">或直接在</span> <span class="attr">item</span> <span class="attr">里写</span> &lt;<span class="attr">shape</span>&gt;</span> 等子标签 --&gt;</span><br><span class="line">    android:id=&quot;@+id/layer_x&quot;             <span class="comment">&lt;!-- 让代码能找到这一层 --&gt;</span></span><br><span class="line">    android:gravity=&quot;center|bottom&quot;       <span class="comment">&lt;!-- 这一层在 bounds 内的对齐方式 --&gt;</span></span><br><span class="line">    android:width=&quot;8dp&quot; android:height=&quot;8dp&quot;  <span class="comment">&lt;!-- 这一层的尺寸（API 23+） --&gt;</span></span><br><span class="line">    android:left=&quot;0dp&quot; android:top=&quot;0dp&quot; android:right=&quot;0dp&quot; android:bottom=&quot;0dp&quot; <span class="comment">&lt;!-- 这一层距离外框的 inset --&gt;</span></span><br><span class="line">    android:start=&quot;...&quot; android:end=&quot;...&quot; android:top=&quot;...&quot; android:bottom=&quot;...&quot; <span class="comment">&lt;!-- 同上，RTL 友好写法 --&gt;</span></span><br><span class="line">/&gt;</span><br></pre></td></tr></table></figure>
+
+<p><code>android:left/top/right/bottom</code> 只影响<strong>该层的绘制区域</strong>（相当于给这一层留出边），不是 View 的文字内边距。层里的 shape 若要给文字留白，用 shape 自己的 <code>&lt;padding&gt;</code>。</p>
+<p>经典用法：</p>
+<ul>
+<li><strong>带下划线&#x2F;底边的圆角背景</strong>：第一层画整块深色（底边色），第二层用 <code>top</code> 或 <code>bottom</code> inset 错开 1dp，露出第一层的一条边；</li>
+<li><strong>角标&#x2F;红点</strong>：底层透明，顶层小圆点 + <code>gravity=&quot;top|end&quot;</code>；</li>
+<li><strong>分层渐变&#x2F;蒙层</strong>：下层图片，上层半透明渐变；</li>
+<li><strong>动态改层</strong>：<code>findDrawableByLayerId(R.id.layer_x)</code> 找到层，或 <code>setDrawableByLayerId(id, drawable)</code> 替换；需要改 inset 时用 <code>setLayerInset(index, l, t, r, b)</code>。</li>
+</ul>
+<p>注意：<code>setDrawableByLayerId</code> 替换的是该层 Drawable 本身；修改层的边界要用 <code>setLayerInset</code>，不要混为一谈。</p>
+<p><strong>5）<code>&lt;ripple&gt;</code> → <code>RippleDrawable</code>（API 21+）。</strong></p>
+<p>水波纹是在按下点（或有界区域内）扩散并淡出的按压反馈。基本结构：</p>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">ripple</span> <span class="attr">xmlns:android</span>=<span class="string">&quot;http://schemas.android.com/apk/res/android&quot;</span></span></span><br><span class="line"><span class="tag">    <span class="attr">android:color</span>=<span class="string">&quot;#33FFFFFF&quot;</span>&gt;</span>   <span class="comment">&lt;!-- 水波纹颜色（可带 alpha） --&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">item</span> <span class="attr">android:id</span>=<span class="string">&quot;@android:id/mask&quot;</span>&gt;</span>   <span class="comment">&lt;!-- 可选：限定水波纹的「裁剪形状」，本身不显示 --&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">shape</span> <span class="attr">android:shape</span>=<span class="string">&quot;rectangle&quot;</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">solid</span> <span class="attr">android:color</span>=<span class="string">&quot;#FFFFFFFF&quot;</span> /&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">corners</span> <span class="attr">android:radius</span>=<span class="string">&quot;12dp&quot;</span> /&gt;</span></span><br><span class="line">        <span class="tag">&lt;/<span class="name">shape</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">item</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">item</span>&gt;</span>                                 <span class="comment">&lt;!-- 正常内容背景，会显示出来 --&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">shape</span> <span class="attr">android:shape</span>=<span class="string">&quot;rectangle&quot;</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">solid</span> <span class="attr">android:color</span>=<span class="string">&quot;@color/primary&quot;</span> /&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">corners</span> <span class="attr">android:radius</span>=<span class="string">&quot;12dp&quot;</span> /&gt;</span></span><br><span class="line">        <span class="tag">&lt;/<span class="name">shape</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">item</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">ripple</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><code>mask</code> 层：只用来定义「水波纹允许出现在什么形状里」。不给 mask 时波纹受 Drawable 的 bounds 约束；给了圆形&#x2F;圆角 mask，波纹就被限制在该形状内，超出部分不显示。mask 自身不绘制颜色（即使它写了 solid）。</li>
+<li>常见组合：<code>&lt;selector&gt;</code> 里 normal 是普通 shape，pressed&#x2F;其他状态用 <code>&lt;ripple&gt;</code> 嵌套 shape；也可以在 <code>&lt;ripple&gt;</code> 的 <code>&lt;item&gt;</code> 上再用 <code>android:drawable=&quot;@drawable/btn_bg_shape&quot;</code> 复用已有 shape。</li>
+<li>Android 5.0+ 生效；<code>minSdk &lt; 21</code> 的项目要把 ripple 放 <code>drawable-v21/</code> 并提供 <code>drawable/</code> 下的 selector 兜底（当前项目 minSdk 21+ 可直接用）。</li>
+</ul>
+<p><strong>6）<code>&lt;inset&gt;</code> → <code>InsetDrawable</code>。</strong></p>
+<p><code>&lt;inset android:drawable=&quot;@drawable/xxx&quot; android:insetLeft=&quot;...&quot; android:insetTop=&quot;...&quot; ...&gt;</code> 是给一个已有 Drawable 四周缩进去一圈。用它比 layer-list 简单（只包一层），也常用来给图片「四周留白」。</p>
+<p>作为 View 背景时，inset 的值会计入 Drawable 的 padding（其 <code>getPadding</code> 会把 inset 加进建议 padding）；所以它也能顺手让内容离边。如果只是想让两个叠层错位，layer-list 的 item inset 更直接。</p>
+<p><strong>代码</strong></p>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">&lt;!-- 1) res/drawable/bg_btn_primary.xml：圆角 + 描边 + 自身 padding --&gt;</span></span><br><span class="line"><span class="meta">&lt;?xml version=<span class="string">&quot;1.0&quot;</span> encoding=<span class="string">&quot;utf-8&quot;</span>?&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">shape</span> <span class="attr">xmlns:android</span>=<span class="string">&quot;http://schemas.android.com/apk/res/android&quot;</span></span></span><br><span class="line"><span class="tag">    <span class="attr">android:shape</span>=<span class="string">&quot;rectangle&quot;</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">solid</span> <span class="attr">android:color</span>=<span class="string">&quot;@color/brand_gold&quot;</span> /&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">stroke</span> <span class="attr">android:width</span>=<span class="string">&quot;1dp&quot;</span> <span class="attr">android:color</span>=<span class="string">&quot;@color/brand_gold_dark&quot;</span> /&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">corners</span> <span class="attr">android:radius</span>=<span class="string">&quot;12dp&quot;</span> /&gt;</span></span><br><span class="line">    <span class="comment">&lt;!-- 作为 TextView/Button 的 background 时，它会变成默认 padding；View 自己写 padding 时以 View 为准 --&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">padding</span> <span class="attr">android:left</span>=<span class="string">&quot;16dp&quot;</span> <span class="attr">android:top</span>=<span class="string">&quot;10dp&quot;</span> <span class="attr">android:right</span>=<span class="string">&quot;16dp&quot;</span> <span class="attr">android:bottom</span>=<span class="string">&quot;10dp&quot;</span> /&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">shape</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">&lt;!-- 2) 线性渐变：想「从上到下」必须写 270，90 是「从下到上」 --&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">shape</span> <span class="attr">xmlns:android</span>=<span class="string">&quot;http://schemas.android.com/apk/res/android&quot;</span> <span class="attr">android:shape</span>=<span class="string">&quot;rectangle&quot;</span>&gt;</span></span><br><span class="line">    <span class="comment">&lt;!-- ❌ angle=&quot;90&quot; + start 深 end 浅：深色在下、浅色在上，与直觉相反 --&gt;</span></span><br><span class="line">    <span class="comment">&lt;!-- ✅ 从上到下：angle=&quot;270&quot;；或 angle=&quot;90&quot; 并把 start/end 对调 --&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">gradient</span></span></span><br><span class="line"><span class="tag">        <span class="attr">android:type</span>=<span class="string">&quot;linear&quot;</span></span></span><br><span class="line"><span class="tag">        <span class="attr">android:angle</span>=<span class="string">&quot;270&quot;</span></span></span><br><span class="line"><span class="tag">        <span class="attr">android:startColor</span>=<span class="string">&quot;#FF1A1A1A&quot;</span></span></span><br><span class="line"><span class="tag">        <span class="attr">android:endColor</span>=<span class="string">&quot;#FF3A3A3A&quot;</span> /&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">corners</span> <span class="attr">android:radius</span>=<span class="string">&quot;16dp&quot;</span> /&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">shape</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">&lt;!-- 3) layer-list：底部 2dp 的「边框」——上层用 bottom inset 露出下层 --&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">layer-list</span> <span class="attr">xmlns:android</span>=<span class="string">&quot;http://schemas.android.com/apk/res/android&quot;</span>&gt;</span></span><br><span class="line">    <span class="comment">&lt;!-- 下层：整块边框色 --&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">item</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">shape</span> <span class="attr">android:shape</span>=<span class="string">&quot;rectangle&quot;</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">solid</span> <span class="attr">android:color</span>=<span class="string">&quot;#FFC9A227&quot;</span> /&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">corners</span> <span class="attr">android:radius</span>=<span class="string">&quot;12dp&quot;</span> /&gt;</span></span><br><span class="line">        <span class="tag">&lt;/<span class="name">shape</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">item</span>&gt;</span></span><br><span class="line">    <span class="comment">&lt;!-- 上层：内容底色，bottom 留 2dp，底部那一条就是「边框」 --&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">item</span> <span class="attr">android:bottom</span>=<span class="string">&quot;2dp&quot;</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">shape</span> <span class="attr">android:shape</span>=<span class="string">&quot;rectangle&quot;</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">solid</span> <span class="attr">android:color</span>=<span class="string">&quot;#FFF7F0E1&quot;</span> /&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">corners</span> <span class="attr">android:radius</span>=<span class="string">&quot;12dp&quot;</span> /&gt;</span></span><br><span class="line">        <span class="tag">&lt;/<span class="name">shape</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">item</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">layer-list</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 4) 代码里动态生成圆角背景：比一套套切图/XML 灵活，但改前要 mutate（若是从资源拿的）</span></span><br><span class="line"><span class="keyword">val</span> pill = GradientDrawable().apply &#123;</span><br><span class="line">    shape = GradientDrawable.RECTANGLE</span><br><span class="line">    cornerRadius = <span class="number">12.</span>dp                          <span class="comment">// 注意：单位是像素，不是 dp</span></span><br><span class="line">    setColor(Color.parseColor(<span class="string">&quot;#FFF7F0E1&quot;</span>))</span><br><span class="line">    setStroke(<span class="number">1.</span>dp, Color.parseColor(<span class="string">&quot;#FFC9A227&quot;</span>))</span><br><span class="line">&#125;</span><br><span class="line">textView.background = pill</span><br><span class="line"></span><br><span class="line"><span class="comment">// 如果背景来自资源，先 mutate 再改，避免共享 ConstantState 串色</span></span><br><span class="line"><span class="keyword">val</span> tagBg = ContextCompat.getDrawable(context, R.drawable.bg_tag)!!.mutate() <span class="keyword">as</span> GradientDrawable</span><br><span class="line">tagBg.setColor(Color.RED)</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">&lt;!-- 5) selector + ripple 组合：normal 用静态 shape，按下走 ripple --&gt;</span></span><br><span class="line"><span class="comment">&lt;!-- res/drawable/bg_btn_selector.xml（API 21+） --&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">selector</span> <span class="attr">xmlns:android</span>=<span class="string">&quot;http://schemas.android.com/apk/res/android&quot;</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">item</span> <span class="attr">android:state_enabled</span>=<span class="string">&quot;false&quot;</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">shape</span> <span class="attr">android:shape</span>=<span class="string">&quot;rectangle&quot;</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">solid</span> <span class="attr">android:color</span>=<span class="string">&quot;#FFDDDDDD&quot;</span> /&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">corners</span> <span class="attr">android:radius</span>=<span class="string">&quot;12dp&quot;</span> /&gt;</span></span><br><span class="line">        <span class="tag">&lt;/<span class="name">shape</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">item</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">item</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">ripple</span> <span class="attr">android:color</span>=<span class="string">&quot;#33FFFFFF&quot;</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">item</span> <span class="attr">android:id</span>=<span class="string">&quot;@android:id/mask&quot;</span>&gt;</span></span><br><span class="line">                <span class="tag">&lt;<span class="name">shape</span> <span class="attr">android:shape</span>=<span class="string">&quot;rectangle&quot;</span>&gt;</span></span><br><span class="line">                    <span class="tag">&lt;<span class="name">solid</span> <span class="attr">android:color</span>=<span class="string">&quot;#FFFFFFFF&quot;</span> /&gt;</span></span><br><span class="line">                    <span class="tag">&lt;<span class="name">corners</span> <span class="attr">android:radius</span>=<span class="string">&quot;12dp&quot;</span> /&gt;</span></span><br><span class="line">                <span class="tag">&lt;/<span class="name">shape</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;/<span class="name">item</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">item</span>&gt;</span></span><br><span class="line">                <span class="tag">&lt;<span class="name">shape</span> <span class="attr">android:shape</span>=<span class="string">&quot;rectangle&quot;</span>&gt;</span></span><br><span class="line">                    <span class="tag">&lt;<span class="name">solid</span> <span class="attr">android:color</span>=<span class="string">&quot;@color/brand_gold&quot;</span> /&gt;</span></span><br><span class="line">                    <span class="tag">&lt;<span class="name">corners</span> <span class="attr">android:radius</span>=<span class="string">&quot;12dp&quot;</span> /&gt;</span></span><br><span class="line">                <span class="tag">&lt;/<span class="name">shape</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;/<span class="name">item</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;/<span class="name">ripple</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">item</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">selector</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<p><strong>同类辨析</strong></p>
+<table>
+<thead>
+<tr>
+<th>Drawable XML</th>
+<th>运行时类</th>
+<th>解决什么</th>
+<th>典型场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&lt;shape&gt;</code></td>
+<td><code>GradientDrawable</code></td>
+<td>用参数画几何形状（圆角、描边、渐变）</td>
+<td>按钮&#x2F;卡片背景、分割线、圆形头像底</td>
+</tr>
+<tr>
+<td><code>&lt;layer-list&gt;</code></td>
+<td><code>LayerDrawable</code></td>
+<td>多个 Drawable 叠放</td>
+<td>边框、角标、阴影、下划线、复合背景</td>
+</tr>
+<tr>
+<td><code>&lt;inset&gt;</code></td>
+<td><code>InsetDrawable</code></td>
+<td>给已有 Drawable 四周缩进</td>
+<td>图片留白、背景缩进、简单间距</td>
+</tr>
+<tr>
+<td><code>&lt;ripple&gt;</code></td>
+<td><code>RippleDrawable</code></td>
+<td>按压水波纹反馈（API 21+）</td>
+<td>可点击控件的按压态</td>
+</tr>
+<tr>
+<td><code>&lt;selector&gt;</code></td>
+<td><code>StateListDrawable</code></td>
+<td>按 View 状态切换 Drawable</td>
+<td>按下&#x2F;禁用&#x2F;选中&#x2F;勾选</td>
+</tr>
+<tr>
+<td><code>&lt;level-list&gt;</code></td>
+<td><code>LevelListDrawable</code></td>
+<td>按 level 0~10000 切换 Drawable</td>
+<td>电量、信号、等级图标</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>判据</strong>：画形状 → <code>shape</code>；叠多层 → <code>layer-list</code>；只是四周留白 → <code>inset</code>；要按压动画反馈 → <code>ripple</code>；按离散状态换外观 → <code>selector</code>（32.3）；按连续数值换 → <code>level-list</code>（32.3）。</li>
+</ul>
+<p><strong>易错混淆点</strong></p>
+<table>
+<thead>
+<tr>
+<th>错误写法 &#x2F; 说法</th>
+<th>现象</th>
+<th>原因</th>
+<th>正确写法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&lt;gradient android:angle=&quot;90&quot;&gt;</code> 想做「上→下」</td>
+<td>渐变方向反了</td>
+<td>官方定义 0 左→右、90 下→上</td>
+<td>上→下写 <code>270</code>，或 <code>90</code> 时对调 start&#x2F;end</td>
+</tr>
+<tr>
+<td><code>&lt;corners android:radius=&quot;8dp&quot;&gt;</code> 同时还写了 <code>topLeftRadius=&quot;24dp&quot;</code> 却以为统一生效</td>
+<td>某个角与预期不同</td>
+<td>单独角半径会覆盖统一 radius</td>
+<td>想统一就只写 <code>radius</code>；要特殊角时显式给全部需要的值</td>
+</tr>
+<tr>
+<td>把「Drawable 的 padding」和「View 的 padding」当两份叠加</td>
+<td>设了 View padding 后 shape 的留白消失，以为失效</td>
+<td>View 显式 padding 优先；Drawable padding 只是默认值</td>
+<td>决定一处设置：统一由 shape 提供默认，或全部在 View 上写</td>
+</tr>
+<tr>
+<td>layer-list 里把「边框层」写在第二个 item</td>
+<td>边框被内容盖住，看不到</td>
+<td>后写的层画在上面</td>
+<td>边框&#x2F;底层放前面，内容&#x2F;上层放后面</td>
+</tr>
+<tr>
+<td>以为 layer-list item 的 <code>android:left/top</code> 是文字内边距</td>
+<td>文字没跟着留白，或留白不对</td>
+<td>item inset 只改该层绘制区域；View 的 padding 来自 Drawable 的 padding</td>
+<td>文字留白写 shape 的 <code>&lt;padding&gt;</code> 或 View 的 padding</td>
+</tr>
+<tr>
+<td><code>&lt;ripple&gt;</code> 直接放在 <code>drawable/</code> 且 minSdk &lt; 21</td>
+<td>低版本 inflate 崩溃</td>
+<td><code>RippleDrawable</code> 是 API 21 引入</td>
+<td>放 <code>drawable-v21/</code>，<code>drawable/</code> 配 selector 兜底</td>
+</tr>
+<tr>
+<td>控件点击没有水波纹</td>
+<td>按下去只有普通状态</td>
+<td>View 不可点击（<code>clickable=false</code> &#x2F; <code>enabled=false</code>）、水波纹被上层覆盖、或背景不是 ripple</td>
+<td>让控件可点击；确认背景为 ripple；检查是否被不透明子 View 遮住</td>
+</tr>
+<tr>
+<td>在 ripple 上再加一个 <code>android:alpha</code> 背景盖住它</td>
+<td>有水波纹但看不见</td>
+<td>上层不透明&#x2F;半透明层盖住了反馈层</td>
+<td>把内容层放 ripple 内部，或用 <code>foreground</code> 承载 ripple</td>
+</tr>
+<tr>
+<td>把 mask 层当成「水波纹颜色层」</td>
+<td>颜色不是想要的颜色 &#x2F; mask 把内容盖住</td>
+<td>mask 只定义裁剪形状，不绘制</td>
+<td>颜色写在 <code>&lt;ripple android:color&gt;</code>，内容单独放无 id 的 item</td>
+</tr>
+</tbody></table>
+<p><strong>变式提问</strong></p>
+<ul>
+<li><strong><code>&lt;shape&gt;</code> 的 <code>line</code> 和 <code>ring</code> 分别用在哪？</strong> → <code>line</code> 常配合 <code>&lt;stroke&gt;</code> 做分割线（必须设置 stroke 宽度，本身没有高度）；<code>ring</code> 做圆环，可配 <code>innerRadius</code> &#x2F; <code>thickness</code>，常配合 <code>level</code> 做进度（需要 <code>useLevel=&quot;true&quot;</code> 才响应 level 变化）。</li>
+<li><strong>为什么 layout 里给 View 设置 <code>android:background=&quot;@drawable/bg_xxx&quot;</code> 后，文字忽然有了内边距？</strong> → shape 的 <code>&lt;padding&gt;</code> 成了 Drawable 的 padding，View 在解析背景时把它当默认 padding；如果 View 自己写了 padding 就不会用背景的。</li>
+<li><strong>layer-list 能不能直接给 item 指定宽高做角标？</strong> → API 23+ 的 <code>android:width</code>&#x2F;<code>android:height</code> 可以；更低版本只能靠 drawable 自身固有尺寸或换成布局实现。角标位置用 <code>gravity=&quot;top|end&quot;</code>。</li>
+<li><strong>ripple 的 <code>mask</code> 和 <code>&lt;item&gt;</code> 的顺序有要求吗？</strong> → mask 只是「形状遮罩」，不参与绘制；顺序上通常先写 mask 再写内容；mask 的 shape 必须是不透明的纯色块，因为系统只取它的形状做裁剪。</li>
+<li><strong>圆角背景用 shape 还是 <code>.9</code> 图？</strong> → 规则几何（矩形&#x2F;圆形&#x2F;单色描边&#x2F;渐变）用 shape，体积小、任意尺寸不变形；带不规则纹理&#x2F;图案才用 <code>.9</code> 或位图（32.4）。</li>
+<li><strong><code>GradientDrawable.setCornerRadius</code> 传 12 为什么不等于 12dp？</strong> → 它接收像素（float，单位 px）；dp 需要换算（<code>12.dp</code> 或 <code>TypedValue.applyDimension</code>），直接写 12 在高密度屏上几乎看不出圆角。</li>
+</ul>
+<p><strong>拓展思考</strong></p>
+<ul>
+<li><strong>shape 的 <code>&lt;padding&gt;</code> 做组件化</strong>：把间距写进背景可以让组件「自带呼吸感」，但会让「控件 padding 由谁决定」变得隐晦，测试&#x2F;预览时也看不到 View 的 padding 值；大项目更推荐 padding 显式写在 View 上，shape 只画外观，职责更清晰。</li>
+<li><strong>动态换肤&#x2F;暗色主题</strong>：shape 的颜色尽量用颜色状态&#x2F;主题属性（如 <code>?attr/colorSurface</code> 或颜色资源）而非写死色值；需要动态换色时 <code>mutate()</code> 后改，不要复用缓存资源对象。</li>
+<li><strong>硬件加速与虚线</strong>：<code>dashWidth/dashGap</code> 的虚线在部分旧版本&#x2F;硬件加速下表现异常，遇到虚线不显示时先验证是否是渲染路径问题（可在自定义 View 里用 <code>DashPathEffect</code> 对比），线上兜底用切图或 <code>.9</code>。</li>
+<li><strong>Compose 对应</strong>：Compose 里 <code>shape</code> 对应 <code>RoundedCornerShape</code> + <code>Modifier.background(color, shape)</code>，渐变对应 <code>Brush.linearGradient</code>（注意 Compose 的 <code>angle</code> 语义与 XML 不同），ripple 对应 <code>Modifier.clickable</code> 默认的 indication；迁移页面时不要把 ripple 再包 XML 背景，否则会出现双层按压反馈。</li>
+</ul>
+<p><strong>面试常问</strong></p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>答题要点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>「shape 的 angle 0 和 90 分别是什么方向？」</td>
+<td>0 &#x3D; 左到右；90 &#x3D; 下到上（逆时针）；要上到下用 270。</td>
+</tr>
+<tr>
+<td>「layer-list 怎么画一条只出现在底部的边？」</td>
+<td>下层填边色，上层内容色并用 <code>android:bottom=&quot;1dp&quot;</code> 把底部让出来。</td>
+</tr>
+<tr>
+<td>「为什么给 TextView 换了个 shape 背景，文字位置变了？」</td>
+<td>shape 的 <code>&lt;padding&gt;</code> 变成了 View 的默认 padding；View 显式 padding 才会覆盖。</td>
+</tr>
+<tr>
+<td>「ripple 的 mask 是干什么的？」</td>
+<td>只定义水波纹的裁剪形状，不负责显示内容；想让波纹限制在圆角内就给它一个圆角 shape。</td>
+</tr>
+<tr>
+<td>「点击按钮没有水波纹可能是什么原因？」</td>
+<td>不可点击&#x2F;被禁用、ripple 被上层遮住、背景不是 ripple（而是普通 selector&#x2F;shape）、或者放错资源目录导致实际没生效。</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>如果你只记住一句话</strong>：<strong>能声明式画的别切图——形状用 shape、叠层用 layer-list、留白用 inset、按压用 ripple；shape 的 padding 是「默认 padding」不是叠加，gradient 的 90 度是从下往上。</strong></p>
+</blockquote>
+<hr>
+<h2 id="32-3-状态与等级：selector、ColorStateList、level-list、transition、clip-scale-rotate"><a href="#32-3-状态与等级：selector、ColorStateList、level-list、transition、clip-scale-rotate" class="headerlink" title="32.3 状态与等级：selector、ColorStateList、level-list、transition、clip &#x2F; scale &#x2F; rotate"></a>32.3 状态与等级：selector、ColorStateList、level-list、transition、clip &#x2F; scale &#x2F; rotate</h2><blockquote>
+<p>来源：改编（官方文档 + AOSP 源码形态） ｜ 难度：★★★★（4&#x2F;5） ｜ 频率：高 ｜ <strong>★真题级</strong></p>
+</blockquote>
+<p><strong>面试考点</strong></p>
+<ul>
+<li>「selector 的匹配顺序是什么？默认项应该放哪？」</li>
+<li>「按下态一直不生效，可能有哪些原因？」</li>
+<li>「<code>setSelected(true)</code> 和 <code>setActivated(true)</code> 有什么区别？对应的状态分别是哪个？」</li>
+<li>「<code>ColorStateList</code> 和 drawable selector 有什么区别？」</li>
+<li>「level-list 怎么实现电量图标切换？level 的范围是多少？」</li>
+<li>「<code>clipDrawable</code>、<code>scaleDrawable</code>、<code>rotateDrawable</code> 的 level 分别控制什么？」</li>
+<li>「TransitionDrawable 怎么用？最多几层？」</li>
+<li>「<code>duplicateParentState</code> 解决什么问题？」</li>
+</ul>
+<p><strong>详细解析</strong></p>
+<blockquote>
+<p><strong>读这节前你只需要知道</strong>：View 有一组「状态」标志（pressed、enabled、selected、checked、activated、focused 等），这些状态会在绘制前作为 <code>drawableState</code> 传给背景 Drawable（32.1）；Drawable 的 <code>setLevel(int)</code> 接收 0~10000 的等级值，变化时回调 <code>onLevelChange</code>。本节讲两种驱动方式：<strong>状态驱动</strong>与<strong>等级驱动</strong>。</p>
+</blockquote>
+<p><strong>1）先问一句：没有这两种机制，会怎样。</strong></p>
+<p>一个底部导航项要在「选中 &#x2F; 未选中」之间换图标和文字颜色，一个按钮要在「可点 &#x2F; 禁用 &#x2F; 按下 &#x2F; 聚焦」四种状态下换背景，一个电量图标要在 0%~100% 之间切换不同格子。如果全靠代码：</p>
+<ul>
+<li>每个控件要监听 <code>setSelected</code>&#x2F;<code>setEnabled</code> 或点击回调，手写 <code>if</code> 分支换资源，漏一个分支就出现「禁用还能点 &#x2F; 选中没变色」；</li>
+<li>电量这种连续值还要自己算阈值切图。</li>
+</ul>
+<p><code>StateListDrawable</code>（selector）把「状态集合 → Drawable」写成表，View 状态变化时框架自动挑表里第一项匹配的；<code>LevelListDrawable</code>（level-list）把「等级区间 → Drawable」写成表，由 <code>setLevel()</code> 驱动。两者都是<strong>查表</strong>，不是状态机。</p>
+<p><strong>2）<code>StateListDrawable</code>（<code>&lt;selector&gt;</code>）的匹配规则。</strong></p>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">selector</span> <span class="attr">xmlns:android</span>=<span class="string">&quot;http://schemas.android.com/apk/res/android&quot;</span>&gt;</span></span><br><span class="line">    <span class="comment">&lt;!-- 每个 item 列出的状态是「且」关系；省略的状态不参与比较 --&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">item</span> <span class="attr">android:state_enabled</span>=<span class="string">&quot;false&quot;</span> <span class="attr">android:drawable</span>=<span class="string">&quot;@drawable/bg_disabled&quot;</span> /&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">item</span> <span class="attr">android:state_pressed</span>=<span class="string">&quot;true&quot;</span> <span class="attr">android:drawable</span>=<span class="string">&quot;@drawable/bg_pressed&quot;</span> /&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">item</span> <span class="attr">android:state_selected</span>=<span class="string">&quot;true&quot;</span> <span class="attr">android:drawable</span>=<span class="string">&quot;@drawable/bg_selected&quot;</span> /&gt;</span></span><br><span class="line">    <span class="comment">&lt;!-- 默认项：不写任何 state，匹配所有剩余情况，必须放最后 --&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">item</span> <span class="attr">android:drawable</span>=<span class="string">&quot;@drawable/bg_normal&quot;</span> /&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">selector</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<p>匹配规则（AOSP <code>StateListDrawable.onStateChange</code>）：</p>
+<ul>
+<li>拿 View 的 <code>stateSet</code>（一个 int 数组，如 <code>[state_pressed, state_enabled, ...]</code>）从上往下逐个 item 比；</li>
+<li>item 里写的每个 <code>android:state_xxx=&quot;true&quot;</code> 都要求该状态在集合里；写 <code>=&quot;false&quot;</code> 要求不在集合里；item 没写的状态<strong>不关心</strong>；</li>
+<li><strong>第一个完全匹配的 item 胜出</strong>，后面不再看；一个都不匹配且没有默认 item → 没有 Drawable 可画（可能显示空白）。</li>
+</ul>
+<p>所以把默认 item 放第一位会让后面所有状态项永远没机会命中——这是「selector 没效果」最经典的原因。</p>
+<p><strong>按下态不生效的排查清单</strong>（面试高频）：</p>
+<ol>
+<li><strong>View 不可点击</strong>：普通 <code>TextView</code> 默认 <code>clickable=false</code>，不会进入 pressed 状态；设 <code>android:clickable=&quot;true&quot;</code> 或改用 <code>Button</code>&#x2F;<code>MaterialButton</code>，或在代码里 <code>setOnClickListener</code>（会顺带把 clickable 置 true）。</li>
+<li><strong>默认项顺序错</strong>：默认 item 写在了最前面。</li>
+<li><strong>属性名&#x2F;状态写错</strong>：写成 <code>android:pressed=&quot;true&quot;</code> 这种不存在的属性，aapt 直接报错；要写 <code>android:state_pressed=&quot;true&quot;</code>。</li>
+<li><strong>用错了状态属性</strong>：想要「选中」变样却只写了 <code>state_pressed</code>；<code>setSelected(true)</code> 对应的是 <code>state_selected</code>，不是 pressed。</li>
+<li><strong>子 View 吃掉了按压</strong>：列表项里子控件可点击&#x2F;可聚焦，父项的 pressed 状态被消费或没传播；需要父项跟随子状态时用 <code>android:duplicateParentState=&quot;true&quot;</code>（让子 View 复制父 View 的 drawable state）——注意它会把父级所有状态都同步下来，别滥用。</li>
+<li><strong>被系统主题&#x2F;控件默认背景覆盖</strong>：<code>Button</code> 在 Material 主题下有默认 <code>backgroundTint</code> &#x2F; 主题背景，自己设置 <code>android:background</code> 后又被 <code>backgroundTint</code> 改变颜色；需要 <code>app:backgroundTint=&quot;@null&quot;</code> 或使用 <code>MaterialButton</code> 的 <code>backgroundTint</code>。</li>
+<li><strong>ListView&#x2F;RecyclerView 里</strong>：列表项自身的 selector 与列表容器 <code>listSelector</code> 竞争，或复用后状态未重置；<code>ListView</code> 场景常见「点击后整行一直按着」是列表项 <code>state_pressed</code> 被 ListView 接管，用 <code>drawSelectorOnTop</code>&#x2F;<code>listSelector</code> 统一处理，或给 item 根布局用 <code>StateListDrawable</code> 并确保列表项可点击。</li>
+<li><strong>Ripple 覆盖</strong>：主题默认 ripple 或前景盖住了背景 selector（<code>android:foreground</code> 与 background 是两层）。</li>
+</ol>
+<p><strong><code>selected</code> 与 <code>activated</code></strong>：两者都在 <code>drawableState</code> 里。<code>selected</code> 是「被选中」（单选&#x2F;当前 Tab），<code>activated</code> 是「被激活&#x2F;处于上下文状态」（API 11+，多选模式、上下文操作模式）。<code>setSelected</code>&#x2F;<code>setActivated</code> 都会触发 <code>refreshDrawableState()</code>，selector 用 <code>state_selected</code> &#x2F; <code>state_activated</code> 接收。<code>ViewGroup</code> 默认会把这两个状态分发给子 View（<code>dispatchSetSelected</code>&#x2F;<code>dispatchSetActivated</code>），但 <code>pressed</code> 不会自动分发，需要 <code>duplicateParentState</code>。</p>
+<p><strong>3）<code>ColorStateList</code>（<code>res/color/xxx.xml</code>）。</strong></p>
+<p>文字颜色、<code>backgroundTint</code>、<code>imageTint</code> 需要按状态变色时，用 <code>&lt;selector&gt;</code> 写颜色而不是 Drawable：</p>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">&lt;!-- res/color/text_tab.xml --&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">selector</span> <span class="attr">xmlns:android</span>=<span class="string">&quot;http://schemas.android.com/apk/res/android&quot;</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">item</span> <span class="attr">android:state_enabled</span>=<span class="string">&quot;false&quot;</span> <span class="attr">android:color</span>=<span class="string">&quot;#FF999999&quot;</span> /&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">item</span> <span class="attr">android:state_selected</span>=<span class="string">&quot;true&quot;</span> <span class="attr">android:color</span>=<span class="string">&quot;#FFC9A227&quot;</span> /&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">item</span> <span class="attr">android:color</span>=<span class="string">&quot;#FF333333&quot;</span> /&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">selector</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<p>代码里 <code>ContextCompat.getColorStateList(context, R.color.text_tab)</code> 或 <code>ColorStateList.valueOf(color)</code>；<code>TextView.setTextColor(ColorStateList)</code>、<code>ImageView.setImageTintList(ColorStateList)</code>。它和 <code>StateListDrawable</code> 共享同一套状态匹配思路，区别只是「返回颜色」而不是「返回 Drawable」。注意目录：颜色 selector 放 <code>res/color/</code>，drawable selector 放 <code>res/drawable/</code>，放错会编译&#x2F;资源类型错误。</p>
+<p><strong>4）<code>LevelListDrawable</code>（<code>&lt;level-list&gt;</code>）：按连续数值换图。</strong></p>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">level-list</span> <span class="attr">xmlns:android</span>=<span class="string">&quot;http://schemas.android.com/apk/res/android&quot;</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">item</span> <span class="attr">android:maxLevel</span>=<span class="string">&quot;0&quot;</span> <span class="attr">android:drawable</span>=<span class="string">&quot;@drawable/ic_battery_empty&quot;</span> /&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">item</span> <span class="attr">android:maxLevel</span>=<span class="string">&quot;2500&quot;</span> <span class="attr">android:drawable</span>=<span class="string">&quot;@drawable/ic_battery_low&quot;</span> /&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">item</span> <span class="attr">android:maxLevel</span>=<span class="string">&quot;7500&quot;</span> <span class="attr">android:drawable</span>=<span class="string">&quot;@drawable/ic_battery_half&quot;</span> /&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">item</span> <span class="attr">android:maxLevel</span>=<span class="string">&quot;10000&quot;</span> <span class="attr">android:drawable</span>=<span class="string">&quot;@drawable/ic_battery_full&quot;</span> /&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">level-list</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>level 范围固定 <code>0~10000</code>（不是 0~100）；<code>minLevel</code> 默认 0，<code>maxLevel</code> 默认 10000；从上往下第一个覆盖当前 level 的区间命中。</li>
+<li>代码：<code>imageView.setImageLevel(level)</code>（底层调 <code>drawable.setLevel(level)</code>）或直接 <code>imageView.drawable.setLevel(level)</code>；必须先有 <code>setImageDrawable/setImageResource</code> 且该 Drawable 的 <code>isStateful()</code>&#x2F;<code>onLevelChange</code> 支持 level，否则无效。</li>
+<li>电量用 <code>BatteryManager</code> 的百分比 ×100 映射到 0~10000；信号格类似；本地资源做「状态等级图标」很合适，不需要画多套 <code>ImageView</code> 显隐。</li>
+</ul>
+<p><strong>5）<code>TransitionDrawable</code>（<code>&lt;transition&gt;</code>）：两层淡入淡出。</strong></p>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">transition</span> <span class="attr">xmlns:android</span>=<span class="string">&quot;http://schemas.android.com/apk/res/android&quot;</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">item</span> <span class="attr">android:drawable</span>=<span class="string">&quot;@drawable/img_a&quot;</span> /&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">item</span> <span class="attr">android:drawable</span>=<span class="string">&quot;@drawable/img_b&quot;</span> /&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">transition</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">val</span> td = imageView.drawable <span class="keyword">as</span> TransitionDrawable</span><br><span class="line">td.startTransition(<span class="number">300</span>)     <span class="comment">// 300ms 从第 1 层淡到第 2 层</span></span><br><span class="line">td.reverseTransition(<span class="number">300</span>)   <span class="comment">// 再淡回去</span></span><br></pre></td></tr></table></figure>
+
+<p>它本质是两层 Drawable + 一个按时间改 alpha 的调度；只适合「两张图交叉淡化」这种简单切换；页面淡入淡出 &#x2F; 多张切换 &#x2F; 可中断动画建议用属性动画或 Compose <code>Crossfade</code>。反复 start 前要先 <code>resetTransition()</code> 或确认状态，避免中间态残留。</p>
+<p><strong>6）<code>clip</code> &#x2F; <code>scale</code> &#x2F; <code>rotate</code>：用 level 驱动几何变化。</strong></p>
+<table>
+<thead>
+<tr>
+<th>Drawable XML</th>
+<th>运行时类</th>
+<th>level 控制什么</th>
+<th>关键属性</th>
+<th>典型用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&lt;clip&gt;</code></td>
+<td><code>ClipDrawable</code></td>
+<td>裁剪比例：level 0 完全裁掉（不显示）→ 10000 完整显示</td>
+<td><code>android:clipOrientation</code>（horizontal &#x2F; vertical）、<code>android:gravity</code>（决定保留哪一侧）</td>
+<td>进度条、图片揭示、星星评分裁剪</td>
+</tr>
+<tr>
+<td><code>&lt;scale&gt;</code></td>
+<td><code>ScaleDrawable</code></td>
+<td>缩放比例：level 0 不显示（缩放为 0），10000 为完整尺寸</td>
+<td><code>android:scaleWidth</code>、<code>android:scaleHeight</code>（如 <code>50%</code>）、<code>android:scaleGravity</code></td>
+<td>星级&#x2F;信号缩放切换、按比例缩小</td>
+</tr>
+<tr>
+<td><code>&lt;rotate&gt;</code></td>
+<td><code>RotateDrawable</code></td>
+<td>旋转角度：level 0~10000 线性映射 <code>fromDegrees</code>→<code>toDegrees</code></td>
+<td><code>fromDegrees</code>、<code>toDegrees</code>、<code>pivotX</code>&#x2F;<code>pivotY</code>（0~1，相对 bounds 的百分比）</td>
+<td>静态旋转图标、可被 ValueAnimator 驱动的旋转进度</td>
+</tr>
+</tbody></table>
+<p>三个都继承 <code>Drawable</code> 并通过 <code>setLevel()</code> 工作；<strong>默认 level 是 0</strong>——写了个 <code>&lt;clip&gt;</code> &#x2F; <code>&lt;scale&gt;</code> &#x2F; <code>&lt;rotate&gt;</code> 不调 <code>setLevel()</code>，往往什么都不显示或停在起始角度，这是最常见困惑。</p>
+<p><code>ClipDrawable</code> 的裁剪方向由 <code>clipOrientation</code> + <code>gravity</code> 共同决定：横向时 <code>gravity=&quot;left&quot;</code> 表示从左边缘开始保留（level 越大，向右露出越多）；<code>gravity=&quot;right&quot;</code> 则从右边缘开始保留（向右收缩）。星星评分常用 <code>gravity=&quot;left&quot;</code> + level 百分比。</p>
+<p><code>RotateDrawable</code> 的 <code>pivotX/pivotY</code> 是相对自身 bounds 的比例（<code>50%</code> 或 <code>0.5</code> 表示中心）；不写可能按默认中心&#x2F;左上（不同属性默认值不同），做绕中心旋转时显式写 <code>0.5</code> 更稳。要做连续旋转动画：<code>ValueAnimator.ofInt(0, 10000)</code> + <code>addUpdateListener { rotateDrawable.level = it.animatedValue as Int }</code>，或者直接用属性动画 <code>rotation</code>（成本更低、更易中断）。</p>
+<p><strong>代码</strong></p>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">&lt;!-- 1) 正确顺序的 selector（禁用 → 按下 → 选中 → 默认） --&gt;</span></span><br><span class="line"><span class="comment">&lt;!-- res/drawable/bg_item_state.xml --&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">selector</span> <span class="attr">xmlns:android</span>=<span class="string">&quot;http://schemas.android.com/apk/res/android&quot;</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">item</span> <span class="attr">android:state_enabled</span>=<span class="string">&quot;false&quot;</span> <span class="attr">android:drawable</span>=<span class="string">&quot;@drawable/bg_item_disabled&quot;</span> /&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">item</span> <span class="attr">android:state_pressed</span>=<span class="string">&quot;true&quot;</span> <span class="attr">android:drawable</span>=<span class="string">&quot;@drawable/bg_item_pressed&quot;</span> /&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">item</span> <span class="attr">android:state_selected</span>=<span class="string">&quot;true&quot;</span> <span class="attr">android:drawable</span>=<span class="string">&quot;@drawable/bg_item_selected&quot;</span> /&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">item</span> <span class="attr">android:drawable</span>=<span class="string">&quot;@drawable/bg_item_normal&quot;</span> /&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">selector</span>&gt;</span></span><br><span class="line"></span><br><span class="line"><span class="comment">&lt;!-- 2) ❌ 默认项放在了第一位：后面三项永远不会命中 --&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">selector</span> <span class="attr">xmlns:android</span>=<span class="string">&quot;http://schemas.android.com/apk/res/android&quot;</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">item</span> <span class="attr">android:drawable</span>=<span class="string">&quot;@drawable/bg_item_normal&quot;</span> /&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">item</span> <span class="attr">android:state_pressed</span>=<span class="string">&quot;true&quot;</span> <span class="attr">android:drawable</span>=<span class="string">&quot;@drawable/bg_item_pressed&quot;</span> /&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">selector</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 3) ❌ 普通 TextView 只设 background selector，pressed 不出现</span></span><br><span class="line">textView.background = ContextCompat.getDrawable(context, R.drawable.bg_btn_selector)</span><br><span class="line"><span class="comment">// ✅ 让 View 可点击，才会进入 pressed 状态</span></span><br><span class="line">textView.isClickable = <span class="literal">true</span></span><br><span class="line"><span class="comment">// 或直接交给 Button / setOnClickListener（内部会把 clickable 设 true）</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 4) 用代码构建 StateListDrawable：注意添加顺序同样是「先匹配先赢」</span></span><br><span class="line"><span class="keyword">val</span> sl = StateListDrawable().apply &#123;</span><br><span class="line">    addState(intArrayOf(android.R.attr.state_pressed), CircleDrawable(Color.RED, <span class="number">48</span>))</span><br><span class="line">    addState(intArrayOf(android.R.attr.state_selected), CircleDrawable(Color.GREEN, <span class="number">48</span>))</span><br><span class="line">    addState(intArrayOf(), CircleDrawable(Color.GRAY, <span class="number">48</span>))   <span class="comment">// 默认必须最后加</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 5) level-list 电量：先设 drawable，再设 level（0~10000）</span></span><br><span class="line">imageView.setImageResource(R.drawable.ic_battery_levels)</span><br><span class="line">imageView.setImageLevel(level)              <span class="comment">// 例如 80% → 8000</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 6) ClipDrawable 做评分/进度：level 0 → 10000</span></span><br><span class="line"><span class="keyword">val</span> clip = ContextCompat.getDrawable(context, R.drawable.star_clip) <span class="keyword">as</span> ClipDrawable</span><br><span class="line">clip.setLevel(value)                        <span class="comment">// value 范围 0..10000，超出会被 clamp</span></span><br><span class="line">imageView.setImageDrawable(clip)</span><br><span class="line"></span><br><span class="line"><span class="comment">// 7) 用 ValueAnimator 驱动 rotate 的 level（也能直接做 rotation 属性动画）</span></span><br><span class="line"><span class="keyword">val</span> rotate = ContextCompat.getDrawable(context, R.drawable.ic_rotate) <span class="keyword">as</span> RotateDrawable</span><br><span class="line">ValueAnimator.ofInt(<span class="number">0</span>, <span class="number">10000</span>).apply &#123;</span><br><span class="line">    duration = <span class="number">800</span></span><br><span class="line">    addUpdateListener &#123; rotate.level = it.animatedValue <span class="keyword">as</span> <span class="built_in">Int</span> &#125;</span><br><span class="line">    start()</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><strong>同类辨析</strong></p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>驱动源</th>
+<th>数据形态</th>
+<th>切换效果</th>
+<th>典型场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>StateListDrawable</code>（selector）</td>
+<td>View 的 <code>drawableState</code></td>
+<td>离散状态（pressed&#x2F;selected&#x2F;enabled…）</td>
+<td>瞬时切换</td>
+<td>按钮、Tab、列表项背景</td>
+</tr>
+<tr>
+<td><code>ColorStateList</code></td>
+<td>同上</td>
+<td>状态 → 颜色</td>
+<td>瞬时切换</td>
+<td>文字&#x2F;图标着色</td>
+</tr>
+<tr>
+<td><code>LevelListDrawable</code></td>
+<td><code>setLevel(0..10000)</code></td>
+<td>离散区间 → 不同 Drawable</td>
+<td>瞬时切换</td>
+<td>电量、信号、等级图标</td>
+</tr>
+<tr>
+<td><code>ClipDrawable</code></td>
+<td><code>setLevel(0..10000)</code></td>
+<td>裁剪比例</td>
+<td>连续变化</td>
+<td>进度、评分、揭示</td>
+</tr>
+<tr>
+<td><code>ScaleDrawable</code></td>
+<td><code>setLevel(0..10000)</code></td>
+<td>缩放比例</td>
+<td>连续变化</td>
+<td>按比例缩放图标</td>
+</tr>
+<tr>
+<td><code>RotateDrawable</code></td>
+<td><code>setLevel(0..10000)</code></td>
+<td>角度插值</td>
+<td>连续变化</td>
+<td>旋转图标&#x2F;可驱动动画</td>
+</tr>
+<tr>
+<td><code>TransitionDrawable</code></td>
+<td><code>startTransition(ms)</code> + 时间</td>
+<td>两层 Drawable</td>
+<td>淡入淡出</td>
+<td>两图交叉淡换</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>判据</strong>：由 View 状态自动触发 → <code>selector</code>&#x2F;<code>ColorStateList</code>；由数值驱动且取值有限档 → <code>level-list</code>；由数值连续改变形态 → <code>clip</code>&#x2F;<code>scale</code>&#x2F;<code>rotate</code>；两图渐变切换 → <code>transition</code>。</li>
+</ul>
+<p><strong>易错混淆点</strong></p>
+<table>
+<thead>
+<tr>
+<th>错误写法 &#x2F; 说法</th>
+<th>现象</th>
+<th>原因</th>
+<th>正确写法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>默认 item 写在 selector 第一位</td>
+<td>按下&#x2F;选中都没有效果</td>
+<td>first-match，默认项吞掉全部状态</td>
+<td>默认项放最后</td>
+</tr>
+<tr>
+<td><code>&lt;item android:state_pressed=&quot;true&quot; android:drawable=&quot;@color/x&quot;/&gt;</code> 当背景色用</td>
+<td>颜色不对&#x2F;编译不过</td>
+<td><code>android:drawable</code> 需要 Drawable 资源，颜色应写进 shape 的 solid 或用 <code>@drawable</code> 包装</td>
+<td>用 shape 的 <code>&lt;solid&gt;</code>，或代码 <code>ColorDrawable</code></td>
+</tr>
+<tr>
+<td>普通 TextView 设了 selector 但按下不变</td>
+<td>无反馈</td>
+<td>不可点击，收不到 pressed 状态</td>
+<td><code>clickable=true</code> 或设置点击监听&#x2F;用 Button</td>
+</tr>
+<tr>
+<td><code>setSelected(true)</code> 但 selector 只写了 <code>state_pressed</code></td>
+<td>选中不变</td>
+<td>选中是 <code>state_selected</code> 状态</td>
+<td>加 <code>state_selected</code> 项，或改用 <code>state_activated</code>（对应 <code>setActivated</code>）</td>
+</tr>
+<tr>
+<td>子 View 可点击导致父容器 selector 的 pressed 丢失</td>
+<td>列表项整行按压效果消失</td>
+<td>触摸被子 View 消费，pressed 状态不向上传播</td>
+<td>让子 View 不拦截点击 &#x2F; 用 <code>duplicateParentState=&quot;true&quot;</code> 同步父状态 &#x2F; 把点击放在 item 根布局</td>
+</tr>
+<tr>
+<td>ColorStateList 放进了 <code>res/drawable/</code></td>
+<td>类型不对&#x2F;引用异常</td>
+<td>颜色 selector 属于 <code>res/color/</code></td>
+<td>移到 <code>res/color/</code>，<code>@color/xxx</code> 引用</td>
+</tr>
+<tr>
+<td>level-list 只 setImageResource，不 setLevel</td>
+<td>永远显示第一档&#x2F;空白</td>
+<td>默认 level 为 0</td>
+<td>再调 <code>setImageLevel()</code> 或 <code>drawable.setLevel()</code></td>
+</tr>
+<tr>
+<td><code>&lt;clip&gt;</code>&#x2F;<code>&lt;scale&gt;</code> 不设 level</td>
+<td>看不见内容</td>
+<td>默认 level &#x3D; 0（裁剪掉&#x2F;缩放为 0）</td>
+<td>根据业务设 0~10000 的 level</td>
+</tr>
+<tr>
+<td><code>ClipDrawable</code> 的 gravity 写反</td>
+<td>进度从反方向出现</td>
+<td>保留的是 gravity 指定的那一侧</td>
+<td>横向进度从左侧增长用 <code>left</code>（或 <code>start</code>），从右侧用 <code>right</code></td>
+</tr>
+<tr>
+<td><code>RotateDrawable</code> 未设 pivot 就以为绕中心转</td>
+<td>绕左上角&#x2F;其他点转</td>
+<td>pivot 表达相对 bounds 的比例，默认不一定是中心</td>
+<td>显式写 <code>android:pivotX=&quot;50%&quot; android:pivotY=&quot;50%&quot;</code></td>
+</tr>
+<tr>
+<td>TransitionDrawable 反复 start 不 reset</td>
+<td>画面卡在中间&#x2F;反向异常</td>
+<td>上一次的 transition 还没结束或状态未复位</td>
+<td>先 <code>resetTransition()</code>，或改用属性动画&#x2F;Compose 动画</td>
+</tr>
+</tbody></table>
+<p><strong>变式提问</strong></p>
+<ul>
+<li><strong>selector 匹配 item 时多个状态是「或」还是「且」？</strong> → 且。列出的状态必须同时满足；需要「或」就拆成多个 item。省略的状态不参与比较。</li>
+<li><strong>为什么「按下」状态不向子 View 传播，而 <code>selected</code> 会？</strong> → <code>View.setPressed</code> 只改自身；<code>ViewGroup.dispatchSetSelected</code>&#x2F;<code>dispatchSetActivated</code> 会递归传给子 View；pressed 传播需要 <code>duplicateParentState</code>。</li>
+<li><strong><code>duplicateParentState=&quot;true&quot;</code> 有什么副作用？</strong> → 子 View 的绘制状态完全跟随父容器（父被禁用则子也呈禁用态等），可能影响子 View 自己的点击&#x2F;交互视觉；只给「纯展示、需要跟随父状态」的子 View 用。</li>
+<li><strong>如何用 <code>StateListDrawable</code> 实现「按下变色」，同时保留 <code>TextView</code> 自定义 padding？</strong> → selector 里用带 padding 的 shape 或 View 显式 padding；记住 View 显式 padding 会覆盖背景建议 padding。</li>
+<li><strong>为什么 <code>imageView.setImageLevel(5000)</code> 没反应？</strong> → 当前 Drawable 不是 level-aware（如普通 BitmapDrawable 的 <code>setLevel</code> 不改变绘制）；换成 <code>LevelListDrawable</code>&#x2F;<code>ClipDrawable</code>&#x2F;<code>RotateDrawable</code> 等。</li>
+<li><strong><code>&lt;rotate&gt;</code> 和属性动画的 <code>rotation</code> 怎么选？</strong> → 静态&#x2F;由数值直接映射角度用 RotateDrawable；要做可中断、可组合、参与动画编排的连续旋转，用属性动画（<code>ObjectAnimator</code>&#x2F;<code>animate().rotation()</code>），避免自己用 ValueAnimator 更新 level 还绕不过 UI 线程重绘。</li>
+</ul>
+<p><strong>拓展思考</strong></p>
+<ul>
+<li><strong>状态太多时的复杂度</strong>：一个控件有 6 种状态 × 3 种尺寸，selector 会爆炸；工程上把高频状态（enabled&#x2F;pressed&#x2F;checked）交给 Drawable，业务状态交给代码或 Compose 状态；RecyclerView 场景推荐把「选中&#x2F;多选」建模进数据层，而不是依赖 View 的 <code>selected</code>。</li>
+<li><strong><code>state_activated</code> 的价值</strong>：多选&#x2F;上下文操作（ActionMode）里用它标记被选中的行，与 BottomNavigation 的 <code>setSelected</code> 区分开，避免两种选中语义互相干扰。</li>
+<li><strong>暗色主题</strong>：selector 里的颜色尽量用 <code>@color</code> 资源或主题属性，配合 <code>values-night/</code> 换色；写死 <code>#FFFFFF</code> 的 shape&#x2F;selector 在深色模式会刺眼。</li>
+<li><strong>Compose 对照</strong>：Compose 没有 <code>StateListDrawable</code> 的概念，按钮状态用 <code>ButtonDefaults</code> &#x2F; <code>MutableInteractionSource</code> + <code>collectIsPressedAsState()</code> 或 <code>animateAsState</code> 建模；<code>ColorStateList</code> 对应 <code>color</code> 的 <code>animateColorAsState</code>；不要把 selector 文件当「无状态资源」直接 <code>painterResource</code> 到不触发状态的 Composable 里。</li>
+</ul>
+<p><strong>面试常问</strong></p>
+<p><strong>主题目：按下效果不生效 &#x2F; selector 不生效，怎么排查？</strong></p>
+<p><strong>答法 A（30 秒）</strong>：先看匹配顺序——默认项必须放最后，否则永远不会命中 pressed；再看 View 是否可点击，普通 TextView 不可点击不会进入 pressed；然后看状态是否写对（<code>state_pressed</code>&#x2F;<code>state_selected</code> 不是同一个状态），以及是否被主题背景&#x2F;上层 ripple 覆盖、被列表容器或子 View 抢了状态。逐个排除，最常见就是默认项顺序和不可点击。</p>
+<p><strong>答法 B（2 分钟）</strong>：补机制。selector 是 <code>StateListDrawable</code>，View 每次状态变化会把 <code>drawableState</code> 传进来，它从上往下比对 item 列出的状态，第一个「所有条件都满足」的条目胜出，因此默认项一定放最后，未写的状态不参与比较。pressed 需要 View 真正可点击且触摸没被消费；子控件可点击会吃掉按压，需要 <code>duplicateParentState</code> 让子 View 复制父状态或用列表容器统一 selector。选中态有两个：<code>setSelected</code> → <code>state_selected</code>（Tab&#x2F;单选），<code>setActivated</code> → <code>state_activated</code>（多选&#x2F;上下文态），别混用。</p>
+<p><strong>答法 C（3 分钟）</strong>：再加边界与替代。即使 selector 对了，还可能被 <code>backgroundTint</code>&#x2F;主题默认背景、<code>foreground</code> 覆盖，或 MaterialButton 自己管着 tint；排查时先确认背景到底是不是你设的 Drawable（比如把 View 的 background 打日志&#x2F;用 Layout Inspector 看）。在 RecyclerView 中还要小心复用后状态残留，业务状态最好放数据里而不是靠 View 状态。对比 level-list：状态是离散的、由 View 状态自动驱动；等级是 0~10000 的连续值、由 <code>setLevel</code> 显式驱动；电量&#x2F;评分这种用 <code>level-list</code> 或 <code>clip</code>，不要硬塞进 selector。</p>
+<blockquote>
+<p><strong>面试官在听什么</strong></p>
+<ul>
+<li>听你会不会先讲「first-match，默认项必须最后」——这是 selector 机制的第一原理，不是死记。</li>
+<li>听你能否说出「pressed 需要 View 可点击、子 View 会消费按压」这个真实 Android 触摸问题。</li>
+<li>听你能否区分 <code>state_selected</code> 与 <code>state_activated</code>、<code>StateListDrawable</code> 与 <code>LevelListDrawable</code> 的驱动方式。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>加分点</strong></p>
+<ul>
+<li>补一句「<code>lv_item</code> 点击效果其实常来自 ListView 自身的 <code>listSelector</code>，不是 item 背景」，说明真排查过列表问题。</li>
+<li>补一句「<code>ClipDrawable</code>&#x2F;<code>ScaleDrawable</code>&#x2F;<code>RotateDrawable</code> 默认 level 是 0，不设 level 会看不见」，覆盖连续等级这一类。</li>
+<li>补一句「MaterialButton 会通过 <code>backgroundTint</code> 改背景色，自定义背景要处理 tint」。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>常见减分点</strong></p>
+<ul>
+<li>说「selector 从上往下匹配，所以默认放最后」但讲不出为什么（说不出 first-match 语义，遇到带 <code>state_enabled=&quot;false&quot;</code> 条件就懵）。</li>
+<li>把「按下不生效」只归因于「没设置 clickable」——漏掉顺序、被覆盖、子 View 消费等，说明没系统排查过。</li>
+<li>说「level 范围 0~100」或「RotateDrawable 直接可以转动」——基础数值和驱动方式错。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>如果你只记住一句话</strong>：<strong>selector 是「从上往下、第一个全满足的赢」所以默认放最后；状态靠 View 状态自动触发、等级靠 <code>setLevel(0..10000)</code> 显式驱动，别混。</strong></p>
+</blockquote>
+<hr>
+<h2 id="32-4-9-图（NinePatchDrawable）与-BitmapDrawable"><a href="#32-4-9-图（NinePatchDrawable）与-BitmapDrawable" class="headerlink" title="32.4 .9 图（NinePatchDrawable）与 BitmapDrawable"></a>32.4 <code>.9</code> 图（NinePatchDrawable）与 BitmapDrawable</h2><blockquote>
+<p>来源：改编（官方文档 + AOSP 源码形态） ｜ 难度：★★★★（4&#x2F;5） ｜ 频率：高 ｜ <strong>★真题级</strong></p>
+</blockquote>
+<p><strong>面试考点</strong></p>
+<ul>
+<li>「<code>.9.png</code> 四周黑线分别代表什么？四个角为什么不能拉伸？」</li>
+<li>「<code>.9</code> 图的内容区怎么影响 View 的 padding？文字贴边&#x2F;留白太大怎么调？」</li>
+<li>「为什么 <code>.9</code> 图有时候拉伸变形、四角被拉花？」</li>
+<li>「<code>.9</code> 和普通 png 在编译产物上的区别是什么？」</li>
+<li>「<code>BitmapDrawable</code> 的 <code>tileMode</code> 和 <code>gravity</code> 用在哪？两者能同时生效吗？」</li>
+<li>「用 <code>BitmapDrawable</code> 会不会比用 Bitmap 省内存？」</li>
+<li>「<code>drawable-xhdpi</code> 里的图在 2x&#x2F;3x 屏上显示尺寸和内存怎么变？」</li>
+</ul>
+<p><strong>详细解析</strong></p>
+<blockquote>
+<p><strong>读这节前你只需要知道</strong>：Drawable 的 bounds 决定绘制区域（32.1）；位图的像素大小按「宽 × 高 × 每像素字节」占内存（60 章 9.3）。本节讲「一套图怎么适配不同尺寸」（九宫格）以及「位图作为 Drawable 时的行为」。</p>
+</blockquote>
+<p><strong>1）先问一句：不用 <code>.9</code> 图，会怎样。</strong></p>
+<p>一个带气泡尾巴的聊天气泡、一个带四角花纹的弹窗背景：内容文案长度不固定，可能是一行也可能三行。</p>
+<ul>
+<li>普通 png 背景被 View 按 <code>fillXY</code> 拉伸：整张图等比拉宽 → <strong>四角花纹被横向拉扁、圆形变成椭圆</strong>；</li>
+<li>切多套图按宽度适配：文案长度是任意的，切 N 套也覆盖不全，包体还大。</li>
+</ul>
+<p><code>.9</code> 图（NinePatch，九宫格拉伸图）的思路：在原图四条边加 1 像素信息，用黑线告诉系统「<strong>哪几行&#x2F;哪几列允许拉伸、哪些区域必须保持原样、内容能放在哪块</strong>」。系统在绘制时按 9 个区域切开，四角原样贴，边单向拉，中心双向拉，于是一张图适配任意宽度&#x2F;高度且四角不变形。</p>
+<p><strong>2）<code>.9</code> 图的 1 像素黑线：四条边各有分工。</strong></p>
+<p><code>.9.png</code> 的实际尺寸 &#x3D; 原图尺寸 + 四周各 1px（比如原图 100×60，<code>.9</code> 成品是 102×62）。四条透明边上的黑色标记：</p>
+<table>
+<thead>
+<tr>
+<th>黑线位置</th>
+<th>方向</th>
+<th>含义</th>
+<th>对应运行时</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>上边</strong></td>
+<td>横线</td>
+<td>横向可拉伸的列范围</td>
+<td>决定水平方向哪些区域被拉伸</td>
+</tr>
+<tr>
+<td><strong>左边</strong></td>
+<td>竖线</td>
+<td>纵向可拉伸的行范围</td>
+<td>决定垂直方向哪些区域被拉伸</td>
+</tr>
+<tr>
+<td><strong>下边</strong></td>
+<td>横线</td>
+<td>横向「内容区」的左右边界</td>
+<td>推导 <code>paddingLeft/Right</code></td>
+</tr>
+<tr>
+<td><strong>右边</strong></td>
+<td>竖线</td>
+<td>纵向「内容区」的上下边界</td>
+<td>推导 <code>paddingTop/Bottom</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>四角不拉伸</strong>：四个角的像素区域永远原样绘制；上下边只横向拉伸（如果有），左右边只纵向拉伸，中间区域双向拉伸。</li>
+<li>黑线可以是连续一段，也可以多段（如上下各画两段），各段独立拉伸；画一段时，那段之外的原图区域保持固定宽度。</li>
+<li>黑线像素要求：<strong>不透明纯黑 <code>#FF000000</code></strong>。透明、半透明、深灰都可能让 aapt 解析不出 chunk 或被当作图片内容。</li>
+<li>只画上&#x2F;左、不画下&#x2F;右：拉伸没问题，但内容区（padding）为 0，文字会贴边。所以「拉伸对了但文字贴边」的修法是补下&#x2F;右黑线，而不是在代码里到处 <code>padding</code>。</li>
+<li>内容区线不能超出拉伸区的逻辑（通常下边线范围要与上边拉伸段对应，避免内容落在会被拉伸的点上导致比例错乱）。</li>
+</ul>
+<p>编译时 aapt&#x2F;aapt2 会把黑线解析成 <code>NinePatchChunk</code>（一块二进制 chunk）塞进 <code>png</code> 资源；运行时 <code>Resources</code> 生成 <code>NinePatchDrawable</code>。如果图片被普通工具重新保存、压缩、转格式导致 alpha 边&#x2F;chunk 被破坏，就会退化成普通 <code>BitmapDrawable</code>，表现为「按普通图片整张拉伸、四角被拉变形」。</p>
+<p><strong>3）内容区（padding）与 View 的关系。</strong></p>
+<p><code>NinePatchDrawable.getPadding(Rect)</code> 返回由下边线、右边线换算的 padding（左右、上下分别来自下、右黑线）。当它被设为 View 的 <strong>background</strong> 时，View 未显式设置 padding 就采用这组值：</p>
+<ul>
+<li>气泡背景文字贴边 → 扩大下&#x2F;右内容区线，让内容区向内收；</li>
+<li>文字离边太远 → 收窄内容区；内容区不能超过图片尺寸本身；</li>
+<li><code>ImageView</code> 的 <code>src</code> 用 <code>.9</code> 图时不会把 padding 传给 View（只对 background&#x2F;foreground 生效）。</li>
+</ul>
+<p>Android Studio 里创建：右键 png → <strong>Create 9-Patch file</strong> → 进入 9-Patch 编辑器拖动标记拉伸区&#x2F;内容区 → 保存为 <code>xxx.9.png</code>；也可以用 draw9patch 工具。注意 <code>Create 9-Patch file</code> 会保留 1px 边，导出后不要再用画图软件「裁剪&#x2F;缩放&#x2F;另存」。</p>
+<p><strong>4）<code>BitmapDrawable</code>：位图的 Drawable 外壳。</strong></p>
+<ul>
+<li>XML 引用：<code>android:background=&quot;@drawable/photo&quot;</code> &#x2F; <code>android:src</code> 最终是 <code>BitmapDrawable</code>（或 <code>.9</code> 为 <code>NinePatchDrawable</code>）；XML 形式 <code>&lt;bitmap android:src=&quot;@drawable/x&quot; android:gravity=&quot;center&quot; android:tileMode=&quot;repeat&quot; android:dither=&quot;true&quot; /&gt;</code>。</li>
+<li><code>android:gravity</code>：位图小于 bounds 时在区域内如何对齐（center、top、bottom 等）；默认 <code>fill</code> 拉伸填满（具体由 gravity 与 tileMode 组合决定）。</li>
+<li><code>android:tileMode</code>：<code>disabled</code>（默认，不铺）&#x2F;<code>clamp</code>（边缘像素延伸）&#x2F;<code>repeat</code>（平铺重复）&#x2F;<code>mirror</code>（镜像交替平铺）。设置非 disabled 的 tileMode 时，gravity 通常不再起作用（平铺铺满）；平铺纹理背景&#x2F;网格用。</li>
+<li><code>android:dither</code>：渐变&#x2F;低色深时抖动减少色带。</li>
+<li>固有尺寸与资源密度：位图放在 <code>drawable-xhdpi/</code> 在 xxhdpi 设备上会被自动按密度放大（显示尺寸变化），内存也可能被放大；放 <code>drawable-nodpi/</code> 或 <code>assets/</code> 可避免缩放。大图通过 <code>BitmapFactory.Options</code> 的 <code>inJustDecodeBounds</code>&#x2F;<code>inSampleSize</code> 采样（下一章 <code>Bitmap 加载与缓存</code> 详讲，已分别散见于 <a href="60-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96.md">60 性能优化 · 内存</a> 与 <a href="80-%E9%9F%B3%E8%A7%86%E9%A2%91%E4%B8%8E%E5%9B%BE%E5%BD%A2.md">80 音视频与图形</a>）。</li>
+<li>内存：<code>BitmapDrawable</code> 只是持有 <code>Bitmap</code> 引用；<code>Bitmap</code> 像素按 <code>宽×高×每像素字节</code> 计（ARGB_8888&#x3D;4B，RGB_565&#x3D;2B）。<code>1080×1920</code> ARGB_8888 ≈ 7.9 MB 一张；正文里放十几张未压缩位图就是 OOM 风险。</li>
+</ul>
+<p><strong>代码</strong></p>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">&lt;!-- 1) 作为 background 使用点九图：文件 res/drawable/bg_bubble_9.9.png --&gt;</span></span><br><span class="line"><span class="comment">&lt;!-- aapt 会去掉 .9 后缀，所以代码/XML 引用名是 bg_bubble_9（以实际生成的 R 为准） --&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">TextView</span></span></span><br><span class="line"><span class="tag">    <span class="attr">android:id</span>=<span class="string">&quot;@+id/tvBubble&quot;</span></span></span><br><span class="line"><span class="tag">    <span class="attr">android:layout_width</span>=<span class="string">&quot;wrap_content&quot;</span></span></span><br><span class="line"><span class="tag">    <span class="attr">android:layout_height</span>=<span class="string">&quot;wrap_content&quot;</span></span></span><br><span class="line"><span class="tag">    <span class="attr">android:background</span>=<span class="string">&quot;@drawable/bg_bubble_9&quot;</span></span></span><br><span class="line"><span class="tag">    <span class="attr">android:text</span>=<span class="string">&quot;灵江智旅&quot;</span> /&gt;</span></span><br><span class="line"></span><br><span class="line">```kotlin</span><br><span class="line">// 2) 读 NinePatch 的内容区 padding，验证文案为什么贴边</span><br><span class="line">val bg = ContextCompat.getDrawable(context, R.drawable.bg_bubble_9)</span><br><span class="line">val r = Rect()</span><br><span class="line">val hasPadding = bg?.getPadding(r) ?: false</span><br><span class="line">Log.d(&quot;NinePatch&quot;, &quot;hasPadding=$hasPadding l=$&#123;r.left&#125; t=$&#123;r.top&#125; r=$&#123;r.right&#125; b=$&#123;r.bottom&#125;&quot;)</span><br><span class="line">// 如果 r 全为 0：检查 .9 图的下边/右边是否画了内容区黑线</span><br><span class="line">// 想手动兜底（不推荐长期如此，应该改图）</span><br><span class="line">textView.setPadding(24, 16, 24, 16)</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">&lt;!-- 3) ❌ 普通 png 当背景（content 变长时四角被拉花） vs ✅ .9 图（四角固定、边缘/内容区可控） --&gt;</span></span><br><span class="line"><span class="comment">&lt;!-- BitmapDrawable 的平铺：适合纹理背景，不适合需要保持比例的图标 --&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">bitmap</span> <span class="attr">xmlns:android</span>=<span class="string">&quot;http://schemas.android.com/apk/res/android&quot;</span></span></span><br><span class="line"><span class="tag">    <span class="attr">android:src</span>=<span class="string">&quot;@drawable/pattern_tile&quot;</span></span></span><br><span class="line"><span class="tag">    <span class="attr">android:tileMode</span>=<span class="string">&quot;repeat&quot;</span></span></span><br><span class="line"><span class="tag">    <span class="attr">android:dither</span>=<span class="string">&quot;true&quot;</span> /&gt;</span></span><br></pre></td></tr></table></figure>
+
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 4) 用像素尺寸感算内存（排障用）</span></span><br><span class="line"><span class="function"><span class="keyword">fun</span> <span class="title">bitmapBytes</span><span class="params">(w: <span class="type">Int</span>, h: <span class="type">Int</span>, config: <span class="type">Bitmap</span>.<span class="type">Config</span> = Bitmap.Config.ARGB_8888)</span></span>: <span class="built_in">Long</span> =</span><br><span class="line">    w.toLong() * h.toLong() * <span class="keyword">when</span> (config) &#123;</span><br><span class="line">        Bitmap.Config.ARGB_8888 -&gt; <span class="number">4L</span></span><br><span class="line">        Bitmap.Config.RGB_565 -&gt; <span class="number">2L</span></span><br><span class="line">        Bitmap.Config.ALPHA_8 -&gt; <span class="number">1L</span></span><br><span class="line">        <span class="keyword">else</span> -&gt; <span class="number">4L</span></span><br><span class="line">    &#125;</span><br><span class="line"><span class="comment">// 例：1080×1920 ARGB_8888 → 1080*1920*4 = 8,294,400 B ≈ 7.9 MB</span></span><br><span class="line"><span class="comment">// 一张 4000×3000 的相机图 → 约 45.8 MB，直接把 Dalvik/ART 堆顶到危险区</span></span><br></pre></td></tr></table></figure>
+
+<p><strong>同类辨析</strong></p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>原理</th>
+<th>形状保真</th>
+<th>包体</th>
+<th>内存&#x2F;CPU</th>
+<th>适用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&lt;shape&gt;</code></td>
+<td>代码画几何形状</td>
+<td>规则图形任意尺寸不变形</td>
+<td>极小</td>
+<td>极低（参数对象）</td>
+<td>圆角、圆、描边、渐变背景</td>
+</tr>
+<tr>
+<td><code>.9</code> 图</td>
+<td>九宫格分区拉伸</td>
+<td>四角固定，边&#x2F;中拉伸</td>
+<td>小（一张）</td>
+<td>中（一张位图）</td>
+<td>带纹理&#x2F;图形的气泡、不规则背景</td>
+</tr>
+<tr>
+<td>普通位图 + <code>fitXY</code></td>
+<td>整张缩放</td>
+<td>必变形</td>
+<td>按套图大</td>
+<td>高</td>
+<td>照片、无固定比例插图</td>
+</tr>
+<tr>
+<td>VectorDrawable</td>
+<td>路径按 Canvas 缩放</td>
+<td>任意尺寸清晰</td>
+<td>极小</td>
+<td>绘制时 CPU，复杂路径慢</td>
+<td>单色&#x2F;简单多色图标</td>
+</tr>
+<tr>
+<td>多套 png（mdpi&#x2F;xhdpi&#x2F;xxhdpi）</td>
+<td>按密度取图</td>
+<td>各自的图原样</td>
+<td>大</td>
+<td>高</td>
+<td>复杂插画、照片、系统图标兜底</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>判据</strong>：纯几何规则 → shape；需要保留位图细节且要伸缩 → <code>.9</code>；照片&#x2F;固定比例 → 位图 + 合适采样；可矢量化且路径简单 → vector。</li>
+</ul>
+<p><strong>易错混淆点</strong></p>
+<table>
+<thead>
+<tr>
+<th>错误写法 &#x2F; 说法</th>
+<th>现象</th>
+<th>原因</th>
+<th>正确写法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>把 <code>.9</code> 图当普通 png 用图片软件缩放&#x2F;另存</td>
+<td>四角被拉伸、边缘模糊</td>
+<td>1px 黑线边被裁掉&#x2F;改色&#x2F;alpha 变化，NinePatchChunk 丢失</td>
+<td>始终保留 1px 四边，改图用 9-Patch 编辑器</td>
+</tr>
+<tr>
+<td><code>.9</code> 图黑线用半透明灰或深灰</td>
+<td>不生效&#x2F;解析异常</td>
+<td>aapt 只认不透明纯黑</td>
+<td>用 <code>#FF000000</code> 1px 像素</td>
+</tr>
+<tr>
+<td><code>.9</code> 只画上&#x2F;左、不画下&#x2F;右</td>
+<td>能拉伸但内容贴边</td>
+<td>内容区（padding）为 0</td>
+<td>下&#x2F;右补黑线标内容区</td>
+</tr>
+<tr>
+<td><code>.9</code> 上边黑线画到了四角</td>
+<td>角被拉伸变形</td>
+<td>黑线区间包含角，角不再固定</td>
+<td>黑线只画中间可拉伸段，离两端至少 1px</td>
+</tr>
+<tr>
+<td>改 <code>.9</code> 图后文件名不再是 <code>xxx.9.png</code></td>
+<td>退化为普通 BitmapDrawable</td>
+<td>资源系统靠 <code>.9.png</code> 后缀识别</td>
+<td>文件名保留 <code>.9.png</code>，并清理旧资源缓存</td>
+</tr>
+<tr>
+<td>用 <code>.9</code> 图做 <code>ImageView</code> 的 <code>src</code>，期望内容区 padding 生效</td>
+<td>图片没有内边距</td>
+<td>只有 background&#x2F;foreground 的 padding 传给 View</td>
+<td>用 background，或显式在布局里设 padding</td>
+</tr>
+<tr>
+<td><code>BitmapDrawable</code> 的 <code>tileMode</code> 与 <code>gravity</code> 同时设置以为能「居中平铺」</td>
+<td>四周没留白&#x2F;只平铺</td>
+<td>tileMode 非 disabled 时 gravity 通常被忽略</td>
+<td>需要居中留白时外层包 layout 或自定义 Drawable</td>
+</tr>
+<tr>
+<td>认为 <code>.9</code> 图内存很小</td>
+<td>大尺寸 <code>.9</code> 照样吃内存</td>
+<td><code>.9</code> 也是位图，尺寸是原图尺寸</td>
+<td>控制图片像素尺寸，配合采样</td>
+</tr>
+<tr>
+<td>把 <code>drawable-xhdpi</code> 图片直接拿来算内存</td>
+<td>实际内存比图片像素大</td>
+<td>资源密度与设备密度不一致会缩放再解码</td>
+<td>用 <code>BitmapFactory.Options.inScaled=false</code> 或放 <code>drawable-nodpi</code>，或用 <code>inSampleSize</code></td>
+</tr>
+<tr>
+<td><code>&gt;1MB</code> 的图当背景&#x2F;通知图</td>
+<td>卡顿&#x2F;崩溃（通知栏 RemoteViews 另有 1MB 事务限制）</td>
+<td>Binder 事务&#x2F;单次 bitmap 过大</td>
+<td>压缩采样到目标尺寸</td>
+</tr>
+</tbody></table>
+<p><strong>变式提问</strong></p>
+<ul>
+<li><strong><code>.9</code> 图的上边线和左边线如果分别画两段会怎样？</strong> → 可以有两段独立的可拉伸区域（如只有左右两个空白段可拉），系统按段分别拉伸，两个拉伸段之间的固定区域保持原比例；注意段与段之间要有至少 1px 间隔且不重叠。</li>
+<li><strong>为什么给 <code>.9</code> 图设了 background，文字还是紧贴边缘？</strong> → 可能是只画了拉伸黑线、没画内容区黑线，或 View 自己设了 padding 覆盖了背景 padding；<code>getPadding()</code> 打印一下就能定位。</li>
+<li><strong><code>.9</code> 图和 <code>VectorDrawable</code> 都能适配尺寸，选哪个？</strong> → 纯色&#x2F;线性几何图形用 vector 更省包体，但低端机复杂路径有 CPU 成本；带位图纹理&#x2F;复杂多色图形&#x2F;需要精确还原设计的不规则形状用 <code>.9</code> 或普通位图。</li>
+<li><strong><code>BitmapDrawable</code> 的 <code>tileMode</code> 四个取值分别什么效果？</strong> → disabled 不平铺（按 gravity 放置&#x2F;拉伸）；clamp 用边缘像素补齐；repeat 直接平铺重复；mirror 镜像交替平铺（接缝更自然）。</li>
+<li><strong>为什么同一张图在 1080p 上就 OOM，在 720p 上没事？</strong> → 解码后的像素数与屏幕&#x2F;目标尺寸及资源密度有关，高密度设备的图像解码尺寸可能更大；大图应始终用 <code>inSampleSize</code>&#x2F;尺寸约束按目标控件解码。</li>
+<li><strong><code>.9</code> 图里内容区比拉伸区窄会怎样？</strong> → 内容只落在固定区域内，不会进入被拉伸的区段；但如果过窄会导致文案可用宽度很小、换行&#x2F;截断异常，应按最窄内容尺寸设计。</li>
+</ul>
+<p><strong>拓展思考</strong></p>
+<ul>
+<li><strong><code>.9</code> 图的替代品</strong>：纯色圆角气泡可以直接用 shape + layer-list 的「气泡尾巴」（三角用 <code>&lt;rotate&gt;</code> 或 vector），省一套位图且适配深浅主题；只有纹理&#x2F;渐变图案复杂时才值得用 <code>.9</code>。</li>
+<li><strong>资源目录密度</strong>：新项目常用 <code>drawable-xxhdpi</code> 放位图；<code>.9</code> 图建议放 <code>drawable</code> 或 <code>drawable-nodpi</code> 避免被密度缩放影响 1px 黑线（缩放会破坏黑线&#x2F;引起模糊）。做设计验收时用真机截图对照。</li>
+<li><strong>与线上 OOM 排查</strong>：看到 <code>Canvas: trying to draw too large bitmap</code> 或 <code>OutOfMemoryError</code>，看 bitmap 的 <code>byteCount</code>、资源目录、是否 <code>.9</code>&#x2F;background 大图；<code>Profile</code> → Memory 看 Bitmap 数量与尺寸。常见元凶是列表项背景用了大图、启动页全屏背景没采样。</li>
+</ul>
+<p><strong>面试常问</strong></p>
+<p><strong>主题目：讲一下 <code>.9</code> 图的原理，以及拉伸变形&#x2F;文字贴边怎么排查。</strong></p>
+<p><strong>答法 A（30 秒）</strong>：<code>.9</code> 图在原图四周加 1px 黑线：上、左标可拉伸区域，下、右标内容区（决定 padding）。绘制时切成九宫格，四角固定，边单向拉伸、中间双向拉伸，所以四角不变形。拉伸变形通常是黑线画错&#x2F;被普通工具保存丢了 1px 边或 chunk；文字贴边是下、右内容区没画或 View 显式 padding 覆盖了。</p>
+<p><strong>答法 B（2 分钟）</strong>：补机制。<code>.9</code> 的实际尺寸比原图四周各多 1px；aapt 编译时把黑线解析成 <code>NinePatchChunk</code> 进 png 资源，运行成 <code>NinePatchDrawable</code>。上&#x2F;左黑线决定哪些列&#x2F;行可拉伸（可多段），下&#x2F;右黑线的范围决定 <code>getPadding</code> 的四个值；当它作为 View 的 background 时，这个 padding 成为 View 的默认 padding（显式 padding 优先）。所以文字贴边先检查 <code>getPadding()</code> 是否全 0，再检查布局&#x2F;代码是否又覆盖了 padding。<code>.9</code> 仍是位图，内存按像素尺寸算，不是「用了 .9 就省内存」。</p>
+<p><strong>答法 C（3 分钟）</strong>：再加排障与选型。线上遇到「气泡背景四角花」：先看资源是否还是 <code>xxx.9.png</code>，有没有被图片压缩工具处理过（黑线&#x2F;alpha 被破坏 → 变成普通 BitmapDrawable 被整张拉伸）；再看黑线是否画到了角上&#x2F;颜色不纯黑。多套图 vs shape vs vector 的取舍：纯几何直接用 shape 最轻；不规则带纹理才用 <code>.9</code>；能用 vector 的简单图标不用位图。同时检查资源目录密度，防止 <code>.9</code> 被缩放导致边线模糊，或大背景图没采样造成 OOM。</p>
+<blockquote>
+<p><strong>面试官在听什么</strong></p>
+<ul>
+<li>听你能不能准确说出「上左 &#x3D; 拉伸区，下右 &#x3D; 内容区」——把下右说成拉伸区是高频混淆。</li>
+<li>听你知不知道内容区会变成 View 的默认 padding（background），以及遇到贴边怎么查 <code>getPadding()</code>。</li>
+<li>听你会不会把「四角变形」归因到「chunk 丢失&#x2F;黑线画到角」，而不是只说「图片质量不好」。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>加分点</strong></p>
+<ul>
+<li>补一句「<code>.9</code> 编译后是 NinePatchChunk，普通工具重新保存会丢&#x2F;退化」——说明知道资源编译链路。</li>
+<li>补一句「<code>.9</code> 也是位图，内存按原图像素算；文件再小解码后也可能很大」——能把题接到内存优化。</li>
+<li>补一句「View 自己设 padding 会覆盖背景 padding，所以贴边排查要看两头」。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>常见减分点</strong></p>
+<ul>
+<li>把四条黑线的作用说反（下&#x2F;右说成拉伸区）。</li>
+<li>认为「<code>.9</code> 只拉伸不缩」或「<code>.9</code> 能无限放大不糊」——它还是位图，放大超过原尺寸会糊。</li>
+<li>只会说「用工具重新画九宫格」，不知道内容区与 padding 的关系。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>如果你只记住一句话</strong>：<strong><code>.9</code> 图上左标拉伸、下右标内容（padding）；四角固定不变形，文件丢了 <code>.9.png</code> 记号或被重存就会退化成普通图被拉花。</strong></p>
+</blockquote>
+<hr>
+<h2 id="32-5-帧动画与矢量图：AnimationDrawable、VectorDrawable、AnimatedVectorDrawable"><a href="#32-5-帧动画与矢量图：AnimationDrawable、VectorDrawable、AnimatedVectorDrawable" class="headerlink" title="32.5 帧动画与矢量图：AnimationDrawable、VectorDrawable、AnimatedVectorDrawable"></a>32.5 帧动画与矢量图：AnimationDrawable、VectorDrawable、AnimatedVectorDrawable</h2><blockquote>
+<p>来源：改编（官方文档 + AOSP 源码形态） ｜ 难度：★★★★（4&#x2F;5） ｜ 频率：中高</p>
+</blockquote>
+<p><strong>面试考点</strong></p>
+<ul>
+<li>「帧动画（AnimationDrawable）怎么实现？为什么容易 OOM？」</li>
+<li>「帧动画和属性动画有什么区别？各适合什么场景？」</li>
+<li>「<code>&lt;vector&gt;</code> 的 <code>width/height</code> 和 <code>viewportWidth/Height</code> 有什么区别？」</li>
+<li>「VectorDrawable 支持哪些 pathData 命令？不支持哪些 SVG 特性？」</li>
+<li>「矢量渐变为什么只有 API 24+ 支持？低版本怎么办？」</li>
+<li>「矢量图一定比位图快&#x2F;省吗？什么时候反而更慢？」</li>
+<li>「AnimatedVectorDrawable、Lottie、属性动画、帧动画怎么选？」</li>
+</ul>
+<p><strong>详细解析</strong></p>
+<blockquote>
+<p><strong>读这节前你只需要知道</strong>：属性动画改的是对象属性（translation&#x2F;alpha&#x2F;rotation 等），每帧按插值器算值后重绘（31 章 5.8）；View 动画（补间）只改绘制变换不改真实属性（31 章 5.8）。本节补的是「换图逐帧」和「用路径描述图形」两类位图替代方案。</p>
+</blockquote>
+<p><strong>1）先问一句：没有帧动画和矢量图，会怎样。</strong></p>
+<ul>
+<li>要做「加载中的 12 帧旋转圆圈」：只能放 12 张 png 按时间切，这就是 <code>AnimationDrawable</code>；如果没有它，你要自己起 Handler&#x2F;Choreographer 定时 <code>setImageResource</code>，还不好管理生命周期。</li>
+<li>要做「不同尺寸都清晰的图标」：要么切 mdpi&#x2F;xhdpi&#x2F;xxhdpi 多套 png，要么放大就糊；<code>VectorDrawable</code> 用 XML 路径描述图形，按 Canvas 尺寸矢量绘制，一套资源适配所有密度。</li>
+</ul>
+<p><strong>2）帧动画：<code>AnimationDrawable</code> 是「按时间切换的帧序列」。</strong></p>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">animation-list</span> <span class="attr">xmlns:android</span>=<span class="string">&quot;http://schemas.android.com/apk/res/android&quot;</span></span></span><br><span class="line"><span class="tag">    <span class="attr">android:oneshot</span>=<span class="string">&quot;false&quot;</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">item</span> <span class="attr">android:drawable</span>=<span class="string">&quot;@drawable/loading_0&quot;</span> <span class="attr">android:duration</span>=<span class="string">&quot;80&quot;</span> /&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">item</span> <span class="attr">android:drawable</span>=<span class="string">&quot;@drawable/loading_1&quot;</span> <span class="attr">android:duration</span>=<span class="string">&quot;80&quot;</span> /&gt;</span></span><br><span class="line">    <span class="comment">&lt;!-- ... 更多帧 --&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">animation-list</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">val</span> anim = imageView.drawable <span class="keyword">as</span> AnimationDrawable</span><br><span class="line">anim.start()</span><br><span class="line"><span class="comment">// 停：anim.stop()；oneshot=false 循环，true 只播一次</span></span><br></pre></td></tr></table></figure>
+
+<p>要点：</p>
+<ul>
+<li><strong>每一帧都是一张独立 Drawable（通常是 BitmapDrawable）</strong>，inflate 后全部常驻在 Drawable 的帧数组里，且默认会随资源被缓存；帧数 × 单帧内存 &#x3D; 常驻内存。例：24 帧 480×480 ARGB_8888 &#x3D; <code>24×480×480×4 ≈ 22.1 MB</code>，如果是 60 帧 1080×1080 就是 <code>60×1080×1080×4 ≈ 279 MB</code>（必崩）。</li>
+<li><code>AnimationDrawable</code> 只是「按每帧 <code>duration</code> 在主线程回调切 <code>drawable</code> 并重绘」；它在自己的内部调度里跑，页面不可见时不会自动停——<strong>必须在 <code>onStop</code>&#x2F;<code>onPause</code> 或 View detach 时 <code>stop()</code></strong>，否则退后台还耗电&#x2F;持有资源。</li>
+<li><code>oneshot=&quot;true&quot;</code> 只播一轮，播完停在最后一帧；<code>isRunning()</code> 可查状态；在 <code>onCreate</code> 里立刻 <code>start()</code> 可能因 View 尚未 attach&#x2F;布局完成而不播放，放到 <code>view.post { }</code> 或 <code>onWindowFocusChanged</code> 里更稳（优先 <code>post</code>）。</li>
+<li>适用：<strong>小尺寸、少帧数（通常 ≤ 12~24 帧）、低帧率</strong>的图标级动画（小 loading、简单的逐帧小图标）。大图多帧属于错误选型。</li>
+</ul>
+<p><strong>3）<code>VectorDrawable</code>：用路径指令描述的 Drawable。</strong></p>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">vector</span> <span class="attr">xmlns:android</span>=<span class="string">&quot;http://schemas.android.com/apk/res/android&quot;</span></span></span><br><span class="line"><span class="tag">    <span class="attr">android:width</span>=<span class="string">&quot;24dp&quot;</span>               &lt;!<span class="attr">--</span> <span class="attr">默认显示尺寸</span>（<span class="attr">dp</span>），<span class="attr">影响固有尺寸与默认绘制大小</span> <span class="attr">--</span>&gt;</span></span><br><span class="line">    android:height=&quot;24dp&quot;</span><br><span class="line">    android:viewportWidth=&quot;24&quot;          <span class="comment">&lt;!-- 路径坐标系的宽（比如图标在 24×24 网格里设计） --&gt;</span></span><br><span class="line">    android:viewportHeight=&quot;24&quot;&gt;</span><br><span class="line">    <span class="tag">&lt;<span class="name">group</span> <span class="attr">android:name</span>=<span class="string">&quot;star&quot;</span>&gt;</span>         <span class="comment">&lt;!-- 可对一组路径做平移/缩放/旋转 --&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">path</span></span></span><br><span class="line"><span class="tag">            <span class="attr">android:name</span>=<span class="string">&quot;body&quot;</span></span></span><br><span class="line"><span class="tag">            <span class="attr">android:pathData</span>=<span class="string">&quot;M12,2L15,9L22,9.5L17,14L18.5,21L12,17.5L5.5,21L7,14L2,9.5L9,9Z&quot;</span></span></span><br><span class="line"><span class="tag">            <span class="attr">android:fillColor</span>=<span class="string">&quot;#FFC9A227&quot;</span></span></span><br><span class="line"><span class="tag">            <span class="attr">android:strokeColor</span>=<span class="string">&quot;#FF000000&quot;</span></span></span><br><span class="line"><span class="tag">            <span class="attr">android:strokeWidth</span>=<span class="string">&quot;0.5&quot;</span> /&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">group</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">vector</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><code>width/height</code>：这个 Drawable 的<strong>默认显示尺寸</strong>（dp），<code>getIntrinsicWidth/Height</code> 会把它换算成 px；<code>viewportWidth/viewportHeight</code>：路径坐标所在的「虚拟画布」大小（如设计稿 24×24 网格）。系统按 <code>viewport → bounds</code> 的缩放比例绘制路径。二者不要混：换显示大小改 width&#x2F;height，设计坐标不动 viewport；路径数值是 viewport 坐标而非 dp。</li>
+<li>路径命令只支持 SVG path 的子集：<code>M/m</code>（移动到）、<code>L/l</code>（直线）、<code>H/h</code>、<code>V/v</code>（水平&#x2F;垂直线）、<code>C/c</code>、<code>S/s</code>（三次贝塞尔）、<code>Q/q</code>、<code>T/t</code>（二次贝塞尔）、<code>A/a</code>（椭圆弧）、<code>Z/z</code>（闭合）。<strong>不是完整 SVG 渲染器</strong>：<code>&lt;text&gt;</code>（文字要先转轮廓）、<code>&lt;pattern&gt;</code>、滤镜（<code>&lt;filter&gt;</code>）、<code>&lt;mask&gt;</code>、<code>&lt;clipPath&gt;</code> 等文档级特性不支持；整张复杂 SVG 直接转 vector 常见问题是：路径爆炸、体积变大、低端机绘制慢。</li>
+<li>渐变填充：API 24+ 才支持在 <code>&lt;path&gt;</code> 内用 <code>&lt;aapt:attr name=&quot;android:fillColor&quot;&gt;&lt;gradient .../&gt;&lt;/aapt:attr&gt;</code>；API 21~23 会忽略&#x2F;解析失败 → 需要把带渐变的 vector 放 <code>drawable-v24/</code>，在 <code>drawable/</code> 放纯色&#x2F;简单版兜底（或整体用 png）。</li>
+<li>兼容：minSdk 21+ 可直接 <code>android:src=&quot;@drawable/xxx&quot;</code>；要兼容更老版本用 <code>AppCompatImageView</code> + <code>app:srcCompat</code>（内部走 <code>VectorDrawableCompat</code>）。</li>
+<li>性能真相：VectorDrawable 在运行时绘制时要把路径按 bounds 缩放、填充&#x2F;描边、转成绘制指令，<strong>每帧都要画路径</strong>；Bitmap 是直接贴已解码的像素纹理，GPU 贴图快。所以「矢量一定更省&#x2F;更快」只在<strong>静态、小尺寸、路径简单</strong>时成立；大面积、路径节点成百上千、列表滚动&#x2F;频繁重绘时会吃 CPU，在低端机上反而掉帧。常用优化：控制路径复杂度、减小绘制面积、列表里先用位图&#x2F;预渲染缓存、避免在动画里对复杂 vector 做逐帧重绘。</li>
+</ul>
+<p><strong>4）<code>AnimatedVectorDrawable</code> 与 Lottie。</strong></p>
+<ul>
+<li><code>AnimatedVectorDrawable</code>（AVD）：<code>&lt;animated-vector&gt;</code> 引用一个 <code>&lt;vector&gt;</code>，用 <code>&lt;target android:name=&quot;...&quot;&gt;</code> 把路径&#x2F;组绑定到 <code>&lt;objectAnimator&gt;</code>&#x2F;<code>&lt;animator&gt;</code> 属性动画（如 <code>pathData</code>、<code>fillColor</code>、<code>rotation</code>）。作用：矢量图标的形变、描边进度、颜色变化。限制：<strong>路径形变（path morph）要求起点与终点路径的命令结构一致</strong>（点数量&#x2F;命令序列一致），否则会跳变或无效；不支持任意矢量图形的自由补间。兼容旧版 <code>AnimatedVectorDrawableCompat</code>。适合简单状态图标动画（播放→暂停、进度圆环）。</li>
+<li>Lottie：解析 After Effects&#x2F;AE 插件导出的 JSON 动画，运行时绘制（或降级为帧序列&#x2F;图片）；适合复杂设计动效、多个图层编排。代价：JSON 复杂时首帧解析与每帧渲染 CPU 高、内存高；需要按场景做缓存、降级、裁剪（<code>LottieComposition</code> 缓存、简单动画降级属性动画、低端机用静态图），且 Lottie 的矢量渲染同样是 CPU 绘制，不是「免费动画」。</li>
+<li>选型顺序的经验：能用属性动画&#x2F;State 动画不换图 → 属性动画；简单图标形变&#x2F;进度 → AVD；设计给的复杂动效且矢量可控 → Lottie（评估 JSON 复杂度）；位图逐帧 AnimationDrawable 只留给小幅图标级短动画；视频&#x2F;直播 → Media3（80 章）。</li>
+</ul>
+<p><strong>5）帧动画 vs 属性动画的本质区别。</strong></p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>帧动画（AnimationDrawable）</th>
+<th>属性动画（ObjectAnimator&#x2F;属性动画）</th>
+<th>View 动画（补间）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>原理</td>
+<td>按时间切不同 Drawable（图片序列）</td>
+<td>每帧按插值器计算属性值，改 View 属性&#x2F;重绘</td>
+<td>对 View 的绘制矩阵做缩放&#x2F;平移&#x2F;旋转&#x2F;透明度变换</td>
+</tr>
+<tr>
+<td>内存</td>
+<td>高：每帧一张位图常驻</td>
+<td>低：只需少量对象</td>
+<td>低</td>
+</tr>
+<tr>
+<td>中途交互&#x2F;改状态</td>
+<td>弱：图片序列固定</td>
+<td>强：可暂停、反向、组合、中途改目标</td>
+<td>弱：动画结束需 <code>fillAfter</code> 且点击区不变</td>
+</tr>
+<tr>
+<td>真实属性是否改变</td>
+<td>是（Drawable 帧）</td>
+<td>是（translation&#x2F;alpha 等真实属性）</td>
+<td>否（只改绘制，布局&#x2F;焦点区域没变）</td>
+</tr>
+<tr>
+<td>放大质量</td>
+<td>像素图放大糊</td>
+<td>属性变化不涉及位图重采样</td>
+<td>同绘制变换</td>
+</tr>
+<tr>
+<td>适合</td>
+<td>精灵图、小图标逐帧</td>
+<td>位移&#x2F;旋转&#x2F;缩放&#x2F;裂变、值动画</td>
+<td>兼容老代码的简单变换</td>
+</tr>
+</tbody></table>
+<p><strong>代码</strong></p>
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 1) 帧动画：小图少帧，且必须管生命周期 =====</span></span><br><span class="line"><span class="comment">// res/drawable/anim_loading.xml 里声明了 8~12 帧小图（每帧约 48×48dp）</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">LoadingView</span> : <span class="type">AppCompatImageView</span> &#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">val</span> frameAnim <span class="keyword">get</span>() = drawable <span class="keyword">as</span>? AnimationDrawable</span><br><span class="line">    <span class="function"><span class="keyword">fun</span> <span class="title">startLoading</span><span class="params">()</span></span> &#123; frameAnim?.start() &#125;</span><br><span class="line">    <span class="function"><span class="keyword">fun</span> <span class="title">stopLoading</span><span class="params">()</span></span> &#123; frameAnim?.stop() &#125;</span><br><span class="line">&#125;</span><br><span class="line"><span class="comment">// 在 Fragment/Activity 中：</span></span><br><span class="line"><span class="keyword">override</span> <span class="function"><span class="keyword">fun</span> <span class="title">onStart</span><span class="params">()</span></span> &#123; <span class="keyword">super</span>.onStart(); binding.loading.startLoading() &#125;</span><br><span class="line"><span class="keyword">override</span> <span class="function"><span class="keyword">fun</span> <span class="title">onStop</span><span class="params">()</span></span> &#123; binding.loading.stopLoading(); <span class="keyword">super</span>.onStop() &#125;   <span class="comment">// 不 stop 后台也跑帧/耗电</span></span><br></pre></td></tr></table></figure>
+
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 2) ❌ 24 帧 480×480 用帧动画做全屏 loading → 约 22MB 常驻，多实例直接 OOM =====</span></span><br><span class="line"><span class="comment">// ✅ 改用属性动画：只改旋转属性，不持有帧位图</span></span><br><span class="line">binding.loading.animate()</span><br><span class="line">    .rotation(<span class="number">360f</span>)</span><br><span class="line">    .setDuration(<span class="number">800</span>)</span><br><span class="line">    .setInterpolator(LinearInterpolator())</span><br><span class="line">    .withEndAction &#123; <span class="comment">/* 需要循环则用 ObjectAnimator + repeatCount=INFINITE，并在 onStop 取消 */</span> &#125;</span><br><span class="line">    .start()</span><br><span class="line"><span class="comment">// 注意：循环旋转用 ObjectAnimator.ofFloat(view, &quot;rotation&quot;, 0f, 360f).apply &#123; repeatCount = ValueAnimator.INFINITE &#125;</span></span><br><span class="line"><span class="comment">// 属性动画/补间动画在 View 不可见时都要 cancel，避免泄漏与后台耗电</span></span><br></pre></td></tr></table></figure>
+
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 3) 加载矢量图：android:src（minSdk 21+）或 app:srcCompat（兼容旧版） =====</span></span><br><span class="line">imageView.setImageResource(R.drawable.ic_star)</span><br><span class="line"><span class="comment">// 动态染色（需 mutate 后再 setTintList，避免串色；见 32.1）</span></span><br><span class="line"><span class="keyword">val</span> star = ContextCompat.getDrawable(context, R.drawable.ic_star)!!.mutate()</span><br><span class="line">star.setTint(Color.parseColor(<span class="string">&quot;#FF8A6A1F&quot;</span>))</span><br><span class="line">imageView.setImageDrawable(star)</span><br><span class="line"></span><br><span class="line"><span class="comment">// ❌ 把复杂插画整张转 vector：路径几千个节点，列表滚动时每帧都在重算路径</span></span><br><span class="line"><span class="comment">// ✅ 图标（≤ 几百节点、小面积）才用 vector；复杂插画/照片用 WebP/PNG 并按尺寸加载</span></span><br></pre></td></tr></table></figure>
+
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">&lt;!-- 4) 矢量渐变：仅 API 24+，放 drawable-v24；drawable/ 放无渐变兜底版 --&gt;</span></span><br><span class="line"><span class="comment">&lt;!-- res/drawable-v24/ic_star_gradient.xml --&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">vector</span> <span class="attr">xmlns:android</span>=<span class="string">&quot;http://schemas.android.com/apk/res/android&quot;</span></span></span><br><span class="line"><span class="tag">    <span class="attr">xmlns:aapt</span>=<span class="string">&quot;http://schemas.android.com/aapt&quot;</span></span></span><br><span class="line"><span class="tag">    <span class="attr">android:width</span>=<span class="string">&quot;24dp&quot;</span> <span class="attr">android:height</span>=<span class="string">&quot;24dp&quot;</span></span></span><br><span class="line"><span class="tag">    <span class="attr">android:viewportWidth</span>=<span class="string">&quot;24&quot;</span> <span class="attr">android:viewportHeight</span>=<span class="string">&quot;24&quot;</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">path</span> <span class="attr">android:pathData</span>=<span class="string">&quot;M12,2L15,9L22,9.5L17,14L18.5,21L12,17.5L5.5,21L7,14L2,9.5L9,9Z&quot;</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">aapt:attr</span> <span class="attr">name</span>=<span class="string">&quot;android:fillColor&quot;</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">gradient</span></span></span><br><span class="line"><span class="tag">                <span class="attr">android:type</span>=<span class="string">&quot;linear&quot;</span></span></span><br><span class="line"><span class="tag">                <span class="attr">android:startX</span>=<span class="string">&quot;0&quot;</span> <span class="attr">android:startY</span>=<span class="string">&quot;0&quot;</span></span></span><br><span class="line"><span class="tag">                <span class="attr">android:endX</span>=<span class="string">&quot;24&quot;</span> <span class="attr">android:endY</span>=<span class="string">&quot;24&quot;</span></span></span><br><span class="line"><span class="tag">                <span class="attr">android:startColor</span>=<span class="string">&quot;#FFE8C97A&quot;</span></span></span><br><span class="line"><span class="tag">                <span class="attr">android:endColor</span>=<span class="string">&quot;#FFB8892E&quot;</span> /&gt;</span></span><br><span class="line">        <span class="tag">&lt;/<span class="name">aapt:attr</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">path</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">vector</span>&gt;</span></span><br><span class="line"><span class="comment">&lt;!-- res/drawable/ic_star_gradient.xml（API 21~23 兜底）：同样的路径 + 纯色 fillColor --&gt;</span></span><br></pre></td></tr></table></figure>
+
+<p><strong>同类辨析</strong></p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>本质</th>
+<th>内存</th>
+<th>清晰度</th>
+<th>制作成本</th>
+<th>适用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AnimationDrawable 帧动画</td>
+<td>按时间切换位图序列</td>
+<td>高（帧数 × 单帧）</td>
+<td>取决于帧图</td>
+<td>低（出图）</td>
+<td>小图标逐帧、少帧</td>
+</tr>
+<tr>
+<td>属性动画</td>
+<td>改属性&#x2F;值并逐帧重绘</td>
+<td>低</td>
+<td>不依赖图</td>
+<td>低（代码）</td>
+<td>位移、缩放、旋转、透明度、颜色</td>
+</tr>
+<tr>
+<td>VectorDrawable</td>
+<td>路径按尺寸绘制</td>
+<td>低（常量状态，运行时 CPU）</td>
+<td>任意尺寸清晰</td>
+<td>中（路径&#x2F;SVG 转）</td>
+<td>单色&#x2F;简单多色图标</td>
+</tr>
+<tr>
+<td>AnimatedVectorDrawable</td>
+<td>矢量路径&#x2F;属性动画</td>
+<td>低</td>
+<td>清晰</td>
+<td>中</td>
+<td>图标形变、进度图标</td>
+</tr>
+<tr>
+<td>Lottie</td>
+<td>JSON 动效运行时渲染</td>
+<td>中~高（CPU&#x2F;内存取决于复杂度）</td>
+<td>矢量但受 JSON 限制</td>
+<td>中（需 AE 导出）</td>
+<td>复杂设计动效（需评估复杂度）</td>
+</tr>
+<tr>
+<td>WebP&#x2F;GIF&#x2F;APNG</td>
+<td>位图动画</td>
+<td>中~高</td>
+<td>位图</td>
+<td>低</td>
+<td>简单位图动图（注意兼容&#x2F;解码）</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>判据</strong>：换「图」→ 帧动画（但小规模）；改「属性」→ 属性动画；画「形状」且静态&#x2F;小面积 → vector；要「矢量形变」→ AVD（简单）&#x2F; Lottie（复杂）；要照片&#x2F;复杂插画 → 位图。</li>
+</ul>
+<p><strong>易错混淆点</strong></p>
+<table>
+<thead>
+<tr>
+<th>错误写法 &#x2F; 说法</th>
+<th>现象</th>
+<th>原因</th>
+<th>正确写法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>用帧动画做几十帧大图 loading</td>
+<td>ANR&#x2F;OOM、内存曲线暴涨</td>
+<td>每帧位图常驻，帧数 × 单帧内存巨大</td>
+<td>改属性动画（旋转&#x2F;透明度）或 AVD&#x2F;Lottie</td>
+</tr>
+<tr>
+<td>帧动画页面退出&#x2F;进后台不 <code>stop()</code></td>
+<td>后台持续刷新、耗电、View 泄漏</td>
+<td>AnimationDrawable 自己调度，不会自动随生命周期停</td>
+<td><code>onStop</code>&#x2F;<code>onDetach</code> 时 <code>stop()</code>；必要时置 <code>drawable=null</code></td>
+</tr>
+<tr>
+<td>在 <code>onCreate</code> 里立刻 <code>start()</code> 帧动画不播</td>
+<td>首帧不动</td>
+<td>View 尚未 attach&#x2F;布局完成</td>
+<td><code>view.post { anim.start() }</code>，或放在 <code>onResume</code></td>
+</tr>
+<tr>
+<td>vector 的 <code>width/height</code> 与 <code>viewport</code> 混用</td>
+<td>图标显示过大&#x2F;过小&#x2F;线条比例不对</td>
+<td>width&#x2F;height 是显示尺寸（dp），viewport 是路径坐标网格</td>
+<td>固定 viewport 设计网格，用 width&#x2F;height 控制图标大小</td>
+</tr>
+<tr>
+<td>把整个 SVG 直接导入当 vector</td>
+<td>报错&#x2F;缺元素&#x2F;路径体积巨大</td>
+<td>只支持 path 子集，不支持 text&#x2F;pattern&#x2F;filter&#x2F;mask 等</td>
+<td>文本转轮廓、去掉滤镜&#x2F;蒙版、拆简单图形，必要时改位图</td>
+</tr>
+<tr>
+<td>带渐变的 <code>&lt;vector&gt;</code> 放 <code>drawable/</code> 且 minSdk &lt; 24</td>
+<td>低版本崩溃&#x2F;渐变不生效</td>
+<td>矢量渐变 API 24+ 才支持</td>
+<td>渐变版放 <code>drawable-v24/</code>，<code>drawable/</code> 放纯色兜底</td>
+</tr>
+<tr>
+<td>认为「用 vector 就一定更快更省」</td>
+<td>低端机列表滚动掉帧、CPU 高</td>
+<td>vector 每帧要解析&#x2F;缩放路径描边，绘制成本高于贴位图</td>
+<td>小图标用 vector；大面积&#x2F;复杂&#x2F;高频绘制用位图或预渲染缓存</td>
+</tr>
+<tr>
+<td>用 <code>avatar by lazy {}</code> 做动画&#x2F;A 对每个动画新建 ObjectAnimator 不取消</td>
+<td>页面退出后 View 泄漏&#x2F;后台继续跑</td>
+<td>动画持有 View 引用且未 <code>cancel()</code></td>
+<td>生命周期结束 <code>animator.cancel()</code>；用 <code>viewLifecycleOwner.lifecycleScope</code> 或 <code>doOnDetach</code> 清理</td>
+</tr>
+<tr>
+<td><code>AnimatedVectorDrawable</code> 任意两条不同形状路径做 morph</td>
+<td>形状跳变或不动</td>
+<td>path morph 要求两端路径命令结构一致</td>
+<td>用同一结构（同样命令序列&#x2F;点数）设计起始与结束路径，或用 Lottie</td>
+</tr>
+<tr>
+<td>帧动画&#x2F;AnimationDrawable 的设置代码与 View 动画混淆</td>
+<td>属性不对&#x2F;动画不生效</td>
+<td>View 动画（补间）只改绘制矩阵，不改属性；帧动画改 Drawable</td>
+<td>按需求选型：属性动画改真实属性，View 动画只做兼容变换</td>
+</tr>
+</tbody></table>
+<p><strong>变式提问</strong></p>
+<ul>
+<li><strong>为什么说「帧动画是拿内存换效果」？</strong> → 每一帧都要提前解码并常驻内存（Drawable 数组），帧数或单帧尺寸一大就线性上涨，没有按需释放。</li>
+<li><strong><code>VectorDrawable</code> 的 <code>getIntrinsicWidth()</code> 返回什么？</strong> → 把 <code>android:width</code> 转成 px（受 density 影响），不是 <code>viewportWidth</code>。</li>
+<li><strong>为什么矢量图不能直接还原复杂的 SVG 滤镜&#x2F;阴影？</strong> → Android vector 只实现了 path 子集绘制（填充&#x2F;描边&#x2F;渐变&#x2F;部分组变换），没有 SVG 的滤镜&#x2F;模糊&#x2F;蒙版&#x2F;文字排版引擎。</li>
+<li><strong><code>AnimatedVectorDrawable</code> 做「描边生长」动画怎么做？</strong> → 目标 path 用 <code>trimPathStart/trimPathEnd</code> 属性动画（0→1），底层仍是矢量绘制；比逐帧位图省内存。</li>
+<li><strong>什么时候该直接选 WebP&#x2F;GIF 而不是帧动画？</strong> → 位图动图本身也需要逐帧解码（内存类似甚至更高），只有小尺寸&#x2F;短时使用可接受；复杂动画仍优先属性动画&#x2F;AVD&#x2F;Lottie，且要评估低端机解码成本。</li>
+<li><strong>Lottie 有什么线上风险？</strong> → JSON 过大解析慢&#x2F;首帧久、每帧渲染 CPU 高（大量形状&#x2F;蒙版）、多实例内存高；需要缓存 <code>LottieComposition</code>、限制同时播放数、页面不可见暂停&#x2F;释放、低端机降级静态图。</li>
+</ul>
+<p><strong>拓展思考</strong></p>
+<ul>
+<li><strong>启动&#x2F;列表里的矢量图</strong>：开屏动画&#x2F;列表图标用 vector 可以省包体，但列表滚动全程都在重绘大量 vector 会抢主线程&#x2F;GPU；可对一次性静态图标预渲染为 Bitmap 缓存，或对高频列表项用 PNG&#x2F;WebP。</li>
+<li><strong>对比 Compose</strong>：Compose 的 <code>ImageVector</code>&#x2F;<code>painterResource</code> 也是矢量绘制思路，<code>AnimatedVectorPainter</code> 等价 AVD；Compose 状态变化默认用属性&#x2F;过渡动画（<code>animateFloatAsState</code>、<code>AnimatedVisibility</code>），不要照搬帧动画切图；在混合项目里，旧 XML 资源仍可 <code>painterResource</code> 使用，但 <code>AnimationDrawable</code> 放进 Compose 需通过 <code>rememberDrawablePainter</code>（需注意生命周期与停止）。</li>
+<li><strong>「动画」与线上稳定性</strong>：所有动画在 View <code>onDetachedFromWindow</code>&#x2F;页面 <code>onStop</code> 要停；属性动画持有 View 引用且默认由 Choreographer 驱动，泄漏常发生在「动画回调里启动协程&#x2F;持有 Activity」。Lottie 在 RecyclerView 中只让可见项播放，滑出暂停并释放。</li>
+<li><strong>性能取舍</strong>：对 60fps 的帧率预算（16.6ms&#x2F;帧），任何每帧重算路径&#x2F;解码位图的动画都可能超预算；先量化（Perfetto 看 RenderThread&#x2F;CPU 时间）再决定用位图还是矢量。</li>
+</ul>
+<p><strong>面试常问</strong></p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>答题要点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>「帧动画为什么容易 OOM？」</td>
+<td>每帧一张位图全部常驻：内存 ≈ 帧数 × 宽 × 高 × 每像素字节；必须小尺寸少帧，页不可见时 <code>stop()</code>。</td>
+</tr>
+<tr>
+<td>「vector 的 width&#x2F;height 和 viewport 区别？」</td>
+<td>width&#x2F;height 是显示尺寸（dp → px），viewport 是路径坐标网格；绘制时把 viewport 缩放映射到 bounds。</td>
+</tr>
+<tr>
+<td>「为什么 vector 在低端机上反而慢？」</td>
+<td>运行时用 CPU 把路径转成填充&#x2F;描边指令并缩放，复杂路径&#x2F;大面积&#x2F;频繁重绘成本高于位图贴纹；静态小图标才划算。</td>
+</tr>
+<tr>
+<td>「渐变 vector 怎么适配低版本？」</td>
+<td>渐变仅 API 24+；带渐变的放 <code>drawable-v24/</code>，<code>drawable/</code> 放纯色兜底。</td>
+</tr>
+<tr>
+<td>「帧动画、属性动画、Lottie 怎么选？」</td>
+<td>换图逐帧 → 帧动画（小图少帧）；改属性 → 属性动画；简单矢量形变 → AVD；复杂设计动效 → Lottie（评估复杂度与降级）。</td>
+</tr>
+<tr>
+<td>「AVD 做形变动画的限制？」</td>
+<td><code>pathData</code> 形变要求两端路径命令结构&#x2F;点数一致，否则跳变或无效。</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>如果你只记住一句话</strong>：<strong>帧动画用「每帧位图常驻」换效果，只配小图少帧；VectorDrawable 用路径换包体和清晰度，但绘制在 CPU 上，复杂路径&#x2F;大面积并不快——静态小图标才划算。</strong></p>
+</blockquote>
+<hr>
+<h2 id="本章小结"><a href="#本章小结" class="headerlink" title="本章小结"></a>本章小结</h2><ul>
+<li><strong>32.1</strong>：Drawable 是可绘制对象（不是 View），由宿主调 <code>draw</code>，按 <code>bounds</code> 画、复用 Paint、改状态后 <code>invalidateSelf</code>；<code>ConstantState</code> 共享 → 改色前 <code>mutate()</code>。</li>
+<li><strong>32.2</strong>：<code>shape</code> 画几何，<code>layer-list</code> 叠层（先写的在下），<code>inset</code> 留白，<code>ripple</code> 按压；<code>gradient</code> 的 90° 是从下到上；shape 的 <code>&lt;padding&gt;</code> 是 View 默认 padding。</li>
+<li><strong>32.3</strong>：selector 是「first-match，默认项最后」；pressed 需要可点击+不被消费；<code>selected</code> vs <code>activated</code>；<code>level-list</code>&#x2F;<code>clip</code>&#x2F;<code>scale</code>&#x2F;<code>rotate</code> 靠 0~10000 的 <code>setLevel</code> 驱动。</li>
+<li><strong>32.4</strong>：<code>.9</code> 图上左标拉伸、下右标内容（padding），四角固定；<code>.9</code> 仍是位图；<code>BitmapDrawable</code> 与 <code>tileMode</code>。</li>
+<li><strong>32.5</strong>：帧动画内存 &#x3D; 帧数 × 单帧；vector 是路径绘制、不是完整 SVG；渐变 API 24+；选型按「换图&#x2F;改属性&#x2F;画形状」。</li>
+</ul>
+<h3 id="与其他章节的衔接"><a href="#与其他章节的衔接" class="headerlink" title="与其他章节的衔接"></a>与其他章节的衔接</h3><ul>
+<li>位图采样与缓存（<code>inSampleSize</code>、LruCache、DiskLruCache、三级缓存）→ 待补的 <code>33-Bitmap 加载与缓存</code>（暂可看 <a href="60-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96.md">60 性能优化 · 9.3 内存</a> 与 <a href="80-%E9%9F%B3%E8%A7%86%E9%A2%91%E4%B8%8E%E5%9B%BE%E5%BD%A2.md">80 音视频与图形</a>）。</li>
+<li>动画体系的其余部分（属性动画 &#x2F; 插值器 &#x2F; 估值器 &#x2F; View 动画）→ <a href="31-View%E4%BD%93%E7%B3%BB%E4%B8%8E%E4%BA%8B%E4%BB%B6%E5%88%86%E5%8F%91.md">31 章 5.8 动画体系</a>。</li>
+<li>WindowManager 与 Window 创建、RemoteViews → 待补 <code>34</code>、<code>35</code>。</li>
+<li>Drawable 在 Compose 里的对应写法与互操作 → <a href="40-Jetpack-Compose.md">40 Jetpack Compose 6.9 与 View 互操作</a>。</li>
+</ul>
+<blockquote>
+<p>下一篇补全建议：<code>33-Bitmap 加载与缓存</code>（艺术探索第 12 章：Bitmap 内存计算、采样、LruCache&#x2F;DiskLruCache、三级缓存与 Glide 链路）。</p>
+</blockquote>
+<hr>
+<h3 id="最后"><a href="#最后" class="headerlink" title="最后"></a>最后</h3><blockquote>
+<p><em><strong><del>请我喝杯奶茶好吗</del></strong></em></p>
+<p>₍˄·͈༝·͈˄*₎◞ ̑̑</p>
+</blockquote>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://moliangxx.github.io">Liang_Mo</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://moliangxx.github.io/2026/12/18/Android%E9%9D%A2%E8%AF%95/32-Drawable%E4%BD%93%E7%B3%BB/">https://moliangxx.github.io/2026/12/18/Android%E9%9D%A2%E8%AF%95/32-Drawable%E4%BD%93%E7%B3%BB/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://moliangxx.github.io" target="_blank">莫良的小窝</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/Drawable/">Drawable</a><a class="post-meta__tags" href="/tags/Selector/">Selector</a><a class="post-meta__tags" href="/tags/VectorDrawable/">VectorDrawable</a><a class="post-meta__tags" href="/tags/%E5%9B%BE%E5%BD%A2%E8%B5%84%E6%BA%90/">图形资源</a></div><div class="post-share"><div class="social-share" data-image="/img/banner/banner-post.jpg" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>“请我喝杯奶茶~”</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="/img/brand/wechat.jpg" target="_blank"><img class="post-qr-code-img" src="/img/brand/wechat.jpg"/ loading='lazy'></a><div class="post-qr-code-desc"></div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/12/18/Android%E9%9D%A2%E8%AF%95/33-Bitmap%E5%8A%A0%E8%BD%BD%E4%B8%8E%E7%BC%93%E5%AD%98/" title="33 · Bitmap 加载、压缩与缓存（艺术探索补全 · 原书第 12 章）"><img class="cover" src="/img/banner/banner-post.jpg" onerror="onerror=null;src='/img/error/error-2.jpg'" alt="cover of previous post" loading='lazy'><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">33 · Bitmap 加载、压缩与缓存（艺术探索补全 · 原书第 12 章）</div></div><div class="info-2"><div class="info-item-1">33 · Bitmap 加载、压缩与缓存（艺术探索补全 · 原书第 12 章） 覆盖：Bitmap 内存计算与像素格式、inJustDecodeBounds &#x2F; inSampleSize 采样、质量压缩 vs 尺寸压缩、LruCache 源码形态（LinkedHashMap accessOrder + trimToSize）、手写 LRU、DiskLruCache（journal &#x2F; snapshot &#x2F; editor）、三级缓存与 Glide 缓存链路、Bitmap 复用与回收、巨图 BitmapRegionDecoder、OOM 排查与列表图片加载、图片压缩上传。 前置：31 View 体系、事件分发与渲染（5.1 绘制流程、5.7 渲染管线）｜ 同源补全：32 Drawable 体系（BitmapDrawable、资源密度缩放）｜ 源码&#x2F;性能延伸：60 性能优化（内存与 OOM）、80 音视频与图形（图像格式、编码）、96 算法与数据结构（手写 LRU） 本文按《Android 开发艺术探索》第 12 章「Android 的 Bitm...</div></div></div></a><a class="pagination-related" href="/2026/12/18/Android%E9%9D%A2%E8%AF%95/31-View%E4%BD%93%E7%B3%BB%E4%B8%8E%E4%BA%8B%E4%BB%B6%E5%88%86%E5%8F%91/" title="31 View 体系、事件分发与渲染"><img class="cover" src="/img/banner/banner-post.jpg" onerror="onerror=null;src='/img/error/error-2.jpg'" alt="cover of next post" loading='lazy'><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">31 View 体系、事件分发与渲染</div></div><div class="info-2"><div class="info-item-1">31 View 体系、事件分发与渲染 覆盖：绘制流程（measure&#x2F;layout&#x2F;draw）、MeasureSpec 与自定义测量、事件分发、滑动冲突、自定义 View、手势与嵌套滚动、刷新与渲染管线、动画体系、RecyclerView 缓存、Window&#x2F;Insets 与多设备适配。 前置：30 Android 基础与四大组件 ｜ 下一章：40 Jetpack Compose ｜ 交叉：60 性能优化（卡顿与渲染）、80 音视频与图形（Surface 与绘制性能） 版本基线：compileSdk 36、targetSdk 36（Android 16）、Kotlin 2.x、AGP 8.x、JDK 17、Compose BOM 2026.09.00。Android 15 起 targetSdk 35+ 强制 edge-to-edge，本篇 5.10 的 Insets 处理是当下高频考点。 本章已按《android&#x2F;README.md》的「零基础可读规则」与「★真题级答案展开标准」重写：每个术语第一次出现先给一句人话，再给官方叫法；每个机制...</div></div></div></a></nav><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="giscus-wrap"></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By Liang_Mo</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.1</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.5.3</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="translateLink" type="button" title="简繁转换">繁</button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.5.3"></script><script src="/js/main.js?v=5.5.3"></script><script src="/js/tw_cn.js?v=5.5.3"></script><script src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = {"mapping":"pathname","crossorigin":"anonymous"}
+
+  const getGiscusTheme = theme => theme === 'dark' ? 'dark' : 'light'
+
+  const createScriptElement = config => {
+    const ele = document.createElement('script')
+    Object.entries(config).forEach(([key, value]) => {
+      ele.setAttribute(key, value)
+    })
+    return ele
+  }
+
+  const loadGiscus = (el = document, key) => {
+    const mappingConfig = isShuoshuo
+      ? { 'data-mapping': 'specific', 'data-term': key }
+      : { 'data-mapping': (option && option['data-mapping']) || 'pathname' }
+
+    const giscusConfig = {
+      src: 'https://giscus.app/client.js',
+      'data-repo': 'moliangxx/moliangxx.github.io',
+      'data-repo-id': 'R_kgDOQkNdpQ',
+      'data-category-id': 'DIC_kwDOQkNdpc4C0z4Q',
+      'data-theme': getGiscusTheme(document.documentElement.getAttribute('data-theme')),
+      'data-reactions-enabled': '1',
+      crossorigin: 'anonymous',
+      async: true,
+      ...option,
+      ...mappingConfig
+    }
+
+    const scriptElement = createScriptElement(giscusConfig)
+
+    el.querySelector('#giscus-wrap').appendChild(scriptElement)
+
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyGiscus = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+  }
+
+  const changeGiscusTheme = theme => {
+    const iframe = document.querySelector('#giscus-wrap iframe')
+    if (iframe) {
+      const message = {
+        giscus: {
+          setConfig: {
+            theme: getGiscusTheme(theme)
+          }
+        }
+      }
+      iframe.contentWindow.postMessage(message, 'https://giscus.app')
+    }
+  }
+
+  btf.addGlobalFn('themeChange', changeGiscusTheme, 'giscus')
+
+  if (isShuoshuo) {
+    'Giscus' === 'Giscus'
+      ? window.shuoshuoComment = { loadComment: loadGiscus }
+      : window.loadOtherComment = loadGiscus
+    return
+  }
+
+  if ('Giscus' === 'Giscus' || !false) {
+    if (false) btf.loadComment(document.getElementById('giscus-wrap'), loadGiscus)
+    else loadGiscus()
+  } else {
+    window.loadOtherComment = loadGiscus
+  }
+})()</script></div><script src="/js/custom.js?v=20261216a"></script><script src="/js/secret-door.js?v=20261219a"></script><script src="/js/winter.js?v=20261216a"></script><script src="/js/river.js?v=20261216a"></script><script src="/js/tag-heart.js?v=20261216a"></script><script src="/js/category-cards.js?v=20261216a"></script><script src="/js/project-lingjiang.js?v=20261216a"></script><script src="/js/project-jiangling.js?v=20261216a"></script><script src="/js/controls.js?v=20261216a"></script><script src="https://fastly.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.js"></script><script src="/js/player.js?v=20261216a"></script><script src="https://fastly.jsdelivr.net/npm/live2d-widgets@1.0.1/dist/autoload.js"></script><script src="https://cdn.jsdelivr.net/npm/pjax@0.2.8/pjax.min.js" defer="defer"></script><script>document.addEventListener('DOMContentLoaded', () => {
+  const pjaxSelectors = ["meta[property=\"og:image\"]","meta[property=\"og:title\"]","meta[property=\"og:url\"]","meta[property=\"og:description\"]","link[rel=\"canonical\"]","head > title","#config-diff","#body-wrap","#rightside-config-hide","#rightside-config-show",".js-pjax"]
+
+  window.pjax = new Pjax({
+    elements: 'a:not([target="_blank"])',
+    selectors: pjaxSelectors,
+    cacheBust: false,
+    analytics: false,
+    scrollRestoration: false
+  })
+
+  const triggerPjaxFn = (val) => {
+    if (!val) return
+    Object.values(val).forEach(fn => {
+      try {
+        fn()
+      } catch (err) {
+        console.debug('Pjax callback failed:', err)
+      }
+    })
+  }
+
+  document.addEventListener('pjax:send', () => {
+    // removeEventListener
+    btf.removeGlobalFnEvent('pjaxSendOnce')
+    btf.removeGlobalFnEvent('themeChange')
+
+    // reset readmode
+    const $bodyClassList = document.body.classList
+    if ($bodyClassList.contains('read-mode')) $bodyClassList.remove('read-mode')
+
+    triggerPjaxFn(window.globalFn.pjaxSend)
+  })
+
+  document.addEventListener('pjax:complete', () => {
+    btf.removeGlobalFnEvent('pjaxCompleteOnce')
+    document.querySelectorAll('script[data-pjax]').forEach(item => {
+      const newScript = document.createElement('script')
+      const content = item.text || item.textContent || item.innerHTML || ""
+      Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
+      newScript.appendChild(document.createTextNode(content))
+      item.parentNode.replaceChild(newScript, item)
+    })
+
+    triggerPjaxFn(window.globalFn.pjaxComplete)
+  })
+
+  document.addEventListener('pjax:error', e => {
+    if (e.request.status === 404) {
+      true
+        ? pjax.loadUrl('/404.html')
+        : window.location.href = e.request.responseURL
+    }
+  })
+})</script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

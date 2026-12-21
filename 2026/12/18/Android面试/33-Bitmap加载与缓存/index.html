@@ -1,0 +1,1746 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="dark"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>33 · Bitmap 加载、压缩与缓存（艺术探索补全 · 原书第 12 章） | 莫良的小窝</title><meta name="author" content="Liang_Mo"><meta name="copyright" content="Liang_Mo"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#0d0d0d"><meta name="description" content="Bitmap 的内存账与加载链路：inSampleSize 采样、质量与尺寸压缩、LruCache &#x2F; DiskLruCache 源码形态、三级缓存与 Glide 链路、Bitmap 复用与回收、巨图加载与 OOM 排查。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="33 · Bitmap 加载、压缩与缓存（艺术探索补全 · 原书第 12 章）">
+<meta property="og:url" content="https://moliangxx.github.io/2026/12/18/Android%E9%9D%A2%E8%AF%95/33-Bitmap%E5%8A%A0%E8%BD%BD%E4%B8%8E%E7%BC%93%E5%AD%98/index.html">
+<meta property="og:site_name" content="莫良的小窝">
+<meta property="og:description" content="Bitmap 的内存账与加载链路：inSampleSize 采样、质量与尺寸压缩、LruCache &#x2F; DiskLruCache 源码形态、三级缓存与 Glide 链路、Bitmap 复用与回收、巨图加载与 OOM 排查。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://moliangxx.github.io/img/banner/banner-post.jpg">
+<meta property="article:published_time" content="2026-12-18T05:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-21T13:37:04.967Z">
+<meta property="article:author" content="Liang_Mo">
+<meta property="article:tag" content="Bitmap">
+<meta property="article:tag" content="Glide">
+<meta property="article:tag" content="LruCache">
+<meta property="article:tag" content="内存优化">
+<meta property="article:tag" content="图片缓存">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://moliangxx.github.io/img/banner/banner-post.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "33 · Bitmap 加载、压缩与缓存（艺术探索补全 · 原书第 12 章）",
+  "url": "https://moliangxx.github.io/2026/12/18/Android%E9%9D%A2%E8%AF%95/33-Bitmap%E5%8A%A0%E8%BD%BD%E4%B8%8E%E7%BC%93%E5%AD%98/",
+  "image": "https://moliangxx.github.io/img/banner/banner-post.jpg",
+  "datePublished": "2026-12-18T05:00:00.000Z",
+  "dateModified": "2026-12-21T13:37:04.967Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Liang_Mo",
+      "url": "https://moliangxx.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/brand/favicon.webp"><link rel="canonical" href="https://moliangxx.github.io/2026/12/18/Android%E9%9D%A2%E8%AF%95/33-Bitmap%E5%8A%A0%E8%BD%BD%E4%B8%8E%E7%BC%93%E5%AD%98/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.5.3"><link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.1.0/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!true && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: {"defaultEncoding":2,"translateDelay":0,"msgToTraditionalChinese":"繁","msgToSimplifiedChinese":"簡"},
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":500,"highlightFullpage":true,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '天',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: {"limitCount":50,"languages":{"author":"作者: Liang_Mo","link":"链接: ","source":"来源: 莫良的小窝","info":"著作权归作者所有。商业转载请联系作者获得授权，非商业转载请注明出处。"}},
+  lightbox: 'medium_zoom',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.12.0/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '33 · Bitmap 加载、压缩与缓存（艺术探索补全 · 原书第 12 章）',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/remixicon/remixicon.css"><link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.css"><link rel="stylesheet" href="/css/custom.css?v=20261216a"><link rel="stylesheet" href="/css/winter.css?v=20261216a"><link rel="stylesheet" href="/css/river.css?v=20261216a"><link rel="stylesheet" href="/css/tag-heart.css?v=20261216a"><link rel="stylesheet" href="/css/category-cards.css?v=20261216a"><link rel="stylesheet" href="/css/project-lingjiang.css?v=20261216a"><link rel="stylesheet" href="/css/project-jiangling.css?v=20261216a"><link rel="stylesheet" href="/css/controls.css?v=20261216a"><link rel="stylesheet" href="/css/profile-card.css?v=20261216a"><meta name="generator" content="Hexo 8.1.1"></head><body><div class="bg-animation" id="web_bg" style="background-image: url(/img/season/winter/background.jpg);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/brand/avatar.jpg" onerror="this.onerror=null;this.src='/img/error/error-2.jpg'" alt="avatar"/ loading='lazy'></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">115</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">221</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">38</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw ri-home-4-line"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/projects/"><i class="fa-fw ri-layout-grid-line"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw ri-archive-line"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw ri-price-tag-3-line"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw ri-folder-open-line"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/study/"><i class="fa-fw ri-book-open-line"></i><span> 学习</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw ri-links-line"></i><span> 友链</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">莫良的小窝</span></a><a class="nav-page-title" href="/"><span class="site-name">33 · Bitmap 加载、压缩与缓存（艺术探索补全 · 原书第 12 章）</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw ri-home-4-line"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/projects/"><i class="fa-fw ri-layout-grid-line"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw ri-archive-line"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw ri-price-tag-3-line"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw ri-folder-open-line"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/study/"><i class="fa-fw ri-book-open-line"></i><span> 学习</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw ri-links-line"></i><span> 友链</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout hide-aside" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">33 · Bitmap 加载、压缩与缓存（艺术探索补全 · 原书第 12 章）<a class="post-edit-link" href="https://github.com/moliangxx/moliangxx.github.io/edit/main/source/_posts_posts/Android面试/33-Bitmap加载与缓存.md" title="编辑" target="_blank"><i class="fas fa-pencil-alt"></i></a></h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-18T05:00:00.000Z" title="发表于 2026-12-18 13:00:00">2026-12-18</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-21T13:37:04.967Z" title="更新于 2026-12-21 21:37:04">2026-12-21</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/Android/">Android</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/Android/%E5%A4%9A%E5%AA%92%E4%BD%93/">多媒体</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div><article class="container post-content" id="article-container"><h1 id="33-·-Bitmap-加载、压缩与缓存（艺术探索补全-·-原书第-12-章）"><a href="#33-·-Bitmap-加载、压缩与缓存（艺术探索补全-·-原书第-12-章）" class="headerlink" title="33 · Bitmap 加载、压缩与缓存（艺术探索补全 · 原书第 12 章）"></a>33 · Bitmap 加载、压缩与缓存（艺术探索补全 · 原书第 12 章）</h1><blockquote>
+<p>覆盖：Bitmap 内存计算与像素格式、<code>inJustDecodeBounds</code> &#x2F; <code>inSampleSize</code> 采样、质量压缩 vs 尺寸压缩、<code>LruCache</code> 源码形态（<code>LinkedHashMap</code> accessOrder + <code>trimToSize</code>）、手写 LRU、<code>DiskLruCache</code>（journal &#x2F; snapshot &#x2F; editor）、三级缓存与 Glide 缓存链路、Bitmap 复用与回收、巨图 <code>BitmapRegionDecoder</code>、OOM 排查与列表图片加载、图片压缩上传。</p>
+<p>前置：<a href="31-View%E4%BD%93%E7%B3%BB%E4%B8%8E%E4%BA%8B%E4%BB%B6%E5%88%86%E5%8F%91.md">31 View 体系、事件分发与渲染</a>（5.1 绘制流程、5.7 渲染管线）｜ 同源补全：<a href="32-Drawable%E4%BD%93%E7%B3%BB.md">32 Drawable 体系</a>（BitmapDrawable、资源密度缩放）｜ 源码&#x2F;性能延伸：<a href="60-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96.md">60 性能优化</a>（内存与 OOM）、<a href="80-%E9%9F%B3%E8%A7%86%E9%A2%91%E4%B8%8E%E5%9B%BE%E5%BD%A2.md">80 音视频与图形</a>（图像格式、编码）、<a href="96-%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84.md">96 算法与数据结构</a>（手写 LRU）</p>
+<p>本文按《Android 开发艺术探索》第 12 章「Android 的 Bitmap」的考点面补齐，同时遵守本目录 <code>README.md</code> 的八段模板、★五层标准与零基础可读规则。版本基线：compileSdk 36 &#x2F; targetSdk 36、Kotlin 2.x、AGP 8.x、JDK 17。</p>
+<p>下一篇补全预告：<code>34-WindowManager 与 Window 创建</code>（原书第 8 章）、<code>35-RemoteViews</code>（原书第 5 章）。</p>
+</blockquote>
+<hr>
+<h2 id="本章速览"><a href="#本章速览" class="headerlink" title="本章速览"></a>本章速览</h2><table>
+<thead>
+<tr>
+<th>小节</th>
+<th>考点</th>
+<th>难度</th>
+<th>频率</th>
+<th>一句话主线</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>33.1</td>
+<td>Bitmap 内存账、像素格式、<code>inJustDecodeBounds</code> &#x2F; <code>inSampleSize</code>、压缩</td>
+<td>★★★★★（5）</td>
+<td>高</td>
+<td>先算账再解码：内存 &#x3D; 宽 × 高 × 每像素字节，采样在解码之前</td>
+</tr>
+<tr>
+<td>33.2</td>
+<td><code>LruCache</code>、手写 LRU、Bitmap 复用与回收</td>
+<td>★★★★（4）</td>
+<td>高</td>
+<td>内存缓存按字节限额，用 LRU 淘汰最久未访问的条目</td>
+</tr>
+<tr>
+<td>33.3</td>
+<td><code>DiskLruCache</code>、三级缓存、Glide 缓存链路</td>
+<td>★★★★★（5）</td>
+<td>高</td>
+<td>内存存解码结果、磁盘存原始字节、都没有才走网络</td>
+</tr>
+<tr>
+<td>33.4</td>
+<td>巨图加载、OOM 排查、列表图片与压缩上传</td>
+<td>★★★★（4）</td>
+<td>高</td>
+<td>巨图按视口区域解码；OOM 先分清是单张过大、累积还是泄漏</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>阅读建议：先读 33.1 把「内存怎么算、为什么采样必须在解码前」立住；33.2 → 33.3 是一条线：单张大小控制住后，用内存 LRU 和磁盘 LRU 控总量；33.4 是工程落地与线上排障，直接对接灵江 <code>ImageUtil</code> 的压缩上传链路。</p>
+</blockquote>
+<hr>
+<h2 id="33-1-Bitmap-的内存账、像素格式与解码采样"><a href="#33-1-Bitmap-的内存账、像素格式与解码采样" class="headerlink" title="33.1 Bitmap 的内存账、像素格式与解码采样"></a>33.1 Bitmap 的内存账、像素格式与解码采样</h2><blockquote>
+<p>来源：改编（官方文档 + AOSP 源码形态） ｜ 难度：★★★★★（5&#x2F;5） ｜ 频率：高 ｜ <strong>★真题级</strong></p>
+</blockquote>
+<p><strong>面试考点</strong></p>
+<ul>
+<li>「一张 4000×3000 的照片加载进内存占多少？ARGB_8888 和 RGB_565 差多少？」</li>
+<li>「<code>inJustDecodeBounds = true</code> 为什么能只拿宽高不占像素内存？<code>outWidth = -1</code> 是什么意思？」</li>
+<li>「<code>inSampleSize</code> 为什么建议用 2 的幂？传 3 会怎样？」</li>
+<li>「<code>BitmapFactory.decodeResource</code> 为什么同一张图在不同设备&#x2F;目录下尺寸不一样？」</li>
+<li>「<code>bitmap.compress(JPEG, 80, out)</code> 能把内存降到 1&#x2F;10 吗？质量压缩和尺寸压缩区别是什么？」</li>
+<li>「JPEG &#x2F; PNG &#x2F; WebP &#x2F; HEIF 怎么选？」</li>
+<li>「API 26 之后 Bitmap 内存在 Java 堆还是 native？为什么 <code>Runtime.maxMemory()</code> 估算不准？」</li>
+<li>「<code>Bitmap.Config.HARDWARE</code> 是什么？和普通位图有什么区别？」</li>
+</ul>
+<p><strong>详细解析</strong></p>
+<blockquote>
+<p><strong>读这节前你只需要知道</strong>：Bitmap 是一张「像素网格」，每个像素按一定格式占若干字节；Android 用 <code>BitmapFactory</code> 把文件&#x2F;流里的压缩图片（JPEG&#x2F;PNG&#x2F;WebP）解码成内存里的 Bitmap。像素越多、每像素字节越多，占的内存越大。</p>
+</blockquote>
+<p><strong>1）先算账：一张图多大，用「宽 × 高 × 每像素字节」说话。</strong></p>
+<p>Bitmap 在内存里存的是<strong>解码后的裸像素</strong>，不是压缩后的文件字节。所以内存只由三样东西决定：像素宽、像素高、每像素字节数（<code>Bitmap.Config</code>）。</p>
+<p>常见像素格式：</p>
+<table>
+<thead>
+<tr>
+<th>Config</th>
+<th>每像素字节</th>
+<th>通道</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ARGB_8888</code>（默认）</td>
+<td><strong>4 B</strong></td>
+<td>A + R + G + B 各 8 bit</td>
+<td>质量最好，支持透明；绝大多数场景的基准</td>
+</tr>
+<tr>
+<td><code>RGB_565</code></td>
+<td><strong>2 B</strong></td>
+<td>R 5 bit + G 6 bit + B 5 bit</td>
+<td>无 alpha，省一半内存；渐变&#x2F;细腻照片会有色带（banding）</td>
+</tr>
+<tr>
+<td><code>ARGB_4444</code></td>
+<td>2 B</td>
+<td>每通道 4 bit</td>
+<td>API 19 起废弃，画质太差，不要用于新代码</td>
+</tr>
+<tr>
+<td><code>ALPHA_8</code></td>
+<td>1 B</td>
+<td>只有透明度</td>
+<td>只当遮罩用，不存颜色</td>
+</tr>
+<tr>
+<td><code>HARDWARE</code>（API 26+）</td>
+<td>视格式</td>
+<td>像素放在 <strong>GraphicBuffer（图形内存）</strong></td>
+<td>只能绘制、不可读像素（<code>getPixels</code> 会抛异常）、不可变、不可做 <code>inBitmap</code> 复用</td>
+</tr>
+</tbody></table>
+<p>算几个必须张口就能报的数字：</p>
+<ul>
+<li><code>4000×3000</code> 的相机照片，ARGB_8888：<code>4000 × 3000 × 4 = 48,000,000 B ≈ 45.8 MiB</code>（文件可能只有 3~5 MB，解码后膨胀十倍以上）；换 RGB_565：<code>24,000,000 B ≈ 22.9 MiB</code>。</li>
+<li><code>1080×1920</code> 全屏图，ARGB_8888：<code>1080 × 1920 × 4 = 8,294,400 B ≈ 7.9 MiB</code>。</li>
+<li><code>8000×2000</code> 长图，ARGB_8888：<code>64,000,000 B ≈ 61 MiB</code>，一台 <code>maxMemory</code> 256 MB 的机器上连续解两张就接近危险区。</li>
+</ul>
+<p>一个容易忽略的现实：<strong>API 26（Android 8.0）起，Bitmap 的像素数据分配在 native 堆（通过 <code>NativeAllocationRegistry</code> 纳入 GC 管理），不在 Java 堆里</strong>。所以 <code>Runtime.maxMemory()</code> 反映不了图片的真实内存占用，<code>dumpsys meminfo</code> 里要看 Native Heap &#x2F; Graphics 而不只是 Dalvik Heap；OOM 仍然会发生（native 分配失败或图形内存超限），只是堆转储里 <code>Bitmap</code> 对象本身很小、像素字节不在 Java 堆。</p>
+<p><strong>2）第一次解码：为什么不能直接 <code>decodeFile</code> 原图。</strong></p>
+<p>直接 <code>BitmapFactory.decodeFile(path)</code> 会按原始像素尺寸分配内存。对 4000×3000 的照片，你只是要在 300×300 的缩略图里显示，却先花 48 MB 解出整张再压缩——峰值内存翻几倍，还浪费 CPU。</p>
+<p>官方推荐的<strong>两遍解码</strong>（two-pass）：</p>
+<ol>
+<li><strong>只读边界</strong>：<code>BitmapFactory.Options().apply { inJustDecodeBounds = true }</code> 解码一次。这次返回 <code>null</code>，不分配像素内存，只把宽高&#x2F;格式填进 <code>outWidth</code>、<code>outHeight</code>、<code>outMimeType</code>；解码失败时 <code>outWidth</code> &#x2F; <code>outHeight</code> 为 <code>-1</code>（要判断）。</li>
+<li><strong>算采样率</strong>：按目标宽高算 <code>inSampleSize</code>。</li>
+<li><strong>正式解码</strong>：<strong>新建</strong>一个 <code>Options</code>（或把 <code>inJustDecodeBounds</code> 设回 <code>false</code>，但复用容易忘，建议新建），带上 <code>inSampleSize</code> 再解一次。</li>
+</ol>
+<p>注意流只能读一次：<code>InputStream</code> 解完一遍后已到末尾，第二遍必须重新打开（<code>openInputStream</code> 再调一次）、先把字节读进 <code>ByteArray</code> 用 <code>decodeByteArray</code>，或者用支持 mark&#x2F;reset 的 <code>BufferedInputStream</code> 复位。直接对网络流做两遍 <code>decodeStream</code> 是常见 bug：第二遍得到 <code>null</code>。</p>
+<p><strong>3）<code>inSampleSize</code>：按 2 的幂缩小，把像素数降一个数量级。</strong></p>
+<p><code>inSampleSize = n</code> 表示解码器按 <code>1/n</code> 缩放宽高。关键规则：<strong>解码器实际使用的是不大于该值的最大 2 的幂</strong>——传 3 会按 2 处理，传 6 会按 4 处理。所以计算时直接按 2 的幂循环，避免传了 3 以为缩了三倍。</p>
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 目标：宽高都不超过 reqW × reqH，且尽量不浪费分辨率的 2 的幂</span></span><br><span class="line"><span class="keyword">var</span> inSampleSize = <span class="number">1</span></span><br><span class="line"><span class="keyword">val</span> halfH = outHeight / <span class="number">2</span></span><br><span class="line"><span class="keyword">val</span> halfW = outWidth / <span class="number">2</span></span><br><span class="line"><span class="keyword">while</span> (halfH / inSampleSize &gt;= reqH &amp;&amp; halfW / inSampleSize &gt;= reqW) &#123;</span><br><span class="line">    inSampleSize *= <span class="number">2</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>举例：4000×3000 要到 300×300。<code>inSampleSize = 8</code> → 500×375 → ARGB_8888 约 750 KB（原图 48 MB 的 1&#x2F;64）。采样后尺寸是 500×375，仍比 300×300 大一点，需要精确尺寸时再做一次 <code>createScaledBitmap</code>&#x2F;Matrix 缩放；<strong>顺序必须是先采样再缩放</strong>，反过来先解原图再缩放就已经 OOM 了。</p>
+<p><strong>4）<code>decodeResource</code> 的隐藏步骤：资源密度缩放。</strong></p>
+<p><code>BitmapFactory.decodeResource(res, id, opts)</code> 会根据「图片所在目录的密度（<code>inDensity</code>）」和「设备屏幕密度（<code>inTargetDensity</code>）」自动把图缩放到目标密度，默认 <code>inScaled = true</code>。影响：</p>
+<ul>
+<li>同一张 <code>200×200</code> 的图放 <code>drawable-mdpi</code>，在 <code>xxhdpi</code>（3x）设备上解码成 <code>600×600</code>，内存变 9 倍；</li>
+<li>放 <code>drawable-xxhdpi</code> 在 <code>xhdpi</code>（2x）设备上缩小；放 <code>drawable-nodpi</code> &#x2F; <code>assets</code> 则不缩放；</li>
+<li>做内存估算或需要按原像素解码时，设 <code>inScaled = false</code>（并显式给 <code>inDensity</code>）。</li>
+</ul>
+<p><strong>5）<code>BitmapFactory.Options</code> 里另外两个常用开关。</strong></p>
+<ul>
+<li><code>inPreferredConfig = RGB_565</code>：不透明大图&#x2F;缩略图可省一半内存；有透明通道、大面积渐变、需要高质量显示时别用（会丢 alpha、出现色带）。</li>
+<li><code>inMutable = true</code>：需要后续 <code>inBitmap</code> 复用或画到上面时设置；普通展示不需要。</li>
+</ul>
+<p><strong>6）压缩三兄弟：采样、缩放、质量压缩，改的根本不是同一样东西。</strong></p>
+<p>很多人把「压缩」混成一件事，实际要分清：</p>
+<table>
+<thead>
+<tr>
+<th>手段</th>
+<th>做了什么</th>
+<th>影响内存（解码后像素）</th>
+<th>影响文件大小</th>
+<th>典型 API</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>采样</strong></td>
+<td>解码时按 1&#x2F;2 的幂缩小宽高</td>
+<td><strong>是</strong>，按面积平方下降</td>
+<td>若另存文件也降</td>
+<td><code>inSampleSize</code></td>
+</tr>
+<tr>
+<td><strong>尺寸压缩（缩放）</strong></td>
+<td>把已解码位图缩到目标宽高</td>
+<td><strong>是</strong></td>
+<td>是</td>
+<td><code>createScaledBitmap</code> &#x2F; <code>Matrix</code></td>
+</tr>
+<tr>
+<td><strong>质量压缩</strong></td>
+<td>用更低质量重新编码成 JPEG&#x2F;WebP</td>
+<td><strong>否</strong>，Bitmap 像素尺寸不变</td>
+<td><strong>是</strong></td>
+<td><code>bitmap.compress(format, quality, out)</code></td>
+</tr>
+<tr>
+<td><strong>格式转换</strong></td>
+<td>换编码格式（PNG→JPEG&#x2F;WebP）</td>
+<td>否（同尺寸）</td>
+<td>是</td>
+<td><code>compress</code> &#x2F; <code>Bitmap.CompressFormat</code></td>
+</tr>
+</tbody></table>
+<p>所以「<code>quality = 80</code> 把 48 MB 的 Bitmap 压到 500 KB」是错的：500 KB 是 <strong>JPEG 文件字节数</strong>，解码回内存还是 <code>宽×高×4</code>。质量压缩用于<strong>上传&#x2F;存储</strong>，降内存必须靠采样&#x2F;缩小尺寸。</p>
+<p>格式选择（工程默认）：照片用 <strong>JPEG</strong>（无透明，兼容性最好；灵江 <code>ImageUtil</code> 压缩链固定输出 <code>image/jpeg</code>）或 <strong>WebP</strong>（同画质下通常比 JPEG 更小，支持透明）；需要无损&#x2F;透明&#x2F;图标的图标用 <strong>PNG</strong> 或 WebP 无损；HEIF&#x2F;HEIC 解码自 API 28 支持，系统相机照片会遇到，但需要兼容老设备或服务端转码。</p>
+<p><strong>7）项目对照：灵江 <code>ImageUtil.compressFromUri</code> 的完整链路。</strong></p>
+<p><code>app/src/main/java/com/lingjiang/base/util/ImageUtil.kt</code> 的注释与实现是一条标准的手动压缩链：</p>
+<ol>
+<li><code>inJustDecodeBounds</code> 读宽高；</li>
+<li>按 <code>MAX_CONTENT_SIZE = 1280</code>（头像 <code>MAX_AVATAR_SIZE = 400</code>）循环算 <code>inSampleSize</code>；</li>
+<li><code>decodeWithRetry</code> 解码，<strong>捕获 OOM 时把采样率翻倍重试</strong>（降级保底，不是首选）；</li>
+<li>用 <code>ExifInterface</code> 读方向角，把拍照旋转 90° 的图转正；</li>
+<li><code>Matrix</code> 长边二次缩放到精确上限；</li>
+<li><code>Bitmap.CompressFormat.JPEG</code>，<code>QUALITY_CONTENT = 75</code> &#x2F; <code>QUALITY_AVATAR = 80</code> 输出字节。</li>
+</ol>
+<p>另外项目采用「双版本」：本地 <code>filesDir/img/{id}.jpg</code> 保存 Uri 直接复制来的<strong>原图不压缩</strong>（业务资产，供再次导出&#x2F;识别&#x2F;展示），压缩字节只用于 DB 元数据与云端上传。这里有一个必须注意的推论：<strong>本地原图查看时不能被直接 <code>decodeFile</code> 整张解密</strong>，展示链路仍要走 Glide 按控件尺寸采样，否则「本地存原图」就会在详情页&#x2F;列表页触发 OOM。</p>
+<p><strong>代码</strong></p>
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 1) 标准两遍解码：只读边界 → 计算 2 的幂采样 → 正式解码 =====</span></span><br><span class="line"><span class="function"><span class="keyword">fun</span> <span class="title">calculateInSampleSize</span><span class="params">(bounds: <span class="type">BitmapFactory</span>.<span class="type">Options</span>, reqW: <span class="type">Int</span>, reqH: <span class="type">Int</span>)</span></span>: <span class="built_in">Int</span> &#123;</span><br><span class="line">    <span class="keyword">val</span> h = bounds.outHeight</span><br><span class="line">    <span class="keyword">val</span> w = bounds.outWidth</span><br><span class="line">    <span class="keyword">var</span> inSampleSize = <span class="number">1</span></span><br><span class="line">    <span class="keyword">if</span> (h &gt; reqH || w &gt; reqW) &#123;</span><br><span class="line">        <span class="keyword">val</span> halfH = h / <span class="number">2</span></span><br><span class="line">        <span class="keyword">val</span> halfW = w / <span class="number">2</span></span><br><span class="line">        <span class="comment">// 官方写法：保证采样后的宽高都 &gt;= 目标宽高，避免缩过头</span></span><br><span class="line">        <span class="keyword">while</span> (halfH / inSampleSize &gt;= reqH &amp;&amp; halfW / inSampleSize &gt;= reqW) &#123;</span><br><span class="line">            inSampleSize *= <span class="number">2</span></span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> inSampleSize</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">fun</span> <span class="title">decodeSampledBitmap</span><span class="params">(</span></span></span><br><span class="line"><span class="params"><span class="function">    res: <span class="type">Resources</span>, resId: <span class="type">Int</span>, reqW: <span class="type">Int</span>, reqH: <span class="type">Int</span></span></span></span><br><span class="line"><span class="params"><span class="function">)</span></span>: Bitmap? &#123;</span><br><span class="line">    <span class="comment">// 第一遍：只读边界，不分配像素内存</span></span><br><span class="line">    <span class="keyword">val</span> bounds = BitmapFactory.Options().apply &#123; inJustDecodeBounds = <span class="literal">true</span> &#125;</span><br><span class="line">    BitmapFactory.decodeResource(res, resId, bounds)</span><br><span class="line">    <span class="comment">// 解码失败时 outWidth / outHeight 为 -1，必须判断</span></span><br><span class="line">    <span class="keyword">if</span> (bounds.outWidth &lt;= <span class="number">0</span> || bounds.outHeight &lt;= <span class="number">0</span>) <span class="keyword">return</span> <span class="literal">null</span></span><br><span class="line"></span><br><span class="line">    <span class="comment">// 第二遍：新 Options，不要复用带 inJustDecodeBounds = true 的那个，否则得到 null</span></span><br><span class="line">    <span class="keyword">val</span> opts = BitmapFactory.Options().apply &#123;</span><br><span class="line">        inSampleSize = calculateInSampleSize(bounds, reqW, reqH)</span><br><span class="line">        <span class="comment">// 不透明照片可省一半内存；有透明通道/渐变图保持 ARGB_8888</span></span><br><span class="line">        inPreferredConfig = Bitmap.Config.RGB_565</span><br><span class="line">        <span class="comment">// decodeResource 默认会按资源目录密度缩放，不想被缩放要显式关掉</span></span><br><span class="line">        inScaled = <span class="literal">false</span></span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> BitmapFactory.decodeResource(res, resId, opts)</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 用法：300×300 缩略图，4000×3000 原图 → inSampleSize=8 → 约 500×375 → ARGB 约 750 KB</span></span><br><span class="line"><span class="keyword">val</span> thumb = decodeSampledBitmap(resources, R.drawable.photo, <span class="number">300</span>, <span class="number">300</span>)</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 2) 质量压缩不等于省内存：用数字证明 =====</span></span><br><span class="line"><span class="keyword">val</span> bmp: Bitmap = decodeSampledBitmap(resources, R.drawable.photo, <span class="number">1080</span>, <span class="number">1920</span>)!!</span><br><span class="line">Log.d(<span class="string">&quot;Bitmap&quot;</span>, <span class="string">&quot;解码后占用=<span class="subst">$&#123;bmp.allocationByteCount&#125;</span> B&quot;</span>)   <span class="comment">// API 19+；复用时可能大于 byteCount</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">val</span> <span class="keyword">out</span> = ByteArrayOutputStream()</span><br><span class="line">bmp.compress(Bitmap.CompressFormat.JPEG, <span class="number">80</span>, <span class="keyword">out</span>)</span><br><span class="line">Log.d(<span class="string">&quot;Bitmap&quot;</span>, <span class="string">&quot;JPEG 文件=<span class="subst">$&#123;out.size()&#125;</span> B&quot;</span>)                  <span class="comment">// 只是文件字节变小</span></span><br><span class="line"><span class="comment">// bmp 的像素内存完全没变：宽高和 Config 没动；要降内存只能创建更小的 Bitmap</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// ❌ 错误：先 decode 原图再 createScaledBitmap，峰值同时存在两张位图</span></span><br><span class="line"><span class="comment">// val raw = BitmapFactory.decodeFile(path)</span></span><br><span class="line"><span class="comment">// val small = Bitmap.createScaledBitmap(raw, 300, 300, true)</span></span><br><span class="line"><span class="comment">// ✅ 正确：先用 inSampleSize 采样再缩放</span></span><br></pre></td></tr></table></figure>
+
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 3) 巨图不整张加载：BitmapRegionDecoder 只解当前视口 =====</span></span><br><span class="line"><span class="comment">// 8000×2000 整图 ARGB ≈ 61 MB；只解视口 1000×2000，采样 2 后 ≈ 3.8 MB（RGB_565 再减半）</span></span><br><span class="line"><span class="keyword">val</span> decoder = BitmapRegionDecoder.newInstance(filePath, <span class="literal">false</span>) <span class="comment">// 按 API 版本也有流/字节数组重载</span></span><br><span class="line"><span class="keyword">val</span> region = decoder.decodeRegion(</span><br><span class="line">    Rect(<span class="number">0</span>, <span class="number">0</span>, <span class="number">1000</span>, <span class="number">2000</span>),</span><br><span class="line">    BitmapFactory.Options().apply &#123;</span><br><span class="line">        inSampleSize = <span class="number">2</span></span><br><span class="line">        inPreferredConfig = Bitmap.Config.RGB_565</span><br><span class="line">    &#125;</span><br><span class="line">)</span><br><span class="line"><span class="comment">// 页面退出时释放</span></span><br><span class="line">decoder.recycle()</span><br></pre></td></tr></table></figure>
+
+<p><strong>同类辨析</strong></p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>尺寸变化</th>
+<th>解码后内存</th>
+<th>文件大小</th>
+<th>画质</th>
+<th>典型用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>inSampleSize</code> 采样</td>
+<td>解码时宽高 1&#x2F;2^n</td>
+<td>按面积平方下降</td>
+<td>若另存也降</td>
+<td>中（2 的幂粒度）</td>
+<td><strong>解码阶段必做</strong></td>
+</tr>
+<tr>
+<td><code>createScaledBitmap</code> &#x2F; Matrix</td>
+<td>精确缩放</td>
+<td>下降（但原图要先解出来）</td>
+<td>是</td>
+<td>高</td>
+<td>采样后的精确二次缩放</td>
+</tr>
+<tr>
+<td><code>compress(JPEG, q)</code></td>
+<td>不变</td>
+<td><strong>不变</strong></td>
+<td>下降</td>
+<td>随 q 降低</td>
+<td>上传&#x2F;存储&#x2F;分享</td>
+</tr>
+<tr>
+<td>PNG ↔ JPEG ↔ WebP</td>
+<td>不变</td>
+<td>不变</td>
+<td>变化明显</td>
+<td>各有取舍</td>
+<td>格式优化、透明&#x2F;照片分流</td>
+</tr>
+</tbody></table>
+<p>一句话判据：<strong>要降内存，改像素尺寸（采样&#x2F;缩放）；要降文件，改质量与格式（compress）；两件事不能互相代替。</strong></p>
+<p><strong>易错混淆点</strong></p>
+<table>
+<thead>
+<tr>
+<th>错误写法 &#x2F; 说法</th>
+<th>现象</th>
+<th>原因</th>
+<th>正确写法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>认为 <code>compress(JPEG, 80)</code> 能省内存</td>
+<td>文件 200 KB，内存仍是几十 MB</td>
+<td>质量压缩只改编码字节数，Bitmap 像素尺寸不变</td>
+<td>降内存用 <code>inSampleSize</code> &#x2F; 缩放</td>
+</tr>
+<tr>
+<td>复用带 <code>inJustDecodeBounds = true</code> 的 Options 二次解码</td>
+<td>第二次 <code>decode</code> 返回 <code>null</code></td>
+<td>该开关仍为 true</td>
+<td>新建 <code>Options</code>，或把开关设回 <code>false</code></td>
+</tr>
+<tr>
+<td>对同一个 <code>InputStream</code> 连续 <code>decodeStream</code> 两遍</td>
+<td>第二遍返回 <code>null</code> &#x2F; 抛异常</td>
+<td>流读一次到末尾，不可自动回退</td>
+<td>先读成 <code>ByteArray</code>，或用 <code>BufferedInputStream</code> mark&#x2F;reset，或重新打开流</td>
+</tr>
+<tr>
+<td>先 <code>decodeFile</code> 原图再 <code>createScaledBitmap</code></td>
+<td>峰值内存双份，OOM</td>
+<td>原图已经完整解出，再创建缩放副本</td>
+<td>先算 <code>inSampleSize</code> 再解码</td>
+</tr>
+<tr>
+<td>以为 <code>inSampleSize = 3</code> 就是缩 3 倍</td>
+<td>实际只缩 2 倍，尺寸比预期大</td>
+<td>解码器向下取到最大 2 的幂</td>
+<td>按 2 的幂循环计算</td>
+</tr>
+<tr>
+<td>不判 <code>outWidth = -1</code></td>
+<td>后续除法&#x2F;采样算出 0 或负数、崩溃&#x2F;黑图</td>
+<td>文件损坏或格式不支持时边界值是 -1</td>
+<td>先 &#96;if (outWidth &lt;&#x3D; 0</td>
+</tr>
+<tr>
+<td>忽略 <code>decodeResource</code> 的密度缩放</td>
+<td>同一张图在不同密度设备内存差几倍</td>
+<td><code>inDensity</code> 与 <code>inTargetDensity</code> 不同时自动缩放</td>
+<td>按目标尺寸采样；必要时 <code>inScaled = false</code> 或放 <code>drawable-nodpi</code></td>
+</tr>
+<tr>
+<td>给带透明通道&#x2F;渐变的图用 <code>RGB_565</code></td>
+<td>透明变黑、渐变色带明显</td>
+<td>565 无 alpha、色深低</td>
+<td>有透明或高质量要求用 <code>ARGB_8888</code></td>
+</tr>
+<tr>
+<td><code>decodeFile</code> 本地原图直接显示列表缩略图</td>
+<td>列表滚动时 OOM &#x2F; 掉帧</td>
+<td>原图未采样解码</td>
+<td>展示链路走采样&#x2F;Glide 按 view 尺寸解码</td>
+</tr>
+<tr>
+<td>认为 API 26+ 像素在 native 就不会 OOM</td>
+<td>线上仍崩；<code>Runtime.maxMemory()</code> 估算完全不准</td>
+<td>native &#x2F; graphics 内存仍有限，<code>maxMemory</code> 只管 Java 堆</td>
+<td>用 <code>dumpsys meminfo</code> &#x2F; Memory Profiler 看 Native &#x2F; Graphics</td>
+</tr>
+<tr>
+<td>对 <code>HARDWARE</code> 位图调用 <code>getPixels()</code> &#x2F; 当 <code>inBitmap</code> 复用</td>
+<td>抛异常或不可用</td>
+<td>硬件位图只用于绘制、不可读不可变</td>
+<td>需要读像素&#x2F;复用就用软件位图（ARGB_8888 等）</td>
+</tr>
+</tbody></table>
+<p><strong>变式提问</strong></p>
+<ul>
+<li><strong>4000×3000 的照片要显示到 300×300 的 ImageView，完整步骤是什么？</strong> → <code>inJustDecodeBounds</code> 读边界 → 按目标 300 循环算 <code>inSampleSize</code>（得 8，即 500×375）→ 新 Options 带采样率解码 → 可选再缩到 300×300；有透明&#x2F;高质量要求用 ARGB_8888，否则 RGB_565 省一半。</li>
+<li><strong><code>inJustDecodeBounds = true</code> 为什么能只拿尺寸不占内存？</strong> → 解码器只读文件头&#x2F;元数据填 <code>outWidth</code>、<code>outHeight</code>、<code>outMimeType</code>，不做像素解码与像素缓冲分配，返回 <code>null</code>。</li>
+<li><strong>为什么 <code>inSampleSize</code> 非 2 的幂会被向下取整？</strong> → 解码器内部按 2 的幂表选采样档位，文档明确非 2 的幂值会向下取到最近的 2 的幂；直接按 2 的幂循环，避免算出的倍率与预期不符。</li>
+<li><strong>同一张图放在 <code>drawable-mdpi</code> 和 <code>drawable-xxhdpi</code>，在 xxhdpi 设备上内存为什么不同？</strong> → <code>decodeResource</code> 按资源目录密度与设备密度做缩放，mdpi 的图会被放大到 3 倍，像素面积变 9 倍；<code>inScaled = false</code> 或 <code>drawable-nodpi</code> 可避免。</li>
+<li><strong>为什么说质量压缩不能解决 OOM？</strong> → OOM 发生在解码&#x2F;创建 Bitmap 分配像素内存时，<code>compress</code> 只影响编码后的字节数；一个 1080×1920 的 Bitmap 无论压成 100 KB 还是 2 MB，内存都是约 7.9 MB。</li>
+<li><strong>从网络流加载大图怎么两遍读边界？</strong> → 先把响应体写入磁盘缓存文件或读进 <code>ByteArray</code>，再基于文件&#x2F;字节数组做两次解码；不要对同一个网络 <code>InputStream</code> 读两遍。</li>
+<li><strong>API 26 之后排查 Bitmap OOM 有什么变化？</strong> → 像素在 native 堆，Java 堆转储里看不出真实大小；要看 <code>dumpsys meminfo</code> 的 Native Heap &#x2F; Graphics 或 Memory Profiler 的 native&#x2F;graphics 视图，同时检查是否有泄漏或并发解码峰值。</li>
+</ul>
+<p><strong>拓展思考</strong></p>
+<ul>
+<li><strong>解码峰值不只一张图</strong>：列表快速滚动时多个解码任务并发，或者「原图 + 缩放副本 + 压缩 ByteArray」同时存在，单张都合格仍可能 OOM。控制并发解码数、及时释放中间 Bitmap、采样后立即回收原图引用，是列表页的真实功课。</li>
+<li><strong><code>ImageDecoder</code>（API 28+）</strong>：支持在 <code>onHeaderDecoded</code> 回调里直接设置目标尺寸&#x2F;采样与内存分配策略，解码阶段就按目标尺寸产出，比「先手动两遍 <code>BitmapFactory</code>」更省事；Glide 4.11+、Coil 都已支持。新代码用图片库时不必自己写两遍解码，但面试要能讲清库背后做的还是采样那套账。</li>
+<li><strong>服务端协同</strong>：CDN 按宽度档位（200&#x2F;400&#x2F;800）返回裁剪好的 WebP&#x2F;AVIF，能减少客户端流量与解码压力；但客户端仍要按控件尺寸采样兜底，防止运营配了 4000px 原图。</li>
+<li><strong><code>recycle()</code> 的现代语义</strong>：Android 3.0 起像素内存已由 GC 托管，正常使用中的 Bitmap 不需要手动 <code>recycle()</code>；<code>recycle()</code> 只适合「确定不再使用且希望立刻释放」的大图（如已上传完的临时压缩图）。正在 <code>ImageView</code> 展示、仍在缓存里的 Bitmap 手动 <code>recycle()</code> 会直接导致 <code>trying to use a recycled bitmap</code> 崩溃——这个边界在 33.2 还会展开。</li>
+<li><strong><code>largeHeap</code> 不是答案</strong>：调大 Java 堆上限只是掩盖问题，GC 停顿变长，而且 API 26+ 的像素内存在 native 堆，<code>largeHeap</code> 未必帮得上忙；正确的路子始终是「采样 + 限额缓存 + 释放」。</li>
+</ul>
+<p><strong>面试常问</strong></p>
+<p><strong>主题目：一张 4000×3000 的照片直接 <code>BitmapFactory.decodeFile</code> 会怎样？要显示到 300×300 的 ImageView，你怎么安全加载？质量压缩到 80 能省内存吗？</strong></p>
+<p><strong>★ 真题级答法</strong></p>
+<p><strong>① 结论句</strong>：直接解会按 <code>4000×3000×4</code> 分配约 45.8 MiB 像素内存，完全没必要；应该先只读边界、按目标尺寸算 2 的幂 <code>inSampleSize</code>，再正式解码，内存能降到 1&#x2F;64 左右。质量压缩 <code>quality = 80</code> 只改 JPEG 文件字节，不改 Bitmap 像素尺寸，不能省内存。</p>
+<p><strong>② 是什么</strong>：Bitmap 的内存等于 <code>宽 × 高 × 每像素字节</code>，ARGB_8888 是 4 字节、RGB_565 是 2 字节；<code>BitmapFactory.Options.inJustDecodeBounds = true</code> 时只填 <code>outWidth/outHeight</code> 不分配像素，返回 <code>null</code>；<code>inSampleSize</code> 按 1&#x2F;2 的幂缩小宽高，非 2 的幂会被向下取整；<code>compress(format, quality, out)</code> 是对 Bitmap 重新编码，只影响输出文件大小。</p>
+<p><strong>③ 为什么这样设计</strong>：图片文件是压缩过的（JPEG&#x2F;WebP），进内存必须解成裸像素，所以文件 3 MB 解出来可能 45 MB。内存缓存、磁盘缓存都在解码后&#x2F;解码前不同阶段，要控制的是「解码后的像素尺寸」；而质量压缩是为存储和传输设计的，与运行时内存不是同一个维度，两者分开 API 正好各自负责一件事。</p>
+<p><strong>④ 边界与取舍</strong>：采样后尺寸粒度是 2 的幂，常需要二次缩放到精确尺寸；放 <code>drawable-*</code> 目录会被密度缩放，要按需求 <code>inScaled = false</code> 或放 <code>nodpi</code>；有透明&#x2F;渐变的图不能用 RGB_565；API 26+ 像素在 native 堆，<code>Runtime.maxMemory()</code> 不能用来估算，OOM 排查要看 Native Heap &#x2F; Graphics。巨图（几千×几万）连采样整解都可能超限，要用 <code>BitmapRegionDecoder</code> 按视口区域解码。</p>
+<p><strong>⑤ 实际场景怎么用</strong>：项目 <code>ImageUtil.compressFromUri</code> 就是这条链路：<code>inJustDecodeBounds</code> 读宽高 → 按长边上限 1280 &#x2F; 头像 400 循环算 <code>inSampleSize</code> → 解码时 OOM 翻倍采样重试 → <code>ExifInterface</code> 转正方向 → Matrix 二次缩放 → JPEG 质量 75&#x2F;80 输出上传字节。本地 <code>filesDir/img</code> 存原图不压缩，展示走 Glide 按 view 尺寸采样，避免「本地有原图」变成详情页 OOM 的隐患。</p>
+<p><strong>答法 A（30 秒）</strong>：先算账：4000×3000 ARGB_8888 大约 45.8 MB，直接解码很可能 OOM。标准做法是两遍解码：先 <code>inJustDecodeBounds</code> 只读宽高，按目标 300 算 <code>inSampleSize</code>（按 2 的幂，得 8，约 500×375），再带采样率解码；需要精确尺寸再缩放一次。<code>compress(80)</code> 只降低 JPEG 文件大小，像素尺寸没变、内存不变，降内存只能靠采样&#x2F;缩放。</p>
+<p><strong>答法 B（2 分钟）</strong>：补机制。<code>inJustDecodeBounds</code> 只读文件头不分配像素；<code>inSampleSize</code> 非 2 的幂会被解码器向下取整，所以按 2 的幂循环最省心；第二次解码要新建 Options，否则 <code>inJustDecodeBounds</code> 还是 true 会返回 null；同一个流不能连读两遍。<code>decodeResource</code> 还会按资源目录密度与设备密度缩放，同一张图在不同密度设备上内存差很多。<code>compress</code> 是重新编码，只影响文件字节；内存由 <code>宽×高×Config 字节</code> 决定。API 26+ 像素分配在 native 堆，<code>maxMemory</code> 估算不到，排查 OOM 要看 Native Heap &#x2F; Graphics。</p>
+<p><strong>答法 C（3 分钟）</strong>：再加工程落地与边界。我们项目的压缩上传链是「只读边界 → 采样（OOM 时翻倍重试）→ EXIF 转正 → 长边二次缩放 → JPEG 75&#x2F;80」，本地原图另存不压缩，压缩字节用于云端；展示链路用 Glide 按目标尺寸解码，不能直接解本地原图。边界上：RGB_565 能省一半但丢透明、渐变有色带；巨图 8000×2000 整张 61 MB，要改用 <code>BitmapRegionDecoder</code> 按视口解码并回收；列表卡顿还要控制并发解码和复用，避免「原图 + 副本 + 压缩字节」同时活着造成峰值 OOM。</p>
+<blockquote>
+<p><strong>面试官在听什么</strong></p>
+<ul>
+<li>听你能不能张口算出 <code>宽×高×4</code>，并主动说出「文件大小 ≠ 解码后内存」——这是图片优化题的入场券。</li>
+<li>听你会不会把「采样」「缩放」「质量压缩」拆成三件事——把 <code>compress(80)</code> 当省内存手段的人，没处理过真实 OOM。</li>
+<li>听你知不知道 <code>inJustDecodeBounds</code> 要解两次、<code>inSampleSize</code> 取 2 的幂、复用的 Options 会拿到 null 这些真实坑。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>加分点</strong></p>
+<ul>
+<li>说出「API 26+ 像素在 native 堆，<code>Runtime.maxMemory()</code> 看不准图片占用，要看 Native Heap &#x2F; Graphics」。</li>
+<li>说出「<code>decodeResource</code> 有资源密度缩放，<code>inScaled = false</code> 或 <code>nodpi</code> 可控」。</li>
+<li>说出「巨图用 <code>BitmapRegionDecoder</code> 按视口解码」，并给出 8000×2000 约 61 MB 的数字参照。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>常见减分点</strong></p>
+<ul>
+<li>说「用 <code>compress(quality=80)</code> 把图片内存降到 1&#x2F;10」——直接暴露没算过 Bitmap 内存账。</li>
+<li>说「<code>inSampleSize</code> 传几就缩几倍」——不知道非 2 的幂会被向下取整。</li>
+<li>只给「用 Glide 解决」而没有讲清两遍解码原理——追问 <code>inJustDecodeBounds</code> 就露底。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>如果你只记住一句话</strong>：<strong>Bitmap 的内存 &#x3D; 宽 × 高 × 每像素字节；降内存只能在解码前把尺寸采样下来，<code>compress(quality)</code> 只改文件字节、不改像素内存。</strong></p>
+</blockquote>
+<hr>
+<h2 id="33-2-LruCache-与内存缓存：LinkedHashMap、trimToSize、Bitmap-复用与回收"><a href="#33-2-LruCache-与内存缓存：LinkedHashMap、trimToSize、Bitmap-复用与回收" class="headerlink" title="33.2 LruCache 与内存缓存：LinkedHashMap、trimToSize、Bitmap 复用与回收"></a>33.2 LruCache 与内存缓存：LinkedHashMap、trimToSize、Bitmap 复用与回收</h2><blockquote>
+<p>来源：改编（官方文档 + AOSP 源码形态） ｜ 难度：★★★★（4&#x2F;5） ｜ 频率：高 ｜ <strong>★真题级</strong></p>
+</blockquote>
+<p><strong>面试考点</strong></p>
+<ul>
+<li>「<code>LruCache</code> 内部用什么数据结构？<code>accessOrder = true</code> 改变了什么？」</li>
+<li>「<code>trimToSize</code> 什么时候触发？淘汰的是哪一头？」</li>
+<li>「<code>sizeOf()</code> 默认返回什么？缓存 Bitmap 时怎么写？<code>maxSize</code> 设多大？」</li>
+<li>「<code>entryRemoved</code> 什么时候回调？能在里面做耗时操作吗？」</li>
+<li>「<code>LruCache</code> 线程安全吗？为什么 <code>LinkedHashMap</code> 的 <code>get</code> 会修改结构？」</li>
+<li>「手写 LRU：<code>LinkedHashMap</code> 版够不够？为什么面试官还要双向链表 + HashMap？」</li>
+<li>「<code>LruCache</code> 存 Bitmap 还会 OOM 吗？为什么？<code>onTrimMemory</code> 要做什么？」</li>
+<li>「<code>Bitmap.recycle()</code> 什么时候调用？<code>inBitmap</code> 复用有什么条件？」</li>
+<li>「SoftReference &#x2F; WeakReference 能当图片缓存吗？」</li>
+</ul>
+<p><strong>详细解析</strong></p>
+<blockquote>
+<p><strong>读这节前你只需要知道</strong>：Bitmap 解码耗时（磁盘 IO + 解码 CPU）且占内存大（33.1）；哈希表支持 O(1) 按 key 查找，双向链表支持 O(1) 把节点移到队首&#x2F;队尾。缓存的目标是「用有限内存换掉重复解码」。</p>
+</blockquote>
+<p><strong>1）为什么需要内存缓存，为什么淘汰策略选 LRU。</strong></p>
+<p>列表滚动时，同一张头像&#x2F;封面在进出屏幕时会被反复请求。没有内存缓存就要反复「读磁盘 → 解码 → 分配像素 → 绘制」，滑动卡顿、GC 抖动都来了。内存缓存把<strong>已经解码好的 Bitmap</strong> 按 key 存起来，下次直接取引用显示。</p>
+<p>内存是有限的，必须有淘汰策略。<strong>LRU（Least Recently Used，最近最少使用）</strong> 的依据是时间局部性：刚被看过的图，接下来更可能再被看。实现上就是「访问一次就把这个条目挪到最新端，满了就淘汰最旧端」。</p>
+<p><strong>2）<code>LruCache</code> 源码形态：<code>LinkedHashMap</code> + <code>sizeOf</code> + <code>trimToSize</code>。</strong></p>
+<p>Android 的 <code>android.util.LruCache</code>（<code>androidx.collection.LruCache</code> 同源）核心就三件事：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 源码形态（简化自 Android LruCache）</span></span><br><span class="line"><span class="keyword">private</span> <span class="keyword">final</span> LinkedHashMap&lt;K, V&gt; map;</span><br><span class="line"><span class="keyword">private</span> <span class="type">int</span> size;          <span class="comment">// 当前缓存总大小（单位由 sizeOf 决定）</span></span><br><span class="line"><span class="keyword">private</span> <span class="type">int</span> maxSize;       <span class="comment">// 上限</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="title function_">LruCache</span><span class="params">(<span class="type">int</span> maxSize)</span> &#123;</span><br><span class="line">    <span class="built_in">this</span>.maxSize = maxSize;</span><br><span class="line">    <span class="comment">// 关键：accessOrder = true，每次 get/put 命中都会把节点挪到双向链表尾部（最新）</span></span><br><span class="line">    <span class="built_in">this</span>.map = <span class="keyword">new</span> <span class="title class_">LinkedHashMap</span>&lt;&gt;(<span class="number">0</span>, <span class="number">0.75f</span>, <span class="literal">true</span>);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">synchronized</span> V <span class="title function_">put</span><span class="params">(K key, V value)</span> &#123;</span><br><span class="line">    <span class="comment">// 已有旧值：先扣旧大小，回调 entryRemoved(false, key, oldValue, value)</span></span><br><span class="line">    <span class="comment">// 写入新值：size += safeSizeOf(key, value)</span></span><br><span class="line">    trimToSize(maxSize);   <span class="comment">// 超过上限就淘汰</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">synchronized</span> <span class="keyword">void</span> <span class="title function_">trimToSize</span><span class="params">(<span class="type">int</span> maxSize)</span> &#123;</span><br><span class="line">    <span class="keyword">while</span> (size &gt; maxSize &amp;&amp; !map.isEmpty()) &#123;</span><br><span class="line">        <span class="comment">// 取链表头部（最久未访问的条目）删除</span></span><br><span class="line">        Map.Entry&lt;K, V&gt; toEvict = map.entrySet().iterator().next();</span><br><span class="line">        size -= safeSizeOf(toEvict.getKey(), toEvict.getValue());</span><br><span class="line">        map.remove(toEvict.getKey());</span><br><span class="line">        entryRemoved(<span class="literal">true</span>, evictKey, evictValue, <span class="literal">null</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>从形态里读出几个结论：</p>
+<ul>
+<li><strong><code>LinkedHashMap(0, 0.75f, true)</code> 的第三个参数 <code>accessOrder = true</code></strong>：默认 <code>false</code> 是按插入顺序（FIFO）；改成 <code>true</code> 后，每次 <code>get</code> 命中或 <code>put</code> 已有 key，节点都会通过 <code>afterNodeAccess</code> 移到双向链表尾部。所以「链表头 &#x3D; 最久未访问，链表尾 &#x3D; 最近访问」，淘汰头部就得到 LRU——<strong><code>LinkedHashMap</code> 已经自带 LRU 所需的有序链表</strong>。</li>
+<li><strong><code>sizeOf(key, value)</code> 默认返回 1</strong>：按「条目个数」计算。缓存 Bitmap 时必须重写为字节数（<code>value.allocationByteCount</code>），<code>maxSize</code> 也按字节传，<strong>单位必须一致</strong>。</li>
+<li><strong><code>trimToSize(maxSize)</code></strong> 在 <code>put</code> 增加大小后调用；按字节时可能一次淘汰多个条目直到 <code>size &lt;= maxSize</code>。有些实现里 <code>get</code>&#x2F;<code>resize</code> 也会触发 trim，取决于版本。</li>
+<li><strong><code>entryRemoved(evicted, key, oldValue, newValue)</code></strong>：条目被移除时回调。<code>evicted = true</code> 表示被容量淘汰；<code>false</code> 表示被 <code>put</code> 替换或 <code>remove</code> 移除。可以用来把被淘汰的 Bitmap 交给复用池，或释放资源；不要在回调里做耗时操作（会拖慢正在写入的线程，也可能引发重入问题）。</li>
+<li><strong><code>create(key)</code></strong>：get 未命中时可选创建默认值（比如把磁盘缓存&#x2F;解码包进来做双层缓存）；默认返回 null。</li>
+<li><strong>线程安全</strong>：<code>get</code> &#x2F; <code>put</code> &#x2F; <code>remove</code> &#x2F; <code>trimToSize</code> &#x2F; <code>snapshot</code> 等公开方法都是 <code>synchronized</code>（锁在 LruCache 实例上）。<code>LinkedHashMap</code> 本身不是线程安全的，而且 <code>accessOrder = true</code> 时连 <code>get</code> 都会修改链表结构——并发下会 <code>ConcurrentModificationException</code> 或链表损坏，所以必须由外层同步包住。</li>
+<li><strong><code>snapshot()</code></strong> 返回当前缓存的副本 Map，用于遍历&#x2F;调试，遍历快照不会和其他线程写冲突。</li>
+</ul>
+<p><strong>3）手写 LRU：<code>LinkedHashMap</code> 版和「双向链表 + HashMap」版。</strong></p>
+<p>面试常要求手写 LRU，先给能用的最小版本：</p>
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 按「条目数」的 LRU：重写 removeEldestEntry 最省事</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">SimpleLru</span>&lt;<span class="type">K, V</span>&gt;(<span class="keyword">private</span> <span class="keyword">val</span> maxEntries: <span class="built_in">Int</span>) : LinkedHashMap&lt;K, V&gt;(<span class="number">0</span>, <span class="number">0.75f</span>, <span class="literal">true</span>) &#123;</span><br><span class="line">    <span class="keyword">override</span> <span class="function"><span class="keyword">fun</span> <span class="title">removeEldestEntry</span><span class="params">(eldest: <span class="type">MutableMap</span>.<span class="type">MutableEntry</span>&lt;<span class="type">K</span>, V&gt;?)</span></span>: <span class="built_in">Boolean</span> =</span><br><span class="line">        size &gt; maxEntries</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>它的问题正好对应 <code>LruCache</code> 多做的事：</p>
+<ul>
+<li><strong>只能按条数淘汰</strong>，不能按字节大小：<code>removeEldestEntry</code> 回调时只知道条目、<code>size</code> 是条数；要按 Bitmap 字节计费，就得在 <code>put</code> 后自己循环淘汰并累加 <code>allocationByteCount</code>，或者直接重写整个结构。</li>
+<li><strong>没有淘汰回调 &#x2F; 创建钩子 &#x2F; 线程安全</strong>：<code>LruCache</code> 补上了 <code>sizeOf</code>、<code>entryRemoved</code>、<code>create</code>、<code>resize</code>、<code>snapshot</code> 和同步。</li>
+<li><strong>面试手写题</strong>通常要求「O(1) get 和 put」：标准做法是 <strong><code>HashMap&lt;K, Node&gt;</code> + 带哨兵的双向链表</strong>，<code>get</code> 命中后把节点移到链表头，<code>put</code> 超容量时删除链表尾节点并同步从 HashMap 移除；<code>LinkedHashMap</code> 版可以作为「懂 JDK 源码的加分写法」，但要能讲清 <code>accessOrder</code> 只能做条数淘汰的局限。</li>
+</ul>
+<p><strong>4）缓存 Bitmap 的 <code>sizeOf</code> 与容量取值。</strong></p>
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">object</span> BitmapCache &#123;</span><br><span class="line">    <span class="comment">// System.currentTimeMillis 无关；核心是 maxMemory / 8 的经验值</span></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">val</span> maxBytes: <span class="built_in">Int</span> = (Runtime.getRuntime().maxMemory() / <span class="number">8</span>).toInt()</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">val</span> cache = <span class="keyword">object</span> : LruCache&lt;String, Bitmap&gt;(maxBytes) &#123;</span><br><span class="line">        <span class="keyword">override</span> <span class="function"><span class="keyword">fun</span> <span class="title">sizeOf</span><span class="params">(key: <span class="type">String</span>, value: <span class="type">Bitmap</span>)</span></span>: <span class="built_in">Int</span> = value.allocationByteCount</span><br><span class="line">        <span class="comment">// allocationByteCount（API 19+）：实际分配字节，inBitmap 复用后可能大于 byteCount</span></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">fun</span> <span class="title">get</span><span class="params">(key: <span class="type">String</span>)</span></span>: Bitmap? = cache.<span class="keyword">get</span>(key)</span><br><span class="line">    <span class="function"><span class="keyword">fun</span> <span class="title">put</span><span class="params">(key: <span class="type">String</span>, bitmap: <span class="type">Bitmap</span>)</span></span> &#123; cache.put(key, bitmap) &#125;</span><br><span class="line">    <span class="function"><span class="keyword">fun</span> <span class="title">trimToSize</span><span class="params">(size: <span class="type">Int</span>)</span></span> = cache.trimToSize(size)   <span class="comment">// 按目标容量淘汰到 size 以内</span></span><br><span class="line">    <span class="function"><span class="keyword">fun</span> <span class="title">maxSize</span><span class="params">()</span></span>: <span class="built_in">Int</span> = cache.maxSize()</span><br><span class="line">    <span class="function"><span class="keyword">fun</span> <span class="title">evictAll</span><span class="params">()</span></span> = cache.evictAll()</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>为什么用 <code>allocationByteCount</code> 而不是 <code>byteCount</code></strong>：正常解码两者接近；但通过 <code>inBitmap</code> 复用的 Bitmap 可能占用更大的已分配缓冲，<code>byteCount</code> 只算当前图片需要的字节，会导致缓存记账偏小、总占用超出 <code>maxSize</code>。</li>
+<li><strong>容量为什么取 <code>maxMemory / 8</code> 左右</strong>：经验值（<code>maxMemory</code> 是 Java 堆上限，低端机可能只有 128<del>256 MB，&#x2F;8 就是 16</del>32 MB）。没有精确公式：还要给临时解码峰值、其他对象留空间。<code>maxMemory / 16</code> 更保守；<code>largeHeap</code> 提高的值不要用来放大图片缓存（掩盖问题）。</li>
+<li><strong>按字节大小计费时，<code>maxSize</code> 上限别随便设成「条数」</strong>：1 条 10 MB 的大图就能让按条数计的缓存失控。</li>
+</ul>
+<p><strong>5）<code>LruCache</code> 存 Bitmap 还会 OOM 吗？会。原因和应对。</strong></p>
+<ul>
+<li>缓存上限本身可能太大；或者<strong>解码过程中的临时峰值</strong>不在缓存里（「原图 + 缩放副本 + <code>ByteArrayOutputStream</code>」同时存在）；</li>
+<li>多线程并发解码、列表快速滚动同时分配多张 Bitmap；</li>
+<li>内存泄漏（静态引用、单例持有 Activity&#x2F;View、未取消的回调）让该回收的对象一直活着；</li>
+<li>API 26+ 像素在 native 堆，Java 堆没满，native&#x2F;graphics 先崩。</li>
+<li><strong>应对</strong>：在 <code>Application.onTrimMemory(level)</code> 里降级&#x2F;清内存缓存；<code>onLowMemory()</code> 兜底清空；监控 <code>BitmaCache</code> 命中率与大小；用 <code>allocationByteCount</code> 计费；并发解码限流。<code>LruCache</code> 只负责「不超上限」，不负责释放非缓存引用。</li>
+</ul>
+<p><strong>6）<code>inBitmap</code> 复用与 <code>recycle()</code> 的边界。</strong></p>
+<p><strong><code>inBitmap</code>（API 11+，API 19+ 宽松）</strong>：解码时不新分配像素内存，而是复用一块已有可变 Bitmap 的内存，减少 GC 与分配抖动，对列表同尺寸缩略图收益明显。</p>
+<ul>
+<li>要求：被复用的 Bitmap 必须 <strong>mutable</strong>（创建时 <code>inMutable = true</code>，或 <code>BitmapFactory.Options.inMutable = true</code>）、不能是 <code>HARDWARE</code>；</li>
+<li>API 19+：只要本次解码所需字节数 ≤ 被复用 Bitmap 的已分配字节数即可复用；API 11–18：要求宽高与 <code>Config</code> 完全一致，且 <code>inSampleSize = 1</code>；</li>
+<li>复用成功后，返回的可能就是同一个 Bitmap 对象，宽高&#x2F;config 按本次解码结果重配（所以 <code>sizeOf</code> 用 <code>allocationByteCount</code>）；</li>
+<li>坑：不要复用正在显示的 Bitmap（新解码会覆盖它的像素，画面花掉）；复用不足&#x2F;条件不满足时解码器会抛 <code>IllegalArgumentException</code> 或返回空，要处理；同一个 Bitmap 不能被两处同时使用。</li>
+<li>生产里通常由 BitmapPool（Glide 的 <code>BitmapPool</code>、自定义栈式池）统一管理，<code>entryRemoved</code> 把淘汰的 Bitmap 放回池子，下次解码从池子取。</li>
+</ul>
+<p><strong><code>recycle()</code></strong>：</p>
+<ul>
+<li>Android 3.0 起像素内存由 GC 托管（API 26+ 在 native 堆，由 <code>NativeAllocationRegistry</code> 在 Java 对象不可达时释放）。正常使用中的 Bitmap 无需手动调用，<strong>GC 会回收</strong>；</li>
+<li><code>recycle()</code> 的作用是<strong>立刻</strong>释放像素内存并把 Bitmap 标记为 recycled；之后再绘制&#x2F;读取会抛 <code>IllegalStateException</code>（常见日志：<code>Canvas: trying to use a recycled bitmap</code>），且后续任何引用它的地方都会崩；</li>
+<li>可以调用 <code>recycle()</code> 的时机：确定已经彻底不用、且希望马上释放大内存（例如压缩上传完成后丢弃的临时 Bitmap、页面销毁后不再展示的大图、清空磁盘&#x2F;内存缓存时无人引用的 Bitmap）；</li>
+<li><strong>不能</strong>调用的情况：正在 <code>ImageView</code> 显示、在 <code>LruCache</code> 中仍可被命中、正被 Canvas&#x2F;绘制线程使用、正在做动画的图。手动 <code>recycle()</code> 不是省内存的主要手段，主要手段始终是采样和限额。</li>
+</ul>
+<p><strong>7）SoftReference &#x2F; WeakReference 为什么不适合当主缓存。</strong></p>
+<ul>
+<li><code>SoftReference</code>：内存紧张时 GC 可回收，但<strong>回收时机不可控</strong>（ART 与桌面 JVM 策略不同），表现为缓存命中率忽高忽低、重复解码、GC 抖动；而且软引用持有的对象在回收前仍占内存，OOM 前集中清理会造成卡顿。历史上早期图片框架用过，现代 Android 不推荐。</li>
+<li><code>WeakReference</code>：下一次 GC 必回收，<strong>不能当「缓存」</strong>（刚放进去可能就没了）。它适合「正在使用中的资源登记」：Glide 的 <code>ActiveResources</code> 用弱引用记录当前被显示&#x2F;请求持有的资源，配合引用队列清理，让正在展示的图不被内存缓存淘汰误伤；真正的容量缓存仍是强引用 + <code>LruCache</code>。</li>
+<li>结论：<strong>主缓存用强引用 + LruCache 限容</strong>；弱引用只用于「在用态登记」；软引用不作为图片缓存策略。</li>
+</ul>
+<p><strong>代码</strong></p>
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 1) 图片内存缓存：按字节计费的 LruCache =====</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">BitmapMemoryCache</span>(maxBytes: <span class="built_in">Int</span>) : LruCache&lt;String, Bitmap&gt;(maxBytes) &#123;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">override</span> <span class="function"><span class="keyword">fun</span> <span class="title">sizeOf</span><span class="params">(key: <span class="type">String</span>, value: <span class="type">Bitmap</span>)</span></span>: <span class="built_in">Int</span> = value.allocationByteCount</span><br><span class="line"></span><br><span class="line">    <span class="keyword">override</span> <span class="function"><span class="keyword">fun</span> <span class="title">entryRemoved</span><span class="params">(</span></span></span><br><span class="line"><span class="params"><span class="function">        evicted: <span class="type">Boolean</span>, key: <span class="type">String</span>, oldValue: <span class="type">Bitmap</span>, newValue: <span class="type">Bitmap</span>?</span></span></span><br><span class="line"><span class="params"><span class="function">    )</span></span> &#123;</span><br><span class="line">        <span class="comment">// evicted=true：容量淘汰；false：被 put 替换或 remove</span></span><br><span class="line">        <span class="comment">// 可把不再展示的旧 Bitmap 交给复用池；这里只做轻量操作，别做耗时 IO</span></span><br><span class="line">        <span class="keyword">if</span> (evicted &amp;&amp; !oldValue.isRecycled) &#123;</span><br><span class="line">            <span class="comment">// BitmapPool.offer(oldValue)  // 仅示意：池实现见下</span></span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 容量经验值：maxMemory / 8；sizeOf 返回字节，maxSize 也传字节</span></span><br><span class="line"><span class="keyword">val</span> cache = BitmapMemoryCache((Runtime.getRuntime().maxMemory() / <span class="number">8</span>).toInt())</span><br><span class="line"></span><br><span class="line"><span class="comment">// ❌ 单位混用：sizeOf 返回字节，maxSize 却传 1/8 的 KB 数</span></span><br><span class="line"><span class="comment">// LruCache&lt;String, Bitmap&gt;((Runtime.getRuntime().maxMemory() / 1024 / 8).toInt()) &#123; ... &#125;</span></span><br><span class="line"><span class="comment">// ✅ 统一为字节</span></span><br></pre></td></tr></table></figure>
+
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 2) 手写 LRU（面试白板简化版）：HashMap + 哨兵双向链表 =====</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">LruCacheMap</span>&lt;<span class="type">K, V</span>&gt;(<span class="keyword">private</span> <span class="keyword">val</span> capacity: <span class="built_in">Int</span>) &#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">class</span> <span class="title class_">Node</span>&lt;<span class="type">K, V</span>&gt;(<span class="keyword">var</span> key: K, <span class="keyword">var</span> value: V) &#123;</span><br><span class="line">        <span class="keyword">var</span> prev: Node&lt;K, V&gt;? = <span class="literal">null</span></span><br><span class="line">        <span class="keyword">var</span> next: Node&lt;K, V&gt;? = <span class="literal">null</span></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">val</span> map = HashMap&lt;K, Node&lt;K, V&gt;&gt;()</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">val</span> head = Node&lt;K, V&gt;(<span class="literal">null</span> <span class="keyword">as</span> K, <span class="literal">null</span> <span class="keyword">as</span> V)   <span class="comment">// 哨兵：head.next 最新</span></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">val</span> tail = Node&lt;K, V&gt;(<span class="literal">null</span> <span class="keyword">as</span> K, <span class="literal">null</span> <span class="keyword">as</span> V)   <span class="comment">// 哨兵：tail.prev 最旧</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">init</span> &#123; head.next = tail; tail.prev = head &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">fun</span> <span class="title">get</span><span class="params">(key: <span class="type">K</span>)</span></span>: V? &#123;</span><br><span class="line">        <span class="keyword">val</span> node = map[key] ?: <span class="keyword">return</span> <span class="literal">null</span></span><br><span class="line">        moveToHead(node)             <span class="comment">// 访问即变最新</span></span><br><span class="line">        <span class="keyword">return</span> node.value</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">fun</span> <span class="title">put</span><span class="params">(key: <span class="type">K</span>, value: <span class="type">V</span>)</span></span> &#123;</span><br><span class="line">        <span class="keyword">val</span> old = map[key]</span><br><span class="line">        <span class="keyword">if</span> (old != <span class="literal">null</span>) &#123; old.value = value; moveToHead(old); <span class="keyword">return</span> &#125;</span><br><span class="line">        <span class="keyword">if</span> (map.size &gt;= capacity) &#123;</span><br><span class="line">            <span class="keyword">val</span> victim = tail.prev!!      <span class="comment">// 最旧节点</span></span><br><span class="line">            remove(victim)</span><br><span class="line">            map.remove(victim.key)        <span class="comment">// 链表和哈希表必须同步删</span></span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">val</span> node = Node(key, value)</span><br><span class="line">        map[key] = node</span><br><span class="line">        addToHead(node)</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> <span class="function"><span class="keyword">fun</span> <span class="title">addToHead</span><span class="params">(node: <span class="type">Node</span>&lt;<span class="type">K</span>, V&gt;)</span></span> &#123;</span><br><span class="line">        node.prev = head; node.next = head.next</span><br><span class="line">        head.next!!.prev = node; head.next = node</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">private</span> <span class="function"><span class="keyword">fun</span> <span class="title">remove</span><span class="params">(node: <span class="type">Node</span>&lt;<span class="type">K</span>, V&gt;)</span></span> &#123;</span><br><span class="line">        node.prev!!.next = node.next</span><br><span class="line">        node.next!!.prev = node.prev</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">private</span> <span class="function"><span class="keyword">fun</span> <span class="title">moveToHead</span><span class="params">(node: <span class="type">Node</span>&lt;<span class="type">K</span>, V&gt;)</span></span> &#123; remove(node); addToHead(node) &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 3) inBitmap 复用：解码前从池里找一块旧 Bitmap =====</span></span><br><span class="line"><span class="comment">// 池里存的是「确定不再展示、可被覆盖」的 mutable Bitmap（由池自己管理上限）</span></span><br><span class="line"><span class="function"><span class="keyword">fun</span> <span class="title">decodeWithReuse</span><span class="params">(bytes: <span class="type">ByteArray</span>, sampleSize: <span class="type">Int</span>, pool: <span class="type">android</span>.<span class="type">util</span>.<span class="type">Pools</span>.<span class="type">Pool</span>&lt;<span class="type">Bitmap</span>&gt;)</span></span>: Bitmap? &#123;</span><br><span class="line">    <span class="keyword">val</span> reuse = pool.acquire()</span><br><span class="line">    <span class="keyword">val</span> opts = BitmapFactory.Options().apply &#123;</span><br><span class="line">        inSampleSize = sampleSize</span><br><span class="line">        <span class="keyword">if</span> (reuse != <span class="literal">null</span> &amp;&amp; !reuse.isRecycled &amp;&amp; reuse.isMutable) &#123;</span><br><span class="line">            inMutable = <span class="literal">true</span></span><br><span class="line">            inBitmap = reuse     <span class="comment">// API 19+：要求新解码字节数 &lt;= reuse.allocationByteCount</span></span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> <span class="keyword">try</span> &#123;</span><br><span class="line">        BitmapFactory.decodeByteArray(bytes, <span class="number">0</span>, bytes.size, opts)</span><br><span class="line">    &#125; <span class="keyword">catch</span> (e: IllegalArgumentException) &#123;</span><br><span class="line">        reuse?.recycle()          <span class="comment">// 复用条件不满足时解码器会抛异常，丢弃这块</span></span><br><span class="line">        <span class="literal">null</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"><span class="comment">// 注意：</span></span><br><span class="line"><span class="comment">// 1) 正在显示的 Bitmap 绝对不能放进池子——下次解码会直接覆盖它的像素；</span></span><br><span class="line"><span class="comment">// 2) HARDWARE / immutable Bitmap 不能作为 inBitmap；</span></span><br><span class="line"><span class="comment">// 3) 复用成功的返回对象可能是同一个 Bitmap，按本次解码尺寸重新配置。</span></span><br></pre></td></tr></table></figure>
+
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 4) 主动释放：只对确定不再使用的 Bitmap；不要在展示/缓存中调用 =====</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">TempDecodeActivity</span> : <span class="type">Activity</span>() &#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">var</span> temp: Bitmap? = <span class="literal">null</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">override</span> <span class="function"><span class="keyword">fun</span> <span class="title">onDestroy</span><span class="params">()</span></span> &#123;</span><br><span class="line">        <span class="keyword">super</span>.onDestroy()</span><br><span class="line">        <span class="comment">// 页面销毁、确定没有任何展示引用时才释放大图，避免占着 native/graphics 内存等 GC</span></span><br><span class="line">        temp?.let &#123; <span class="keyword">if</span> (!it.isRecycled) it.recycle() &#125;</span><br><span class="line">        temp = <span class="literal">null</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 内存压力回调：清掉可再生的图片缓存，避免进程被杀</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">App</span> : <span class="type">Application</span>() &#123;</span><br><span class="line">    <span class="keyword">override</span> <span class="function"><span class="keyword">fun</span> <span class="title">onTrimMemory</span><span class="params">(level: <span class="type">Int</span>)</span></span> &#123;</span><br><span class="line">        <span class="keyword">super</span>.onTrimMemory(level)</span><br><span class="line">        <span class="keyword">when</span> &#123;</span><br><span class="line">            level &gt;= TRIM_MEMORY_UI_HIDDEN -&gt; BitmapCache.trimToHalf()  <span class="comment">// 切后台/不可见：清内存缓存</span></span><br><span class="line">            level &gt;= TRIM_MEMORY_RUNNING_LOW -&gt; BitmapCache.trimToHalf()</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><strong>同类辨析</strong></p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>底层结构</th>
+<th>淘汰依据</th>
+<th>线程安全</th>
+<th>淘汰回调</th>
+<th>适用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>LruCache</code></td>
+<td><code>LinkedHashMap(accessOrder=true)</code> + <code>sizeOf</code></td>
+<td>字节数&#x2F;自定义权重，超 <code>maxSize</code> 淘汰最久未用</td>
+<td>公开方法 <code>synchronized</code></td>
+<td><code>entryRemoved</code></td>
+<td>生产图片&#x2F;对象内存缓存</td>
+</tr>
+<tr>
+<td><code>LinkedHashMap</code> + <code>removeEldestEntry</code></td>
+<td>同上</td>
+<td><strong>只能按条目数</strong>（也可重写 <code>size</code> 计数但别扭）</td>
+<td>否</td>
+<td>无（只有移除）</td>
+<td>小工具、白板快速版</td>
+</tr>
+<tr>
+<td>手写 HashMap + 哨兵双向链表</td>
+<td><code>HashMap</code> + 双链表</td>
+<td>条目数&#x2F;权重可自己扩展</td>
+<td>需自己加锁</td>
+<td>自己控制</td>
+<td>面试手写；需要定制淘汰策略时</td>
+</tr>
+<tr>
+<td>强引用无上限 <code>HashMap</code></td>
+<td><code>HashMap</code></td>
+<td>无</td>
+<td>否</td>
+<td>无</td>
+<td>内存泄漏制造机，不要用</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>引用方式</th>
+<th>GC 回收时机</th>
+<th>当缓存的问题</th>
+<th>正确用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>强引用 + LruCache 限额</td>
+<td>被淘汰且无其他引用后由 GC 回收</td>
+<td>需要自己估算容量</td>
+<td><strong>主内存缓存</strong></td>
+</tr>
+<tr>
+<td><code>SoftReference</code></td>
+<td>内存紧张时由 GC 决定，时机不可控</td>
+<td>命中率不稳定、重复解码、GC 抖动</td>
+<td>不推荐作图片缓存策略</td>
+</tr>
+<tr>
+<td><code>WeakReference</code></td>
+<td>下一次 GC 必回收</td>
+<td>不能当缓存（存了可能马上没）</td>
+<td>登记「正在使用中」的资源（Glide ActiveResources）</td>
+</tr>
+</tbody></table>
+<p>一句话判据：<strong>主缓存 &#x3D; 强引用 + 按字节计费的 LruCache；弱引用只登记在用资源，软引用不当缓存。</strong></p>
+<p><strong>易错混淆点</strong></p>
+<table>
+<thead>
+<tr>
+<th>错误写法 &#x2F; 说法</th>
+<th>现象</th>
+<th>原因</th>
+<th>正确写法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>sizeOf</code> 返回字节数，<code>maxSize</code> 却传 KB &#x2F; 条数</td>
+<td>缓存实际占用是上限的 1024 倍，很快 OOM</td>
+<td><code>maxSize</code> 与 <code>sizeOf</code> 单位必须一致</td>
+<td>都用字节：<code>maxMemory / 8</code> + <code>allocationByteCount</code></td>
+</tr>
+<tr>
+<td><code>sizeOf</code> 用 <code>byteCount</code></td>
+<td><code>inBitmap</code> 复用后缓存记账偏小、总占用超上限</td>
+<td>复用缓冲可能大于当前图片实际字节</td>
+<td>用 <code>allocationByteCount</code>（API 19+）</td>
+</tr>
+<tr>
+<td>用默认 <code>LinkedHashMap</code> 当 LRU</td>
+<td>淘汰的是最早插入的（FIFO），不是最久未访问的</td>
+<td>构造器第三参数 <code>accessOrder</code> 默认 <code>false</code></td>
+<td><code>LinkedHashMap(0, 0.75f, true)</code></td>
+</tr>
+<tr>
+<td><code>removeEldestEntry</code> 版本以为能按字节淘汰</td>
+<td>只能按条数，大图条目可能让缓存爆掉</td>
+<td>回调只知道计数，不累计权重</td>
+<td>用 <code>LruCache</code> + <code>sizeOf</code>，或自写按权重淘汰循环</td>
+</tr>
+<tr>
+<td>在 <code>entryRemoved</code> 里 <code>recycle()</code> 被淘汰的 Bitmap</td>
+<td>其他页面仍在显示该 Bitmap 时崩：<code>trying to use a recycled bitmap</code></td>
+<td>缓存淘汰 ≠ 所有使用方都释放了引用（可能还在展示&#x2F;动画）</td>
+<td>交给复用池或让 GC 回收；不要在本回调里 recycle</td>
+</tr>
+<tr>
+<td>对正在 <code>ImageView</code> 显示的 Bitmap 调 <code>recycle()</code></td>
+<td>崩溃或黑图</td>
+<td>视图仍持有并绘制它</td>
+<td>只对确认无引用的临时大图 recycle；展示交给 GC</td>
+</tr>
+<tr>
+<td>复用正在显示的 Bitmap 作 <code>inBitmap</code></td>
+<td>原图画面被新解码像素覆盖&#x2F;花屏</td>
+<td><code>inBitmap</code> 会重写底层像素内存</td>
+<td>池里只放确定不再展示的 mutable Bitmap</td>
+</tr>
+<tr>
+<td>把 <code>HARDWARE</code> 位图放进 <code>inBitmap</code> 池</td>
+<td>复用失败&#x2F;异常</td>
+<td>硬件位图不可变、不可读像素</td>
+<td>池内只放软件位图（ARGB_8888 等）</td>
+</tr>
+<tr>
+<td>认为 <code>LruCache</code> 存 Bitmap 就一定不 OOM</td>
+<td>仍 OOM &#x2F; 被杀</td>
+<td>缓存只限自身总量；解码峰值、并发、泄漏、native 内存不在它控制内</td>
+<td>采样 + 限流 + <code>onTrimMemory</code> 清缓存 + 查泄漏</td>
+</tr>
+<tr>
+<td>只用 <code>SoftReference</code> 缓存图片</td>
+<td>滑动时图反复消失重载、GC 卡顿</td>
+<td>软引用回收时机不可控</td>
+<td>强引用 LruCache 限容；弱引用只登记在用</td>
+</tr>
+<tr>
+<td><code>LruCache</code> 遍历时直接操作内部 <code>map</code></td>
+<td><code>ConcurrentModificationException</code></td>
+<td><code>LinkedHashMap</code> 非线程安全，<code>accessOrder=true</code> 的 <code>get</code> 也改结构</td>
+<td>用 <code>snapshot()</code> 遍历；并发访问走 LruCache 的同步方法</td>
+</tr>
+</tbody></table>
+<p><strong>变式提问</strong></p>
+<ul>
+<li><strong><code>LruCache</code> 的 <code>get</code> 为什么会修改链表结构？</strong> → <code>accessOrder = true</code> 时 <code>LinkedHashMap.get</code> 命中后调用 <code>afterNodeAccess</code> 把节点移到链表尾（标记为最近使用），所以并发不加锁会破坏结构；<code>LruCache</code> 用 <code>synchronized</code> 包住公开方法。</li>
+<li><strong><code>trimToSize</code> 里为什么先 <code>map.remove</code> 再回调 <code>entryRemoved</code>？</strong> → 先把条目从缓存结构里摘除并扣减 <code>size</code>，再通知外部（否则回调里再访问缓存会看到已淘汰的条目&#x2F;重复扣减）；回调在结构稳定后做清理&#x2F;交接更安全。</li>
+<li><strong>为什么 <code>removeEldestEntry</code> 不够做图片缓存？</strong> → 它只在 <code>put</code> 时触发且只按条目数判断，<code>size</code> 是条数；图片缓存要按字节计费、需要 <code>sizeOf</code>、淘汰回调、线程安全，这些 <code>LruCache</code> 才有。</li>
+<li><strong>LruCache 的 <code>create(key)</code> 有什么用？</strong> → <code>get</code> 未命中时可懒创建默认值并放入缓存（例如从磁盘取）；默认返回 null，等于普通缓存。</li>
+<li><strong>为什么 Glide 要在 LruCache 之外再加一层 <code>ActiveResources</code>（弱引用）？</strong> → 正在被 ImageView 显示&#x2F;请求持有的资源不能被内存缓存的 LRU 淘汰释放，否则会闪烁或重复解码；弱引用登记在用资源，引用释放后自然消失，容量缓存仍由强引用 LruCache 管理。</li>
+<li><strong><code>inBitmap</code> 复用在什么场景收益大？有什么风险？</strong> → 列表里大量同尺寸、同 Config 的缩略图，复用减少分配与 GC；风险是复用了仍在显示的 Bitmap 导致花屏、尺寸&#x2F;字节不足抛异常、硬件位图不可用；需要池只收「无引用」的可变旧图。</li>
+<li><strong><code>recycle()</code> 和置为 null 有什么区别？</strong> → <code>recycle()</code> 立刻释放像素缓冲并让 Bitmap 进入 recycled 状态，再使用会崩；置 <code>null</code> 只是去掉引用，等 GC 回收（API 26+ 像素由 native 分配器在对象不可达时释放）。正常展示不要手动 recycle。</li>
+</ul>
+<p><strong>拓展思考</strong></p>
+<ul>
+<li><strong>容量与命中率的取舍</strong>：<code>maxMemory / 8</code> 是起点不是定律；缓存越大命中率越高，但留给解码峰值和其他对象的空间越少。线上可以采集命中率（<code>hitCount</code> &#x2F; <code>missCount</code> &#x2F; <code>evictionCount</code>）与 <code>size()</code>，按设备内存分档调容量；低端机可以降到 <code>/16</code>。</li>
+<li><strong>内存缓存与 BitmapPool 是两件事</strong>：LruCache 管「已解码、可复用展示」的图；BitmapPool 管「无引用、可被覆盖」的旧图，用来喂给 <code>inBitmap</code> 减少分配。Glide 同时维护 <code>MemoryCache</code>（LruResourceCache）、<code>ActiveResources</code> 和 <code>BitmapPool</code> 三层，设计意图是把「展示中」「可复用缓存」「可覆盖内存」分开。</li>
+<li><strong>GC 不是免费的</strong>：API 26+ 每次大 Bitmap 释放走 native 分配器回调与 GC 周期；高频分配&#x2F;释放大图会导致 GC 暂停（卡顿）。采样减少单张大小、复用减少分配次数、控制并发，三者一起做才有用。</li>
+<li><strong>泄漏排查对应</strong>：LruCache 里的 Bitmap 本身不持 Context；真正的泄漏通常是 Activity&#x2F;View 被静态&#x2F;单例持有（非静态 Handler、未注销的监听器、Fragment binding 未置空、异步回调回写已销毁页面）。LeakCanary 抓的是这类引用链，不是 Bitmap 大小本身。</li>
+<li><strong>Compose 项目视角</strong>：没有 View 的 <code>onTrimMemory</code> 自动解绑，图片缓存仍由图片库（Coil&#x2F;Glide）管理；<code>remember</code> 里不要存 Bitmap 大对象导致重组频繁引用；列表项用稳定 key 避免重复请求。</li>
+</ul>
+<p><strong>面试常问</strong></p>
+<p><strong>主题目：说说 <code>LruCache</code> 的原理，为什么图片缓存要用它？手写一个 LRU 怎么做？<code>recycle()</code> 和 <code>inBitmap</code> 有什么坑？</strong></p>
+<p><strong>★ 真题级答法</strong></p>
+<p><strong>① 结论句</strong>：<code>LruCache</code> 是「<code>LinkedHashMap(accessOrder = true)</code> + <code>sizeOf</code> 按权重计费 + 超 <code>maxSize</code> 时从链表头淘汰最久未访问条目」，公开方法同步；手写 LRU 的 O(1) 做法是 <code>HashMap</code> + 哨兵双向链表；缓存 Bitmap 时按 <code>allocationByteCount</code> 计费，正在展示或仍在缓存里的 Bitmap 不能 <code>recycle()</code>，<code>inBitmap</code> 只复用无引用的可变软件位图。</p>
+<p><strong>② 是什么</strong>：<code>LinkedHashMap</code> 的构造器第三参数 <code>accessOrder = true</code> 让每次 <code>get</code> 命中或 <code>put</code> 已有 key 都把节点移到链表尾部，链表头就是最久未访问；<code>sizeOf(key, value)</code> 默认返回 1，缓存 Bitmap 重写为字节数，<code>maxSize</code> 用同一单位；<code>put</code> 后 <code>trimToSize(maxSize)</code> 循环删除头部条目直到不超过上限，删除时回调 <code>entryRemoved(evicted, key, oldValue, newValue)</code>；<code>get</code>&#x2F;<code>put</code> 等公开方法都是 <code>synchronized</code>。</p>
+<p><strong>③ 为什么这样设计</strong>：图片解码昂贵且占内存大，需要「按有限内存缓存热数据」；LRU 符合时间局部性——刚显示过的图更可能再次出现；按字节而不是按条数计费，是因为一张原图和一张缩略图差几十倍，按条数计费会让缓存上限形同虚设。<code>LruCache</code> 把数据结构、权重计算、淘汰回调、线程安全、懒创建都封装好，避免每个业务各写一遍带 bug 的 LRU。</p>
+<p><strong>④ 边界与取舍</strong>：<code>removeEldestEntry</code> 只能按条数淘汰，不适用于按字节计费的图片缓存；<code>LinkedHashMap</code> 非线程安全，<code>accessOrder = true</code> 时连 <code>get</code> 都修改结构，遍历要用 <code>snapshot()</code>；<code>LruCache</code> 只限制自身容量，管不了解码峰值、并发、泄漏和 native&#x2F;graphics 内存，仍可能 OOM；软引用回收时机不可控不能当主缓存，弱引用只适合登记在用资源；<code>recycle()</code> 只对确定无引用的临时大图调用，展示中调用会崩；<code>inBitmap</code> 在 API 19+ 只要求复用 bitmap 可变、分配字节数足够，不能复用正在展示或 HARDWARE 位图。</p>
+<p><strong>⑤ 实际场景怎么用</strong>：项目里图片内存缓存的容量取 <code>Runtime.getRuntime().maxMemory() / 8</code>，<code>sizeOf</code> 返回 <code>bitmap.allocationByteCount</code>，key 用「URL + 目标尺寸」；展示中的图交给 ImageView&#x2F;Glide 持有，内存紧张在 <code>onTrimMemory</code> 里 <code>trimToSize</code> 或 <code>evictAll</code>；压缩上传链里不再展示的临时 Bitmap 在安全时机 <code>recycle()</code>；列表同尺寸缩略图配合 BitmapPool（<code>inBitmap</code>）降低分配抖动。</p>
+<p><strong>答法 A（30 秒）</strong>：<code>LruCache</code> 内部是 <code>LinkedHashMap</code> 且 <code>accessOrder = true</code>，访问会把节点移到最新端；<code>sizeOf</code> 返回条目权重（缓存 Bitmap 用 <code>allocationByteCount</code>），写入后 <code>trimToSize</code> 超过 <code>maxSize</code> 就从链表头淘汰最久未访问的条目；公开方法都 <code>synchronized</code>，还有 <code>entryRemoved</code> 回调。手写版本是 HashMap + 哨兵双向链表，get 命中移到头部，put 超容量删尾部并同步删哈希表项。<code>recycle()</code> 只对确定不再使用的图调用，展示中的图手动回收会崩；<code>inBitmap</code> 只能复用无引用的可变软件位图。</p>
+<p><strong>答法 B（2 分钟）</strong>：补机制与细节。<code>LinkedHashMap</code> 的第三个构造参数是 <code>accessOrder</code>，默认 false 是插入顺序，改成 true 后连 <code>get</code> 都会改链表结构，所以 <code>LruCache</code> 必须同步包住，遍历要用 <code>snapshot()</code>。<code>sizeOf</code> 默认返回 1（按条数），图片缓存必须改成字节，并且用 <code>allocationByteCount</code>，因为 <code>inBitmap</code> 复用后实际分配可能大于 <code>byteCount</code>。<code>removeEldestEntry</code> 只能按条数淘汰，不满足字节计费，所以生产用 <code>LruCache</code> 或自己维护权重。容量经验值取 <code>maxMemory / 8</code>，还要在 <code>onTrimMemory</code> 里清缓存，因为缓存只限自身、限不了解码峰值与并发。<code>inBitmap</code> 在 API 19+ 只要求分配字节足够，但被复用的必须是 mutable 且不能是正在展示的图。</p>
+<p><strong>答法 C（3 分钟）</strong>：再加边界与实战。手写 LRU 用哨兵双向链表 + HashMap 保证 O(1)，注意删除尾节点时两边都要删；但白板题和生产不是一回事：生产还要按字节计费、淘汰回调、线程安全、<code>create</code> 懒创建、容量调整，这些是 <code>LruCache</code> 已经做好的。图片缓存里 SoftReference 不可靠、回收时机不可控，主缓存要用强引用 + LruCache；弱引用适合登记正在展示的资源（Glide 的 ActiveResources），避免正在显示的图被淘汰后重解。<code>recycle()</code> 在 Android 3.0 后不是必须的，像素由 GC 托管（API 26+ 在 native 堆），只对上传完的临时大图在安全时机手动释放；在 <code>ImageView</code> 展示中的图调用会触发 <code>trying to use a recycled bitmap</code> 崩溃。最后，LruCache 存 Bitmap 仍 OOM 的原因通常是容量过大、解码峰值、并发或泄漏，需要配合采样（33.1）与 <code>onTrimMemory</code>。</p>
+<blockquote>
+<p><strong>面试官在听什么</strong></p>
+<ul>
+<li>听你会不会主动说出 <code>LinkedHashMap</code> 的 <code>accessOrder = true</code>，而不是只说「用 LRU 算法淘汰」。</li>
+<li>听你缓存 Bitmap 时用不用 <code>allocationByteCount</code>、<code>maxSize</code> 和 <code>sizeOf</code> 单位是否一致——说 <code>byteCount</code> 的人可能没处理过复用。</li>
+<li>听你怎么讲 <code>recycle()</code> 与 <code>inBitmap</code> 的边界（展示中不能回收&#x2F;复用、硬件位图不能复用），这是区分「背过」和「做过」的地方。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>加分点</strong></p>
+<ul>
+<li>补一句「<code>accessOrder = true</code> 时 <code>get</code> 也会修改链表，所以 <code>LruCache</code> 用 <code>synchronized</code> 包住、遍历要用 <code>snapshot()</code>」。</li>
+<li>补一句「<code>removeEldestEntry</code> 只能按条数淘汰，所以图片缓存用带了 <code>sizeOf</code>&#x2F;<code>entryRemoved</code> 的 <code>LruCache</code>」。</li>
+<li>补一句「Glide 还多一层 <code>ActiveResources</code> 弱引用登记在用资源，避免在显示的图被内存缓存淘汰」。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>常见减分点</strong></p>
+<ul>
+<li>说「<code>LruCache</code> 是 <code>LinkedHashMap</code> 加了 LRU，默认就行」——漏了 <code>accessOrder = true</code>，实际变成 FIFO。</li>
+<li>说「被淘汰时在 <code>entryRemoved</code> 里直接 <code>recycle()</code> 就行」——被其他页面仍在显示时会崩。</li>
+<li>认为「有 LruCache 就不会 OOM」——忽略解码峰值、并发、native 内存与泄漏。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>如果你只记住一句话</strong>：<strong><code>LruCache</code> &#x3D; <code>LinkedHashMap(accessOrder=true)</code> + 按字节 <code>sizeOf</code> + 超限淘汰最久未用；主缓存用强引用限额，展示中的 Bitmap 不 recycle、不复用。</strong></p>
+</blockquote>
+<hr>
+<h2 id="33-3-DiskLruCache、三级缓存与-Glide-缓存链路"><a href="#33-3-DiskLruCache、三级缓存与-Glide-缓存链路" class="headerlink" title="33.3 DiskLruCache、三级缓存与 Glide 缓存链路"></a>33.3 DiskLruCache、三级缓存与 Glide 缓存链路</h2><blockquote>
+<p>来源：改编（官方文档 + AOSP &#x2F; 开源实现形态） ｜ 难度：★★★★★（5&#x2F;5） ｜ 频率：高 ｜ <strong>★真题级</strong></p>
+</blockquote>
+<p><strong>面试考点</strong></p>
+<ul>
+<li>「说说图片三级缓存的完整流程，每一层存什么、key 是什么、命中后怎么回填？」</li>
+<li>「为什么内存缓存存 Bitmap，磁盘缓存存原始字节，反过来不行吗？」</li>
+<li>「<code>DiskLruCache</code> 是 Android SDK 自带的吗？它的 journal 文件长什么样？DIRTY &#x2F; CLEAN &#x2F; REMOVE &#x2F; READ 行分别什么意思？」</li>
+<li>「<code>DiskLruCache</code> 的 <code>edit</code> &#x2F; <code>commit</code> &#x2F; <code>abort</code> 流程？进程被杀后残留的 DIRTY 怎么办？」</li>
+<li>「为什么 key 要用 md5，不能直接用 URL？」</li>
+<li>「Glide 的缓存分几层？为什么有 <code>ActiveResources</code>？<code>DiskCacheStrategy</code> 各模式区别？」</li>
+<li>「同一 URL 换一个尺寸&#x2F;裁剪，为什么内存缓存不命中？怎么办？」</li>
+<li>「Glide 和手写三级缓存怎么选？列表里怎么防止图片错位？」</li>
+</ul>
+<p><strong>详细解析</strong></p>
+<blockquote>
+<p><strong>读这节前你只需要知道</strong>：解码一张图要读文件&#x2F;网络并分配像素内存（33.1）；内存缓存按 LRU 淘汰（33.2）；磁盘文件读写必须在后台线程（IO 不能阻塞主线程）。本节讲「内存只放最热的已解码图，磁盘放可重建的原始字节，都没有再走网络」。</p>
+</blockquote>
+<p><strong>1）三级缓存流程：每一层各管什么。</strong></p>
+<p>一次图片请求（以 URL 为例）按顺序查：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">load(url, reqW, reqH)</span><br><span class="line">  │</span><br><span class="line">  ├─ 1. 内存缓存（LruCache，key = url + 尺寸/变换，value = 已解码 Bitmap）</span><br><span class="line">  │       命中 → 直接返回并显示</span><br><span class="line">  │       未命中 ↓</span><br><span class="line">  ├─ 2. 磁盘缓存（DiskLruCache，key = md5(url)，value = 原始编码字节 JPEG/PNG/WebP）</span><br><span class="line">  │       命中 → 采样解码成 Bitmap → 回填内存缓存 → 返回</span><br><span class="line">  │       未命中 ↓</span><br><span class="line">  ├─ 3. 网络/原始数据源（下载 bytes）</span><br><span class="line">  │       成功 → 写磁盘缓存（commit）→ 采样解码 → 回填内存缓存 → 返回</span><br><span class="line">  │       失败 → 错误占位/重试</span><br></pre></td></tr></table></figure>
+
+<p>设计要点：</p>
+<ul>
+<li><strong>分层存不同形态</strong>：内存存解码后的 <code>Bitmap</code>（直接绘制，最快但最大）；磁盘存<strong>原始编码字节</strong>（体积小、免网络、可按不同目标尺寸重新采样解码，一份原图服务多种尺寸）。反过来「磁盘存 Bitmap」要么用 <code>ParcelFileDescriptor</code>&#x2F;序列化，体积大且失去多尺寸复用；「内存存原始字节」每次显示都要解码，失去内存缓存的意义。</li>
+<li><strong>key 设计</strong>：内存缓存 key 要包含<strong>目标尺寸&#x2F;变换</strong>（不同尺寸解码结果不同），比如 <code>md5(&quot;$url#$reqW#$reqH&quot;)</code>；磁盘缓存 key 只需 <code>md5(url)</code>（存的是同一份原始字节）。Glide 里这些由 <code>EngineKey</code>（model、signature、宽高、变换、选项）统一处理。</li>
+<li><strong>回填</strong>：磁盘命中解出的 Bitmap 放回内存；网络下载的 bytes 写磁盘、解出的 Bitmap 放内存。内存缓存用 LRU 淘汰，磁盘缓存也按容量 LRU 淘汰。</li>
+<li><strong>线程</strong>：内存缓存可快速同步查；磁盘 IO、网络、解码都在后台线程（<code>Executor</code> &#x2F; <code>Dispatchers.IO</code>），通过主线程切回显示；列表滚动时旧请求要取消（避免回调到复用后的 ImageView 上显示错图）。</li>
+<li><strong>失败不缓存</strong>：下载失败&#x2F;解码失败不要写入磁盘或缓存空值（防止短暂网络失败被永久缓存）；防穿透可选缓存「短时空结果」要有过期时间。</li>
+</ul>
+<p><strong>2）<code>DiskLruCache</code>：用 journal 日志把「文件目录」变成可恢复的 LRU 缓存。</strong></p>
+<p><code>DiskLruCache</code> <strong>不是 Android framework 的类</strong>，常见来源是 Jake Wharton 的 <code>disklrucache</code> 库或 Glide 自带的实现（<code>com.bumptech.glide.load.engine.cache.DiskLruCache</code>）。</p>
+<p><strong>目录结构</strong>：一个缓存目录，下面一个 <code>journal</code> 日志文件 + 每个 key 对应 <code>valueCount</code> 个数据文件（默认文件名为 <code>key.0</code>、<code>key.1</code>……；图片场景 <code>valueCount = 1</code>，就是 <code>key.0</code>）。<code>journal</code> 头部 5 行：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">libcore.io.DiskLruCache     ← 魔数（标识格式）</span><br><span class="line">1                           ← journal 版本</span><br><span class="line">1                           ← appVersion（应用版本，通常是 app 版本号整数）</span><br><span class="line">1                           ← valueCount（每个 key 对应几个文件）</span><br><span class="line">                            ← 空行</span><br></pre></td></tr></table></figure>
+
+<p>后面每行是一条操作记录：</p>
+<table>
+<thead>
+<tr>
+<th>行</th>
+<th>含义</th>
+<th>触发时机</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>DIRTY key</code></td>
+<td>开始写入&#x2F;编辑该 key（文件可能不完整）</td>
+<td><code>edit(key)</code></td>
+</tr>
+<tr>
+<td><code>CLEAN key size1 [size2...]</code></td>
+<td>写入完成，各文件大小已知，条目可读</td>
+<td><code>editor.commit()</code></td>
+</tr>
+<tr>
+<td><code>REMOVE key</code></td>
+<td>删除该 key（或 abort 写入回滚）</td>
+<td><code>remove(key)</code> &#x2F; <code>editor.abort()</code></td>
+</tr>
+<tr>
+<td><code>READ key</code></td>
+<td>命中读取</td>
+<td><code>get(key)</code></td>
+</tr>
+</tbody></table>
+<p><strong>内存索引</strong>：<code>open()</code> 时读取并重放 journal，重建 <code>LinkedHashMap&lt;String, Entry&gt;</code>（accessOrder &#x3D; true）与总 <code>size</code>；打开过程中：<strong>只有 DIRTY 没有后续 CLEAN 的条目视为未完成写入，直接删掉孤儿数据文件</strong>（这就是进程被杀后不会留下半截坏图的原因）。读取中发现 journal 冗余操作太多时会重建紧凑 journal（先写 <code>journal.bkp</code> 备份再替换）。</p>
+<p><strong>核心 API 流程</strong>：</p>
+<ul>
+<li><code>open(dir, appVersion, valueCount, maxSize)</code>：初始化，抛 <code>IOException</code>；<code>maxSize</code> 单位字节；同一目录不要多进程并发写（没有跨进程锁保证）。</li>
+<li><code>get(key)</code> → <code>Snapshot</code>：条目可读且当前没有正在编辑它的 <code>Editor</code> 时返回快照，可通过 <code>snapshot.getInputStream(index)</code> 读；读取会写入 <code>READ</code> 行，并可能触发清理&#x2F;重建。正在写同一个 key 时返回 <code>null</code>；读完要关闭流（<code>Snapshot</code> 是 <code>Closeable</code>）。</li>
+<li><code>edit(key)</code> → <code>Editor</code>：当前 key 没有正在进行的编辑时返回编辑器并写 <code>DIRTY</code> 行；如果同一个 key 正在被编辑，返回 <code>null</code>。</li>
+<li>写入：<code>editor.newOutputStream(index)</code> 写出字节并关闭 → <code>editor.commit()</code>（写 <code>CLEAN</code> 行、更新总大小、<code>trimToSize</code> 淘汰最久未用的 CLEAN 条目到 <code>maxSize</code> 以内）或者异常时 <code>editor.abort()</code>（删除该 key 半成品，写 <code>REMOVE</code>&#x2F;回滚）。</li>
+<li><code>remove(key)</code>、<code>delete()</code>、<code>size()</code>、<code>flush()</code>、<code>close()</code>。</li>
+<li><strong>key 约束</strong>：必须匹配 <code>[a-z0-9_-]{1,120}</code>。URL 含 <code>:</code>、<code>/</code>、<code>?</code>、<code>&amp;</code> 等不合法，所以用 <code>md5(url)</code>（32 位小写十六进制）或 SHA-1 作为 key——顺便也能避免文件名过长&#x2F;非法字符&#x2F;路径穿越。</li>
+</ul>
+<p><strong>3）Glide 的缓存链路：比「三级」多一层在用保护与尺寸&#x2F;变换 key。</strong></p>
+<p>Glide 加载一张图时的资源查找顺序（简化）：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">ActiveResources（弱引用 + 引用队列：正在被请求/显示持有的资源）</span><br><span class="line">   ↓ 未命中</span><br><span class="line">MemoryCache（LruResourceCache：强引用 + 按 Resource 字节计费，LRU）</span><br><span class="line">   ↓ 未命中</span><br><span class="line">DiskCache（DiskLruCacheWrapper，磁盘 LRU）</span><br><span class="line">   ├─ DATA：原始源数据（下载的 JPEG/WebP 字节）</span><br><span class="line">   └─ RESOURCE：解码并转换后的资源（按目标尺寸/裁剪/圆角等）</span><br><span class="line">   ↓ 未命中</span><br><span class="line">Source：网络 / 本地文件 / ContentProvider / 资源</span><br></pre></td></tr></table></figure>
+
+<p>几个必须能讲的点：</p>
+<ul>
+<li><strong>为什么需要 <code>ActiveResources</code></strong>：ImageView 正在展示的图如果只放在 <code>MemoryCache</code> 里，内存紧张被 LRU 淘汰后，页面还在显示却被释放&#x2F;重新解码，表现为闪烁或重复请求；Glide 把「正在使用（acquired）」的资源登记在 <code>ActiveResources</code>（弱引用），释放后才回 <code>MemoryCache</code>，保证在用资源不被容量淘汰误伤，同时不会泄漏（弱引用 + 引用队列自动清理）。</li>
+<li><strong>内存缓存 key 是 <code>EngineKey</code></strong>：包含 model（URL&#x2F;文件）、签名（可选）、<strong>宽高（override&#x2F;target 尺寸）</strong>、变换（<code>CenterCrop</code>、<code>RoundedCorners</code> 等）、选项、资源类型&#x2F;转码类型。所以同一个 URL 不设尺寸时按 ImageView 实际尺寸请求；同一 URL 两个不同尺寸&#x2F;不同变换会变成不同 key，缓存会存多份——列表里统一尺寸&#x2F;变换能明显提高命中率。</li>
+<li><strong><code>DiskCacheStrategy</code></strong>：</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>策略</th>
+<th>缓存内容</th>
+<th>适用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>AUTOMATIC</code>（默认）</td>
+<td>网络数据缓存 <code>DATA</code>（原始字节），本地数据缓存 <code>RESOURCE</code>（转换后）</td>
+<td>大多数场景</td>
+</tr>
+<tr>
+<td><code>DATA</code></td>
+<td>只缓存原始源数据</td>
+<td>同一图要多尺寸复用（最省网络、解码交给内存&#x2F;CPU）</td>
+</tr>
+<tr>
+<td><code>RESOURCE</code></td>
+<td>只缓存按目标尺寸&#x2F;变换后的资源</td>
+<td>尺寸固定、想省重复转换</td>
+</tr>
+<tr>
+<td><code>ALL</code></td>
+<td><code>DATA</code> + <code>RESOURCE</code> 都缓存</td>
+<td>空间充足、速度优先</td>
+</tr>
+<tr>
+<td><code>NONE</code></td>
+<td>不写磁盘缓存</td>
+<td>一次性图片、敏感&#x2F;临时图</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>默认磁盘缓存</strong>：<code>cacheDir/image_manager_disk_cache</code>，默认上限 <strong>250 MB</strong>（<code>InternalCacheDiskCacheFactory</code>），可用 <code>AppGlideModule</code> 自定义目录&#x2F;大小；属于系统可清理的缓存目录，不是业务存储。</li>
+<li><strong>与生命周期绑定</strong>：<code>Glide.with(activity/fragment)</code> 把请求挂到页面生命周期：<code>onStart</code> 恢复、<code>onStop</code> 暂停、<code>onDestroy</code> 清理请求与 target，页面销毁后不会再把结果回调给已销毁的 ImageView；<code>Glide.with(view)</code> 绑定 View 的 lifecycle，RecyclerView 复用时可配合 <code>onViewRecycled { Glide.with(v).clear(v) }</code> 取消旧请求。</li>
+<li><strong>与手写三级缓存的区别</strong>：Glide 还处理了目标尺寸采样（按 ImageView 尺寸 decode）、请求去重&#x2F;取消、BitmapPool（<code>inBitmap</code> 复用）、变换、占位&#x2F;错误&#x2F;淡入、GIF&#x2F;WebP&#x2F;视频帧、磁盘缓存策略、生命周期；手写三级缓存适合面试展示原理或极简工具，生产不重复造轮子。<code>skipMemoryCache(true)</code> 只跳过内存缓存，不影响磁盘；<code>diskCacheStrategy(NONE)</code> 只跳过磁盘，不影响内存——两者独立。</li>
+<li><strong>清缓存线程要求</strong>：<code>Glide.get(context).clearMemory()</code> 要在主线程调用；<code>Glide.get(context).clearDiskCache()</code> 必须在后台线程调用（会做磁盘 IO）。</li>
+</ul>
+<p><strong>4）三级缓存的异常与并发边界。</strong></p>
+<ul>
+<li>磁盘目录被系统清理、用户清数据：磁盘未命中重新下载，属于正常路径，不能把缓存当唯一数据源；</li>
+<li>磁盘满&#x2F;写入失败：捕获 <code>IOException</code> 后仍返回网络解码结果（降级为「不缓存」）；写入用临时文件&#x2F;<code>commit</code> 保证不出现半截可读文件；</li>
+<li>多请求同一 URL：内存&#x2F;磁盘缓存内部有同步，但最好做请求合并&#x2F;去重，避免并发重复下载与解码（Glide 的 <code>RequestTracker</code>&#x2F;<code>EngineJob</code> 处理在途请求复用）；</li>
+<li>列表复用错位：异步回调回来时 ImageView 已被复用给另一个 URL；要用请求绑定&#x2F;tag 校验、取消旧请求（Glide 的 <code>into(view)</code> + <code>clear</code> 自动处理），或在回调里判断当前绑定的 URL；</li>
+<li>多进程：每个进程各自持有缓存实例，不要两个进程同时写同一个 DiskLruCache 目录（journal 会互相覆盖）；多进程图片需求通常交给独立进程或系统缓存目录 + 不共享。</li>
+</ul>
+<p><strong>5）项目对照：灵江的「业务图片文件」和「图片加载缓存」不是一回事。</strong></p>
+<ul>
+<li>灵江的图鉴图片在 <code>filesDir/img/{id}.jpg</code> + Room <code>ImageRecord</code> 元数据 + 云端分片存储（<code>ImageUtil</code> 负责原子写入 <code>.tmp → rename</code>、压缩字节上传），这是<strong>业务资产</strong>：用户图鉴&#x2F;预置图不能因为内存紧张被 LRU 淘汰，也不能放 <code>cacheDir</code>（系统清理后会丢），生命周期由业务（图鉴 JUNK 状态、用户删除、云端同步）决定。</li>
+<li>Glide 在项目里（<code>WeatherFragment</code>、<code>ArTourScreen</code>、<code>ImageUtil</code> 加载错误图&#x2F;本地图）负责的是<strong>展示缓存</strong>：磁盘缓存可重建、可被系统清理、按 LRU 淘汰；本地文件本身就是「原始数据源」，Glide 的 <code>DATA</code>&#x2F;<code>RESOURCE</code> 缓存只是加速重复显示。</li>
+<li>分层启示：<strong>业务资产（不可淘汰）→ filesDir + DB；图片缓存（可淘汰）→ memory + cacheDir&#x2F;Glide</strong>。把两者混在一起，要么用户图被系统清掉，要么缓存无限膨胀。</li>
+</ul>
+<p><strong>代码</strong></p>
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 1) DiskLruCache 最小可用版（JakeWharton disklrucache / Glide 实现 API 形制） =====</span></span><br><span class="line"><span class="comment">// 依赖：com.jakewharton:disklrucache:2.0.2（或直接用 Glide 自带的 DiskLruCache）</span></span><br><span class="line"><span class="keyword">val</span> cacheDir = File(context.cacheDir, <span class="string">&quot;image_disk_cache&quot;</span>)</span><br><span class="line"><span class="keyword">val</span> diskCache: DiskLruCache = DiskLruCache.<span class="keyword">open</span>(</span><br><span class="line">    cacheDir,</span><br><span class="line">    <span class="number">1</span>,                                  <span class="comment">// appVersion：应用版本变化时清理旧缓存可改它</span></span><br><span class="line">    <span class="number">1</span>,                                  <span class="comment">// valueCount：图片每个 key 一个文件</span></span><br><span class="line">    <span class="number">50L</span> * <span class="number">1024</span> * <span class="number">1024</span>                   <span class="comment">// maxSize：50 MB</span></span><br><span class="line">)</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">fun</span> <span class="title">diskKey</span><span class="params">(url: <span class="type">String</span>)</span></span>: String = md5Hex(url)   <span class="comment">// 32 位小写 hex，匹配 [a-z0-9_-]&#123;1,120&#125;</span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">fun</span> <span class="title">writeToDisk</span><span class="params">(url: <span class="type">String</span>, bytes: <span class="type">ByteArray</span>)</span></span>: <span class="built_in">Boolean</span> &#123;</span><br><span class="line">    <span class="keyword">val</span> editor = diskCache.edit(diskKey(url)) ?: <span class="keyword">return</span> <span class="literal">false</span>  <span class="comment">// 同一 key 正在编辑→返回 null</span></span><br><span class="line">    <span class="keyword">return</span> <span class="keyword">try</span> &#123;</span><br><span class="line">        editor.newOutputStream(<span class="number">0</span>).use &#123; it.write(bytes) &#125;       <span class="comment">// 写完并关闭流</span></span><br><span class="line">        editor.commit()                                         <span class="comment">// 写 CLEAN 行 + 更新 size + trim</span></span><br><span class="line">        <span class="literal">true</span></span><br><span class="line">    &#125; <span class="keyword">catch</span> (e: IOException) &#123;</span><br><span class="line">        editor.abort()                                          <span class="comment">// 回滚：删除半成品文件</span></span><br><span class="line">        <span class="literal">false</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">fun</span> <span class="title">readFromDisk</span><span class="params">(url: <span class="type">String</span>)</span></span>: ByteArray? &#123;</span><br><span class="line">    <span class="keyword">val</span> snapshot = diskCache.<span class="keyword">get</span>(diskKey(url)) ?: <span class="keyword">return</span> <span class="literal">null</span>   <span class="comment">// 正在编辑/不可读→null</span></span><br><span class="line">    <span class="keyword">return</span> snapshot.getInputStream(<span class="number">0</span>).use &#123; it.readBytes() &#125;    <span class="comment">// 关闭 Snapshot 输入流</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// journal 文件内容示例（追加在 5 行头部之后）：</span></span><br><span class="line"><span class="comment">// DIRTY a3f5...c9        ← edit 开始</span></span><br><span class="line"><span class="comment">// CLEAN a3f5...c9 84213  ← commit 完成，84213 是文件字节数</span></span><br><span class="line"><span class="comment">// READ a3f5...c9         ← get 命中</span></span><br><span class="line"><span class="comment">// DIRTY 7b1d...e2        ← 进程在这一刻被杀：下次 open 时该 DIRTY 残留会被清理并删文件</span></span><br></pre></td></tr></table></figure>
+
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 2) 手写三级缓存主流程（协程版，只在后台 IO 做磁盘/网络/解码） =====</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">ImageLoader</span>(</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">val</span> memory: LruCache&lt;String, Bitmap&gt;,       <span class="comment">// 33.2 的按字节 LruCache</span></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">val</span> disk: DiskLruCache,</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">val</span> download: <span class="keyword">suspend</span> (String) -&gt; ByteArray</span><br><span class="line">) &#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="function"><span class="keyword">fun</span> <span class="title">memKey</span><span class="params">(url: <span class="type">String</span>, w: <span class="type">Int</span>, h: <span class="type">Int</span>)</span></span> = md5Hex(<span class="string">&quot;<span class="variable">$url</span>#<span class="variable">$w</span>#<span class="variable">$h</span>&quot;</span>)  <span class="comment">// 内存 key 含尺寸</span></span><br><span class="line">    <span class="keyword">private</span> <span class="function"><span class="keyword">fun</span> <span class="title">diskKey</span><span class="params">(url: <span class="type">String</span>)</span></span> = md5Hex(url)                         <span class="comment">// 磁盘 key 只按原图</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">suspend</span> <span class="function"><span class="keyword">fun</span> <span class="title">load</span><span class="params">(url: <span class="type">String</span>, reqW: <span class="type">Int</span>, reqH: <span class="type">Int</span>)</span></span>: Bitmap? = withContext(Dispatchers.IO) &#123;</span><br><span class="line">        <span class="comment">// 1) 内存：已解码 Bitmap，直接命中</span></span><br><span class="line">        memory.<span class="keyword">get</span>(memKey(url, reqW, reqH))?.let &#123; <span class="keyword">return</span><span class="symbol">@withContext</span> it &#125;</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 2) 磁盘：原始编码字节 → 采样解码 → 回填内存</span></span><br><span class="line">        <span class="keyword">val</span> bytesFromDisk = readFromDisk(url)</span><br><span class="line">        <span class="keyword">if</span> (bytesFromDisk != <span class="literal">null</span>) &#123;</span><br><span class="line">            <span class="keyword">return</span><span class="symbol">@withContext</span> decodeSampled(bytesFromDisk, reqW, reqH)?.also &#123;</span><br><span class="line">                memory.put(memKey(url, reqW, reqH), it)</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 3) 网络：下载 → 写磁盘（失败不阻断）→ 采样解码 → 回填内存</span></span><br><span class="line">        <span class="keyword">val</span> downloaded = download(url)</span><br><span class="line">        <span class="keyword">if</span> (downloaded.isNotEmpty()) writeToDisk(url, downloaded)</span><br><span class="line">        decodeSampled(downloaded, reqW, reqH)?.also &#123; memory.put(memKey(url, reqW, reqH), it) &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"><span class="comment">// 说明：示例省略取消检查与并发去重；生产里用 Glide/Coil 即可</span></span><br></pre></td></tr></table></figure>
+
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 3) Glide 的正确用法：尺寸固定、生命周期绑定、列表复用清理 =====</span></span><br><span class="line">Glide.with(imageView)</span><br><span class="line">    .load(url)</span><br><span class="line">    .<span class="keyword">override</span>(<span class="number">300</span>, <span class="number">300</span>)                                  <span class="comment">// 固定目标尺寸：提高命中率、避免按原图解码</span></span><br><span class="line">    .placeholder(R.drawable.default_image_error)</span><br><span class="line">    .error(R.drawable.default_image_error)</span><br><span class="line">    .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC)      <span class="comment">// 默认：网络 DATA / 本地 RESOURCE</span></span><br><span class="line">    .into(imageView)</span><br><span class="line"></span><br><span class="line"><span class="comment">// RecyclerView 复用：Glide 会在新 into 时取消旧请求；手动清理/自定义请求时在 onViewRecycled 里做</span></span><br><span class="line">recyclerView.addOnChildAttachStateChangeListener(<span class="keyword">object</span> : RecyclerView.OnChildAttachStateChangeListener &#123;</span><br><span class="line">    <span class="keyword">override</span> <span class="function"><span class="keyword">fun</span> <span class="title">onChildViewDetachedFromWindow</span><span class="params">(view: <span class="type">View</span>)</span></span> &#123; <span class="comment">/* 暂停/取消该 item 的加载，按需 */</span> &#125;</span><br><span class="line">    <span class="keyword">override</span> <span class="function"><span class="keyword">fun</span> <span class="title">onChildViewAttachedToWindow</span><span class="params">(view: <span class="type">View</span>)</span></span> &#123; &#125;</span><br><span class="line">&#125;)</span><br><span class="line"></span><br><span class="line"><span class="comment">// 清缓存（注意线程）：</span></span><br><span class="line"><span class="comment">// 主线程：Glide.get(context).clearMemory()</span></span><br><span class="line"><span class="comment">// 后台线程：Glide.get(context).clearDiskCache()</span></span><br></pre></td></tr></table></figure>
+
+<p><strong>同类辨析</strong></p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>内存缓存（LruCache）</th>
+<th>磁盘缓存（DiskLruCache &#x2F; Glide DiskCache）</th>
+<th>业务图片存储（灵江 <code>filesDir/img</code>）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>存什么</td>
+<td>解码后的 Bitmap</td>
+<td>原始编码字节（DATA）或转换后资源（RESOURCE）</td>
+<td>用户&#x2F;预置原图文件（业务资产）</td>
+</tr>
+<tr>
+<td>速度</td>
+<td>微秒级以内，主线程可查</td>
+<td>毫秒级磁盘 IO，后台线程</td>
+<td>毫秒级 + 解码</td>
+</tr>
+<tr>
+<td>容量</td>
+<td><code>maxMemory</code> 的 1&#x2F;8 左右</td>
+<td>50~250 MB，放 <code>cacheDir</code></td>
+<td>按业务量，不设 LRU 上限</td>
+</tr>
+<tr>
+<td>key</td>
+<td>URL + 尺寸&#x2F;变换（<code>EngineKey</code>）</td>
+<td><code>md5(URL)</code>（或 URL 派生）</td>
+<td>业务主键 <code>imageId</code></td>
+</tr>
+<tr>
+<td>淘汰</td>
+<td>LRU，按字节</td>
+<td>LRU，journal + <code>trimToSize</code></td>
+<td>用户&#x2F;JUNK 状态，<strong>不可自动淘汰</strong></td>
+</tr>
+<tr>
+<td>丢失影响</td>
+<td>重新解码&#x2F;下载</td>
+<td>重新下载（正常路径）</td>
+<td>数据丢失，需云端同步恢复</td>
+</tr>
+<tr>
+<td>系统可清理</td>
+<td>进程死即失</td>
+<td>是（<code>cacheDir</code> 可能被系统清）</td>
+<td>否（<code>filesDir</code> 私有数据）</td>
+</tr>
+</tbody></table>
+<p>一句话判据：<strong>可重建的加速数据放 <code>cacheDir</code> + LRU；用户资产放 <code>filesDir</code> + DB 管理；内存放解码结果、磁盘放编码字节。</strong></p>
+<p><strong>易错混淆点</strong></p>
+<table>
+<thead>
+<tr>
+<th>错误写法 &#x2F; 说法</th>
+<th>现象</th>
+<th>原因</th>
+<th>正确写法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>磁盘缓存里存 <code>Bitmap</code> 对象或 <code>ObjectOutputStream</code></td>
+<td>体积大、多尺寸无法复用、升级易崩</td>
+<td>磁盘存原始编码字节可按需采样解码；Bitmap 序列化不划算</td>
+<td>存 JPEG&#x2F;PNG&#x2F;WebP 原始字节，展示时采样解码</td>
+</tr>
+<tr>
+<td>内存缓存 key 只用 URL</td>
+<td>缩略图和原图互相覆盖&#x2F;串尺寸，清晰度不对</td>
+<td>不同目标尺寸的解码结果不同</td>
+<td>内存 key 含目标尺寸&#x2F;变换；磁盘 key 可用 md5(url)</td>
+</tr>
+<tr>
+<td><code>DiskLruCache.edit(url)</code> 直接把 URL 当 key</td>
+<td><code>IllegalArgumentException: keys must match regex</code></td>
+<td>key 只允许 <code>[a-z0-9_-]{1,120}</code></td>
+<td><code>md5Hex(url)</code>（32 位 hex）做 key</td>
+</tr>
+<tr>
+<td><code>edit</code> 后只写流漏 <code>commit()</code>&#x2F;<code>abort()</code></td>
+<td>条目一直 DIRTY、读不到、占用空间；进程重启后被清理</td>
+<td>必须提交或回滚才会落 CLEAN &#x2F; 删除半成品</td>
+<td><code>try { …; commit() } catch { abort() }</code>，流要 <code>use</code> 关闭</td>
+</tr>
+<tr>
+<td>同一 key 并发 <code>edit</code> 两次</td>
+<td>第二次返回 <code>null</code></td>
+<td>DiskLruCache 同一 key 只允许一个 Editor</td>
+<td>判空跳过，或请求层合并去重</td>
+</tr>
+<tr>
+<td>主线程读写磁盘缓存&#x2F;解码</td>
+<td>掉帧、StrictMode 报警、ANR</td>
+<td>磁盘 IO 与解码是耗时操作</td>
+<td>放到 <code>Dispatchers.IO</code>&#x2F;线程池，主线程只贴结果</td>
+</tr>
+<tr>
+<td>认为 <code>skipMemoryCache(true)</code> 会连磁盘缓存一起跳过</td>
+<td>磁盘仍读写</td>
+<td>内存缓存与磁盘缓存独立</td>
+<td>分别用 <code>skipMemoryCache</code> 与 <code>diskCacheStrategy(NONE)</code> 控制</td>
+</tr>
+<tr>
+<td>同一 URL 不同尺寸&#x2F;圆角，以为共用一条内存缓存</td>
+<td>命中率低、内存多份</td>
+<td><code>EngineKey</code> 含宽高与变换</td>
+<td>列表统一尺寸&#x2F;变换，或固定 <code>override(w,h)</code></td>
+</tr>
+<tr>
+<td>列表复用 ImageView 不取消旧请求</td>
+<td>图片错位、闪图；旧回调写进新 item</td>
+<td>异步结果回来时 View 已复用</td>
+<td>用 <code>Glide.with(view).into(view)</code> 自动管理；手动加载做 tag&#x2F;URL 校验与取消</td>
+</tr>
+<tr>
+<td>把业务图片存 <code>cacheDir</code></td>
+<td>系统清缓存后用户图鉴图丢失</td>
+<td><code>cacheDir</code> 可被系统清理</td>
+<td>业务资产放 <code>filesDir</code> + DB&#x2F;云端同步；缓存才放 <code>cacheDir</code></td>
+</tr>
+<tr>
+<td>主线程调 <code>Glide.clearDiskCache()</code></td>
+<td>报错&#x2F;阻塞</td>
+<td>规定必须在后台线程；<code>clearMemory</code> 相反要在主线程</td>
+<td>分别按线程要求调用</td>
+</tr>
+<tr>
+<td>认为 DiskLruCache 多进程安全</td>
+<td>多个进程写同一目录时 journal 互相覆盖、缓存损坏</td>
+<td>无跨进程锁</td>
+<td>每进程独立目录，不共享写</td>
+</tr>
+</tbody></table>
+<p><strong>变式提问</strong></p>
+<ul>
+<li><strong>三级缓存为什么内存存 Bitmap、磁盘存原图字节，能反过来吗？</strong> → 内存存解码结果避免重复解码、可直接绘制；磁盘存编码字节体积小、可按不同目标尺寸重新采样、可直接作为文件复用。反过来：磁盘存 Bitmap 体积大、失去多尺寸复用，内存存字节每次显示都要解码、失去内存缓存意义。</li>
+<li><strong><code>DiskLruCache</code> 的 journal 有什么用？进程被杀后 DIRTY 条目怎么办？</strong> → journal 是操作日志，<code>open()</code> 重放它重建内存索引与总大小、判断哪些文件有效；只有 DIRTY 没有 CLEAN 的条目是未完成写入，打开时直接删除对应文件与条目，不会把半截文件当有效缓存。</li>
+<li><strong>为什么 <code>get()</code> 时如果条目正在编辑会返回 <code>null</code>？</strong> → 正在写入的文件可能不完整，不能提供读取；<code>Editor</code> 未 <code>commit</code> 前条目不可读，读取方应回退到网络或等待。</li>
+<li><strong>Glide 为什么要在 LruCache 之外加 <code>ActiveResources</code>？</strong> → 正在展示&#x2F;被请求持有的资源不能被内存缓存淘汰掉，否则会闪烁或重复解码；弱引用登记在用资源，释放后再进入内存缓存，容量仍由强引用 LruCache 管理。</li>
+<li><strong>Glide 的 <code>DiskCacheStrategy</code> 怎么选？</strong> → 默认 <code>AUTOMATIC</code>：网络图缓存原始 DATA、本地图缓存转换后 RESOURCE；同一图要多种尺寸&#x2F;变换用 <code>DATA</code> 更省网络；尺寸固定且转换 expensive 用 <code>RESOURCE</code>；空间充足用 <code>ALL</code>；敏感&#x2F;一次性图用 <code>NONE</code>。</li>
+<li><strong>同一 URL 两张不同尺寸的图，缓存在哪一层命中、哪一层不命中？</strong> → 磁盘（DATA）可共享同一份原图字节命中；内存缓存 key 含尺寸&#x2F;变换，不命中，需要各自解码并在内存存两份。所以列表里统一尺寸和变换能省内存。</li>
+<li><strong>Glide 和手写三级缓存怎么选？</strong> → 生产优先 Glide&#x2F;Coil：生命周期、取消、采样、BitmapPool、变换、动图、磁盘策略都是现成的；手写用于理解原理、面试白板、极简且已有自己图片存储体系的场景（如项目内 <code>ImageUtil</code> 的文件层仍需自己维护）。</li>
+</ul>
+<p><strong>拓展思考</strong></p>
+<ul>
+<li><strong>HTTP 缓存 vs 图片磁盘缓存</strong>：OkHttp 的磁盘缓存按 HTTP 头（<code>Cache-Control</code>、<code>ETag</code>）缓存响应，Glide 的 DiskCache 是应用级解码前后缓存；两者可以叠加（网络层缓存 + 图片层 DATA 缓存），要留意重复存储和容量预算；图片 CDN 配长缓存后，Glide 磁盘缓存主要省重复解码前 IO。</li>
+<li><strong><code>DiskLruCache</code> 与文件系统的边界</strong>：磁盘缓存写失败&#x2F;目录被清都是正常路径，业务不能依赖缓存存在；写入要原子（临时文件 + commit&#x2F;rename），读取要容错（文件损坏则删掉重下）；<code>delete()</code> 删除整个目录，<code>remove(key)</code> 删除单条。</li>
+<li><strong>Glide 源码可讲的层次</strong>：<code>Glide.with</code> → <code>RequestManager</code>（生命周期）→ <code>RequestBuilder</code> → <code>Engine.load</code> → <code>EngineKey</code> → <code>ActiveResources</code> &#x2F; <code>MemoryCache</code>（<code>LruResourceCache</code> + <code>MemorySizeCalculator</code> 默认容量受设备内存与屏幕影响）→ <code>DecodeJob</code>（线程池：DiskCacheExecutor &#x2F; SourceExecutor）→ <code>DiskCache</code>；<code>MemorySizeCalculator</code> 会按设备内存等级计算默认内存缓存大小和 BitmapPool 大小，不是固定 1&#x2F;8。</li>
+<li><strong>图片库选型（对应 View→Compose）</strong>：Glide（生命周期、变换、GIF&#x2F;WebP、BitmapPool、成熟稳定）、Coil（Kotlin 协程、Compose <code>AsyncImage</code> 友好）、Fresco（native 内存、渐进式 JPEG）；Compose 里用 Coil 的 <code>AsyncImage</code> &#x2F; <code>SubcomposeAsyncImage</code>，同样要传目标尺寸、固定 placeholder、列表 key；手写三级缓存可作为面试时的原理讲解，不当作生产方案。</li>
+<li><strong>缓存命中率监控</strong>：内存 <code>hitCount/missCount/evictionCount</code>、磁盘命中率、平均加载耗时；命中率低优先查 key 是否含不稳定尺寸&#x2F;变换、列表是否重复请求同一图、图片是否过大导致首轮就淘汰。</li>
+</ul>
+<p><strong>面试常问</strong></p>
+<p><strong>主题目：讲一下图片三级缓存的流程。内存存什么、磁盘存什么？Glide 的缓存分几层？<code>DiskLruCache</code> 怎么保证进程被杀后缓存不坏？</strong></p>
+<p><strong>★ 真题级答法</strong></p>
+<p><strong>① 结论句</strong>：三级缓存是「内存 LruCache 存已解码 Bitmap → 磁盘 DiskLruCache 存原始编码字节 → 都没有才走网络」；内存 key 含目标尺寸&#x2F;变换，磁盘 key 用 <code>md5(url)</code>；Glide 在内存 LRU 之外多了一层弱引用的 <code>ActiveResources</code> 保护正在展示的资源，磁盘层按 DATA&#x2F;RESOURCE 策略缓存。</p>
+<p><strong>② 是什么</strong>：内存缓存把解码结果按字节计费进入 <code>LruCache</code>，命中直接绘制；磁盘缓存的 <code>DiskLruCache</code> 用目录 + <code>journal</code> 日志（DIRTY &#x2F; CLEAN &#x2F; REMOVE &#x2F; READ 行）维护 key 到文件的映射与总大小，<code>edit → 写流 → commit/abort</code> 完成原子写入，<code>get</code> 返回快照；网络下载后写磁盘再采样解码回填内存。</p>
+<p><strong>③ 为什么这样设计</strong>：内存最快但容量小、进程结束即失；磁盘免网络、可持久复用但慢；网络最慢最贵。分层存不同形态（解码后 vs 编码前）让内存只放最热结果、磁盘可服务多种目标尺寸。<code>journal</code> 让磁盘目录在进程被杀&#x2F;异常退出后可以恢复：没有 CLEAN 的 DIRTY 条目视为未完成写入并清理，避免读到半截文件。</p>
+<p><strong>④ 边界与取舍</strong>：磁盘缓存是可重建数据，可能被系统清理；业务资产（用户图鉴图片）要放 <code>filesDir</code> + DB，不能放 <code>cacheDir</code> 当缓存淘汰。同一 URL 不同尺寸&#x2F;变换会导致内存 key 不同、缓存多份；列表统一尺寸与变换提高命中率。<code>DiskLruCache</code> 不是 framework 类，多进程不能共享写同一目录；读写要在后台线程。Glide 的 <code>DiskCacheStrategy</code> 按 DATA&#x2F;RESOURCE 组合选择，<code>skipMemoryCache</code> 和 <code>diskCacheStrategy(NONE)</code> 分别控制两层。</p>
+<p><strong>⑤ 实际场景怎么用</strong>：项目里图鉴图片是业务资产，存在 <code>filesDir/img/{id}.jpg</code> + Room 元数据 + 云端分片，不参与 LRU 淘汰；展示层用 Glide 加载本地&#x2F;网络图，<code>override</code> 固定尺寸、生命周期绑定、列表复用自动取消；如果手写加载器，流程就是「内存 LruCache（key 含尺寸）→ DiskLruCache（key 为 md5(url)，存原始字节）→ 网络下载写盘 → 采样解码回填内存」，磁盘和网络都在 <code>Dispatchers.IO</code>。</p>
+<p><strong>答法 A（30 秒）</strong>：三级缓存：内存用 <code>LruCache</code> 存解码后的 Bitmap，命中直接显示；没命中查磁盘 <code>DiskLruCache</code>，里面存原始图片字节，采样解码后回填内存；再没有就下载，写磁盘、解码、回填内存。内存 key 要包含尺寸和变换，磁盘 key 用 <code>md5(url)</code>。<code>DiskLruCache</code> 用 journal 记录 DIRTY&#x2F;CLEAN&#x2F;REMOVE&#x2F;READ，没 commit 的条目在重新打开时清理，所以不会读到半截文件。</p>
+<p><strong>答法 B（2 分钟）</strong>：补机制。<code>DiskLruCache</code> 目录里一个 journal 加每个 key 的 value 文件，头部 5 行魔数&#x2F;版本&#x2F;appVersion&#x2F;valueCount&#x2F;空行；<code>edit</code> 写 DIRTY、<code>commit</code> 写 CLEAN 和文件大小并触发 <code>trimToSize</code>、<code>abort</code> 回滚；<code>get</code> 返回快照并写 READ；key 只允许 <code>[a-z0-9_-]{1,120}</code>，所以 URL 要哈希。Glide 的链路是 <code>ActiveResources</code>（弱引用登记在用资源）→ <code>MemoryCache</code>（LruResourceCache）→ <code>DiskCache</code>（DiskLruCacheWrapper；<code>DiskCacheStrategy</code> 决定 DATA&#x2F;RESOURCE&#x2F;ALL&#x2F;NONE）→ 数据源；内存 key 是 <code>EngineKey</code>，包含宽高和变换，所以同 URL 不同尺寸不会命中同一条内存缓存。</p>
+<p><strong>答法 C（3 分钟）</strong>：再加取舍与落地。内存存 Bitmap、磁盘存原始字节，是因为内存要避免重复解码、磁盘要按不同尺寸复用原图；反过来都不划算。<code>DiskLruCache</code> 的 journal 让缓存可恢复，代价是打开时要重放日志、定期重建，且它没有跨进程锁，多进程不能写同一目录。Glide 多做的一层 <code>ActiveResources</code> 解决「正在显示的图被 LRU 淘汰导致闪烁&#x2F;重复解码」，BitmapPool 解决分配抖动，生命周期绑定解决列表错位与页面销毁回调。实际项目里图鉴图片是业务资产，放 <code>filesDir</code> + DB + 云端同步，不进 <code>cacheDir</code> 的 LRU；Glide 的 <code>cacheDir/image_manager_disk_cache</code>（默认 250 MB）只是可重建缓存。列表要统一尺寸和变换、用 <code>override</code> 固定目标尺寸，否则内存缓存会存多份、命中率低。</p>
+<blockquote>
+<p><strong>面试官在听什么</strong></p>
+<ul>
+<li>听你会不会主动说「内存存 Bitmap、磁盘存原始编码字节」，以及为什么不能反过来——这是三级缓存题的核心判断。</li>
+<li>听你知不知道 <code>DiskLruCache</code> 的 journal 与 DIRTY&#x2F;CLEAN 语义，而不是把它当「一个目录 + 文件」。</li>
+<li>听你能否说出 Glide 的 <code>EngineKey</code> 包含尺寸&#x2F;变换、<code>ActiveResources</code> 保护在用资源、<code>DiskCacheStrategy</code> 的 DATA&#x2F;RESOURCE 区别。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>加分点</strong></p>
+<ul>
+<li>补一句「<code>DiskLruCache</code> key 只允许 <code>[a-z0-9_-]{1,120}</code>，URL 必须 md5」，并说出 <code>edit</code> 同 key 并发返回 <code>null</code>。</li>
+<li>补一句「进程被杀留下的 DIRTY 条目在 <code>open()</code> 重放 journal 时被清理」，把原子写入和日志恢复连起来。</li>
+<li>补一句「灵江图鉴图是 <code>filesDir</code> 业务资产、不进 LRU 淘汰；Glide 磁盘缓存是可重建缓存」，体现缓存与业务存储分层意识。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>常见减分点</strong></p>
+<ul>
+<li>说「三级缓存是内存、磁盘、网络都存 Bitmap」——磁盘存的是原始字节，不是解码后的 Bitmap。</li>
+<li>说「DiskLruCache 是 Android SDK 自带的」——它是独立库&#x2F;Glide 自带实现，framework 没有这个类。</li>
+<li>说「Glide 只有 LruCache + DiskCache 两层」——漏了 <code>ActiveResources</code> 和 BitmapPool，追问「正在显示的图被淘汰怎么办」会塌。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>如果你只记住一句话</strong>：<strong>内存存解码后的 Bitmap（key 含尺寸&#x2F;变换），磁盘存原始字节（key 用 md5(url)），都没有才走网络；<code>DiskLruCache</code> 靠 journal 的 DIRTY→CLEAN 保证半截写入不会变成有效缓存。</strong></p>
+</blockquote>
+<hr>
+<h2 id="33-4-巨图加载、OOM-排查与列表图片加载（含项目压缩上传链路）"><a href="#33-4-巨图加载、OOM-排查与列表图片加载（含项目压缩上传链路）" class="headerlink" title="33.4 巨图加载、OOM 排查与列表图片加载（含项目压缩上传链路）"></a>33.4 巨图加载、OOM 排查与列表图片加载（含项目压缩上传链路）</h2><blockquote>
+<p>来源：改编（官方文档 + 项目实战） ｜ 难度：★★★★（4&#x2F;5） ｜ 频率：高 ｜ <strong>★真题级</strong></p>
+</blockquote>
+<p><strong>面试考点</strong></p>
+<ul>
+<li>「一张 8000×2000 的长图怎么加载不 OOM？<code>BitmapRegionDecoder</code> 的原理是什么？」</li>
+<li>「线上 OOM 怎么定位？Memory Profiler、<code>dumpsys meminfo</code>、LeakCanary 各看什么？」</li>
+<li>「<code>onTrimMemory</code> 的各个 level 分别什么时候回调？在里面做什么？」</li>
+<li>「列表图片闪烁、错位、滑动卡顿怎么排查和解决？」</li>
+<li>「大图上传前怎么压缩？为什么先采样再二次缩放？EXIF 方向角不处理会怎样？」</li>
+<li>「Bitmap 内存泄漏常见场景？<code>recycle()</code> 什么时候该调？」</li>
+<li>「JPEG &#x2F; PNG &#x2F; WebP &#x2F; HEIF &#x2F; AVIF 怎么选？服务端怎么配合？」</li>
+</ul>
+<p><strong>详细解析</strong></p>
+<blockquote>
+<p><strong>读这节前你只需要知道</strong>：采样与压缩的区别（33.1）、内存缓存与 Bitmap 回收（33.2）、三级缓存与 Glide（33.3）。本节把它们放到真实场景：巨图查看、线上 OOM、列表滚动、图片上传。</p>
+</blockquote>
+<p><strong>1）OOM 的四种来源，先分类再查。</strong></p>
+<p>线上报 <code>java.lang.OutOfMemoryError: Failed to allocate a 48000012 byte allocation with ...</code> 或 <code>Canvas: trying to draw too large bitmap</code>，不要直接归因「缓存太大」。按来源分四类：</p>
+<table>
+<thead>
+<tr>
+<th>来源</th>
+<th>典型现象</th>
+<th>排查方向</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>单张过大</strong></td>
+<td>某个页面一打开就崩；堆栈指向 decode&#x2F;Canvas</td>
+<td>是否原图未采样；计算 <code>宽×高×4</code>；资源目录密度缩放</td>
+</tr>
+<tr>
+<td><strong>累积过多</strong></td>
+<td>滑列表越来越卡、最后崩；内存曲线阶梯上升</td>
+<td>内存缓存上限、列表项尺寸、是否有无上限 Map&#x2F;静态集合</td>
+</tr>
+<tr>
+<td><strong>瞬时峰值</strong></td>
+<td>并发解码、保存&#x2F;分享&#x2F;上传时崩</td>
+<td>同时活着的 Bitmap 副本（原图+缩放+压缩字节）、线程池并发数</td>
+</tr>
+<tr>
+<td><strong>泄漏</strong></td>
+<td>退出页面后内存不降；旋转多次后崩</td>
+<td>Activity&#x2F;Fragment&#x2F;View 被长生命周期对象持有（LeakCanary 抓引用链）</td>
+</tr>
+</tbody></table>
+<p>再区分内存区域：<strong>Java 堆</strong>（<code>Runtime.maxMemory</code>、<code>dumpsys meminfo</code> 的 Dalvik Heap）与 <strong>Native Heap &#x2F; Graphics</strong>（API 26+ Bitmap 像素在这里）。低端机&#x2F;长时间使用常见的是 native&#x2F;graphics 先到顶，此时 Java 堆看着还宽裕；只盯 <code>maxMemory</code> 会误判。</p>
+<p><strong>2）巨图加载：不整张解码，按视口区域解码。</strong></p>
+<p>长图&#x2F;全景&#x2F;古画扫描图（如宽 8000、高 2000 甚至几万像素）即使采样到 1&#x2F;4，整张 ARGB 也要十几 MB，而且你屏幕上一次只看到一小块。方案：</p>
+<ul>
+<li><strong><code>BitmapRegionDecoder</code></strong>：从文件&#x2F;流创建，调用 <code>decodeRegion(Rect, Options)</code> 只解码指定矩形区域（可带 <code>inSampleSize</code>、<code>inPreferredConfig = RGB_565</code>），内存与视口区域大小相关，而不是与原图面积相关。支持格式以系统为准（常见 JPEG&#x2F;PNG&#x2F;WebP）。</li>
+<li><strong>自定义 View 配合</strong>：根据当前缩放&#x2F;平移矩阵把「可见视口」换算成原图坐标矩形（加少量 overscan 缓冲），<code>decodeRegion</code> 得到一块 Bitmap 画上去；手势结束&#x2F;惯性滑动停止后再解码新区域（防抖），旧区域 Bitmap 不再显示时回收引用。</li>
+<li><strong>分块瓦片（tile）</strong>：把图切成固定大小的瓦片，按需解码并缓存少量瓦片，滑动时淘汰离屏瓦片；适合地图&#x2F;漫画&#x2F;长图阅读器。</li>
+<li><strong><code>ImageDecoder</code>（API 28+）</strong>：可在 <code>onHeaderDecoded</code> 里设置目标尺寸&#x2F;内存分配策略，适合「按目标尺寸直接解码」；但区域解码仍以 <code>BitmapRegionDecoder</code> 或自行裁切为主。</li>
+<li>兜底：能接受低画质时用 <code>RGB_565</code> 再省一半；超出系统纹理&#x2F;Canvas 绘制限制的尺寸（如某些 GPU 纹理上限）即使解码成功也可能 <code>Canvas: trying to draw too large bitmap</code>，必须按视口分块绘制。</li>
+</ul>
+<p><strong>3）压缩上传链路：灵江 <code>ImageUtil.compressFromUri</code> 的每一步为什么存在。</strong></p>
+<p>项目里的实际链路（可作面试项目素材）：</p>
+<ol>
+<li><strong>只读边界</strong>：<code>inJustDecodeBounds = true</code> 拿到原始宽高，不分配像素；</li>
+<li><strong>计算采样率</strong>：按目标长边 <code>MAX_CONTENT_SIZE = 1280</code>（头像 400），<code>inSampleSize</code> 循环 ×2 直到宽高都不超过上限；</li>
+<li><strong>采样解码 + OOM 降级</strong>：<code>decodeWithRetry</code> 捕获 <code>OutOfMemoryError</code> 时把 <code>inSampleSize</code> 翻倍再试（最大到上限），用画质换成功率——这是「最后一道保底」，正常路径靠前置采样避免 OOM；</li>
+<li><strong>EXIF 方向转正</strong>：相机拍的照片常常像素是横着存、用 EXIF <code>Orientation</code> 标记旋转角度；不读 EXIF 直接上传&#x2F;显示，会出现「上传完图躺倒 90°」。用 <code>ExifInterface</code> 取 <code>rotationDegrees</code>，在缩放时一起 <code>postRotate</code>（注意旋转&#x2F;缩放后 <code>createBitmap</code> 会新建 Bitmap，旧 Bitmap 及时丢引用或 <code>recycle</code>）；</li>
+<li><strong>长边二次缩放</strong>：采样粒度是 2 的幂（4000→2000→1000），往往仍大于 1280，用 <code>Matrix</code> 精确缩到长边 ≤ 1280；顺序上「先采样后缩放」避免先解出大图；</li>
+<li><strong>JPEG 质量压缩</strong>：<code>Bitmap.CompressFormat.JPEG</code>，内容图 <code>QUALITY_CONTENT = 75</code>、头像 <code>QUALITY_AVATAR = 80</code> 输出字节；JPEG 无透明，固定 <code>image/jpeg</code> MIME（跨端契约）；</li>
+<li><strong>落盘&#x2F;上传</strong>：本地 <code>filesDir/img/{id}.jpg</code> 原图另存不压缩（<code>saveUriToOriginalFile</code> 直接复制 Uri 流，<code>.tmp</code> 原子 rename）；压缩字节只用于 DB 元数据与云端上传（项目云端按 28 KiB 分片 base64 存储与合并）；<strong>大图字节不要放进 <code>Intent</code> extra 传递</strong>（Binder 事务缓冲约 1 MB，会 <code>TransactionTooLargeException</code>），页面间传 <code>Uri</code>&#x2F;文件路径。</li>
+</ol>
+<p><strong>4）列表图片：闪烁、错位、卡顿的根因与解法。</strong></p>
+<ul>
+<li><strong>按控件尺寸加载</strong>：列表项缩略图尺寸固定（如 120dp），让图片库按这个尺寸采样&#x2F;解码（Glide 默认按 ImageView 尺寸，或显式 <code>override(w, h)</code>），不要解原图；固定尺寸也让内存缓存 key 稳定、命中率高。</li>
+<li><strong>闪烁</strong>：占位图 + 缓存命中直接显示；同一图在滑动时反复「消失→出现」通常是内存缓存被淘汰得太频繁（容量太小、图片解码尺寸过大、key 不稳定含变化参数）。</li>
+<li><strong>错位</strong>：<code>RecyclerView</code> 复用 ImageView，异步结果回来时 View 已经绑定了别的数据。用图片库绑定生命周期&#x2F;请求（<code>Glide.with(view).load(url).into(view)</code> 会自动取消旧请求）；手写加载器要给 ImageView 打 <code>tag = url</code>，回调前校验 <code>tag == url</code>，在 <code>onViewRecycled</code> 中取消；Compose 用 <code>LazyColumn</code> 的稳定 <code>key</code> + Coil <code>AsyncImage</code>。</li>
+<li><strong>卡顿</strong>：主线程解码&#x2F;读盘（StrictMode 可查）、解码尺寸过大、并发解码太多、频繁 GC；解法是采样到控件尺寸、后台解码、控制并发、缩略图用 <code>RGB_565</code>（不透明时）、列表滑动时暂停&#x2F;降低加载（Glide <code>pauseRequests/resumeRequests</code>）、预取&#x2F;预加载临近项。</li>
+<li><strong>Compose 视角</strong>：<code>AsyncImage</code>&#x2F;<code>rememberAsyncImagePainter</code> 在 composition 外异步解码，<code>ImageRequest</code> 里设 <code>size</code>、<code>crossfade</code>、占位；不要在主线程 <code>BitmapFactory.decode*</code> 后放进 <code>remember</code>；列表项加 <code>key</code> 防止错位复用。</li>
+</ul>
+<p><strong>5）<code>onTrimMemory</code> &#x2F; <code>onLowMemory</code>：把可再生的缓存让给前台。</strong></p>
+<ul>
+<li><code>onTrimMemory(level)</code> 是 <code>ComponentCallbacks2</code> 回调（<code>Application</code> &#x2F; <code>Activity</code> &#x2F; <code>Service</code> 都能收到），level 表示系统建议释放的程度：<ul>
+<li>前台运行相关：<code>TRIM_MEMORY_RUNNING_MODERATE</code>（5）&#x2F; <code>RUNNING_LOW</code>（10）&#x2F; <code>RUNNING_CRITICAL</code>（15）——后台进程被杀或前台内存吃紧，应释放<strong>非必需</strong>缓存；</li>
+<li>切到后台：<code>TRIM_MEMORY_UI_HIDDEN</code>（20）——UI 已不可见，适合清内存图片缓存、临时 Bitmap；</li>
+<li>进程优先级相关：<code>TRIM_MEMORY_BACKGROUND</code>（40）&#x2F; <code>MODERATE</code>（60）&#x2F; <code>COMPLETE</code>（80）——进程在 LRU 列表中靠后被杀的风险高，<code>COMPLETE</code> 表示应释放尽可能多。</li>
+</ul>
+</li>
+<li>做法：维护自己的内存缓存时在 <code>onTrimMemory</code> 里 <code>evictAll()</code> &#x2F; <code>trimToSize(max/2)</code>；Glide 自带处理（清内存缓存），不需要手动重复；<code>onLowMemory()</code> 是更老的兜底（等价于 <code>TRIM_MEMORY_COMPLETE</code> 级别）。</li>
+<li>注意：<code>onTrimMemory</code> 不是「防 OOM 的必须步骤」，OOM 主因还是单张过大&#x2F;泄漏&#x2F;峰值；它只是系统压力下的礼貌配合，能显著降低后台被杀的损失。</li>
+</ul>
+<p><strong>6）OOM 排查工具速查与步骤。</strong></p>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>能看到什么</th>
+<th>什么时候用</th>
+<th>局限</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Android Studio Memory Profiler</td>
+<td>Java 对象&#x2F;实例、Native &#x2F; Graphics 视图、heap dump、触发 GC</td>
+<td>复现路径，看 Bitmap 数量&#x2F;尺寸&#x2F;引用链</td>
+<td>有开销，release 问题需近似环境复现</td>
+</tr>
+<tr>
+<td><code>adb shell dumpsys meminfo &lt;pkg&gt;</code></td>
+<td>Dalvik Heap &#x2F; Native Heap &#x2F; Graphics &#x2F; GL 汇总</td>
+<td>快速看内存构成，验证是不是 graphics&#x2F;native 高</td>
+<td>看不到单个对象引用链</td>
+</tr>
+<tr>
+<td>LeakCanary</td>
+<td>Activity&#x2F;Fragment&#x2F;View 泄漏的引用链</td>
+<td>退出页面内存不降；旋转几次崩</td>
+<td>只管泄漏，不管位图过大&#x2F;缓存过多</td>
+</tr>
+<tr>
+<td>StrictMode</td>
+<td>主线程磁盘&#x2F;网络、GC 频繁等</td>
+<td>排查主线程解码&#x2F;读盘与 GC 抖动</td>
+<td>不直接报 OOM</td>
+</tr>
+<tr>
+<td>Perfetto &#x2F; CPU Profiler</td>
+<td>解码、IO、掉帧耗时</td>
+<td>列表卡顿、首帧慢</td>
+<td>不解决内存问题</td>
+</tr>
+<tr>
+<td>heap dump（MAT &#x2F; Profiler）</td>
+<td>Java 堆对象图（shallow&#x2F;retained size）</td>
+<td>找 Java 堆泄漏、集合膨胀</td>
+<td>API 26+ 像素在 native，Bitmap 的 retained size 不代表像素内存</td>
+</tr>
+</tbody></table>
+<p>排查顺序建议：① 复现并确认哪类 OOM（单张&#x2F;累积&#x2F;峰值&#x2F;泄漏）；② 看 <code>dumpsys meminfo</code> 确认是 Java 还是 Native&#x2F;Graphics；③ Profiler 看 Bitmap 实例数量与尺寸峰值，对照业务页面找「未采样大图」「无上限集合」；④ LeakCanary 看退出后的引用链；⑤ 修复后重复同一路径验证曲线回落。</p>
+<p><strong>7）常见泄漏场景（与 Bitmap 相关的重点）</strong>：</p>
+<ul>
+<li>静态&#x2F;单例持有 <code>ImageView</code>&#x2F;<code>Drawable</code>&#x2F;<code>Bitmap</code>&#x2F;<code>Activity</code>（例如全局缓存里存了一张带 View 引用的 Drawable）；</li>
+<li>非静态内部类 <code>Handler</code>&#x2F;<code>Runnable</code>&#x2F;异步回调持有 Activity，延迟消息在页面销毁后仍执行；</li>
+<li>Fragment 的 ViewBinding&#x2F;View 在 <code>onDestroyView</code> 后没置空（Q1 讲过）；</li>
+<li>动画&#x2F;定时器&#x2F;传感器&#x2F;广播&#x2F;生命周期回调未停未注销；</li>
+<li>自定义 View 被长生命周期对象引用；<code>Dialog</code> 未 dismiss。</li>
+<li>记忆点：<code>Bitmap</code> 自己通常不持有 Context，但<strong>持有 Bitmap 的东西</strong>（View、Drawable、静态 Map、回调）可能持有 Activity；LeakCanary 看的是「谁还握着已销毁的 Activity」，不一定是 Bitmap 本身。</li>
+</ul>
+<p><strong>代码</strong></p>
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 1) 项目压缩上传链路的精简版：读边界 → 采样 → EXIF 转正 → 二次缩放 → JPEG 压缩 =====</span></span><br><span class="line"><span class="function"><span class="keyword">fun</span> <span class="title">compressForUpload</span><span class="params">(</span></span></span><br><span class="line"><span class="params"><span class="function">    context: <span class="type">Context</span>, uri: <span class="type">Uri</span>, maxEdge: <span class="type">Int</span> = <span class="number">1280</span>, quality: <span class="type">Int</span> = <span class="number">75</span></span></span></span><br><span class="line"><span class="params"><span class="function">)</span></span>: ByteArray &#123;</span><br><span class="line">    <span class="comment">// ① 只读边界</span></span><br><span class="line">    <span class="keyword">val</span> bounds = BitmapFactory.Options().apply &#123; inJustDecodeBounds = <span class="literal">true</span> &#125;</span><br><span class="line">    context.contentResolver.openInputStream(uri)?.use &#123;</span><br><span class="line">        BitmapFactory.decodeStream(it, <span class="literal">null</span>, bounds)</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">if</span> (bounds.outWidth &lt;= <span class="number">0</span> || bounds.outHeight &lt;= <span class="number">0</span>) <span class="keyword">return</span> ByteArray(<span class="number">0</span>)</span><br><span class="line"></span><br><span class="line">    <span class="comment">// ② 2 的幂采样：宽高都不超过 maxEdge</span></span><br><span class="line">    <span class="keyword">var</span> sample = <span class="number">1</span></span><br><span class="line">    <span class="keyword">while</span> (bounds.outWidth / sample &gt; maxEdge || bounds.outHeight / sample &gt; maxEdge) sample *= <span class="number">2</span></span><br><span class="line"></span><br><span class="line">    <span class="comment">// ③ 采样解码（OOM 时翻倍采样重试；重试是保底，不是主路径）</span></span><br><span class="line">    <span class="keyword">val</span> raw = decodeWithRetry(context, uri, sample) ?: <span class="keyword">return</span> ByteArray(<span class="number">0</span>)</span><br><span class="line"></span><br><span class="line">    <span class="comment">// ④ EXIF 方向角（相机照片常需旋转 90°/180°/270° 才是正的）</span></span><br><span class="line">    <span class="keyword">val</span> rotation = context.contentResolver.openInputStream(uri)?.use &#123;</span><br><span class="line">        ExifInterface(it).rotationDegrees</span><br><span class="line">    &#125; ?: <span class="number">0</span></span><br><span class="line"></span><br><span class="line">    <span class="comment">// ⑤ 长边二次缩放（采样粒度为 2 的幂，可能仍略大于上限）</span></span><br><span class="line">    <span class="keyword">val</span> scale = minOf(maxEdge.toFloat() / raw.width, maxEdge.toFloat() / raw.height, <span class="number">1f</span>)</span><br><span class="line">    <span class="keyword">val</span> matrix = Matrix().apply &#123;</span><br><span class="line">        postScale(scale, scale)</span><br><span class="line">        <span class="keyword">if</span> (rotation != <span class="number">0</span>) postRotate(rotation.toFloat())</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">val</span> finalBmp = Bitmap.createBitmap(raw, <span class="number">0</span>, <span class="number">0</span>, raw.width, raw.height, matrix, <span class="literal">true</span>)</span><br><span class="line">    <span class="keyword">if</span> (finalBmp !== raw) raw.recycle()   <span class="comment">// 中间位图不再使用，及时释放引用</span></span><br><span class="line"></span><br><span class="line">    <span class="comment">// ⑥ 质量压缩：只影响上传字节数，不影响上面的像素内存</span></span><br><span class="line">    <span class="keyword">return</span> ByteArrayOutputStream().use &#123; <span class="keyword">out</span> -&gt;</span><br><span class="line">        finalBmp.compress(Bitmap.CompressFormat.JPEG, quality, <span class="keyword">out</span>)</span><br><span class="line">        finalBmp.recycle()                <span class="comment">// 上传链路里已无展示用途，可主动释放</span></span><br><span class="line">        <span class="keyword">out</span>.toByteArray()</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// OOM 降级重试：捕获 Error 仅用于最后兜底；OOM 后分配器状态不一定可靠，优先靠前置采样避免进入这里</span></span><br><span class="line"><span class="keyword">private</span> <span class="function"><span class="keyword">fun</span> <span class="title">decodeWithRetry</span><span class="params">(context: <span class="type">Context</span>, uri: <span class="type">Uri</span>, initialSample: <span class="type">Int</span>)</span></span>: Bitmap? &#123;</span><br><span class="line">    <span class="keyword">var</span> sample = initialSample</span><br><span class="line">    <span class="keyword">while</span> (sample &lt;= <span class="number">32</span>) &#123;</span><br><span class="line">        <span class="keyword">try</span> &#123;</span><br><span class="line">            <span class="keyword">return</span> context.contentResolver.openInputStream(uri)?.use &#123; input -&gt;</span><br><span class="line">                BitmapFactory.decodeStream(input, <span class="literal">null</span>, BitmapFactory.Options().apply &#123;</span><br><span class="line">                    inSampleSize = sample</span><br><span class="line">                &#125;)</span><br><span class="line">            &#125;</span><br><span class="line">        &#125; <span class="keyword">catch</span> (e: OutOfMemoryError) &#123;</span><br><span class="line">            sample *= <span class="number">2</span></span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> <span class="literal">null</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 2) 巨图按视口解码（简化）：只解当前可见区域 =====</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">BigImageView</span> <span class="meta">@JvmOverloads</span> <span class="keyword">constructor</span>(</span><br><span class="line">    context: Context, attrs: AttributeSet? = <span class="literal">null</span></span><br><span class="line">) : View(context, attrs) &#123;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">var</span> decoder: BitmapRegionDecoder? = <span class="literal">null</span></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">var</span> region: Bitmap? = <span class="literal">null</span></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">val</span> srcRect = Rect()</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">val</span> dstRect = RectF()</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">val</span> opts = BitmapFactory.Options().apply &#123;</span><br><span class="line">        inPreferredConfig = Bitmap.Config.RGB_565   <span class="comment">// 古画/长图可接受轻微色偏时省一半</span></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">fun</span> <span class="title">setSource</span><span class="params">(path: <span class="type">String</span>)</span></span> &#123;</span><br><span class="line">        decoder?.recycle()</span><br><span class="line">        decoder = BitmapRegionDecoder.newInstance(path, <span class="literal">false</span>)</span><br><span class="line">        invalidate()</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">override</span> <span class="function"><span class="keyword">fun</span> <span class="title">onDraw</span><span class="params">(canvas: <span class="type">Canvas</span>)</span></span> &#123;</span><br><span class="line">        <span class="keyword">val</span> d = decoder ?: <span class="keyword">return</span></span><br><span class="line">        <span class="comment">// 真实实现里按当前缩放/平移把视口换算成原图坐标，加 overscan，且裁剪到图片边界内</span></span><br><span class="line">        srcRect.<span class="keyword">set</span>(<span class="number">0</span>, <span class="number">0</span>, minOf(<span class="number">1000</span>, d.width), minOf(<span class="number">2000</span>, d.height))</span><br><span class="line">        <span class="keyword">if</span> (region == <span class="literal">null</span> || region?.isRecycled == <span class="literal">true</span>) &#123;</span><br><span class="line">            region = d.decodeRegion(srcRect, opts)</span><br><span class="line">        &#125;</span><br><span class="line">        dstRect.<span class="keyword">set</span>(<span class="number">0f</span>, <span class="number">0f</span>, width.toFloat(), height.toFloat())</span><br><span class="line">        region?.let &#123; canvas.drawBitmap(it, srcRect, dstRect, <span class="literal">null</span>) &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">override</span> <span class="function"><span class="keyword">fun</span> <span class="title">onDetachedFromWindow</span><span class="params">()</span></span> &#123;</span><br><span class="line">        <span class="keyword">super</span>.onDetachedFromWindow()</span><br><span class="line">        region?.recycle(); region = <span class="literal">null</span>          <span class="comment">// 页面销毁、确定不再绘制时释放</span></span><br><span class="line">        decoder?.recycle(); decoder = <span class="literal">null</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 3) 列表图片：防错位/闪烁的正确姿势（Glide） =====</span></span><br><span class="line"><span class="comment">// ✅ 图片库绑定 View 生命周期，into 新请求会自动取消旧请求</span></span><br><span class="line"><span class="function"><span class="keyword">fun</span> <span class="title">onBind</span><span class="params">(holder: <span class="type">ItemHolder</span>, item: <span class="type">Item</span>)</span></span> &#123;</span><br><span class="line">    holder.image.tag = item.imageUrl              <span class="comment">// 手写加载器用 tag 校验时使用</span></span><br><span class="line">    Glide.with(holder.image)</span><br><span class="line">        .load(item.imageUrl)</span><br><span class="line">        .<span class="keyword">override</span>(<span class="number">240</span>, <span class="number">240</span>)                       <span class="comment">// 与控件尺寸一致：解码小图 + key 稳定</span></span><br><span class="line">        .placeholder(R.drawable.default_image_error)</span><br><span class="line">        .error(R.drawable.default_image_error)</span><br><span class="line">        .centerCrop()</span><br><span class="line">        .into(holder.image)</span><br><span class="line">&#125;</span><br><span class="line"><span class="comment">// ✅ 使用自定义加载器时：回调前校验 tag，离开屏幕时取消</span></span><br><span class="line"><span class="comment">// if (holder.image.tag == url) holder.image.setImageBitmap(bitmap)</span></span><br><span class="line"><span class="comment">// RecyclerView.OnViewRecycled: Glide.with(holder.image).clear(holder.image) 或 customLoader.cancel(tag)</span></span><br></pre></td></tr></table></figure>
+
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 4) onTrimMemory：按压力等级让出缓存 =====</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">App</span> : <span class="type">Application</span>() &#123;</span><br><span class="line">    <span class="keyword">override</span> <span class="function"><span class="keyword">fun</span> <span class="title">onTrimMemory</span><span class="params">(level: <span class="type">Int</span>)</span></span> &#123;</span><br><span class="line">        <span class="keyword">super</span>.onTrimMemory(level)</span><br><span class="line">        <span class="comment">// 等级越高压力越大：UI_HIDDEN(20) 起清空，RUNNING_LOW(10) 起先砍一半</span></span><br><span class="line">        <span class="keyword">when</span> &#123;</span><br><span class="line">            level &gt;= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN -&gt; BitmapCache.evictAll()</span><br><span class="line">            level &gt;= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW -&gt;</span><br><span class="line">                BitmapCache.trimToSize(BitmapCache.maxSize() / <span class="number">2</span>)</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="comment">// Glide 已自动处理自己的内存缓存，无需重复调用</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><strong>同类辨析</strong></p>
+<table>
+<thead>
+<tr>
+<th>格式</th>
+<th>透明</th>
+<th>体积</th>
+<th>编解码</th>
+<th>典型场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>JPEG</td>
+<td>否</td>
+<td>中</td>
+<td>快，兼容性最好</td>
+<td>照片、上传压缩统一输出（项目固定 <code>image/jpeg</code>）</td>
+</tr>
+<tr>
+<td>PNG</td>
+<td>是</td>
+<td>大（无损）</td>
+<td>中</td>
+<td>图标、需要透明的截图&#x2F;切图</td>
+</tr>
+<tr>
+<td>WebP</td>
+<td>是</td>
+<td>通常比 JPEG 小（同画质约小 25%~34%，官方口径）</td>
+<td>API 30 起可控制有损&#x2F;无损</td>
+<td>网络图、包内资源；老设备看 minSdk 与解码支持</td>
+</tr>
+<tr>
+<td>HEIF &#x2F; HEIC</td>
+<td>是</td>
+<td>小</td>
+<td>解码 API 28+</td>
+<td>系统相机照片，需考虑老设备兼容或服务端转码</td>
+</tr>
+<tr>
+<td>AVIF</td>
+<td>是</td>
+<td>更小</td>
+<td>平台解码支持较新（Android 12+ 起有系统支持）</td>
+<td>新项目&#x2F;服务端按 <code>Accept</code> 协商，客户端要有兜底</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>问题现象</th>
+<th>最可能原因</th>
+<th>排查工具</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>单页打开就 OOM</td>
+<td>原图未采样 &#x2F; 资源密度放大</td>
+<td>Profiler 看 Bitmap 尺寸、dumpsys Graphics</td>
+<td>采样到控件尺寸；检查 <code>drawable-*</code> 目录</td>
+</tr>
+<tr>
+<td>列表越滑越涨最后崩</td>
+<td>缓存无上限 &#x2F; 无界集合 &#x2F; 解码并发高</td>
+<td>dumpsys meminfo 曲线、Profiler Bitmap 数</td>
+<td>限额 LruCache、采样、控制并发</td>
+</tr>
+<tr>
+<td>退出页面不回落</td>
+<td>Activity&#x2F;View 被持有（泄漏）</td>
+<td>LeakCanary &#x2F; heap dump</td>
+<td>断引用链：静态引用、未取消回调、binding 置空</td>
+</tr>
+<tr>
+<td>图片错位&#x2F;闪图</td>
+<td>ImageView 复用 + 旧请求回调</td>
+<td>日志&#x2F;复现</td>
+<td>Glide 绑定 view、tag 校验、取消请求</td>
+</tr>
+<tr>
+<td>上传后图片躺倒</td>
+<td>未按 EXIF 方向转正</td>
+<td>原图信息</td>
+<td><code>ExifInterface</code> + Matrix <code>postRotate</code></td>
+</tr>
+<tr>
+<td>大图分享崩</td>
+<td>Intent 塞了 Bitmap&#x2F;大字节（Binder ~1MB）</td>
+<td>堆栈 <code>TransactionTooLargeException</code></td>
+<td>传 Uri&#x2F;文件路径，不传大字节</td>
+</tr>
+</tbody></table>
+<p>一句话判据：<strong>OOM 先分「单张 &#x2F; 累积 &#x2F; 峰值 &#x2F; 泄漏」；上传统一做「采样 + EXIF + 二次缩放 + 质量压缩」；列表错位用图片库生命周期绑定解决。</strong></p>
+<p><strong>易错混淆点</strong></p>
+<table>
+<thead>
+<tr>
+<th>错误写法 &#x2F; 说法</th>
+<th>现象</th>
+<th>原因</th>
+<th>正确写法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>先解原图再缩放（<code>decodeFile</code> + <code>createScaledBitmap</code>）</td>
+<td>峰值内存双份，OOM</td>
+<td>原图已完整分配像素</td>
+<td>先算 <code>inSampleSize</code> 再解码，采样后再精确缩放</td>
+</tr>
+<tr>
+<td>认为用 <code>RGB_565</code> 加载任何图都安全</td>
+<td>透明图变黑、渐变色带</td>
+<td>565 无 alpha、色深低</td>
+<td>有透明&#x2F;渐变&#x2F;高质量要求用 ARGB_8888；只对不透明大图&#x2F;缩略图用 565</td>
+</tr>
+<tr>
+<td>上传前只 <code>compress(75)</code> 不缩放</td>
+<td>文件小了，但服务端&#x2F;本地解码仍占大内存、上传慢</td>
+<td>质量压缩不改像素尺寸</td>
+<td>先采样到长边上限再质量压缩（两步）</td>
+</tr>
+<tr>
+<td>先按 EXIF 旋转再采样&#x2F;缩放顺序搞反</td>
+<td>旋转产生新 Bitmap 后又缩放，多一份副本；或方向仍错</td>
+<td>每次 <code>createBitmap</code>&#x2F;旋转都可能新分配</td>
+<td>采样解码 → 一次 Matrix 同时完成旋转+缩放 → 压缩</td>
+</tr>
+<tr>
+<td>不读 EXIF 直接上传相机照片</td>
+<td>上传后图躺倒 90°</td>
+<td>相机像素按传感器方向存，方向在 EXIF</td>
+<td><code>ExifInterface</code> 取 <code>rotationDegrees</code> 并在 Matrix 中应用</td>
+</tr>
+<tr>
+<td>压缩完不释放中间位图</td>
+<td>上传&#x2F;多选时峰值内存高</td>
+<td><code>raw</code>、<code>finalBmp</code> 可能同时存在</td>
+<td>不再使用的 Bitmap 丢引用，确定无引用时可 <code>recycle()</code></td>
+</tr>
+<tr>
+<td>在 <code>onDraw</code> 里解码&#x2F;分配 Bitmap</td>
+<td>掉帧、内存抖动</td>
+<td><code>onDraw</code> 每帧调用，不能做耗时&#x2F;分配</td>
+<td>在数据变化&#x2F;手势结束后解码，缓存到字段</td>
+</tr>
+<tr>
+<td>巨图整张 decode 后裁剪&#x2F;缩放</td>
+<td>直接 OOM 或 <code>Canvas: trying to draw too large bitmap</code></td>
+<td>整张像素内存&#x2F;纹理超限</td>
+<td><code>BitmapRegionDecoder</code> 按视口解码 + 分块&#x2F;缩放</td>
+</tr>
+<tr>
+<td>大图字节塞进 <code>Intent</code> extra</td>
+<td><code>TransactionTooLargeException</code> 崩溃</td>
+<td>Binder 事务缓冲约 1 MB</td>
+<td>传 <code>Uri</code>&#x2F;文件路径，接收方读文件</td>
+</tr>
+<tr>
+<td>把原图&#x2F;用户图放 <code>cacheDir</code></td>
+<td>系统清缓存后图片丢失</td>
+<td><code>cacheDir</code> 可被清理</td>
+<td>业务资产放 <code>filesDir</code> + DB；缓存才放 <code>cacheDir</code></td>
+</tr>
+<tr>
+<td>OOM 后只在 <code>catch</code> 里继续分配&#x2F;吞掉异常</td>
+<td>即将崩但状态更差</td>
+<td><code>OutOfMemoryError</code> 后堆状态不可靠，恢复能力有限</td>
+<td>预防为主；兜底重试要立刻降级（翻倍采样）并限制次数</td>
+</tr>
+<tr>
+<td>只靠 <code>largeHeap</code> 解决 OOM</td>
+<td>GC 停顿变长、native 内存仍不够，问题复发</td>
+<td>治标不治本，掩盖未采样&#x2F;泄漏</td>
+<td>采样 + 限额 + 查泄漏 + 按需释放</td>
+</tr>
+</tbody></table>
+<p><strong>变式提问</strong></p>
+<ul>
+<li><strong>一张 8000×2000 的长图要能缩放查看，怎么设计？</strong> → 用 <code>BitmapRegionDecoder</code> 按当前视口矩形解码，视口随缩放&#x2F;平移换算并加少量 overscan；手势停止后防抖解码，滑出屏幕的块释放引用；视口块用 <code>RGB_565</code> 可选；不要整张解码（整张约 61 MB）。</li>
+<li><strong>线上报 <code>Failed to allocate a 48000012 byte allocation</code>，你怎么排查？</strong> → 48 MB 左右很像一张 4000×3000 的 ARGB_8888 被直接解码：先看业务页面是否有原图未采样，再看 <code>dumpsys meminfo</code>&#x2F;Profiler 确认是 Java 还是 native&#x2F;graphics、是否并发多张&#x2F;缓存无上限；最后 LeakCanary 排除退出后不回落。</li>
+<li><strong><code>onTrimMemory</code> 和 <code>onLowMemory</code> 有什么区别？</strong> → <code>onTrimMemory(level)</code> 带等级（运行中内存紧、切后台 UI 隐藏、后台进程等），可按等级释放；<code>onLowMemory</code> 是更古老的兜底回调，约等于内存极低的 <code>COMPLETE</code> 级别，系统不一定每次都给足响应时间。</li>
+<li><strong>列表图片错位的原因和修复？</strong> → RecyclerView 复用 ImageView，异步加载完成后没有校验当前绑定的 URL，把旧图贴到了新 item；用 Glide <code>with(view).into(view)</code> 自动取消旧请求，或手写加载器用 tag 校验 + <code>onViewRecycled</code> 取消。</li>
+<li><strong>为什么上传链路要「采样 + 二次缩放」两步？</strong> → <code>inSampleSize</code> 只能按 2 的幂缩，4000 采到 2000 仍大于 1280；二次缩放精确到上限，同时避免「先解大图再缩」的峰值内存。</li>
+<li><strong>图片格式怎么选？服务端能做什么？</strong> → 照片 JPEG&#x2F;WebP，透明图标 PNG&#x2F;WebP，新设备可协商 HEIF&#x2F;AVIF；服务端按宽度档位裁剪并返回 WebP&#x2F;AVIF（看 <code>Accept</code>），客户端仍按控件尺寸采样兜底。</li>
+<li><strong>LeakCanary 报 Activity 泄漏，可能和图片有关吗？</strong> → 可能：静态&#x2F;单例缓存持有 View&#x2F;Drawable、异步图片回调持有 Activity、非静态 Runnable&#x2F;Handler；先看引用链最末端是谁握住 Activity，再决定是清静态集合还是取消回调。</li>
+</ul>
+<p><strong>拓展思考</strong></p>
+<ul>
+<li><strong>压缩链的两个原则</strong>：「解码前决定尺寸（采样），解码后决定编码（质量&#x2F;格式）」；任何「先解码原图再处理」的链路都在峰值上冒险。项目里 <code>decodeWithRetry</code> 的 OOM 翻倍重试是保底，正常情况应在边界阶段就避免进入 OOM 分支。</li>
+<li><strong>业务资产与缓存的分层再强调</strong>：灵江 <code>ImageUtil</code> 的本地原图存 <code>filesDir/img</code>、云端分片（28 KiB）保存压缩字节、DB 元数据负责索引，这是业务数据；Glide 的 <code>cacheDir</code> 磁盘缓存与内存 LruCache 是可重建缓存。两者用不同的根目录、不同的清理策略、不同的淘汰语义（用户&#x2F;JUNK vs LRU），排障时先分清「用户图没了」属于业务资产问题还是缓存问题。</li>
+<li><strong>Android 版本演进对结论的影响</strong>：API 26 像素移到 native 堆 → <code>maxMemory</code> 不再是图片内存的可靠标尺；API 28 <code>ImageDecoder</code> 支持按目标尺寸和硬件位图；API 30 WebP 有损&#x2F;无损可控；新系统的硬件位图（HARDWARE）降低 Java&#x2F;native 分配但不便读像素与复用——面试答「采样 + 限额」的底层原理不受版本影响，但要能补版本差异。</li>
+<li><strong>服务端与客户端协同降内存</strong>：CDN 裁剪&#x2F;格式协商减少下载与解码；客户端仍保留采样兜底；上传时客户端压缩到上限（项目 1280 长边 &#x2F; JPEG 75~80）兼顾画质与云端存储成本；原图本地保留、压缩副本上传是常见折中（代价是本地磁盘占用）。</li>
+<li><strong>Compose 项目提醒</strong>：<code>AsyncImage</code> 也需要传 <code>size</code>&#x2F;<code>contentScale</code>，列表项给稳定 <code>key</code>；<code>remember</code> 只保存轻量状态，不要把大 Bitmap 放进会被频繁重组读取的 <code>State</code>；上传压缩仍应放 IO 调度器，不要在组合函数&#x2F;composition 里解码。</li>
+<li><strong>面试表达落点</strong>：这节最容易加分的不是 API 记忆，而是「把一次 OOM 讲成分类 → 工具 → 定位 → 方案 → 验证」的闭环，并把灵江的压缩链讲清「每步解决什么、顺序为什么不能换」。</li>
+</ul>
+<p><strong>面试常问</strong></p>
+<p><strong>主题目：项目里图鉴列表图片内存越用越高，还偶尔 OOM；另外用户拍的大图上传后变慢&#x2F;躺倒。你怎么定位和解决？</strong></p>
+<p><strong>★ 真题级答法</strong></p>
+<p><strong>① 结论句</strong>：先按「单张过大 &#x2F; 累积过多 &#x2F; 瞬时峰值 &#x2F; 泄漏」四类定位，用 <code>dumpsys meminfo</code> 区分 Java 与 Native&#x2F;Graphics，再用 Memory Profiler 和 LeakCanary 看 Bitmap 尺寸、数量和引用链；解决上展示链路按控件尺寸采样 + LruCache 限额 + <code>onTrimMemory</code> 让出缓存，上传链路用「只读边界 → 2 的幂采样 → EXIF 转正 → 二次缩放 → JPEG 质量压缩」。</p>
+<p><strong>② 是什么</strong>：单张 Bitmap 内存是 <code>宽×高×每像素字节</code>（4000×3000 ARGB 约 45.8 MiB）；采样 <code>inSampleSize</code> 在解码前缩小像素，质量压缩 <code>compress</code> 只改变文件字节、不改内存；API 26+ 像素在 native 堆，<code>Runtime.maxMemory</code> 看不准。EXIF 是相机写入图片的方向标记，不处理会出现「图躺倒」。</p>
+<p><strong>③ 为什么这样设计</strong>：图片解码后的裸像素远大于压缩文件，所以降内存只能靠采样&#x2F;缩放；质量压缩面向存储与传输，与运行时内存正交，所以要两条链路分开处理。上传链「先采样再二次缩放」是因为 2 的幂采样粒度粗且先解原图会峰值 OOM；EXIF 转正与缩放合并到一次 Matrix 同时减少中间副本。</p>
+<p><strong>④ 边界与取舍</strong>：OOM 不一定是缓存大——并发解码、列表快速滚动、泄漏、native&#x2F;graphics 超限都会崩；<code>LruCache</code> 只管自身容量，要配合 <code>onTrimMemory</code>；<code>RGB_565</code> 省一半但有透明&#x2F;色带问题；巨图不能用 <code>BitmapRegionDecoder</code> 之外的整张解码，长图查看按视口分块；<code>recycle()</code> 只对确定无引用的临时大图调用；<code>largeHeap</code> 不是解决方案；大图字节不能塞 <code>Intent</code>（Binder ~1MB）。</p>
+<p><strong>⑤ 实际场景怎么用</strong>：项目 <code>ImageUtil.compressFromUri</code>：<code>inJustDecodeBounds</code> 读边界 → 按 1280&#x2F;400 上限计算 <code>inSampleSize</code> → <code>decodeWithRetry</code> 在 OOM 时翻倍采样重试 → <code>ExifInterface</code> 转正 → Matrix 长边缩放 → JPEG 质量 75&#x2F;80；本地 <code>filesDir/img</code> 存原图不压缩，云端存压缩字节按 28 KiB 分片；展示用 Glide 绑定控件尺寸与生命周期，列表复用自动取消旧请求，内存缓存放可重建 Bitmap，图鉴原图作为业务资产不参与 LRU。定位时 <code>dumpsys meminfo</code> 看 Native&#x2F;Graphics，Profiler 看 Bitmap 尺寸数量，LeakCanary 排除退出后不回落。</p>
+<p><strong>答法 A（30 秒）</strong>：先算账分类定位：单张过大看是否原图未采样（4000×3000 约 45.8 MB），累积过多看缓存上限&#x2F;列表尺寸，瞬时峰值看并发解码与多份副本，泄漏看 LeakCanary。解决：展示按控件尺寸采样、<code>LruCache</code> 按字节限额、<code>onTrimMemory</code> 清缓存；上传链路只读边界 → <code>inSampleSize</code> → EXIF 转正 → 二次缩放 → JPEG <code>compress(75)</code>；巨图用 <code>BitmapRegionDecoder</code> 按视口解码。</p>
+<p><strong>答法 B（2 分钟）</strong>：补机制。API 26+ 像素在 native 堆，<code>Runtime.maxMemory()</code> 不再反映图片内存，OOM 排查要看 <code>dumpsys meminfo</code> 的 Native&#x2F;Graphics 和 Memory Profiler；hprof 里 Bitmap 对象 retained size 不代表像素字节。采样按 2 的幂，<code>inSampleSize</code> 非 2 的幂会被取整，所以先读 <code>inJustDecodeBounds</code> 再新建 Options 解码；质量压缩 <code>compress(JPEG, 75)</code> 只影响文件大小，像素内存由宽高决定。上传链顺序不能换：先解原图再缩放就峰值 OOM；采样后再用 Matrix 精确缩到长边上限，同时做 EXIF 旋转，最后压缩；压缩用的临时 Bitmap 无引用后可以 <code>recycle()</code>，正在显示的不能。</p>
+<p><strong>答法 C（3 分钟）</strong>：再加工程与分层。项目里图鉴图片是业务资产，放 <code>filesDir/img</code> + Room 元数据 + 云端分片（28 KiB），不参与 LRU；展示缓存是 Glide 的内存 LruCache 与 <code>cacheDir</code> 磁盘缓存，可被系统清理与 LRU 淘汰，两者不能混。列表用 Glide 绑定 view 生命周期、<code>override</code> 固定尺寸，避免错位与多份 key；巨图&#x2F;长图用 <code>BitmapRegionDecoder</code> 按视口解码并防抖，旧区域引用释放；<code>onTrimMemory</code> 在切后台&#x2F;内存紧张时清内存缓存。最后验证：同一路径复测曲线回落、Profiler Bitmap 数量下降，而不是只看「不崩了」。</p>
+<blockquote>
+<p><strong>面试官在听什么</strong></p>
+<ul>
+<li>听你是不是先分类再给工具，而不是一上来就说「用 Glide」或「加 <code>largeHeap</code>」——分类能力比 API 记忆值钱。</li>
+<li>听你会不会区分「像素内存」与「文件字节」、知不知道 API 26+ 像素在 native 堆导致 <code>maxMemory</code> 不准。</li>
+<li>听你能不能把「先采样、再缩放、EXIF 转正、最后质量压缩」的顺序和原因讲对。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>加分点</strong></p>
+<ul>
+<li>补一句「<code>dumpsys meminfo</code> 看 Native Heap &#x2F; Graphics，hprof 里 Bitmap 对象大小不代表像素占用」。</li>
+<li>补一句「巨图&#x2F;长图用 <code>BitmapRegionDecoder</code> 按视口解码，8000×2000 整张约 61 MB」。</li>
+<li>补一句「业务图片资产放 <code>filesDir</code> 不进 LRU，<code>cacheDir</code> 才是可清理缓存」——直接区分了缓存与数据的边界。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>常见减分点</strong></p>
+<ul>
+<li>说「用 <code>compress(quality=80)</code> 把内存降下来」——混淆质量压缩与尺寸压缩。</li>
+<li>说「OOM 就是缓存太大，调小 LruCache 就行」——忽略单张未采样、并发峰值、泄漏与 native 内存。</li>
+<li>说「把原图放 <code>cacheDir</code>，不够再清缓存」——业务资产被系统清掉，属于数据丢失事故。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>如果你只记住一句话</strong>：<strong>OOM 先分「单张 &#x2F; 累积 &#x2F; 峰值 &#x2F; 泄漏」；降内存只能解码前采样，质量压缩只降文件；上传链路固定为「读边界 → 采样 → EXIF → 二次缩放 → 压缩」。</strong></p>
+</blockquote>
+<hr>
+<h2 id="本章小结"><a href="#本章小结" class="headerlink" title="本章小结"></a>本章小结</h2><table>
+<thead>
+<tr>
+<th>小节</th>
+<th>必须能脱口而出的一句话</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>33.1</td>
+<td>Bitmap 内存 &#x3D; 宽 × 高 × 每像素字节；两遍解码 <code>inJustDecodeBounds</code> + 2 的幂 <code>inSampleSize</code>；<code>compress</code> 只改文件字节</td>
+</tr>
+<tr>
+<td>33.2</td>
+<td><code>LruCache</code> &#x3D; <code>LinkedHashMap(accessOrder=true)</code> + 按字节 <code>sizeOf</code> + 超限淘汰最久未用；展示中的 Bitmap 不 recycle、不复用</td>
+</tr>
+<tr>
+<td>33.3</td>
+<td>内存存解码结果（key 含尺寸&#x2F;变换）、磁盘存原始字节（key 用 md5(url)）；<code>DiskLruCache</code> 靠 journal 的 DIRTY→CLEAN 保证恢复</td>
+</tr>
+<tr>
+<td>33.4</td>
+<td>OOM 分四类查；巨图按视口区域解码；上传链路「读边界 → 采样 → EXIF → 二次缩放 → 压缩」；业务资产与缓存分层</td>
+</tr>
+</tbody></table>
+<h3 id="与其他章节的衔接"><a href="#与其他章节的衔接" class="headerlink" title="与其他章节的衔接"></a>与其他章节的衔接</h3><ul>
+<li><strong>31 章 5.7 渲染管线</strong>：解码出来的 Bitmap 如何经 Skia&#x2F;SurfaceFlinger 上屏、纹理尺寸限制（<code>Canvas: trying to draw too large bitmap</code> 的上下文）。</li>
+<li><strong>32 章 Drawable 体系</strong>：<code>BitmapDrawable</code> 只是 Bitmap 的壳，Drawable 省不省内存取决于背后的 Bitmap；<code>drawable-*</code> 密度缩放与 33.1 的 <code>inScaled</code> 是同一件事。</li>
+<li><strong>60 章性能优化</strong>：内存指标与 OOM 排查工具、<code>onTrimMemory</code> 在进程优先级中的位置、包体积与 WebP 资源、启动优化中的图片预加载。</li>
+<li><strong>80 章音视频与图形</strong>：JPEG&#x2F;PNG&#x2F;WebP&#x2F;HEIF 的编码原理、YUV&#x2F;色彩空间、硬件编解码与 <code>ImageDecoder</code>。</li>
+<li><strong>96 章算法与数据结构</strong>：手写 LRU（HashMap + 双向链表）的完整实现与复杂度分析。</li>
+</ul>
+<hr>
+<h3 id="最后"><a href="#最后" class="headerlink" title="最后"></a>最后</h3><blockquote>
+<p><em><strong><del>请我喝杯奶茶好吗</del></strong></em></p>
+<p>₍˄·͈༝·͈˄*₎◞ ̑̑</p>
+</blockquote>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://moliangxx.github.io">Liang_Mo</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://moliangxx.github.io/2026/12/18/Android%E9%9D%A2%E8%AF%95/33-Bitmap%E5%8A%A0%E8%BD%BD%E4%B8%8E%E7%BC%93%E5%AD%98/">https://moliangxx.github.io/2026/12/18/Android%E9%9D%A2%E8%AF%95/33-Bitmap%E5%8A%A0%E8%BD%BD%E4%B8%8E%E7%BC%93%E5%AD%98/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://moliangxx.github.io" target="_blank">莫良的小窝</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/Bitmap/">Bitmap</a><a class="post-meta__tags" href="/tags/LruCache/">LruCache</a><a class="post-meta__tags" href="/tags/Glide/">Glide</a><a class="post-meta__tags" href="/tags/%E5%9B%BE%E7%89%87%E7%BC%93%E5%AD%98/">图片缓存</a><a class="post-meta__tags" href="/tags/%E5%86%85%E5%AD%98%E4%BC%98%E5%8C%96/">内存优化</a></div><div class="post-share"><div class="social-share" data-image="/img/banner/banner-post.jpg" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>“请我喝杯奶茶~”</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="/img/brand/wechat.jpg" target="_blank"><img class="post-qr-code-img" src="/img/brand/wechat.jpg"/ loading='lazy'></a><div class="post-qr-code-desc"></div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/12/18/Android%E9%9D%A2%E8%AF%95/34-WindowManager%E4%B8%8EWindow/" title="34 · WindowManager 与 Window 创建流程（艺术探索补全 · 原书第 8 章）"><img class="cover" src="/img/banner/banner-post.jpg" onerror="onerror=null;src='/img/error/error-2.jpg'" alt="cover of previous post" loading='lazy'><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">34 · WindowManager 与 Window 创建流程（艺术探索补全 · 原书第 8 章）</div></div><div class="info-2"><div class="info-item-1">34 · WindowManager 与 Window 创建流程（艺术探索补全 · 原书第 8 章） 覆盖：Window &#x2F; PhoneWindow &#x2F; DecorView &#x2F; WindowManager &#x2F; WindowManager.LayoutParams 的关系与字段、WindowManagerImpl → WindowManagerGlobal → ViewRootImpl.setView → Session → WindowManagerService 的 addView 链路、WindowToken &#x2F; WindowState &#x2F; Surface 的角色、Dialog &#x2F; PopupWindow &#x2F; Toast 各自怎么创建 Window 与拿 token、TYPE_APPLICATION_OVERLAY 悬浮窗与权限、后台弹窗限制、WindowLeaked &#x2F; BadTokenException 等线上问题排查。 前置：31 View 体系、事件分发与渲染（5.1 绘制流程、...</div></div></div></a><a class="pagination-related" href="/2026/12/18/Android%E9%9D%A2%E8%AF%95/32-Drawable%E4%BD%93%E7%B3%BB/" title="32 · Drawable 体系与图形资源（艺术探索补全 · 原书第 6 章）"><img class="cover" src="/img/banner/banner-post.jpg" onerror="onerror=null;src='/img/error/error-2.jpg'" alt="cover of next post" loading='lazy'><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">32 · Drawable 体系与图形资源（艺术探索补全 · 原书第 6 章）</div></div><div class="info-2"><div class="info-item-1">32 · Drawable 体系与图形资源（艺术探索补全 · 原书第 6 章） 覆盖：Drawable 与 View 的边界、核心回调、bounds 与 intrinsic、ConstantState 与 mutate()、shape &#x2F; layer-list &#x2F; inset &#x2F; ripple、selector 与 ColorStateList、level-list &#x2F; transition &#x2F; clip &#x2F; scale &#x2F; rotate、.9 图与 NinePatchDrawable、BitmapDrawable、帧动画与 VectorDrawable、自定义 Drawable。 前置：31 View 体系、事件分发与渲染（5.1 绘制流程、5.5 自定义 View、5.10 Window&#x2F;Insets）｜ 同源补全：30 Android 基础与四大组件｜ 源码&#x2F;性能延伸：60 性能优化、80 音视频与图形 本文按《Android 开发艺术探索》第 6 章「Android 的 Drawab...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2026/12/18/Android%E9%9D%A2%E8%AF%95/60-%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96/" title="60 性能优化与稳定性"><img class="cover" src="/img/banner/banner-post.jpg" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-18</div><div class="info-item-2">60 性能优化与稳定性</div></div><div class="info-2"><div class="info-item-1">60 性能优化与稳定性 版本基线：compileSdk 36、targetSdk 36（Android 16）、Kotlin 2.x（K2）、AGP 8.x、Gradle 8.x、JDK 17、Compose BOM 2026.09.00、coroutines 1.10.x、ProfileInstaller 1.4+、JankStats 1.3+、LeakCanary 2.14+、Macrobenchmark 1.3+。本章讨论的是「怎么变快、怎么变稳、怎么证明」，不是「某个 API 怎么调」——Compose 的重组原理见 40-Jetpack-Compose.md，线程池与协程调度见 61-多线程与并发.md，View 的测量布局绘制见 31-View体系与事件分发.md，模块化与编译提速见 51-架构模式与模块化.md。关于 Google Play 政策：Google Play 自 2026-08-31 起要求新应用与更新 targetSdk ≥ 36（Android 16），本章涉及后台任务、前台服务、精确闹钟的结论都以 targetSdk 36 为前提。   本章速览 ...</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="giscus-wrap"></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By Liang_Mo</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.1</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.5.3</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="translateLink" type="button" title="简繁转换">繁</button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.5.3"></script><script src="/js/main.js?v=5.5.3"></script><script src="/js/tw_cn.js?v=5.5.3"></script><script src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = {"mapping":"pathname","crossorigin":"anonymous"}
+
+  const getGiscusTheme = theme => theme === 'dark' ? 'dark' : 'light'
+
+  const createScriptElement = config => {
+    const ele = document.createElement('script')
+    Object.entries(config).forEach(([key, value]) => {
+      ele.setAttribute(key, value)
+    })
+    return ele
+  }
+
+  const loadGiscus = (el = document, key) => {
+    const mappingConfig = isShuoshuo
+      ? { 'data-mapping': 'specific', 'data-term': key }
+      : { 'data-mapping': (option && option['data-mapping']) || 'pathname' }
+
+    const giscusConfig = {
+      src: 'https://giscus.app/client.js',
+      'data-repo': 'moliangxx/moliangxx.github.io',
+      'data-repo-id': 'R_kgDOQkNdpQ',
+      'data-category-id': 'DIC_kwDOQkNdpc4C0z4Q',
+      'data-theme': getGiscusTheme(document.documentElement.getAttribute('data-theme')),
+      'data-reactions-enabled': '1',
+      crossorigin: 'anonymous',
+      async: true,
+      ...option,
+      ...mappingConfig
+    }
+
+    const scriptElement = createScriptElement(giscusConfig)
+
+    el.querySelector('#giscus-wrap').appendChild(scriptElement)
+
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyGiscus = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+  }
+
+  const changeGiscusTheme = theme => {
+    const iframe = document.querySelector('#giscus-wrap iframe')
+    if (iframe) {
+      const message = {
+        giscus: {
+          setConfig: {
+            theme: getGiscusTheme(theme)
+          }
+        }
+      }
+      iframe.contentWindow.postMessage(message, 'https://giscus.app')
+    }
+  }
+
+  btf.addGlobalFn('themeChange', changeGiscusTheme, 'giscus')
+
+  if (isShuoshuo) {
+    'Giscus' === 'Giscus'
+      ? window.shuoshuoComment = { loadComment: loadGiscus }
+      : window.loadOtherComment = loadGiscus
+    return
+  }
+
+  if ('Giscus' === 'Giscus' || !false) {
+    if (false) btf.loadComment(document.getElementById('giscus-wrap'), loadGiscus)
+    else loadGiscus()
+  } else {
+    window.loadOtherComment = loadGiscus
+  }
+})()</script></div><script src="/js/custom.js?v=20261216a"></script><script src="/js/secret-door.js?v=20261219a"></script><script src="/js/winter.js?v=20261216a"></script><script src="/js/river.js?v=20261216a"></script><script src="/js/tag-heart.js?v=20261216a"></script><script src="/js/category-cards.js?v=20261216a"></script><script src="/js/project-lingjiang.js?v=20261216a"></script><script src="/js/project-jiangling.js?v=20261216a"></script><script src="/js/controls.js?v=20261216a"></script><script src="https://fastly.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.js"></script><script src="/js/player.js?v=20261216a"></script><script src="https://fastly.jsdelivr.net/npm/live2d-widgets@1.0.1/dist/autoload.js"></script><script src="https://cdn.jsdelivr.net/npm/pjax@0.2.8/pjax.min.js" defer="defer"></script><script>document.addEventListener('DOMContentLoaded', () => {
+  const pjaxSelectors = ["meta[property=\"og:image\"]","meta[property=\"og:title\"]","meta[property=\"og:url\"]","meta[property=\"og:description\"]","link[rel=\"canonical\"]","head > title","#config-diff","#body-wrap","#rightside-config-hide","#rightside-config-show",".js-pjax"]
+
+  window.pjax = new Pjax({
+    elements: 'a:not([target="_blank"])',
+    selectors: pjaxSelectors,
+    cacheBust: false,
+    analytics: false,
+    scrollRestoration: false
+  })
+
+  const triggerPjaxFn = (val) => {
+    if (!val) return
+    Object.values(val).forEach(fn => {
+      try {
+        fn()
+      } catch (err) {
+        console.debug('Pjax callback failed:', err)
+      }
+    })
+  }
+
+  document.addEventListener('pjax:send', () => {
+    // removeEventListener
+    btf.removeGlobalFnEvent('pjaxSendOnce')
+    btf.removeGlobalFnEvent('themeChange')
+
+    // reset readmode
+    const $bodyClassList = document.body.classList
+    if ($bodyClassList.contains('read-mode')) $bodyClassList.remove('read-mode')
+
+    triggerPjaxFn(window.globalFn.pjaxSend)
+  })
+
+  document.addEventListener('pjax:complete', () => {
+    btf.removeGlobalFnEvent('pjaxCompleteOnce')
+    document.querySelectorAll('script[data-pjax]').forEach(item => {
+      const newScript = document.createElement('script')
+      const content = item.text || item.textContent || item.innerHTML || ""
+      Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
+      newScript.appendChild(document.createTextNode(content))
+      item.parentNode.replaceChild(newScript, item)
+    })
+
+    triggerPjaxFn(window.globalFn.pjaxComplete)
+  })
+
+  document.addEventListener('pjax:error', e => {
+    if (e.request.status === 404) {
+      true
+        ? pjax.loadUrl('/404.html')
+        : window.location.href = e.request.responseURL
+    }
+  })
+})</script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
