@@ -1,0 +1,2087 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="dark"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>13 · Kotlin 函数关键字全解 | 莫良的小窝</title><meta name="author" content="Liang_Mo"><meta name="copyright" content="Liang_Mo"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#0d0d0d"><meta name="description" content="Kotlin 函数修饰符全景：可见性与继承、inline &#x2F; noinline &#x2F; crossinline &#x2F; reified、suspend、tailrec、operator、infix、vararg、默认参数，以及 @Jvm* 注解与组合冲突矩阵。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="13 · Kotlin 函数关键字全解">
+<meta property="og:url" content="https://moliangxx.github.io/2026/11/21/Android%E9%9D%A2%E8%AF%95/13-Kotlin%E5%87%BD%E6%95%B0%E5%85%B3%E9%94%AE%E5%AD%97%E5%85%A8%E8%A7%A3/index.html">
+<meta property="og:site_name" content="莫良的小窝">
+<meta property="og:description" content="Kotlin 函数修饰符全景：可见性与继承、inline &#x2F; noinline &#x2F; crossinline &#x2F; reified、suspend、tailrec、operator、infix、vararg、默认参数，以及 @Jvm* 注解与组合冲突矩阵。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://moliangxx.github.io/img/cover/cover-41.jpg">
+<meta property="article:published_time" content="2026-11-21T02:30:00.000Z">
+<meta property="article:modified_time" content="2026-12-21T14:41:29.814Z">
+<meta property="article:author" content="Liang_Mo">
+<meta property="article:tag" content="Kotlin">
+<meta property="article:tag" content="suspend">
+<meta property="article:tag" content="关键字">
+<meta property="article:tag" content="内联函数">
+<meta property="article:tag" content="注解">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://moliangxx.github.io/img/cover/cover-41.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "13 · Kotlin 函数关键字全解",
+  "url": "https://moliangxx.github.io/2026/11/21/Android%E9%9D%A2%E8%AF%95/13-Kotlin%E5%87%BD%E6%95%B0%E5%85%B3%E9%94%AE%E5%AD%97%E5%85%A8%E8%A7%A3/",
+  "image": "https://moliangxx.github.io/img/cover/cover-41.jpg",
+  "datePublished": "2026-11-21T02:30:00.000Z",
+  "dateModified": "2026-12-21T14:41:29.814Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Liang_Mo",
+      "url": "https://moliangxx.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/brand/favicon.webp"><link rel="canonical" href="https://moliangxx.github.io/2026/11/21/Android%E9%9D%A2%E8%AF%95/13-Kotlin%E5%87%BD%E6%95%B0%E5%85%B3%E9%94%AE%E5%AD%97%E5%85%A8%E8%A7%A3/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.5.3"><link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.1.0/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!true && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: {"defaultEncoding":2,"translateDelay":0,"msgToTraditionalChinese":"繁","msgToSimplifiedChinese":"簡"},
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":500,"highlightFullpage":true,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '天',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: {"limitCount":50,"languages":{"author":"作者: Liang_Mo","link":"链接: ","source":"来源: 莫良的小窝","info":"著作权归作者所有。商业转载请联系作者获得授权，非商业转载请注明出处。"}},
+  lightbox: 'medium_zoom',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.12.0/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '13 · Kotlin 函数关键字全解',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/remixicon/remixicon.css"><link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.css"><link rel="stylesheet" href="/css/custom.css?v=20261216a"><link rel="stylesheet" href="/css/winter.css?v=20261216a"><link rel="stylesheet" href="/css/river.css?v=20261216a"><link rel="stylesheet" href="/css/tag-heart.css?v=20261216a"><link rel="stylesheet" href="/css/category-cards.css?v=20261216a"><link rel="stylesheet" href="/css/project-lingjiang.css?v=20261216a"><link rel="stylesheet" href="/css/project-jiangling.css?v=20261216a"><link rel="stylesheet" href="/css/controls.css?v=20261216a"><link rel="stylesheet" href="/css/profile-card.css?v=20261216a"><meta name="generator" content="Hexo 8.1.1"></head><body><div class="bg-animation" id="web_bg" style="background-image: url(/img/season/winter/background.jpg);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/brand/avatar.jpg" onerror="this.onerror=null;this.src='/img/error/error-2.jpg'" alt="avatar"/ loading='lazy'></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">109</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">287</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">45</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw ri-home-4-line"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/projects/"><i class="fa-fw ri-layout-grid-line"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw ri-archive-line"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw ri-price-tag-3-line"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw ri-folder-open-line"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/study/"><i class="fa-fw ri-book-open-line"></i><span> 学习</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw ri-links-line"></i><span> 友链</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">莫良的小窝</span></a><a class="nav-page-title" href="/"><span class="site-name">13 · Kotlin 函数关键字全解</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw ri-home-4-line"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/projects/"><i class="fa-fw ri-layout-grid-line"></i><span> 项目</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw ri-archive-line"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw ri-price-tag-3-line"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw ri-folder-open-line"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/study/"><i class="fa-fw ri-book-open-line"></i><span> 学习</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw ri-links-line"></i><span> 友链</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav></header><main class="layout hide-aside" id="content-inner"><div id="post"><div id="post-info"><h1 class="post-title">13 · Kotlin 函数关键字全解<a class="post-edit-link" href="https://github.com/moliangxx/moliangxx.github.io/edit/main/source/_posts_posts/Android面试/13-Kotlin函数关键字全解.md" title="编辑" target="_blank"><i class="fas fa-pencil-alt"></i></a></h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-11-21T02:30:00.000Z" title="发表于 2026-11-21 10:30:00">2026-11-21</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-21T14:41:29.814Z" title="更新于 2026-12-21 22:41:29">2026-12-21</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/Android-%E9%9D%A2%E8%AF%95/">Android 面试</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/Android-%E9%9D%A2%E8%AF%95/Kotlin/">Kotlin</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div><article class="container post-content" id="article-container"><h1 id="13-·-Kotlin-函数关键字全解"><a href="#13-·-Kotlin-函数关键字全解" class="headerlink" title="13 · Kotlin 函数关键字全解"></a>13 · Kotlin 函数关键字全解</h1><blockquote>
+<p>覆盖：函数声明骨架与修饰符分组；<code>public</code>&#x2F;<code>internal</code>&#x2F;<code>protected</code>&#x2F;<code>private</code>；<code>open</code>&#x2F;<code>final</code>&#x2F;<code>abstract</code>&#x2F;<code>override</code>；<code>inline</code>&#x2F;<code>noinline</code>&#x2F;<code>crossinline</code>&#x2F;<code>reified</code>；<code>suspend</code>；<code>tailrec</code>；<code>operator</code>；<code>infix</code>；<code>vararg</code>、默认参数与命名参数；<code>external</code>、<code>expect</code>&#x2F;<code>actual</code>；<code>@JvmOverloads</code>、<code>@JvmName</code>、<code>@JvmStatic</code>、<code>@JvmField</code>、<code>@Throws</code>、<code>@PublishedApi</code>、<code>@InlineOnly</code>、<code>@JvmInline</code> 等注解；组合冲突矩阵与灵江项目真实写法。</p>
+<p>写法：每个小节按八段模板（面试考点 → 详细解析 → 代码 → 同类辨析 → 易错混淆点 → 变式提问 → 拓展思考 → 面试常问），先回答「不用它会怎样」，再给语法规则、编译后形态与选型边界。</p>
+<p>前置：<strong>会写 Java 方法</strong>（知道 <code>public</code>&#x2F;<code>private</code>、类与接口、方法重写）即可；Kotlin 的 lambda、泛型、协程只在这三节用到，相关机制会在本节先用一句话补齐 ｜ 交叉：<a href="/2026/11/18/Android%E9%9D%A2%E8%AF%95/10-Kotlin%E8%AF%AD%E8%A8%80%E5%9F%BA%E7%A1%80/" title="10 · Kotlin 语言基础">10-Kotlin语言基础</a>、<a href="/2026/11/19/Android%E9%9D%A2%E8%AF%95/11-%E5%8D%8F%E7%A8%8B%E4%B8%8EFlow/" title="11 · 协程与 Flow">11-协程与Flow</a>、<a href="/2026/11/20/Android%E9%9D%A2%E8%AF%95/12-Kotlin%E7%B1%BB%E4%BD%93%E7%B3%BB%E5%85%A8%E8%A7%A3/" title="12 · Kotlin 类体系全解：data &#x2F; sealed &#x2F; object &#x2F; 单例 &#x2F; inner 与嵌套（专题）">12-Kotlin类体系全解</a>、疑问记录 2026-12-17 · Q4–Q6</p>
+<p>版本基线：Kotlin 2.x（K2 默认编译器）、compileSdk&#x2F;targetSdk 36、AGP 9.x、JDK 17；特性引入版本标在文中，实验性或版本敏感处注明「以编译器为准」。</p>
+</blockquote>
+<hr>
+<h2 id="本章速览"><a href="#本章速览" class="headerlink" title="本章速览"></a>本章速览</h2><table>
+<thead>
+<tr>
+<th>小节</th>
+<th>考点</th>
+<th>难度（1~5 星）</th>
+<th>频率</th>
+<th>关键版本</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>13.1</td>
+<td>函数声明骨架、修饰符分组、组合冲突矩阵</td>
+<td>★★★★（4）</td>
+<td>高</td>
+<td>修饰符规则随 Kotlin 1.4&#x2F;2.x 有收紧</td>
+</tr>
+<tr>
+<td>13.2</td>
+<td>可见性（<code>public/internal/protected/private</code>）与继承（<code>open/final/abstract/override</code>）</td>
+<td>★★★★（4）</td>
+<td>高</td>
+<td><code>internal</code> 一直按模块；<code>fun interface</code> 1.4</td>
+</tr>
+<tr>
+<td>13.3</td>
+<td>内联家族（<code>inline/noinline/crossinline/reified</code>）与可见性</td>
+<td>★★★★★（5）</td>
+<td>高</td>
+<td><code>reified</code> 必须 <code>inline</code>；<code>@InlineOnly</code> 库内部</td>
+</tr>
+<tr>
+<td>13.4</td>
+<td><code>suspend</code> 与 <code>tailrec</code>：挂起函数、状态机、尾递归条件</td>
+<td>★★★★★（5）</td>
+<td>高</td>
+<td><code>suspend</code> 1.3；<code>tailrec</code> 不可配 <code>open</code>（1.4 起报错）</td>
+</tr>
+<tr>
+<td>13.5</td>
+<td><code>operator/infix/vararg</code>、默认参数、<code>external</code>、<code>expect/actual</code></td>
+<td>★★★★（4）</td>
+<td>中</td>
+<td><code>rangeUntil</code> 1.7；<code>expect/actual</code> KMP</td>
+</tr>
+<tr>
+<td>13.6</td>
+<td>互操作注解与组合实战（<code>@Jvm*</code>、<code>@PublishedApi</code>、<code>@JvmInline</code>）</td>
+<td>★★★★（4）</td>
+<td>中高</td>
+<td><code>@JvmInline</code> 1.5 起替代旧 <code>inline class</code></td>
+</tr>
+</tbody></table>
+<p><strong>一句话地图</strong>：<strong>先分清「修饰符、参数修饰符、注解」三张皮；修饰符里再分「谁能看见（可见性）、能不能被继承&#x2F;重写（继承）、编译器怎么生成代码（内联&#x2F;挂起&#x2F;尾递归&#x2F;操作符&#x2F;中缀&#x2F;外部&#x2F;多平台）」；注解是给编译器&#x2F;字节码&#x2F;框架的附加说明，不是关键字。</strong></p>
+<hr>
+<h2 id="13-1-函数声明骨架与修饰符全景"><a href="#13-1-函数声明骨架与修饰符全景" class="headerlink" title="13.1 函数声明骨架与修饰符全景"></a>13.1 函数声明骨架与修饰符全景</h2><blockquote>
+<p>来源：自编（常见题型）＋ 改编（公开面经聚合） ｜ 难度：★★★★（4&#x2F;5） ｜ 频率：高 ｜ <strong>★真题级</strong></p>
+</blockquote>
+<p><strong>面试考点</strong></p>
+<ul>
+<li>「Kotlin 函数声明前面能写哪些修饰符？按什么分组记？」</li>
+<li>「<code>open</code> 和 <code>abstract</code> 和 <code>override</code> 怎么组合？<code>private open fun</code> 合法吗？」</li>
+<li>「<code>inline</code> 能不能修饰 <code>override</code>？<code>inline</code> 能不能和 <code>suspend</code>、<code>tailrec</code> 一起用？」</li>
+<li>「<code>noinline</code>、<code>crossinline</code>、<code>reified</code> 算函数修饰符还是参数&#x2F;类型修饰符？」</li>
+<li>「<code>@JvmOverloads</code>、<code>@JvmName</code> 是关键字吗？和 <code>public</code> 这类修饰符有什么区别？」</li>
+</ul>
+<p><strong>详细解析</strong></p>
+<blockquote>
+<p><strong>读这节前你只需要知道</strong>：Java 方法有 <code>public</code>&#x2F;<code>private</code>&#x2F;<code>static</code>&#x2F;<code>final</code> 等修饰符，用来控制「谁能调用、能不能重写、怎么编译」；Kotlin 把这些能力拆成更多可组合的关键字，再加一类用 <code>@</code> 开头的注解。</p>
+</blockquote>
+<p><strong>1）函数声明的骨架：修饰符写在 <code>fun</code> 前后，参数和类型参数各管一段。</strong></p>
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 语法位置示意（顺序按可读性整理，不代表编译器要求唯一顺序）</span></span><br><span class="line"><span class="meta">@RequiresApi(Build.VERSION_CODES.TIRAMISU)</span>          <span class="comment">// 注解</span></span><br><span class="line"><span class="keyword">private</span>                                              <span class="comment">// 可见性</span></span><br><span class="line"><span class="keyword">suspend</span>                                              <span class="comment">// 协程：可挂起</span></span><br><span class="line"><span class="keyword">inline</span>                                               <span class="comment">// 内联：编译期展开</span></span><br><span class="line"><span class="function"><span class="keyword">fun</span> <span class="type">&lt;T : Any&gt;</span> String.<span class="title">toItem</span><span class="params">(                         <span class="comment">// 名称 / 接收者 / 扩展 / 类型参数</span></span></span></span><br><span class="line"><span class="params"><span class="function">    <span class="keyword">vararg</span> extras: <span class="type">T</span>,                                 <span class="comment">// 参数修饰符（vararg）</span></span></span></span><br><span class="line"><span class="params"><span class="function">    <span class="keyword">crossinline</span> callback: () -&gt; <span class="type">Unit</span>                  <span class="comment">// 参数修饰符（crossinline）</span></span></span></span><br><span class="line"><span class="params"><span class="function">)</span></span>: List&lt;T&gt; &#123; ... &#125;                                    <span class="comment">// 返回类型与函数体</span></span><br></pre></td></tr></table></figure>
+
+<p>把上面拆成 <strong>5 层</strong>，记关键字时就不容易混：</p>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>写在哪</th>
+<th>成员</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. 注解</td>
+<td>最前面，<code>@</code> 开头</td>
+<td><code>@JvmOverloads</code>、<code>@JvmName</code>、<code>@PublishedApi</code>、<code>@Throws</code></td>
+<td>给编译器&#x2F;字节码&#x2F;框架的附加说明，<strong>不是关键字</strong></td>
+</tr>
+<tr>
+<td>2. 函数级修饰符</td>
+<td><code>fun</code> 前</td>
+<td>可见性、继承、<code>suspend</code>、<code>inline</code>、<code>tailrec</code>、<code>operator</code>、<code>infix</code>、<code>external</code>、<code>expect/actual</code></td>
+<td>改变可见性、继承规则或编译生成方式</td>
+</tr>
+<tr>
+<td>3. 类型参数修饰符</td>
+<td><code>&lt;...&gt;</code> 里</td>
+<td><code>reified</code>、<code>out</code>&#x2F;<code>in</code>（型变）</td>
+<td>约束或特化类型参数</td>
+</tr>
+<tr>
+<td>4. 参数修饰符</td>
+<td>形参前</td>
+<td><code>vararg</code>、<code>noinline</code>、<code>crossinline</code></td>
+<td>改变该参数的调用&#x2F;展开方式</td>
+</tr>
+<tr>
+<td>5. 参数语法</td>
+<td>形参列表&#x2F;调用处</td>
+<td>默认值 <code>= ...</code>、命名参数 <code>name = ...</code>、<code>*spread</code></td>
+<td>调用便利与 Java 互操作</td>
+</tr>
+</tbody></table>
+<p><strong>2）函数级修饰符全景表。</strong></p>
+<table>
+<thead>
+<tr>
+<th>分组</th>
+<th>关键字</th>
+<th>一句话作用</th>
+<th>常用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>可见性</td>
+<td><code>public</code>（默认）、<code>internal</code>、<code>protected</code>、<code>private</code></td>
+<td>控制谁能看见函数</td>
+<td>API 边界、模块封装、文件私有 helper</td>
+</tr>
+<tr>
+<td>继承与覆写</td>
+<td><code>open</code>、<code>final</code>、<code>abstract</code>、<code>override</code></td>
+<td>控制类&#x2F;成员能否被继承或必须被重写</td>
+<td>框架钩子、基类、接口实现</td>
+</tr>
+<tr>
+<td>内联</td>
+<td><code>inline</code></td>
+<td>编译期把函数体与 lambda 展开到调用点</td>
+<td>小高频高阶函数、<code>reified</code>、非局部返回</td>
+</tr>
+<tr>
+<td>协程</td>
+<td><code>suspend</code></td>
+<td>标记「可挂起函数」</td>
+<td>协程内调用、异步请求、数据库&#x2F;网络</td>
+</tr>
+<tr>
+<td>递归优化</td>
+<td><code>tailrec</code></td>
+<td>把尾递归改写成循环</td>
+<td>深递归、累加器写法</td>
+</tr>
+<tr>
+<td>运算符约定</td>
+<td><code>operator</code></td>
+<td>让函数对应 <code>+</code>&#x2F;<code>[]</code>&#x2F;<code>()</code> 等操作符</td>
+<td>DSL、集合&#x2F;金额&#x2F;向量运算</td>
+</tr>
+<tr>
+<td>中缀调用</td>
+<td><code>infix</code></td>
+<td>允许 <code>a foo b</code> 无点无括号调用</td>
+<td><code>to</code>、DSL、测试断言</td>
+</tr>
+<tr>
+<td>参数可变</td>
+<td><code>vararg</code>（参数层）</td>
+<td>接受可变数量参数，调用侧用 <code>*</code> 展开数组</td>
+<td>日志、构造器、工具函数</td>
+</tr>
+<tr>
+<td>外部实现</td>
+<td><code>external</code></td>
+<td>函数体由 JVM&#x2F;native 实现，Kotlin 侧无代码块</td>
+<td>JNI 声明</td>
+</tr>
+<tr>
+<td>多平台</td>
+<td><code>expect</code> &#x2F; <code>actual</code></td>
+<td>公共声明与平台实现配对</td>
+<td>KMP，多目标工程；单一 Android 项目少用</td>
+</tr>
+<tr>
+<td>已弃用&#x2F;限制</td>
+<td><code>@Deprecated</code> &#x2F; <code>@RequiresOptIn</code> 等注解</td>
+<td>编译期提示或 opt-in 门禁</td>
+<td>库 API 演进</td>
+</tr>
+</tbody></table>
+<p><strong>3）组合冲突矩阵：不是所有关键字都能叠在一起。</strong></p>
+<table>
+<thead>
+<tr>
+<th>组合</th>
+<th>合法性</th>
+<th>原因 &#x2F; 写法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>open</code> + <code>final</code></td>
+<td>❌</td>
+<td>语义互相否定，编译器报 <code>incompatible modifiers</code></td>
+</tr>
+<tr>
+<td><code>abstract</code> + <code>final</code></td>
+<td>❌</td>
+<td>抽象成员必须由子类实现，不能同时禁止重写</td>
+</tr>
+<tr>
+<td><code>abstract</code> + <code>private</code></td>
+<td>❌</td>
+<td>抽象成员需要子类可见&#x2F;可实现，私有后不可实现</td>
+</tr>
+<tr>
+<td><code>private</code> + <code>open</code></td>
+<td>⚠️ 无意义</td>
+<td>子类看不到私有成员，<code>open</code> 起不到重写作用；不要写</td>
+</tr>
+<tr>
+<td><code>override</code> + <code>final</code></td>
+<td>✅</td>
+<td>覆写后截断继承链：<code>final override fun foo()</code>；之后子类不能再覆写</td>
+</tr>
+<tr>
+<td><code>override</code> + <code>open</code></td>
+<td>✅</td>
+<td>明确允许再覆写；在 Kotlin 里 <code>override</code> 成员默认就是开放的</td>
+</tr>
+<tr>
+<td><code>override</code> + <code>abstract</code></td>
+<td>✅</td>
+<td>在抽象类里用抽象成员覆写父类抽象成员，并推迟实现</td>
+</tr>
+<tr>
+<td><code>open</code>&#x2F;<code>abstract</code> + <code>inline</code></td>
+<td>❌</td>
+<td>内联要求调用点静态确定；虚调用会破坏展开前提</td>
+</tr>
+<tr>
+<td><code>override</code> + <code>inline</code></td>
+<td>❌</td>
+<td><code>override</code> 天生是虚分派；<code>final override inline</code> 也不行，编译器禁止内联成员是虚的</td>
+</tr>
+<tr>
+<td><code>open</code> + <code>tailrec</code></td>
+<td>❌</td>
+<td>1.4 起编译器禁止；尾递归优化依赖自调用目标静态确定</td>
+</tr>
+<tr>
+<td><code>suspend</code> + <code>inline</code></td>
+<td>✅</td>
+<td>前提是函数本身可内联；可以写 <code>private suspend inline fun ...</code>（灵江仓库就有）</td>
+</tr>
+<tr>
+<td><code>suspend</code> + <code>tailrec</code></td>
+<td>⚠️ 不推荐&#x2F;不要写</td>
+<td>协程挂起由状态机与 continuation 管理，不能按普通尾递归循环保证；深递归改 <code>while</code> 或显式 trampoline</td>
+</tr>
+<tr>
+<td><code>inline</code> + <code>reified</code></td>
+<td>✅（前提）</td>
+<td><code>reified</code> 类型参数只能在 <code>inline</code> 函数上使用</td>
+</tr>
+<tr>
+<td><code>private</code> + <code>suspend</code></td>
+<td>✅</td>
+<td>很常见：内部挂起查询函数</td>
+</tr>
+<tr>
+<td><code>private</code> + <code>inline</code></td>
+<td>✅</td>
+<td>很常见：模块内私有的内联模板&#x2F;工具</td>
+</tr>
+<tr>
+<td><code>const</code> 修饰函数</td>
+<td>❌</td>
+<td><code>const</code> 只用于 <code>val</code>（顶层&#x2F;object&#x2F;companion 的编译期常量）</td>
+</tr>
+<tr>
+<td><code>lateinit</code> 修饰函数</td>
+<td>❌</td>
+<td><code>lateinit</code> 只用于 <code>var</code> 属性</td>
+</tr>
+<tr>
+<td><code>sealed</code> 修饰函数</td>
+<td>❌</td>
+<td><code>sealed</code> 用于类&#x2F;接口，用于表达有限子类型；不是函数修饰符</td>
+</tr>
+</tbody></table>
+<p><strong>4）选型规则：默认越少越好。</strong></p>
+<ul>
+<li>写普通函数：<strong>不写任何修饰符</strong>就是 <code>public</code> + 非虚（类成员）——默认 <code>final</code>，够用就停。</li>
+<li>要让子类扩展：类上 <code>open class</code>，对应成员 <code>open fun</code>；<strong>只有框架&#x2F;基类钩子才开放</strong>。</li>
+<li>要强制子类实现：<code>abstract class</code> + <code>abstract fun</code>；不想让再覆写：<code>final override</code>。</li>
+<li>只给本模块用：<code>internal</code>；只在当前文件用：顶层 <code>private fun</code>；类的内部实现：<code>private fun</code>。</li>
+<li>要编译期展开：小函数 + lambda 参数 → 考虑 <code>inline</code>；需要 <code>is T</code>&#x2F;<code>T::class</code> → <code>inline + reified</code>。</li>
+<li>要挂起：<code>suspend</code>；要深递归：优先改循环，确实要保留递归形态再用 <code>tailrec</code>，且不要加 <code>open</code>&#x2F;<code>suspend</code>。</li>
+</ul>
+<p><strong>代码</strong></p>
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 1) 合法组合：项目里常见的一行签名 =====</span></span><br><span class="line"><span class="meta">@JvmOverloads</span></span><br><span class="line"><span class="keyword">constructor</span>(context: Context, attrs: AttributeSet? = <span class="literal">null</span>, defStyleAttr: <span class="built_in">Int</span> = <span class="number">0</span>)</span><br><span class="line"></span><br><span class="line"><span class="keyword">private</span> <span class="keyword">suspend</span> <span class="keyword">inline</span> <span class="function"><span class="keyword">fun</span> <span class="type">&lt;<span class="keyword">reified</span> T : BmobObject&gt;</span> <span class="title">queryAll</span><span class="params">()</span></span>: List&lt;T&gt; = TODO()</span><br><span class="line"><span class="keyword">private</span> <span class="keyword">inline</span> <span class="function"><span class="keyword">fun</span> <span class="title">runOnMain</span><span class="params">(<span class="keyword">crossinline</span> block: () -&gt; <span class="type">Unit</span>)</span></span> = TODO()</span><br><span class="line"><span class="keyword">internal</span> <span class="keyword">class</span> <span class="title class_">LinglingStage</span></span><br><span class="line"><span class="keyword">private</span> <span class="function"><span class="keyword">fun</span> <span class="title">helper</span><span class="params">()</span></span>: <span class="built_in">Int</span> = <span class="number">0</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">open</span> <span class="keyword">class</span> <span class="title class_">Base</span> &#123;</span><br><span class="line">    <span class="keyword">open</span> <span class="function"><span class="keyword">fun</span> <span class="title">onCreate</span><span class="params">()</span></span> &#123;&#125;                 <span class="comment">// 可覆写</span></span><br><span class="line">    <span class="keyword">protected</span> <span class="keyword">open</span> <span class="function"><span class="keyword">fun</span> <span class="title">onBind</span><span class="params">()</span></span> &#123;&#125;         <span class="comment">// 可见范围：类 + 子类</span></span><br><span class="line">    <span class="keyword">abstract</span> <span class="function"><span class="keyword">fun</span> <span class="title">render</span><span class="params">()</span></span>                  <span class="comment">// 子类必须实现</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Child</span> : <span class="type">Base</span>() &#123;</span><br><span class="line">    <span class="keyword">final</span> <span class="keyword">override</span> <span class="function"><span class="keyword">fun</span> <span class="title">onCreate</span><span class="params">()</span></span> &#123;&#125;       <span class="comment">// 覆写并截断：Child 的子类不能再覆写</span></span><br><span class="line">    <span class="keyword">override</span> <span class="function"><span class="keyword">fun</span> <span class="title">onBind</span><span class="params">()</span></span> &#123;&#125;               <span class="comment">// 默认仍是 open；要封死写 final override</span></span><br><span class="line">    <span class="keyword">override</span> <span class="function"><span class="keyword">fun</span> <span class="title">render</span><span class="params">()</span></span> &#123;&#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 2) 非法/无意义组合：编译期就会拦 =====</span></span><br><span class="line"><span class="keyword">open</span> <span class="keyword">final</span> <span class="keyword">class</span> <span class="title class_">A</span>                              // ❌ <span class="title">open</span> 与 <span class="title">final</span> 互相矛盾</span><br><span class="line"><span class="keyword">abstract</span> <span class="keyword">private</span> <span class="function"><span class="keyword">fun</span> <span class="title">a</span><span class="params">()</span></span>                        <span class="comment">// ❌ abstract 不能 private</span></span><br><span class="line"><span class="keyword">open</span> <span class="keyword">inline</span> <span class="function"><span class="keyword">fun</span> <span class="title">b</span><span class="params">()</span></span> &#123;&#125;                          <span class="comment">// ❌ inline 不能是 open/虚函数</span></span><br><span class="line"><span class="keyword">abstract</span> <span class="keyword">inline</span> <span class="function"><span class="keyword">fun</span> <span class="title">c</span><span class="params">()</span></span>                         <span class="comment">// ❌ 同上</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">D</span> : <span class="type">Base</span>() &#123; <span class="keyword">override</span> <span class="keyword">inline</span> <span class="function"><span class="keyword">fun</span> <span class="title">onCreate</span><span class="params">()</span></span> &#123;&#125; &#125;  <span class="comment">// ❌ override 不能 inline</span></span><br><span class="line"><span class="keyword">open</span> <span class="keyword">tailrec</span> <span class="function"><span class="keyword">fun</span> <span class="title">loop</span><span class="params">(n: <span class="type">Int</span>)</span></span> &#123; ... &#125;           <span class="comment">// ❌ 1.4 起 open 不能配 tailrec</span></span><br><span class="line"><span class="keyword">private</span> <span class="keyword">open</span> <span class="function"><span class="keyword">fun</span> <span class="title">helper</span><span class="params">()</span></span> &#123;&#125;                    <span class="comment">// ⚠️ 无意义：子类看不到</span></span><br></pre></td></tr></table></figure>
+
+<p><strong>同类辨析</strong></p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>是什么</th>
+<th>不是</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>函数级修饰符</td>
+<td>写在 <code>fun</code> 前，作用于函数声明</td>
+<td>不是注解；<code>inline</code>&#x2F;<code>suspend</code>&#x2F;<code>open</code> 都不是注解</td>
+</tr>
+<tr>
+<td>参数修饰符</td>
+<td>写在某个参数前：<code>vararg</code>&#x2F;<code>noinline</code>&#x2F;<code>crossinline</code></td>
+<td>不是函数级修饰符，不影响整函数签名</td>
+</tr>
+<tr>
+<td>类型参数修饰符</td>
+<td><code>reified</code> 写在 <code>&lt;T&gt;</code> 上</td>
+<td>不是函数级；没 <code>inline</code> 编译不过</td>
+</tr>
+<tr>
+<td>注解</td>
+<td><code>@JvmName</code>&#x2F;<code>@PublishedApi</code>&#x2F;<code>@Throws</code> 等</td>
+<td>不是关键字，只是以 <code>@</code> 开头的编译&#x2F;框架标记</td>
+</tr>
+<tr>
+<td><code>operator</code>&#x2F;<code>infix</code></td>
+<td>改变函数的调用语法</td>
+<td>不改变运行时语义；不是运算符重载同名才叫操作符，必须声明</td>
+</tr>
+<tr>
+<td><code>external</code>&#x2F;<code>expect</code></td>
+<td>声明「没有 Kotlin 函数体」的两种原因</td>
+<td><code>external</code> 是 JNI 实现；<code>expect</code> 是跨平台存在对应 <code>actual</code></td>
+</tr>
+</tbody></table>
+<p><strong>易错混淆点</strong></p>
+<table>
+<thead>
+<tr>
+<th>误区</th>
+<th>正确说法</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>「<code>private open fun</code> 能被子类重写」</td>
+<td>不能；私有成员对子类不可见</td>
+<td><code>open</code> 只对可见的继承链有意义</td>
+</tr>
+<tr>
+<td>「<code>override</code> 函数默认是 final」</td>
+<td>错；<code>override</code> 成员默认仍是 <code>open</code>，要封死用 <code>final override</code></td>
+<td>否则子类还能继续覆写，框架钩子容易破坏</td>
+</tr>
+<tr>
+<td>「<code>inline</code> 是性能修饰符」</td>
+<td>它同时改变语义：支持非局部返回、<code>reified</code>；虚函数不能内联</td>
+<td>调用点必须能静态确定目标</td>
+</tr>
+<tr>
+<td>「<code>@JvmName</code> 是 Kotlin 关键字」</td>
+<td>是注解，只改 JVM 名称&#x2F;字节码表现</td>
+<td>不是语言修饰符</td>
+</tr>
+<tr>
+<td>「<code>suspend</code> 会让函数在后台线程运行」</td>
+<td>只是挂起标记；线程由调度器&#x2F;<code>withContext</code> 决定</td>
+<td>挂起、线程切换、CPU 计算是三件事</td>
+</tr>
+<tr>
+<td>「<code>tailrec</code> 一定优化」</td>
+<td>只有尾调用且满足条件时；编译器不满足会警告</td>
+<td>尾调用后有表达式、在 try&#x2F;catch 内、open 都不合格</td>
+</tr>
+</tbody></table>
+<p><strong>变式提问</strong></p>
+<ol>
+<li>「为什么 <code>override</code> 成员默认开放，而普通成员默认 final？这样设计有什么取舍？」</li>
+<li>「<code>final override</code> 在什么场景下有用？和只写 <code>override</code> 有什么区别？」</li>
+<li>「<code>open tailrec</code> 为什么被禁止？<code>suspend inline</code> 为什么能合法？」</li>
+<li>「<code>noinline</code>、<code>crossinline</code>、<code>reified</code> 分别属于哪一层修饰？为什么它们不放在函数级？」</li>
+<li>「<code>public inline</code> 访问 <code>private</code> 成员为什么报错？应该怎么改修饰符？」</li>
+</ol>
+<p><strong>拓展思考</strong></p>
+<ul>
+<li><strong>修饰符顺序</strong>：Kotlin 没有要求唯一顺序，但团队会由 ktlint &#x2F; 官方风格约定统一成可读顺序。面试不会考「必须按哪个顺序」，而会考「每一层为什么存在」。</li>
+<li><strong>开放继承的代价</strong>：<code>open</code> 类与成员意味着虚分派、子类行为不可完全预期、基类改动可能破坏子类。现代 Kotlin&#x2F;Android（含 Compose 的 UI 层）倾向「默认 final、用组合和接口」，只在确实需要框架扩展时才 <code>open</code>。</li>
+<li><strong>K2 的检查</strong>：Kotlin 2.x 的 K2 编译器对修饰符组合、<code>reified</code> 使用位置、隐藏可见性的检查更严格；面试如被问「K2 有什么影响」，可答「编译结果语义更一致，错误更前置」，不要编具体内部算法。</li>
+</ul>
+<p><strong>面试常问</strong></p>
+<p><strong>主题目：把 Kotlin 函数能写的修饰符讲一遍，哪些能组合、哪些不能？</strong></p>
+<p><strong>★ 真题级答法</strong></p>
+<p><strong>① 结论句</strong>：先分三层——函数级修饰符（可见性、继承、<code>suspend</code>、<code>inline</code>、<code>tailrec</code>、<code>operator</code>、<code>infix</code>、<code>external</code>、<code>expect/actual</code>）、参数&#x2F;类型参数修饰符（<code>vararg</code>、<code>noinline</code>、<code>crossinline</code>、<code>reified</code>）、注解（<code>@Jvm*</code> 等）；不相容的核心是 <code>open/final</code>、<code>abstract/final</code>、<code>inline</code> 与虚函数、<code>tailrec</code> 与 <code>open</code>、<code>suspend</code> 与 <code>tailrec</code> 不要硬组；<code>override</code> 默认仍开放，要封死用 <code>final override</code>。</p>
+<p><strong>② 是什么</strong>：Kotlin 类成员默认 <code>final</code>；<code>open</code> 打开继承&#x2F;重写，<code>abstract</code> 表示无实现并强制子类实现，<code>override</code> 表示覆写父类成员且不降低可见性。<code>inline</code> 是编译期在调用点展开，不能被 <code>open</code>&#x2F;<code>abstract</code>&#x2F;<code>override</code> 修饰；<code>reified</code> 只能放在 <code>inline</code> 函数的类型参数上；<code>tailrec</code> 要求最后一步是自调用，编译器改成循环；<code>suspend</code> 把函数编译为带 continuation 状态机的可挂起函数。</p>
+<p><strong>③ 为什么这样设计</strong>：默认 <code>final</code> 保证默认行为稳定、减少继承破坏；<code>open</code>&#x2F;<code>abstract</code> 把扩展点显式化。<code>inline</code> 依赖调用点静态确定函数体，因此必须拒绝虚分派；<code>reified</code> 依赖内联展开把类型参数实体化。<code>tailrec</code> 是「递归写法的编译期循环化」，受开放重写影响会破坏自调用假设，所以 1.4 起禁止 <code>open tailrec</code>。<code>suspend</code> 和 <code>inline</code> 可以组合，因为挂起函数也可以是私有的内联模板；<code>suspend</code> 和 <code>tailrec</code> 没有普遍可靠的组合优化，应改循环。</p>
+<p><strong>④ 边界与取舍</strong>：<code>private open</code> 没有意义；<code>abstract private</code> 非法；<code>final override</code> 用于截断扩展；<code>inline</code> 会带来字节码膨胀、调试变绕、<code>public inline</code> 不能访问非公开成员（要 <code>@PublishedApi internal</code>）。<code>operator</code>、<code>infix</code> 只改调用语法，不提升运行时速度；<code>external</code> 和 <code>expect/actual</code> 是「无函数体」的两种不同体系（JNI 与多平台），不能混着解释。</p>
+<p><strong>⑤ 实际场景怎么用</strong>：灵江项目中 <code>LinglingStage</code> 用 <code>internal class</code> 限模块内；<code>ChatRepository</code>&#x2F;<code>ArchRepository</code> 的查询模板用 <code>private suspend inline fun &lt;reified T : BmobObject&gt;</code>；<code>TtsVoicePlayer.runOnMain</code> 用 <code>private inline fun runOnMain(crossinline block: () -&gt; Unit)</code>；<code>LinglingView</code> 构造器用 <code>@JvmOverloads</code> 生成 Java 友好的重载，属于注解层，不是关键字层。</p>
+<p><strong>答法 A（30 秒）</strong>：把函数签名按位置分三层就行：函数级修饰符有可见性、<code>open/final/abstract/override</code>、<code>suspend</code>、<code>inline</code>、<code>tailrec</code>、<code>operator</code>、<code>infix</code>、<code>external</code>；参数级有 <code>vararg/noinline/crossinline</code>，类型参数有 <code>reified</code>；<code>@Jvm*</code> 是注解。组合上 <code>open</code> 和 <code>final</code> 互斥，<code>inline</code> 不能配虚函数，<code>tailrec</code> 不能配 <code>open</code>，<code>suspend</code> 和 <code>inline</code> 可以配，<code>suspend</code> 和 <code>tailrec</code> 不要配；<code>override</code> 默认仍开放，要 <code>final override</code> 封死。</p>
+<p><strong>答法 B（2 分钟）</strong>：再展开机制。默认 <code>final</code> 减少继承破坏；<code>open</code>&#x2F;<code>abstract</code> 提供扩展点；<code>override</code> 必须显式、可见性不能收窄、默认仍开放。<code>inline</code> 必须静态确定调用目标所以拒绝 <code>open/abstract/override</code>；<code>reified</code> 只能挂 <code>inline</code> 类型参数；<code>public inline</code> 展开到别的模块时看不到私有&#x2F;内部成员，需要 <code>@PublishedApi internal</code>。<code>tailrec</code> 把尾递归改成循环，递归后有表达式、在 try&#x2F;catch 中或函数是 <code>open</code> 都无法保证。<code>suspend</code> 是挂起标记，不是线程切换；<code>operator/infix</code> 只是调用约定；<code>@Jvm*</code> 是注解。</p>
+<p><strong>答法 C（3 分钟）</strong>：加规则矩阵与项目落地。给出冲突矩阵的关键格；说明「修饰符顺序无语法强制，按团队风格统一」；说明「<code>@JvmOverloads</code> 用于默认参数生成 Java 重载，<code>@JvmName</code> 解决 JVM 签名冲突，<code>@PublishedApi</code> 让 public inline 访问内部成员」。结合项目：<code>private suspend inline fun &lt;reified T : BmobObject&gt; queryAll()</code>、<code>private inline fun runOnMain(crossinline block)</code>、<code>@JvmOverloads constructor</code>、<code>internal class LinglingStage</code>。这样既讲清全景，又给出工程取舍：默认少写，按需加。</p>
+<blockquote>
+<p><strong>面试官在听什么</strong></p>
+<ul>
+<li>听你能不能按「位置&#x2F;作用」分组，而不是把 <code>vararg</code>、<code>@JvmName</code> 都叫「函数修饰符」。</li>
+<li>听你知不知道组合限制及其原因（虚函数与 inline、open 与 tailrec、override 默认开放）。</li>
+<li>听你是否能说出 <code>suspend</code> 不是线程切换、<code>operator</code> 只是调用约定。</li>
+<li>听你能不能把注解和关键字分开，并且知道 <code>public inline</code> 的可见性边界。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>加分点</strong></p>
+<ul>
+<li>主动说出 <code>final override</code> 的用途、<code>override</code> 默认开放这条容易反直觉的规则。</li>
+<li>用「编译期需要静态确定调用点」解释 inline 不能 open&#x2F;override，用「自调用假设」解释 tailrec 不能 open。</li>
+<li>提到 <code>private suspend inline</code> 和 <code>private inline fun ... (crossinline ...)</code> 在项目中都存在，并且可编译。</li>
+<li>明确 <code>@JvmOverloads</code>&#x2F;<code>@JvmName</code> 是注解，不属于关键字，位置&#x2F;作用不同。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>常见减分点</strong></p>
+<ul>
+<li>说「<code>override</code> 函数默认 final」「<code>open</code> 成员可以写 <code>private</code> 仍有意义」。</li>
+<li>说「<code>inline</code> 只是性能优化」「<code>suspend</code> 会让函数跑在后台线程」。</li>
+<li>把 <code>tailrec</code> 与 <code>suspend</code> 组合当成惯用法，或不知道 <code>open tailrec</code> 被禁止。</li>
+<li>把 <code>@JvmOverloads</code>&#x2F;<code>@PublishedApi</code> 当关键字讲，忽略注解与修饰符的边界。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>如果你只记住一句话</strong>：<strong>函数签名按「注解 → 函数级修饰符 → 类型参数&#x2F;参数修饰符」分层；默认 final、<code>override</code> 默认开放；<code>inline</code> 拒绝虚函数、<code>tailrec</code> 拒绝 open、<code>suspend</code> 可配 inline 但别配 tailrec；<code>@Jvm*</code> 是注解不是关键字。</strong></p>
+</blockquote>
+<hr>
+<h2 id="13-2-可见性与继承：public-internal-protected-private、open-final-abstract-override"><a href="#13-2-可见性与继承：public-internal-protected-private、open-final-abstract-override" class="headerlink" title="13.2 可见性与继承：public/internal/protected/private、open/final/abstract/override"></a>13.2 可见性与继承：<code>public/internal/protected/private</code>、<code>open/final/abstract/override</code></h2><blockquote>
+<p>来源：自编（常见题型）＋ 项目源码 <code>D:\AndroidProject\LingJiang</code>（只读） ｜ 难度：★★★★（4&#x2F;5） ｜ 频率：高 ｜ <strong>★真题级</strong></p>
+</blockquote>
+<p><strong>面试考点</strong></p>
+<ul>
+<li>「Kotlin 的默认可见性是什么？顶层 <code>private</code> 是类私有还是文件私有？」</li>
+<li>「<code>internal</code> 和 Java 的包可见性（default）有什么区别？」</li>
+<li>「<code>protected</code> 在 Kotlin 里和 Java 一样吗？接口里能写吗？」</li>
+<li>「子类覆写函数能改可见性吗？只能放宽还是可以收紧？」</li>
+<li>「<code>open</code>、<code>abstract</code>、<code>override</code> 三者什么关系？<code>override</code> 默认是开放的吗？」</li>
+</ul>
+<p><strong>详细解析</strong></p>
+<blockquote>
+<p><strong>读这节前你只需要知道</strong>：Java 的 <code>public</code> 谁都能用、<code>private</code> 只有本类、<code>protected</code> 子类和同包可见；Java 还有一个不写关键字的「包可见」。Kotlin 改了其中两处：<strong>没有包可见，换成 <code>internal</code>（模块可见）；顶层声明可以是 <code>private</code>（文件私有）</strong>。</p>
+</blockquote>
+<p><strong>1）四种可见性，一张表锁死。</strong></p>
+<table>
+<thead>
+<tr>
+<th>修饰符</th>
+<th>默认？</th>
+<th>顶层声明</th>
+<th>类成员</th>
+<th>可见范围</th>
+<th>Java 对照</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>public</code></td>
+<td>✅ 默认</td>
+<td>可以</td>
+<td>可以</td>
+<td>所有地方</td>
+<td>Java <code>public</code></td>
+</tr>
+<tr>
+<td><code>internal</code></td>
+<td>否</td>
+<td>可以</td>
+<td>可以</td>
+<td><strong>同一个模块</strong>（Gradle 模块&#x2F;编译单元；测试源集可看 main 的 internal）</td>
+<td>没有直接对应；不是包可见</td>
+</tr>
+<tr>
+<td><code>protected</code></td>
+<td>否</td>
+<td>不可以</td>
+<td>可以（类成员）</td>
+<td>声明它的类 + 子类</td>
+<td>接近 Java <code>protected</code>，但<strong>没有同包可见</strong></td>
+</tr>
+<tr>
+<td><code>private</code></td>
+<td>否</td>
+<td>可以</td>
+<td>可以（含构造函数）</td>
+<td>顶层：当前<strong>文件</strong>；类成员：当前类</td>
+<td>顶层 <code>private</code> 是 Kotlin 特有；类成员同 Java <code>private</code></td>
+</tr>
+</tbody></table>
+<p>补充三条容易忽略的规则：</p>
+<ul>
+<li><strong>默认都是 <code>public</code></strong>：顶层函数、类、成员函数、构造函数默认 <code>public</code>。写公开 API 时通常省略 <code>public</code>。</li>
+<li><strong><code>internal</code> 的「模块」是 Gradle 模块&#x2F;编译单元</strong>，不是包名，也不是类。<code>:app</code> 依赖 <code>:xiaoling</code> 时，<code>:app</code> 看不到 <code>:xiaoling</code> 里的 <code>internal</code> 声明（除非同一 friend 模块&#x2F;测试配置）。这正好用来做模块内的实现细节隔离。</li>
+<li><strong><code>internal</code> 不是安全边界</strong>：它编译到 JVM 后仍可能被 Java 反射或字节码访问（Kotlin 常通过名称修饰（name mangling）防误用，而不是做运行时权限）。真正的安全边界是进程&#x2F;权限&#x2F;签名，不是 <code>internal</code>。</li>
+</ul>
+<p><strong>2）<code>protected</code> 的边界：继承链，不是「同包」。</strong></p>
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// Java：protected 还能被同包类访问</span></span><br><span class="line"><span class="comment">// Kotlin：没有包可见；同文件/同包的非子类也访问不了 protected</span></span><br><span class="line"><span class="keyword">open</span> <span class="keyword">class</span> <span class="title class_">Base</span> &#123;</span><br><span class="line">    <span class="keyword">protected</span> <span class="keyword">open</span> <span class="function"><span class="keyword">fun</span> <span class="title">hook</span><span class="params">()</span></span> &#123;&#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">SamePackageCaller</span> &#123;</span><br><span class="line">    <span class="function"><span class="keyword">fun</span> <span class="title">call</span><span class="params">(b: <span class="type">Base</span>)</span></span> &#123;</span><br><span class="line">        <span class="comment">// b.hook()   // ❌ 同模块同包也不行：不是子类</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Child</span> : <span class="type">Base</span>() &#123;</span><br><span class="line">    <span class="keyword">override</span> <span class="function"><span class="keyword">fun</span> <span class="title">hook</span><span class="params">()</span></span> &#123;&#125;</span><br><span class="line">    <span class="function"><span class="keyword">fun</span> <span class="title">callSelf</span><span class="params">()</span></span> &#123;</span><br><span class="line">        hook()          <span class="comment">// ✅ 子类内部可访问</span></span><br><span class="line">        <span class="comment">// 注意：只能通过自身的继承上下文访问</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>顶层不能写 <code>protected</code>（没有继承上下文）；<code>protected</code> 只能挂在类成员上。</li>
+<li>接口的成员常规是 <code>public</code>（可以有 <code>private</code> 实现辅助），<code>protected</code> 不是常规接口写法；需要给子类用的钩子用 <code>protected open</code> 放在类里。</li>
+<li><code>protected</code> 主要用于<strong>模板方法</strong>：父类公开 <code>fun run()</code> 固定流程，内部调用 <code>protected open fun onStep()</code> 让子类定制。</li>
+</ul>
+<p><strong>3）<code>open</code> &#x2F; <code>abstract</code> &#x2F; <code>override</code> &#x2F; <code>final</code> 的关系。</strong></p>
+<ul>
+<li><strong>类默认 <code>final</code>，成员默认 <code>final</code></strong>：不能继承类、不能重写成员。要开放继承，在<strong>类</strong>上写 <code>open</code>，并在要开放的<strong>成员</strong>上再写 <code>open</code>（类 open 不自动让成员 open）。</li>
+<li><strong><code>abstract</code></strong>：只能放在 <code>abstract class</code> 里（接口的抽象成员默认就是抽象的），没有函数体，子类必须实现；抽象类自身不能被实例化。<code>abstract</code> 成员本来就需要子类重写，所以无需再写 <code>open</code>。</li>
+<li><strong><code>override</code></strong>：子类重写父类成员时必须写 <code>override</code>（不能靠签名碰巧相同）。重写后的成员<strong>默认仍然是 <code>open</code> 的</strong>，子类还能继续重写；不想再被重写就写 <code>final override</code>。</li>
+<li><strong>可见性只能放宽，不能收紧</strong>：父类 <code>protected</code>，子类可改成 <code>public</code>；父类 <code>public</code>，子类不能改成 <code>protected/private</code>。也可以用同可见性。<code>private</code> 成员不参与继承，也不能被 <code>override</code>。</li>
+<li><strong><code>sealed</code></strong>：用于类&#x2F;接口限制「有哪些子类型」，与函数 <code>open/override</code> 是两套东西；<code>sealed</code> 类本身隐式 <code>abstract</code>，子类集合编译期封闭，配合 <code>when</code> 穷尽（详见 <a href="/2026/11/20/Android%E9%9D%A2%E8%AF%95/12-Kotlin%E7%B1%BB%E4%BD%93%E7%B3%BB%E5%85%A8%E8%A7%A3/" title="12 · Kotlin 类体系全解：data &#x2F; sealed &#x2F; object &#x2F; 单例 &#x2F; inner 与嵌套（专题）">12-Kotlin类体系全解 · 12.4</a>）。</li>
+</ul>
+<p><strong>4）选型：封装优先，开放要付代价。</strong></p>
+<ul>
+<li><strong>默认 <code>public</code> + 默认 <code>final</code></strong>：够用就停，减少 API 面与继承破坏。</li>
+<li><strong>只在自己的模块用</strong>：<code>internal</code>（模块间实现细节隔离，Android 多模块工程常用）。</li>
+<li><strong>只在当前文件用</strong>：顶层 <code>private</code> 工具函数；类内部状态&#x2F;算法：<code>private</code>。</li>
+<li><strong>给子类扩展</strong>：<code>protected open fun</code>（模板方法钩子），不要滥用 <code>open</code> 公开成员。</li>
+<li><strong>暴露给框架&#x2F;库继承</strong>：类与钩子显式 <code>open</code>，并在文档&#x2F;注释里写清可重写规则；若类设计为可继承，避免在构造器里调用可重写函数（子类字段还未初始化）。</li>
+<li><strong>需要模块外不可见、但测试要访问</strong>：<code>internal</code>（测试源集同模块可见），不要把实现改成 <code>public</code> 只为了测试。</li>
+</ul>
+<p><strong>代码</strong></p>
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 1) 顶层 private 与 internal =====</span></span><br><span class="line"><span class="comment">// File: ImageRules.kt</span></span><br><span class="line"><span class="keyword">private</span> <span class="keyword">const</span> <span class="keyword">val</span> MAX_RETRY = <span class="number">3</span>                 <span class="comment">// 只在当前文件可见</span></span><br><span class="line"><span class="keyword">internal</span> <span class="function"><span class="keyword">fun</span> <span class="title">normalizeName</span><span class="params">(raw: <span class="type">String</span>)</span></span> = raw.trim().lowercase()  <span class="comment">// 同模块可见</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// ===== 2) 成员可见性与模板方法 =====</span></span><br><span class="line"><span class="keyword">abstract</span> <span class="keyword">class</span> <span class="title class_">Task</span> &#123;</span><br><span class="line">    <span class="function"><span class="keyword">fun</span> <span class="title">execute</span><span class="params">()</span></span> &#123;                             <span class="comment">// 公开入口，流程固定</span></span><br><span class="line">        onPrepare()</span><br><span class="line">        onRun()</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">protected</span> <span class="keyword">abstract</span> <span class="function"><span class="keyword">fun</span> <span class="title">onPrepare</span><span class="params">()</span></span>          <span class="comment">// 子类必须实现，只对继承链可见</span></span><br><span class="line">    <span class="keyword">protected</span> <span class="keyword">open</span> <span class="function"><span class="keyword">fun</span> <span class="title">onRun</span><span class="params">()</span></span> &#123;&#125;               <span class="comment">// 子类可选择性重写</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">UploadTask</span> : <span class="type">Task</span>() &#123;</span><br><span class="line">    <span class="keyword">override</span> <span class="function"><span class="keyword">fun</span> <span class="title">onPrepare</span><span class="params">()</span></span> &#123;&#125;</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">override</span> <span class="function"><span class="keyword">fun</span> <span class="title">onRun</span><span class="params">()</span></span> &#123;&#125;              <span class="comment">// ✅ 可以放宽 protected -&gt; public，但通常不这么做</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 3) 继承与覆写规则 =====</span></span><br><span class="line"><span class="keyword">open</span> <span class="keyword">class</span> <span class="title class_">Animal</span> &#123;</span><br><span class="line">    <span class="keyword">open</span> <span class="function"><span class="keyword">fun</span> <span class="title">sound</span><span class="params">()</span></span>: String = <span class="string">&quot;?&quot;</span></span><br><span class="line">    <span class="keyword">private</span> <span class="function"><span class="keyword">fun</span> <span class="title">secret</span><span class="params">()</span></span> = <span class="string">&quot;hidden&quot;</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Cat</span> : <span class="type">Animal</span>() &#123;</span><br><span class="line">    <span class="keyword">override</span> <span class="function"><span class="keyword">fun</span> <span class="title">sound</span><span class="params">()</span></span> = <span class="string">&quot;meow&quot;</span></span><br><span class="line">    <span class="comment">// override fun secret() = &quot;x&quot;     // ❌ private 成员不可见，也不能 override</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Kitten</span> : <span class="type">Cat</span>() &#123;</span><br><span class="line">    <span class="keyword">override</span> <span class="function"><span class="keyword">fun</span> <span class="title">sound</span><span class="params">()</span></span> = <span class="string">&quot;mew&quot;</span>       <span class="comment">// ✅ Cat.sound 没写 final，所以仍可覆写</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">FinalCat</span> : <span class="type">Cat</span>() &#123; <span class="comment">/* ... */</span> &#125;</span><br><span class="line"><span class="keyword">class</span> <span class="title class_">SealedKitten</span> : <span class="type">Cat</span>() &#123;</span><br><span class="line">    <span class="keyword">final</span> <span class="keyword">override</span> <span class="function"><span class="keyword">fun</span> <span class="title">sound</span><span class="params">()</span></span> = <span class="string">&quot;mew&quot;</span> <span class="comment">// ✅ 截断继承：SealedKitten 的子类不能再覆写</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// class Locked : Animal() &#123; &#125;         // ❌ Animal 没有 open，不能继承</span></span><br></pre></td></tr></table></figure>
+
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 4) 项目里的可见性选择（只读参考） =====</span></span><br><span class="line"><span class="keyword">internal</span> <span class="keyword">class</span> <span class="title class_">LinglingStage</span>            // 只在 :<span class="type">xiaoling</span> 模块内部使用</span><br><span class="line"><span class="keyword">private</span> <span class="keyword">suspend</span> <span class="keyword">inline</span> <span class="function"><span class="keyword">fun</span> <span class="type">&lt;<span class="keyword">reified</span> T : BmobObject&gt;</span> <span class="title">queryAll</span><span class="params">()</span></span>: List&lt;T&gt;  <span class="comment">// 仓库内部查询模板</span></span><br><span class="line"><span class="keyword">private</span> <span class="function"><span class="keyword">fun</span> <span class="title">parseReplyParts</span><span class="params">(...)</span></span>        <span class="comment">// 工具类内部的解析细节</span></span><br></pre></td></tr></table></figure>
+
+<p><strong>同类辨析</strong></p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>Kotlin</th>
+<th>Java</th>
+<th>关键差异</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>模块可见</td>
+<td><code>internal</code></td>
+<td>无（包私有 <code>default</code> 是另一个维度）</td>
+<td><code>internal</code> 是 Gradle 模块级，跨模块看不见</td>
+</tr>
+<tr>
+<td>包私有</td>
+<td>不存在</td>
+<td>不写修饰符 &#x3D; 包可见</td>
+<td>Kotlin 迁移时用 <code>internal</code> 或 <code>private</code> 替代，但粒度不同</td>
+</tr>
+<tr>
+<td>文件私有</td>
+<td>顶层 <code>private</code></td>
+<td>无直接对应</td>
+<td>同一文件多个类共享，文件外不可见</td>
+</tr>
+<tr>
+<td>继承开放</td>
+<td><code>open</code>（默认不允许）</td>
+<td>默认允许（Java 类&#x2F;方法默认可继承、可重写）</td>
+<td>Kotlin 默认 <code>final</code>，需要显式开放</td>
+</tr>
+<tr>
+<td>强制实现</td>
+<td><code>abstract</code></td>
+<td><code>abstract</code></td>
+<td>Kotlin 接口默认抽象成员，实现类必须 <code>override</code></td>
+</tr>
+<tr>
+<td>显式重写</td>
+<td><code>override</code> 必须写</td>
+<td>可省略 <code>@Override</code>（建议写）</td>
+<td>Kotlin 要求编译器级确认，签名碰巧相同不算重写</td>
+</tr>
+<tr>
+<td><code>override</code> 可见性</td>
+<td>只能相同或放宽</td>
+<td>可以相同或放宽（Java 中不能降低访问权限）</td>
+<td>两者规则接近，Kotlin 更显式</td>
+</tr>
+</tbody></table>
+<p><strong>易错混淆点</strong></p>
+<table>
+<thead>
+<tr>
+<th>误区</th>
+<th>正确说法</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>「Kotlin 的 <code>internal</code> 就是 Java 的包私有」</td>
+<td>不是；<code>internal</code> 按模块，不是按包</td>
+<td>同一包但不同模块不可见；同模块不同包可见</td>
+</tr>
+<tr>
+<td>「顶层 <code>private</code> 只在本文件第一个类里可见」</td>
+<td>本文件所有顶层声明&#x2F;类可见</td>
+<td>顶层 <code>private</code> 是文件作用域</td>
+</tr>
+<tr>
+<td>「<code>open class</code> 后成员自动可重写」</td>
+<td>成员还要自身 <code>open</code></td>
+<td>类开放只是去掉第一道限制</td>
+</tr>
+<tr>
+<td>「<code>override</code> 后默认不能再被重写」</td>
+<td>默认仍开放；要 <code>final override</code></td>
+<td>Kotlin 明确让重写链延续，除非主动截断</td>
+</tr>
+<tr>
+<td>「子类可以把 public 改成 private 来收紧」</td>
+<td>不能收紧，只能相同或更宽</td>
+<td>Liskov&#x2F;多态调用通过父类引用仍应按父类契约可见</td>
+</tr>
+<tr>
+<td>「<code>protected</code> 在 Kotlin 同包可访问」</td>
+<td>不行，Kotlin 没有包可见</td>
+<td>这是从 Java 迁移时最容易踩的差异</td>
+</tr>
+<tr>
+<td>「<code>internal</code> 能防住逆向&#x2F;安全攻击」</td>
+<td>不能；它只是编译期模块隔离</td>
+<td>反射&#x2F;Java 调用仍可能绕过</td>
+</tr>
+<tr>
+<td>「<code>abstract</code> 成员还要写 <code>open</code>」</td>
+<td>不需要；抽象成员本来要被实现</td>
+<td>写了多余，部分场景还会告警</td>
+</tr>
+</tbody></table>
+<p><strong>变式提问</strong></p>
+<ol>
+<li>「<code>internal</code> 在 <code>:app</code> 里能访问 <code>:xiaoling</code> 的内部类吗？怎么让测试源集访问？」</li>
+<li>「为什么 Kotlin 把类成员默认设成 <code>final</code>？对 Android 工程有什么影响？」</li>
+<li>「父类是 <code>protected open fun</code>，子类改成 <code>public override fun</code> 可以吗？反过来呢？」</li>
+<li>「<code>internal</code> 和 <code>private</code> 都能隐藏实现，你会怎么选？」</li>
+<li>「在基类构造器里调用 <code>open fun</code> 会有什么问题？和可见性有关系吗？」</li>
+</ol>
+<p><strong>拓展思考</strong></p>
+<ul>
+<li><strong>默认 final 的工程价值</strong>：在 Android&#x2F;Compose&#x2F;大仓库里，开放继承会让基类每次修改都要评估所有子类；默认 final + 接口 + 组合能降低耦合。框架需要继承时（Activity&#x2F;Fragment 生命周期）则由框架层显式开放（Activity 是 Java 类，默认 open；Kotlin 里继承需要写 <code>:</code> 并重写 <code>override</code>）。</li>
+<li><strong><code>internal</code> 与多模块</strong>：<code>internal</code> 是 Gradle 模块间 API 瘦身的工具；如果两个模块需要共享内部实现，正确做法不是把成员改 <code>public</code>，而是抽 <code>:core</code> 依赖模块或明确公开 API 契约，避免整个实现面泄漏。</li>
+<li><strong>测试与可见性</strong>：Kotlin 测试源集默认是 <code>main</code> 的 friend module，所以测试能访问 <code>internal</code>；这就是为什么很多工程内部接口保持 <code>internal</code> 而不是为了测试改成 <code>public</code>。</li>
+</ul>
+<p><strong>面试常问</strong></p>
+<p><strong>主题目：Kotlin 的可见性和继承修饰符怎么用？<code>internal</code>、<code>private</code>、<code>open</code>、<code>override</code> 的边界在哪？</strong></p>
+<p><strong>★ 真题级答法</strong></p>
+<p><strong>① 结论句</strong>：Kotlin 默认 <code>public</code> 且成员默认 <code>final</code>；可见性分 <code>public</code>（全局）、<code>internal</code>（Gradle 模块）、<code>protected</code>（类+子类，无同包可见）、<code>private</code>（顶层&#x3D;文件私有；成员&#x3D;类私有）；继承要 <code>open</code>，强制实现用 <code>abstract</code>，重写必须 <code>override</code> 且<strong>默认仍开放</strong>，只能保持或放宽可见性，封死继承链用 <code>final override</code>。</p>
+<p><strong>② 是什么</strong>：顶层 <code>private fun helper()</code> 只在当前文件可见；<code>internal fun api()</code> 只在同一模块编译单元可见，测试源集因 friend 关系可访问；<code>protected open fun hook()</code> 只对子类开放；<code>override</code> 成员若想继续被继承需保持开放，<code>final override</code> 截断。Java 的包私有在 Kotlin 不存在，<code>internal</code> 不是包可见。</p>
+<p><strong>③ 为什么这样设计</strong>：默认 final + 显式 open 降低继承破坏风险，保证默认行为稳定；<code>override</code> 强制声明让重写是设计决策而非偶然；<code>internal</code> 按模块而不是按包，符合 Gradle 多模块工程的物理边界；顶层 <code>private</code> 支持文件级实现细节。<code>override</code> 默认开放便于多层框架扩展，但框架若想封死必须显式 <code>final</code>。</p>
+<p><strong>④ 边界与取舍</strong>：<code>abstract</code> 不能与 <code>private/final</code> 组合；<code>private open</code> 无意义；可见性不能收紧。<code>internal</code> 不是安全边界，反射&#x2F;Java 可绕过，只能防 Kotlin 编译期误用。<code>protected</code> 在 Kotlin 不共享给同包，迁移 Java 代码时可能编译失败。开放继承付出虚分派、基类修改影响子类的成本，所以只在框架钩子处开放。</p>
+<p><strong>⑤ 实际场景怎么用</strong>：灵江项目里 <code>:xiaoling</code> 的 <code>LinglingStage</code> 是 <code>internal class</code>，只给模块内部用；仓库层 <code>queryAll&lt;T&gt;</code> 是 <code>private suspend inline fun</code>，只在当前类使用；<code>ArchRepository</code> 的公有方法对外公开，内部解析&#x2F;映射是 <code>private</code>；父类&#x2F;接口需要子类实现的成员用 <code>override</code>，若某层实现不想再被改就用 <code>final override</code>。写 API 时默认不写修饰符（public），只给确需跨模块&#x2F;跨文件&#x2F;子类使用的东西加可见性。</p>
+<p><strong>答法 A（30 秒）</strong>：默认 <code>public</code> 且默认 <code>final</code>；<code>internal</code> 是 Gradle 模块级，不是包级；顶层 <code>private</code> 是文件私有，<code>protected</code> 只在类和子类，Kotlin 没有包可见。继承要类和方法都 <code>open</code>，抽象成员放 <code>abstract class</code>，重写写 <code>override</code>，且子类还能继续重写（要封死用 <code>final override</code>）。可见性只能放宽不能收紧，<code>abstract</code> 不能 private&#x2F;final，<code>internal</code> 不是安全边界。</p>
+<p><strong>答法 B（2 分钟）</strong>：补 Java 对照与机制。Java 默认包可见，Kotlin 没这个维度，用 <code>internal</code>（模块）或顶层 <code>private</code>（文件）替代；<code>internal</code> 是 Kotlin 编译器检查，JVM 侧有名称修饰，不是运行时权限。<code>open class</code> 只开放类，成员还要 <code>open</code>；<code>override</code> 默认开放，非 <code>final</code>；在基类构造器里调 <code>open</code> 成员有风险，因为子类属性尚未初始化。<code>protected</code> 在 Kotlin 没有同包可见，模板方法用 <code>protected open</code>，公开入口调它；<code>private open</code> 无效。</p>
+<p><strong>答法 C（3 分钟）</strong>：加选型与项目。默认 final 的工程收益是减少继承耦合、保障二进制兼容与可预测性；多模块用 <code>internal</code> 收口实现细节，测试源集 friend 可见；API 面最小化。项目里 <code>LinglingStage</code> 是 internal，<code>queryAll&lt;T&gt;</code> 是 private，<code>LinglingView</code>&#x2F;Helper 对外公开；只在确有子类扩展需求时用 <code>open/protected</code>，并用 <code>final override</code> 截断链。若被追问「为什么不全部 public」，答「公开面越大，二进制兼容和回归成本越高，且无法阻止调用方依赖实现细节」。</p>
+<blockquote>
+<p><strong>面试官在听什么</strong></p>
+<ul>
+<li>听你能不能准确说出 <code>internal</code> 的模块语义与「不是 Java 包可见」。</li>
+<li>听你有没有 Java 迁移的坑感：没有包私有、顶层 <code>private</code> 是文件级、<code>protected</code> 不共享给同包。</li>
+<li>听你知不知道 <code>override</code> 默认仍开放、可见性只能放宽、<code>abstract</code> 的组合限制。</li>
+<li>听你是否从封装&#x2F;兼容性角度选可见性，而不是「全部 public 最省事」。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>加分点</strong></p>
+<ul>
+<li>主动对比 Java 默认包私有，并说明 Kotlin 用 <code>internal</code>&#x2F;顶层 <code>private</code> 替代时的粒度差异。</li>
+<li>说出 <code>internal</code> 在测试源集（friend module）可访问，以及它不是安全边界。</li>
+<li>说出 <code>final override</code> 截断继承链、<code>protected open</code> 模板方法、构造器中调用 <code>open</code> 成员的风险。</li>
+<li>结合项目 <code>internal class LinglingStage</code>、<code>private suspend inline ... queryAll</code> 的选型。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>常见减分点</strong></p>
+<ul>
+<li>把 <code>internal</code> 说成「同包可见」或「private 的升级版」。</li>
+<li>说「子类可以收紧可见性」「override 后默认不能覆写」。</li>
+<li>说「顶层 private 只在本类可见」或「protected 在同包可见」。</li>
+<li>把 <code>internal</code> 当作安全加固手段，认为能防破解&#x2F;防反射。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>如果你只记住一句话</strong>：<strong>Kotlin 默认 public 且默认 final；<code>internal</code> 是模块级不是包级、顶层 <code>private</code> 是文件级、<code>protected</code> 只在继承链；继承要 <code>open</code>、强制实现用 <code>abstract</code>、重写写 <code>override</code> 且默认仍开放，可见性只能放宽不能收紧。</strong></p>
+</blockquote>
+<hr>
+<h2 id="13-3-内联家族：inline、noinline、crossinline、reified-与可见性"><a href="#13-3-内联家族：inline、noinline、crossinline、reified-与可见性" class="headerlink" title="13.3 内联家族：inline、noinline、crossinline、reified 与可见性"></a>13.3 内联家族：<code>inline</code>、<code>noinline</code>、<code>crossinline</code>、<code>reified</code> 与可见性</h2><blockquote>
+<p>来源：自编（常见题型）＋ 项目源码 <code>D:\AndroidProject\LingJiang</code>（只读） ｜ 难度：★★★★★（5&#x2F;5） ｜ 频率：高 ｜ <strong>★真题级</strong></p>
+</blockquote>
+<p><strong>面试考点</strong></p>
+<ul>
+<li>「<code>inline</code> 修饰函数的编译结果是什么？为什么不内联时 lambda 会有对象？」</li>
+<li>「<code>noinline</code> 和 <code>crossinline</code> 分别修饰什么、防什么？为什么不能一起用？」</li>
+<li>「<code>reified</code> 为什么只能放在 <code>inline</code> 函数的类型参数上？」</li>
+<li>「<code>public inline</code> 为什么不能访问 <code>private</code>&#x2F;<code>internal</code> 成员？<code>@PublishedApi</code> 解决什么？」</li>
+<li>「<code>inline</code> 能修饰 <code>override</code>、<code>open</code>、<code>suspend</code> 吗？为什么？」</li>
+</ul>
+<p><strong>详细解析</strong></p>
+<blockquote>
+<p><strong>读这节前你只需要知道</strong>：lambda 在 JVM 上通常会被包成一个函数对象（<code>FunctionN</code>），调用它要走接口 <code>invoke</code>；如果 lambda 捕获了外部变量，还要把变量带进对象里。内联是「编译器不再生成这个对象，而把函数体和 lambda 体抄进调用点的代码里」。</p>
+</blockquote>
+<p><strong>1）普通 lambda 的三个成本 → <code>inline</code> 一次消掉。</strong></p>
+<table>
+<thead>
+<tr>
+<th>成本</th>
+<th>普通高阶函数</th>
+<th><code>inline</code> 函数</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>函数对象</td>
+<td>每次传入 lambda 可能创建 <code>FunctionN</code> 实例</td>
+<td>lambda 体被展开到调用点，没有对象</td>
+</tr>
+<tr>
+<td>接口调用</td>
+<td><code>block.invoke()</code> 走 <code>invokeinterface</code></td>
+<td>直接是调用点的语句</td>
+</tr>
+<tr>
+<td>捕获包装</td>
+<td>捕获可变 <code>var</code> 需要 <code>Ref</code> 包装对象</td>
+<td>展开后可直接读写外层变量（由编译器保证语义）</td>
+</tr>
+</tbody></table>
+<p><code>inline</code> 的展开发生在编译器前端&#x2F;AST&#x2F;IR 层，不是简单文本替换：类型检查、作用域、重载解析都按 Kotlin 语义处理。</p>
+<p><strong>2）四个名字其实站在不同位置。</strong></p>
+<table>
+<thead>
+<tr>
+<th>名字</th>
+<th>写在哪</th>
+<th>管什么</th>
+<th>失去什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>inline</code></td>
+<td>函数前</td>
+<td>函数体和默认 lambda 参数都展开</td>
+<td>函数不能是虚的（<code>open/abstract/override</code> 不行）、不能递归、不能当函数引用</td>
+</tr>
+<tr>
+<td><code>noinline</code></td>
+<td>某个函数类型参数前</td>
+<td>该 lambda <strong>不展开</strong>，保留真实对象</td>
+<td>仍受普通 lambda 成本；不能非局部返回</td>
+</tr>
+<tr>
+<td><code>crossinline</code></td>
+<td>某个函数类型参数前</td>
+<td>该 lambda 仍展开，但<strong>禁止非局部 <code>return</code></strong></td>
+<td>不能在 lambda 里直接 <code>return</code> 退出外层函数</td>
+</tr>
+<tr>
+<td><code>reified</code></td>
+<td>类型参数 <code>&lt;T&gt;</code> 前</td>
+<td>调用点把 <code>T</code> 实体化，支持 <code>is T</code>&#x2F;<code>T::class</code></td>
+<td>必须依附 <code>inline</code> 函数；只能用于该类型参数本身</td>
+</tr>
+</tbody></table>
+<p><strong>3）非局部返回不是额外语法糖，是「代码被抄进外层函数」的结果。</strong></p>
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">fun</span> <span class="title">findFirst</span><span class="params">(list: <span class="type">List</span>&lt;<span class="type">Int</span>&gt;)</span></span>: <span class="built_in">Int</span> &#123;</span><br><span class="line">    list.forEach &#123; n -&gt;</span><br><span class="line">        <span class="keyword">if</span> (n &gt; <span class="number">100</span>) <span class="keyword">return</span> n       <span class="comment">// 等价于从 findFirst 返回，不是从 lambda 返回</span></span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> -<span class="number">1</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><code>forEach</code> 是 <code>inline</code> 函数，所以 lambda 里的 <code>return</code> 在展开后属于 <code>findFirst</code>；要只跳过本次用 <code>return@forEach</code>。对普通非 inline 高阶函数，lambda 是独立函数对象，<code>return</code> 只能从 lambda 自身返回。</p>
+<p><strong>4）可见性边界：<code>public inline</code> 不能碰非公开成员。</strong></p>
+<p><code>public inline</code> 的函数体会被复制到其他模块的调用点，那里看不到本模块的 <code>private</code>&#x2F;<code>internal</code> 成员。因此编译器禁止 <code>public inline</code> 访问 <code>private</code> 或 <code>internal</code>，需要把依赖成员标成 <code>@PublishedApi internal</code>（明确它属于公开内联 API 的一部分）；如果函数只在模块内用，写成 <code>internal inline</code> 或 <code>private inline</code> 就绕开了这个限制。<code>@InlineOnly</code> 则用于标准库内部：它让函数只允许被内联调用、不生成可独立调用的 JVM 方法。</p>
+<p><strong>5）组合规则（和 13.1 矩阵呼应）。</strong></p>
+<ul>
+<li><code>inline</code> 不能修饰 <code>open</code>、<code>abstract</code>、<code>override</code> 成员：虚分派在调用点无法确定具体实现，展开前提不成立。</li>
+<li><code>inline</code> 可以与 <code>suspend</code> 组合（<code>private suspend inline fun</code> 在项目中存在）；与 <code>reified</code> 是必需组合。</li>
+<li><code>noinline</code> 与 <code>crossinline</code> 不能同时写在一个参数上：一个要求不展开，一个要求展开但禁止跨边界返回。</li>
+<li><code>inline</code> 不适合大函数、冷路径、没有 lambda 参数的函数、递归函数；字节码膨胀、调试跳帧、编译变慢都是代价。</li>
+</ul>
+<p><strong>代码</strong></p>
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 1) inline + reified：展开后 T 才能变成具体类型 =====</span></span><br><span class="line"><span class="keyword">inline</span> <span class="function"><span class="keyword">fun</span> <span class="type">&lt;<span class="keyword">reified</span> T&gt;</span> Any.<span class="title">isInstanceOf</span><span class="params">()</span></span>: <span class="built_in">Boolean</span> = <span class="keyword">this</span> <span class="keyword">is</span> T</span><br><span class="line"><span class="keyword">inline</span> <span class="function"><span class="keyword">fun</span> <span class="type">&lt;<span class="keyword">reified</span> T&gt;</span> Gson.<span class="title">fromJsonTyped</span><span class="params">(json: <span class="type">String</span>)</span></span>: T = fromJson(json, T::<span class="keyword">class</span>.java)</span><br><span class="line"></span><br><span class="line"><span class="comment">// ===== 2) noinline：lambda 必须当值用 =====</span></span><br><span class="line"><span class="keyword">inline</span> <span class="function"><span class="keyword">fun</span> <span class="title">collectTask</span><span class="params">(<span class="keyword">noinline</span> block: () -&gt; <span class="type">Unit</span>)</span></span>: () -&gt; <span class="built_in">Unit</span> = block</span><br><span class="line"></span><br><span class="line"><span class="comment">// ===== 3) crossinline：lambda 被包进另一个 lambda/异步回调 =====</span></span><br><span class="line"><span class="keyword">inline</span> <span class="function"><span class="keyword">fun</span> Handler.<span class="title">postSafely</span><span class="params">(delayMs: <span class="type">Long</span>, <span class="keyword">crossinline</span> block: () -&gt; <span class="type">Unit</span>)</span></span> &#123;</span><br><span class="line">    postDelayed(&#123; block() &#125;, delayMs)   <span class="comment">// block 被抄进来，但禁止内部写非局部 return</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// ===== 4) public inline 与 @PublishedApi =====</span></span><br><span class="line"><span class="keyword">private</span> <span class="keyword">const</span> <span class="keyword">val</span> TAG = <span class="string">&quot;Repo&quot;</span>                    <span class="comment">// ❌ public inline 不能访问 private</span></span><br><span class="line"><span class="meta">@PublishedApi</span> <span class="keyword">internal</span> <span class="keyword">const</span> <span class="keyword">val</span> TAG_PUB = <span class="string">&quot;Repo&quot;</span></span><br><span class="line"><span class="keyword">inline</span> <span class="function"><span class="keyword">fun</span> <span class="title">logRepo</span><span class="params">(msg: <span class="type">String</span>)</span></span> = Log.d(TAG_PUB, msg)   <span class="comment">// ✅ 依赖标为发布 API</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// ===== 5) 项目真实签名（只读参考） =====</span></span><br><span class="line"><span class="keyword">private</span> <span class="keyword">suspend</span> <span class="keyword">inline</span> <span class="function"><span class="keyword">fun</span> <span class="type">&lt;<span class="keyword">reified</span> T : BmobObject&gt;</span> <span class="title">queryAll</span><span class="params">()</span></span>: List&lt;T&gt;</span><br><span class="line"><span class="keyword">private</span> <span class="keyword">inline</span> <span class="function"><span class="keyword">fun</span> <span class="title">runOnMain</span><span class="params">(<span class="keyword">crossinline</span> block: () -&gt; <span class="type">Unit</span>)</span></span></span><br></pre></td></tr></table></figure>
+
+<p><strong>同类辨析</strong></p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>是否展开</th>
+<th>能否非局部返回</th>
+<th>能否当值</th>
+<th>典型用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>普通 lambda 参数（非 inline 函数）</td>
+<td>否</td>
+<td>否</td>
+<td>是</td>
+<td>普通回调、<code>Runnable</code></td>
+</tr>
+<tr>
+<td><code>inline</code> 函数里的普通 lambda 参数</td>
+<td>是</td>
+<td>是</td>
+<td>否</td>
+<td><code>forEach/map/let</code></td>
+</tr>
+<tr>
+<td><code>noinline</code> 修饰的 lambda 参数</td>
+<td>否</td>
+<td>否</td>
+<td>是</td>
+<td>存起来、返回、传给别人</td>
+</tr>
+<tr>
+<td><code>crossinline</code> 修饰的 lambda 参数</td>
+<td>是</td>
+<td>否</td>
+<td>可能生成包装对象</td>
+<td>被包进其他 lambda&#x2F;异步执行</td>
+</tr>
+<tr>
+<td><code>reified</code> 类型参数</td>
+<td>（类型）调用点替换</td>
+<td>不适用</td>
+<td>不适用</td>
+<td><code>is T</code>、<code>T::class</code>、<code>typeOf&lt;T&gt;()</code></td>
+</tr>
+<tr>
+<td><code>@JvmInline value class</code></td>
+<td>值类包装擦除</td>
+<td>不适用</td>
+<td>不适用</td>
+<td>类型安全 ID，不是函数内联</td>
+</tr>
+</tbody></table>
+<p><strong>易错混淆点</strong></p>
+<table>
+<thead>
+<tr>
+<th>误区</th>
+<th>正确说法</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>「<code>inline</code> 就是复制粘贴代码的宏」</td>
+<td>AST&#x2F;IR 级展开，保留类型&#x2F;作用域检查</td>
+<td>所以有 <code>noinline</code>、<code>crossinline</code>、<code>@PublishedApi</code> 等语义规则</td>
+</tr>
+<tr>
+<td>「<code>crossinline</code> 是不内联」</td>
+<td>仍然内联，只禁止非局部返回；<code>noinline</code> 才不内联</td>
+<td>名字容易误解</td>
+</tr>
+<tr>
+<td>「<code>reified</code> 运行时拿到泛型」</td>
+<td>编译期在调用点把 <code>T</code> 替换为实际类型</td>
+<td>普通函数&#x2F;字段泛型仍擦除</td>
+</tr>
+<tr>
+<td>「<code>public inline</code> 可以随便读 private」</td>
+<td>不能，跨模块展开时看不到；用 <code>@PublishedApi internal</code> 或改成 <code>internal/private inline</code></td>
+<td>可见性检查在展开后调用点也成立</td>
+</tr>
+<tr>
+<td>「所有函数加 inline 更快」</td>
+<td>大函数、无 lambda 的冷函数、递归函数不适合；标准库已覆盖常用函数</td>
+<td>字节码膨胀、限制多、JIT 本来也会内联</td>
+</tr>
+</tbody></table>
+<p><strong>变式提问</strong></p>
+<ol>
+<li>「不写 <code>inline</code> 的 <code>forEach</code> 还能写非局部 <code>return</code> 吗？如果把标准库改成普通函数会怎样？」</li>
+<li>「<code>crossinline</code> 和 <code>noinline</code> 分别会在什么代码里被编译器要求加上？」</li>
+<li>「为什么 <code>suspend inline fun</code> 合法，<code>override inline fun</code> 不合法？」</li>
+<li>「<code>public inline</code> 访问 <code>private</code> 为什么报错？<code>@PublishedApi</code> 是安全机制吗？」</li>
+<li>「<code>@JvmInline value class</code> 和 <code>inline fun</code> 有关系吗？」</li>
+</ol>
+<p><strong>拓展思考</strong></p>
+<ul>
+<li><strong>性能的真相</strong>：<code>inline</code> 省掉对象&#x2F;接口调用&#x2F;捕获包装，但增加了每个调用点的字节码体积；JIT 可能在运行时做方法内联，因此不能把「手动 inline」当万金油。标准库把 <code>forEach</code>&#x2F;<code>let</code>&#x2F;<code>use</code> 等设为 inline，是因为它们短小、高频、需要非局部返回或资源管理语义。</li>
+<li><strong>API 设计</strong>：<code>public inline</code> 是隐形的二进制 API——实现会被调用方复制，升级库时要考虑二进制兼容；库作者只对稳定的小函数用 <code>inline</code>，并把必需的内部成员用 <code>@PublishedApi internal</code> 暴露，避免把 <code>private</code> 实现改成 <code>public</code>。</li>
+<li><strong>Kotlin 2.x 的 lambda 策略</strong>：普通 lambda 从旧版生成 <code>FunctionN</code> 类到默认使用 <code>invokedynamic</code>&#x2F;可复用实现，减少类数量；这和 <code>inline</code> 是两条线：<code>inline</code> 是源码语义层展开，<code>invokedynamic</code> 是普通 lambda 的运行时&#x2F;字节码生成策略。</li>
+</ul>
+<p><strong>面试常问</strong></p>
+<p><strong>主题目：Kotlin 的 <code>inline</code>、<code>noinline</code>、<code>crossinline</code>、<code>reified</code> 分别解决什么问题？为什么 <code>public inline</code> 不能访问 <code>private</code>？</strong></p>
+<p><strong>★ 真题级答法</strong></p>
+<p><strong>① 结论句</strong>：<code>inline</code> 把函数体和 lambda 参数在调用点展开，消掉函数对象、<code>invoke</code> 与捕获包装，并带来非局部返回与 <code>reified</code> 两项语法能力；<code>noinline</code> 让某个 lambda 参数保留对象，<code>crossinline</code> 仍展开但禁止非局部返回，<code>reified</code> 只能用于 <code>inline</code> 函数的类型参数；<code>inline</code> 不能修饰虚函数，<code>public inline</code> 跨模块展开时看不到非公开成员，需要 <code>@PublishedApi</code> 或降低函数可见性。</p>
+<p><strong>② 是什么</strong>：普通 lambda 是 <code>FunctionN</code> 对象或动态生成实现，调用走 <code>invoke</code>；加 <code>inline</code> 后编译器把函数体复制到调用点，lambda 体直接嵌入；于是 lambda 里的 <code>return</code> 变成外层函数的 <code>return</code>（非局部返回），<code>T</code> 也能在每个调用点替换成实参（<code>reified</code>）。<code>noinline</code> 的 lambda 仍是对象，能存&#x2F;返回&#x2F;传递；<code>crossinline</code> 仍展开但禁止非局部返回，适合被包进 <code>Runnable</code>、<code>postDelayed</code> 等；<code>@PublishedApi internal</code> 把成员提升为对内公开的 inline 依赖。</p>
+<p><strong>③ 为什么这样设计</strong>：JVM 的函数是方法，lambda 只有变成对象才能传递；高阶函数若不内联就有对象分配和接口调用。Kotlin 直接让编译器在调用点展开，同时保留类型检查与作用域语义，因此比文本宏更强。展开后调用点能看到所有代码，于是非局部返回和 <code>reified</code> 变成自然结果；也正因为跨调用点，<code>public inline</code> 不能访问本模块私有成员，且展开会带来字节码膨胀和调试成本。</p>
+<p><strong>④ 边界与取舍</strong>：<code>inline</code> 函数不能是 <code>open/abstract/override</code>、不能递归、不能当函数引用或存 lambda 参数；函数体大、调用点少、没有 lambda 参数、热路径不确定时不应加。<code>noinline</code> 与 <code>crossinline</code> 互斥；<code>reified</code> 不等于运行时泛型，不能用于普通函数&#x2F;类&#x2F;字段；<code>@InlineOnly</code> 仅库内部限制只内联。性能上 inline 在短小高阶函数上有效，但必须与代码膨胀、编译时间权衡，标准库常用函数已内联。</p>
+<p><strong>⑤ 实际场景怎么用</strong>：灵江项目仓库 <code>ArchRepository</code>&#x2F;<code>ChatRepository</code>&#x2F;<code>ActionRepository</code> 的 <code>private suspend inline fun &lt;reified T : BmobObject&gt; queryAll()</code> 用 <code>reified</code> 把 <code>T</code> 带进 <code>BmobQuery&lt;T&gt;()</code>；<code>ArchRepository.pullTableByKeys</code> 多个 <code>crossinline</code> lambda 被传入集合操作&#x2F;异步流程；<code>TtsVoicePlayer.runOnMain(crossinline block)</code> 内部 <code>handler.post &#123; block() &#125;</code>，因此必须 <code>crossinline</code>；所有 <code>inline</code> 都是 <code>private</code>，避免把实现暴露为公共二进制 API。</p>
+<p><strong>答法 A（30 秒）</strong>：inline 是编译期展开，省掉 lambda 对象、invoke 和捕获包装，同时让 lambda 里的 return 能退出外层函数（非局部返回），并支持 <code>reified</code>；<code>noinline</code> 是参数不展开、保留对象以便存储传递；<code>crossinline</code> 是仍展开但不许在 lambda 里写非局部 return，用于被包进其他 lambda 或异步回调；<code>reified</code> 必须配 inline，因为要在调用点把 T 换成实参。public inline 不能访问 private&#x2F;internal，要用 <code>@PublishedApi</code> 或把函数做成 internal&#x2F;private inline。</p>
+<p><strong>答法 B（2 分钟）</strong>：补机制。普通 lambda 编成对象&#x2F;动态实现，调用走 <code>invoke</code>，捕获可变变量需要 <code>Ref</code>；inline 在 AST&#x2F;IR 级把函数体和 lambda 抄到调用点，所以三样成本消失。抄进去后 return 变成外层函数的控制流，这是非局部返回；普通非 inline 高阶函数的 return 只结束 lambda 自身。<code>crossinline</code> 是为异步边界准备的：block 被包进 <code>postDelayed(&#123; block() &#125;)</code> 后如果在 block 里 return，执行时外层函数栈帧早没了，所以编译器禁止。<code>reified</code> 是内联后每个调用点各生成一份、把 T 替换为实参的编译期单态化，不是运行时泛型。</p>
+<p><strong>答法 C（3 分钟）</strong>：再加限制、API 与项目。inline 不能 open&#x2F;abstract&#x2F;override&#x2F;递归，不能当函数引用，函数体大时膨胀；public inline 暴露跨模块二进制实现，访问 internal&#x2F;private 必须用 <code>@PublishedApi internal</code> 或私有 inline。项目中 <code>queryAll&lt;T&gt;</code> 用 reified，<code>pullTableByKeys</code> 用 crossinline 包多个转换 lambda，<code>runOnMain</code> 用 crossinline 处理 <code>handler.post</code>；这些实现都标 <code>private</code>，只暴露普通 API。日常 <code>forEach/map/let</code> 已由标准库 inline，不需要自己再写；评估是否 inline 时看「短小、高频、lambda 参数、需要 reified&#x2F;非局部返回」四条件。</p>
+<blockquote>
+<p><strong>面试官在听什么</strong></p>
+<ul>
+<li>听你能不能区分 <code>inline</code> 的「语法能力」与「性能收益」，而非只说优化。</li>
+<li>听你能否用「异步边界栈帧不在了」解释 <code>crossinline</code>，用「要保留对象」解释 <code>noinline</code>。</li>
+<li>听你知不知道 <code>reified</code> 是调用点替换类型、不是运行时泛型。</li>
+<li>听你是否知道 <code>public inline</code> 的可见性与二进制 API 代价。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>加分点</strong></p>
+<ul>
+<li>主动说出 <code>public inline</code> 不能访问 <code>internal</code>（不只是 <code>private</code>），以及 <code>@PublishedApi internal</code>、<code>@InlineOnly</code> 的区别。</li>
+<li>用 <code>suspend inline</code>&#x2F;<code>override inline</code> 的对比说明「为何 inline 能配 suspend 不能配虚函数」。</li>
+<li>说出项目中的 <code>private suspend inline fun &lt;reified T : BmobObject&gt;</code>、<code>runOnMain(crossinline block)</code>、<code>pullTableByKeys</code> 用例。</li>
+<li>说明标准库已覆盖高频函数、不要到处手写 inline，以及字节码膨胀&#x2F;调试代价。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>常见减分点</strong></p>
+<ul>
+<li>把 <code>inline</code> 当文本宏，或把 <code>crossinline</code> 说成「不内联」。</li>
+<li>说 <code>reified</code> 运行期能拿到泛型，或普通函数也能用 <code>reified</code>。</li>
+<li>说 <code>public inline</code> 访问 <code>private</code> 没问题，或把 <code>@PublishedApi</code> 当安全机制。</li>
+<li>认为 inline 一定更快，忽略函数大小、调用频率、API 兼容性。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>如果你只记住一句话</strong>：<strong><code>inline</code> 是编译期展开，省对象&#x2F;<code>invoke</code>&#x2F;捕获包装并带来非局部返回与 <code>reified</code>；<code>noinline</code> 保留对象、<code>crossinline</code> 禁止跨异步边界返回、<code>reified</code> 必须配 inline；<code>public inline</code> 只能碰公开成员，内部依赖用 <code>@PublishedApi internal</code>。</strong></p>
+</blockquote>
+<hr>
+<h2 id="13-4-suspend-与-tailrec：挂起函数和尾递归优化"><a href="#13-4-suspend-与-tailrec：挂起函数和尾递归优化" class="headerlink" title="13.4 suspend 与 tailrec：挂起函数和尾递归优化"></a>13.4 <code>suspend</code> 与 <code>tailrec</code>：挂起函数和尾递归优化</h2><blockquote>
+<p>来源：自编（常见题型）＋ 改编（公开面经聚合） ｜ 难度：★★★★★（5&#x2F;5） ｜ 频率：高 ｜ <strong>★真题级</strong></p>
+</blockquote>
+<p><strong>面试考点</strong></p>
+<ul>
+<li>「<code>suspend</code> 是干什么的？它会让函数在子线程运行吗？」</li>
+<li>「挂起函数编译成什么？为什么它需要一个 <code>Continuation</code> 参数？」</li>
+<li>「<code>suspend</code> 函数能不能被普通函数调用？Java 能直接调吗？」</li>
+<li>「<code>tailrec</code> 的条件是什么？为什么尾递归能变成循环？什么情况不生效？」</li>
+<li>「<code>suspend</code> 能和 <code>inline</code> 一起用吗？能和 <code>tailrec</code> 一起用吗？」</li>
+</ul>
+<p><strong>详细解析</strong></p>
+<blockquote>
+<p><strong>读这节前你只需要知道</strong>：普通函数调用会压入一个栈帧，调用返回后栈帧弹出；JVM 线程栈有限（通常几百 KB 到 1MB），递归太深会 <code>StackOverflowError</code>。协程可以在某个点暂停、让出线程，之后再恢复——但线程本身并未阻塞。</p>
+</blockquote>
+<p><strong>1）<code>suspend</code> 是「函数颜色」，不是「切线程」。</strong></p>
+<ul>
+<li>用 <code>suspend</code> 修饰的函数可以<strong>挂起</strong>（suspend）：执行到某个挂起点（调用另一个 <code>suspend</code> 函数&#x2F;<code>suspendCancellableCoroutine</code> 等）时，函数可能返回一个「挂起标记」而不是结果，等异步操作完成后再从挂起点恢复。</li>
+<li><strong>挂起 ≠ 阻塞</strong>：挂起时当前线程可以回去执行别的工作；<strong>挂起 ≠ 切到后台线程</strong>：切到哪个线程由调度器决定（<code>Dispatchers.IO</code>&#x2F;<code>Dispatchers.Main</code>&#x2F;<code>withContext</code>），<code>suspend</code> 本身只负责「这段函数可能需要暂停」。</li>
+<li><strong>颜色约束</strong>：<code>suspend</code> 函数只能在协程&#x2F;另一个 <code>suspend</code> 函数里调用；在普通函数里要桥接（<code>runBlocking</code>，不推荐在 Android 主线程用）、<code>launch</code>&#x2F;<code>async</code> 开协程，或把上层也改成 <code>suspend</code>。</li>
+<li><code>suspend fun</code> 可以是 <code>private</code>&#x2F;<code>internal</code>&#x2F;<code>open</code>&#x2F;<code>override</code>&#x2F;<code>abstract</code>&#x2F;<code>inline</code> 的成员或扩展函数；接口里可声明 <code>suspend fun</code>；<code>suspend</code> 函数类型写作 <code>suspend (A) -&gt; B</code>，<code>suspend () -&gt; Unit</code> 也是值类型。</li>
+</ul>
+<p><strong>2）编译后形态：CPS 变换 + 状态机。</strong></p>
+<p>为了能在挂起后恢复，编译器会做 <strong>CPS 变换</strong>（Continuation Passing Style）：给每个挂起函数加一个隐藏的 <code>Continuation</code> 参数（「恢复时找谁」的回调），返回值通常变成 <code>Object?</code>（容纳正常结果或挂起标记）。函数体里每个挂起点对应状态机的一个状态，局部变量被搬到生成的状态机类字段里。</p>
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 源码</span></span><br><span class="line"><span class="keyword">suspend</span> <span class="function"><span class="keyword">fun</span> <span class="title">loadName</span><span class="params">(id: <span class="type">String</span>)</span></span>: String &#123;</span><br><span class="line">    <span class="keyword">val</span> user = repo.loadUser(id)        <span class="comment">// 挂起点 1</span></span><br><span class="line">    <span class="keyword">val</span> name = repo.loadName(user)      <span class="comment">// 挂起点 2</span></span><br><span class="line">    <span class="keyword">return</span> name</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 等价形态（伪代码，不是逐条真实字节码）</span></span><br><span class="line"><span class="function"><span class="keyword">fun</span> <span class="title">loadName</span><span class="params">(id: <span class="type">String</span>, cont: <span class="type">Continuation</span>&lt;<span class="type">String</span>&gt;)</span></span>: Any? &#123;</span><br><span class="line">    <span class="keyword">val</span> sm = LoadNameStateMachine(cont)</span><br><span class="line">    <span class="comment">// 根据 sm.label 从上次状态恢复；调用挂起函数时若未完成，返回 COROUTINE_SUSPENDED</span></span><br><span class="line">    <span class="comment">// 完成后由外层 Continuation.resumeWith(result) 再次进入状态机</span></span><br><span class="line">    ...</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>要点：</p>
+<ul>
+<li><strong>调用方</strong>传入 continuation，被调函数挂起时返回 <code>COROUTINE_SUSPENDED</code>；恢复时由 continuation 触发，不是原线程栈帧还留在那里等待。</li>
+<li>因此 <code>suspend</code> 函数不能在 Java 里「当普通函数」直接调：Java 看不到 continuation，必须通过协程库桥接或生成桥方法（<code>suspend</code> 是 Kotlin 编译器层的约定，不是 JVM 原生关键字）。</li>
+<li><code>suspend</code> 函数里可以有普通代码、循环、默认参数；也可以 <code>withContext(Dispatchers.IO) &#123; ... &#125;</code> 切线程。<strong>结构化并发</strong>（<code>coroutineScope</code>、<code>supervisorScope</code>）与取消传播属于协程库，不是 <code>suspend</code> 关键字本身。</li>
+</ul>
+<p><strong>3）<code>suspend</code> 与 <code>inline</code> 的组合：可以，但有边界。</strong></p>
+<p><code>private suspend inline fun &lt;reified T : BmobObject&gt; queryAll()</code> 是合法写法，项目仓库中就有：<code>suspend</code> 标记可挂起，<code>inline + reified</code> 把 <code>T</code> 带到查询与回调点。注意事项：</p>
+<ul>
+<li><code>public</code> inline 的可见性&#x2F;二进制兼容问题仍然存在（见 13.3），业务仓库模板通常写 <code>private</code>。</li>
+<li><code>suspend</code> 函数 + <code>inline</code> 仍不能是 <code>open/override</code>（虚分派与内联冲突）。</li>
+<li>不要为了 <code>reified</code> 把整个业务流程塞进 <code>public inline suspend</code>；内部小模板用 <code>private</code> 即可。</li>
+</ul>
+<p><strong>4）<code>tailrec</code>：把「自己调自己」的尾递归改成循环。</strong></p>
+<p><strong>尾调用</strong>是函数最后一步直接返回另一个函数调用，例如 <code>return f(...)</code>。如果最后调用的是<strong>自己</strong>，就是尾递归。编译器把 <code>tailrec fun</code> 重写成等价的 <code>while</code> 循环，不再为每层递归创建栈帧。</p>
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 普通递归：每层保留 n * (...)，深度大时 StackOverflowError</span></span><br><span class="line"><span class="function"><span class="keyword">fun</span> <span class="title">factorial</span><span class="params">(n: <span class="type">Int</span>)</span></span>: <span class="built_in">Int</span> = <span class="keyword">if</span> (n &lt;= <span class="number">1</span>) <span class="number">1</span> <span class="keyword">else</span> n * factorial(n - <span class="number">1</span>)   <span class="comment">// 这里调用后还要乘 n，不是尾调用</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 尾递归 + 累加器：编译器可改写成循环</span></span><br><span class="line"><span class="keyword">tailrec</span> <span class="function"><span class="keyword">fun</span> <span class="title">factorial</span><span class="params">(n: <span class="type">Int</span>, acc: <span class="type">Int</span> = <span class="number">1</span>)</span></span>: <span class="built_in">Int</span> =</span><br><span class="line">    <span class="keyword">if</span> (n &lt;= <span class="number">1</span>) acc <span class="keyword">else</span> factorial(n - <span class="number">1</span>, acc * n)</span><br></pre></td></tr></table></figure>
+
+<p><strong>合格条件（JVM 上以编译器为准）</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>条件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>最后一步是调用自己</td>
+<td><code>return f(...)</code> 之后不能再有表达式或语句</td>
+</tr>
+<tr>
+<td>递归调用不在 <code>try/catch/finally</code> 里</td>
+<td>异常表边界会破坏循环化，编译器不优化并告警</td>
+</tr>
+<tr>
+<td>函数不能是 <code>open</code>&#x2F;<code>override</code></td>
+<td>自调用目标必须静态确定（Kotlin 1.4 起 <code>open tailrec</code> 报错）</td>
+</tr>
+<tr>
+<td>函数不能是 <code>suspend</code> 组合</td>
+<td>协程的挂起与恢复由状态机&#x2F;continuation 管理，不能按普通尾递归循环保证；深递归改 <code>while</code> 或显式 trampoline</td>
+</tr>
+<tr>
+<td>通常用累加器参数</td>
+<td>把 <code>n * f(n-1)</code> 改写成 <code>f(n-1, acc * n)</code>，确保递归后无剩余运算</td>
+</tr>
+</tbody></table>
+<p><strong>注意</strong>：<code>tailrec</code> 是「优化提示」而非「语法保证」；不满足条件时编译器会给警告并且不优化，程序仍然能运行但可能爆栈。互相递归（A 调 B、B 调 A）不在单函数尾递归优化的可靠保证内，不要用它赌。</p>
+<p><strong>5）取舍：为什么还写递归？什么时候直接写循环？</strong></p>
+<ul>
+<li><code>tailrec</code> 的价值：保留递归的声明式表达（尤其是链表&#x2F;树&#x2F;累加器处理），同时避免栈溢出；比手工维护栈变量更清晰。</li>
+<li>直接写 <code>while</code>：条件复杂、需要回溯&#x2F;后序处理（递归返回后还要做事）、需要提前退出、或函数是 <code>suspend</code> 的深递归；<code>while</code> 更直观、性能可控、不受编译器优化条件影响。</li>
+<li><code>suspend</code> 函数状态机本身会分配 continuation&#x2F;局部状态对象，深递归更容易放大内存；协程里遍历大数据优先使用循环、<code>flow</code> 分页或序列式拉取。</li>
+</ul>
+<p><strong>代码</strong></p>
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 1) 挂起函数与挂起恢复的直觉（伪代码） =====</span></span><br><span class="line"><span class="keyword">suspend</span> <span class="function"><span class="keyword">fun</span> <span class="title">loadName</span><span class="params">(id: <span class="type">String</span>)</span></span>: String &#123;</span><br><span class="line">    <span class="keyword">val</span> user = repo.loadUser(id)          <span class="comment">// 挂起可能发生在 await 上</span></span><br><span class="line">    <span class="keyword">return</span> repo.loadName(user)</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 协程里调用</span></span><br><span class="line"><span class="keyword">suspend</span> <span class="function"><span class="keyword">fun</span> <span class="title">showName</span><span class="params">(id: <span class="type">String</span>)</span></span> &#123;</span><br><span class="line">    <span class="keyword">val</span> name = loadName(id)</span><br><span class="line">    withContext(Dispatchers.Main) &#123; title.text = name &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 项目常见桥接：把回调 API 变成 suspend</span></span><br><span class="line"><span class="keyword">suspend</span> <span class="function"><span class="keyword">fun</span> <span class="title">queryUser</span><span class="params">(id: <span class="type">String</span>)</span></span>: User? = suspendCancellableCoroutine &#123; cont -&gt;</span><br><span class="line">    BmobQuery&lt;User&gt;().getObject(id, <span class="keyword">object</span> : GetListener&lt;User&gt;() &#123;</span><br><span class="line">        <span class="keyword">override</span> <span class="function"><span class="keyword">fun</span> <span class="title">onSuccess</span><span class="params">(u: <span class="type">User</span>?)</span></span> &#123; <span class="keyword">if</span> (cont.isActive) cont.resume(u) &#125;</span><br><span class="line">        <span class="keyword">override</span> <span class="function"><span class="keyword">fun</span> <span class="title">onError</span><span class="params">(e: <span class="type">BmobException</span>?)</span></span> &#123; <span class="keyword">if</span> (cont.isActive) cont.resumeWithException(e!!) &#125;</span><br><span class="line">    &#125;)</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 2) tailrec 合法与不合法 =====</span></span><br><span class="line"><span class="keyword">tailrec</span> <span class="function"><span class="keyword">fun</span> <span class="title">countDown</span><span class="params">(n: <span class="type">Int</span>, acc: <span class="type">Int</span> = <span class="number">0</span>)</span></span>: <span class="built_in">Int</span> =</span><br><span class="line">    <span class="keyword">if</span> (n &lt;= <span class="number">0</span>) acc <span class="keyword">else</span> countDown(n - <span class="number">1</span>, acc + n)       <span class="comment">// ✅ 尾调用，累加器</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">tailrec</span> <span class="function"><span class="keyword">fun</span> <span class="title">gcd</span><span class="params">(a: <span class="type">Long</span>, b: <span class="type">Long</span>)</span></span>: <span class="built_in">Long</span> =</span><br><span class="line">    <span class="keyword">if</span> (b == <span class="number">0L</span>) a <span class="keyword">else</span> gcd(b, a % b)                    <span class="comment">// ✅</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">tailrec</span> <span class="function"><span class="keyword">fun</span> <span class="title">badFactorial</span><span class="params">(n: <span class="type">Int</span>)</span></span>: <span class="built_in">Int</span> =</span><br><span class="line">    <span class="keyword">if</span> (n &lt;= <span class="number">1</span>) <span class="number">1</span> <span class="keyword">else</span> n * badFactorial(n - <span class="number">1</span>)           <span class="comment">// ⚠️ 调用后还要乘 n，编译器警告且不优化</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">tailrec</span> <span class="function"><span class="keyword">fun</span> <span class="title">badTry</span><span class="params">(n: <span class="type">Int</span>)</span></span>: <span class="built_in">Int</span> =</span><br><span class="line">    <span class="keyword">try</span> &#123; <span class="keyword">if</span> (n &lt;= <span class="number">0</span>) <span class="number">0</span> <span class="keyword">else</span> badTry(n - <span class="number">1</span>) &#125; <span class="keyword">finally</span> &#123; &#125;  <span class="comment">// ⚠️ try/catch/finally 内，不优化</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">open</span> <span class="keyword">class</span> <span class="title class_">Base</span> &#123;</span><br><span class="line">    <span class="keyword">open</span> <span class="keyword">tailrec</span> <span class="function"><span class="keyword">fun</span> <span class="title">badOpen</span><span class="params">(n: <span class="type">Int</span>)</span></span>: <span class="built_in">Int</span> =</span><br><span class="line">        <span class="keyword">if</span> (n &lt;= <span class="number">0</span>) <span class="number">0</span> <span class="keyword">else</span> badOpen(n - <span class="number">1</span>)                <span class="comment">// ❌ 1.4 起 open 与 tailrec 不兼容</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 3) suspend 与 tailrec：不要硬组合；用循环 =====</span></span><br><span class="line"><span class="keyword">suspend</span> <span class="function"><span class="keyword">fun</span> <span class="title">loadAll</span><span class="params">(page: <span class="type">suspend</span> (<span class="type">String</span>?) -&gt; <span class="type">Page</span>)</span></span>: List&lt;Item&gt; &#123;</span><br><span class="line">    <span class="keyword">val</span> <span class="keyword">out</span> = mutableListOf&lt;Item&gt;()</span><br><span class="line">    <span class="keyword">var</span> cursor: String? = <span class="literal">null</span></span><br><span class="line">    <span class="keyword">while</span> (<span class="literal">true</span>) &#123;</span><br><span class="line">        <span class="keyword">val</span> p = page(cursor)             <span class="comment">// 挂起点放在循环里</span></span><br><span class="line">        <span class="keyword">out</span> += p.items</span><br><span class="line">        cursor = p.next ?: <span class="keyword">break</span></span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> <span class="keyword">out</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 4) 项目真实签名（只读参考） =====</span></span><br><span class="line"><span class="keyword">private</span> <span class="keyword">suspend</span> <span class="keyword">inline</span> <span class="function"><span class="keyword">fun</span> <span class="type">&lt;<span class="keyword">reified</span> T : BmobObject&gt;</span> <span class="title">queryRemoteByUserId</span><span class="params">(userId: <span class="type">String</span>)</span></span>: List&lt;T&gt;</span><br><span class="line"><span class="comment">// 内部用 suspendCancellableCoroutine 把 Bmob 回调桥接成挂起函数</span></span><br><span class="line"><span class="keyword">private</span> <span class="keyword">suspend</span> <span class="function"><span class="keyword">fun</span> <span class="title">pullTableByKeys</span><span class="params">(...)</span></span></span><br></pre></td></tr></table></figure>
+
+<p><strong>同类辨析</strong></p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>是什么</th>
+<th>不是什么</th>
+<th>典型用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>suspend fun</code></td>
+<td>可挂起函数：CPS 变换 + 状态机</td>
+<td>不是「自动开线程」、不是「一定异步」</td>
+<td>网络&#x2F;DB&#x2F;延迟调用、协作式取消</td>
+</tr>
+<tr>
+<td><code>runBlocking</code></td>
+<td>在当前线程阻塞并启动协程事件循环的桥接</td>
+<td>不是 <code>suspend</code> 的普通写法；Android 主线程禁用</td>
+<td>测试、脚本、main</td>
+</tr>
+<tr>
+<td><code>tailrec</code></td>
+<td>编译期尾递归→循环优化</td>
+<td>不是所有递归都优化，不保证互相递归</td>
+<td>深递归、累加器、栈安全</td>
+</tr>
+<tr>
+<td><code>while</code> 循环</td>
+<td>手工迭代</td>
+<td>不需要栈帧保护</td>
+<td>深递归、逐页加载、suspend 深遍历</td>
+</tr>
+<tr>
+<td><code>suspend inline</code></td>
+<td>可挂起 + 可内联（项目仓库模板）</td>
+<td>不是 virtual，不可 override</td>
+<td>泛型查询、工具扩展</td>
+</tr>
+<tr>
+<td><code>tailrec suspend</code></td>
+<td>无可靠保证的组合，避免使用</td>
+<td>不是协程递归优化器</td>
+<td>改用 <code>while</code>&#x2F;Flow&#x2F;分页</td>
+</tr>
+</tbody></table>
+<p><strong>易错混淆点</strong></p>
+<table>
+<thead>
+<tr>
+<th>误区</th>
+<th>正确说法</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>「<code>suspend</code> 会让函数在子线程执行」</td>
+<td>它只标记可挂起；线程由调度器&#x2F;<code>withContext</code> 决定</td>
+<td>主线程的 <code>suspend</code> 函数只要不切 <code>Dispatchers</code> 仍在主线程</td>
+</tr>
+<tr>
+<td>「<code>suspend</code> 函数不能有默认参数&#x2F;不能 open」</td>
+<td>可以有默认参数，也可以 <code>open/override</code>（但不要和 <code>inline</code> 混）</td>
+<td><code>suspend</code> 是函数颜色，不是可见性&#x2F;继承修饰符</td>
+</tr>
+<tr>
+<td>「Java 可以直接调 <code>suspend fun</code>」</td>
+<td>Java 看不到 continuation 协议，通常无法直接调</td>
+<td>Kotlin 编译器生成了隐藏参数</td>
+</tr>
+<tr>
+<td>「<code>tailrec</code> 写了就不会爆栈」</td>
+<td>不满足尾调用条件时编译器只警告、不优化</td>
+<td><code>n * f(n-1)</code>、<code>try</code>、<code>open</code> 都不合格</td>
+</tr>
+<tr>
+<td>「<code>tailrec</code> 可以优化所有递归」</td>
+<td>只保证直接自尾递归；回溯&#x2F;后序&#x2F;互递归不适用</td>
+<td>编译器只把自尾调用改成循环</td>
+</tr>
+<tr>
+<td>「<code>suspend</code> + <code>tailrec</code> 是协程深递归的最佳实践」</td>
+<td>不要依赖这个组合；用循环&#x2F;分页&#x2F;Flow</td>
+<td>挂起状态机与尾递归循环化不是同一机制</td>
+</tr>
+<tr>
+<td>「<code>tailrec</code> 可以标记在 <code>open</code> 函数上」</td>
+<td>1.4 起不兼容，编译错误</td>
+<td>尾递归优化要求自调用目标静态确定</td>
+</tr>
+<tr>
+<td>「<code>suspend</code> 和 <code>inline</code> 不能一起用」</td>
+<td>可以，项目 <code>private suspend inline fun</code> 就是例子</td>
+<td>内联的是调用点代码，挂起由状态机约定处理</td>
+</tr>
+</tbody></table>
+<p><strong>变式提问</strong></p>
+<ol>
+<li>「为什么 <code>suspend</code> 函数需要 <code>Continuation</code> 参数？调用方不传会怎样？」</li>
+<li>「<code>suspend</code> 函数里调用普通函数和调用另一个 <code>suspend</code> 函数，编译结果有什么不同？」</li>
+<li>「<code>tailrec</code> 的尾调用必须满足哪些条件？编译器不优化时会怎样？」</li>
+<li>「尾递归和普通递归、循环三者如何选？什么场景 <code>tailrec</code> 反而不如 <code>while</code>？」</li>
+<li>「为什么 <code>open tailrec</code> 被禁止，但 <code>suspend inline</code> 可以？」</li>
+<li>「<code>suspend</code> 函数递归太深怎么办？为什么不能简单加 <code>tailrec</code>？」</li>
+</ol>
+<p><strong>拓展思考</strong></p>
+<ul>
+<li><strong>协程状态的本质</strong>：挂起函数的局部变量可能被搬进状态机对象，状态机对象又作为 continuation 被保存；深递归&#x2F;大量挂起函数会带来额外对象分配与 GC 压力。面试里能说出「状态机 + continuation」就够，不需要背字段名。</li>
+<li><strong>结构化并发的边界</strong>：<code>suspend</code> 只标记函数颜色；取消、父子协程、异常传播由 <code>CoroutineScope</code>&#x2F;<code>Job</code> 负责（见 <a href="/2026/11/19/Android%E9%9D%A2%E8%AF%95/11-%E5%8D%8F%E7%A8%8B%E4%B8%8EFlow/" title="11 · 协程与 Flow">11-协程与Flow</a>）。<code>suspend</code> 函数据此可以在取消时抛出 <code>CancellationException</code>，但内部阻塞调用并不会自动中断，需要可取消的挂起 API 配合。</li>
+<li><strong>跨平台</strong>：<code>tailrec</code> 在 JVM、Native 等平台支持程度不同，Android 只关心 JVM&#x2F;ART；不要假设 Kotlin&#x2F;JS 也完全一样。<code>suspend</code> 是 KMP 的一等公民，各平台共享协程 API。</li>
+</ul>
+<p><strong>面试常问</strong></p>
+<p><strong>主题目：讲讲 <code>suspend</code> 的原理和 <code>tailrec</code> 的优化条件，两者能一起用吗？</strong></p>
+<p><strong>★ 真题级答法</strong></p>
+<p><strong>① 结论句</strong>：<code>suspend</code> 是可挂起函数的颜色，编译为带 <code>Continuation</code> 的 CPS 形式并用状态机保存挂起点，挂起时不阻塞线程，但<strong>不负责切线程</strong>；<code>tailrec</code> 是 JVM 上对直接自尾递归的编译期循环化，要求最后一步是自调用、不能位于 try&#x2F;catch&#x2F;finally、不能是 <code>open/override</code>，且不要与 <code>suspend</code> 组合；深递归协程用 <code>while</code>&#x2F;分页&#x2F;Flow 替代。</p>
+<p><strong>② 是什么</strong>：<code>suspend fun foo()</code> 编译后通常变成带隐藏 <code>Continuation</code> 参数、返回 <code>Object?</code> 的方法，函数体拆成状态机（<code>label</code> + 局部变量字段）；挂起时返回 <code>COROUTINE_SUSPENDED</code>，恢复时通过 <code>Continuation.resumeWith</code> 回到状态机对应状态。<code>tailrec fun loop(n, acc)</code> 满足条件时编译器把 <code>return loop(n-1, acc+...)</code> 改写成循环，省掉每层栈帧。</p>
+<p><strong>③ 为什么这样设计</strong>：协程需要「暂停后恢复」，但 JVM 没有协程栈帧原语，用 continuation 回调 + 状态机实现无栈协程；<code>suspend</code> 颜色由编译器检查，防止普通函数误调用需要 continuation 的代码。<code>tailrec</code> 利用尾调用「返回值不需要回到当前帧」的性质，把递归改写成跳转；条件是自调用目标静态可确定（因此禁止 <code>open/override</code>），且异常处理块会打断循环化。</p>
+<p><strong>④ 边界与取舍</strong>：<code>suspend</code> 不是后台线程、不是异步保证、Java 不能直接调；它与 <code>inline</code> 可组合（仓库 <code>private suspend inline fun &lt;reified T&gt;</code>），与 <code>public inline</code> 的可见性限制同样存在。<code>tailrec</code> 不满足条件时只警告不优化、仍可能爆栈；互相递归和后序处理不适用；<code>suspend + tailrec</code> 无通用保证，协程深递归用循环。<code>suspend</code> 状态机会分配 continuation 对象，深递归会放大内存与 GC 压力。</p>
+<p><strong>⑤ 实际场景怎么用</strong>：灵江项目 <code>ChatRepository</code>&#x2F;<code>ActionRepository</code>&#x2F;<code>ArchRepository</code> 的查询函数是 <code>private suspend</code>（常配 <code>reified</code>），内部用 <code>suspendCancellableCoroutine</code> 把 Bmob 回调转成挂起函数，并在取消时检查 <code>cont.isActive</code>，避免重复 resume；页面侧只在 <code>lifecycleScope</code>&#x2F;ViewModel <code>viewModelScope</code> 里调用，不阻塞主线程。深递归&#x2F;分页遍历用 <code>while</code> 和挂起点，不用 <code>tailrec</code>；<code>tailrec</code> 只适合独立、纯计算、直接自尾递归的算法。</p>
+<p><strong>答法 A（30 秒）</strong>：<code>suspend</code> 标记可挂起函数，编译时加 <code>Continuation</code> 参数、拆状态机；挂起时不阻塞线程，但切线程靠 <code>withContext</code>&#x2F;调度器，不是 <code>suspend</code> 自动做。它只能在协程&#x2F;挂起函数里调，Java 不能直接调；可以和 <code>inline</code> 配（项目有 <code>private suspend inline fun</code>）。<code>tailrec</code> 把最后一步自调用的尾递归改成循环，要求递归后无代码、不能在 try&#x2F;catch&#x2F;finally 里、不能 open&#x2F;override；不满足只警告不优化。<code>suspend</code> 不要和 <code>tailrec</code> 组合，深递归用循环。</p>
+<p><strong>答法 B（2 分钟）</strong>：补状态机与条件。<code>suspend fun</code> 经 CPS 变换后成为带 continuation 的方法，返回结果或 <code>COROUTINE_SUSPENDED</code>；挂起点是状态机 <code>label</code> 的分支，恢复由 continuation 驱动。<code>suspend</code> 只给函数「颜色」，不决定调度器；在 Android 主线程调用挂起函数仍需 <code>withContext(Dispatchers.IO)</code> 做 IO。<code>tailrec</code> 的条件要逐条说：最后一步自调用、不能有后续表达式、不能在异常块内、不能是 open&#x2F;override（1.4 起报错）、用累加器参数；不满足时编译器警告且不优化。互相递归、后序处理、<code>suspend</code> 深递归改循环。</p>
+<p><strong>答法 C（3 分钟）</strong>：加组合与工程。<code>suspend + inline</code> 合法，因为内联是调用点展开，挂起是函数颜色；<code>suspending inline reified</code> 用于仓库查询模板，但保持 <code>private</code> 避免公共二进制 API 问题。<code>suspend + tailrec</code> 不要用，原因是协程挂起恢复走 continuation 状态机而不是普通尾调用帧。性能与内存：状态机 continuation 对象、局部变量装箱；深递归协程用 <code>while</code>&#x2F;分页&#x2F;Flow；最后落到项目：<code>ChatRepository</code> 的 <code>suspendCancellableCoroutine</code> 桥接 Bmob 回调与取消检查，<code>queryRemoteByUserId</code> 的 <code>private suspend inline fun &lt;reified T : BmobObject&gt;</code>。</p>
+<blockquote>
+<p><strong>面试官在听什么</strong></p>
+<ul>
+<li>听你能不能把 <code>suspend</code> 说到「CPS + 状态机 + continuation」，而不是只说「挂起」。</li>
+<li>听你是否主动区分「挂起」与「切线程&#x2F;异步」，以及 Android 主线程安全要靠调度器。</li>
+<li>听你能否逐条说出 <code>tailrec</code> 的条件和不优化的后果（警告不是错误）。</li>
+<li>听你知不知道 <code>suspend + inline</code> 可用、<code>suspend + tailrec</code> 不要用。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>加分点</strong></p>
+<ul>
+<li>说出 <code>Continuation</code> 是恢复入口、挂起返回 <code>COROUTINE_SUSPENDED</code>、状态机用 <code>label</code> 恢复。</li>
+<li>说出 <code>suspend</code> 不是线程切换、Java 不能直接调用、<code>private suspend inline</code> 的合法性。</li>
+<li>说出 <code>tailrec</code> 在 <code>open/override</code>、<code>try/catch/finally</code>、非尾位置不生效，1.4 起 <code>open tailrec</code> 直接报错。</li>
+<li>结合 <code>suspendCancellableCoroutine</code> 的 <code>isActive</code>&#x2F;取消避免重复 resume，以及 <code>lifecycleScope</code>&#x2F;<code>viewModelScope</code> 调用场景。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>常见减分点</strong></p>
+<ul>
+<li>说「<code>suspend</code> 就是后台线程&#x2F;自动异步」，或说「所有挂起函数都必须切线程」。</li>
+<li>说「<code>tailrec</code> 可以优化任何递归」「写了 tailrec 就不会栈溢出」。</li>
+<li>说「<code>suspend</code> 不能和 <code>inline</code> 一起用」或把 <code>suspend tailrec</code> 当推荐写法。</li>
+<li>不知道 <code>suspend</code> 函数编译后有 continuation 参数，无法解释 Java 互操作问题。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>如果你只记住一句话</strong>：<strong><code>suspend</code> 是可挂起函数的颜色，编译成 CPS + 状态机（continuation 负责恢复），挂起不阻塞线程也不等于切线程；<code>tailrec</code> 只把满足条件的直接自尾递归改成循环，不能 open&#x2F;try&#x2F;suspend，深递归协程用循环而不是硬加 <code>tailrec</code>。</strong></p>
+</blockquote>
+<hr>
+<h2 id="13-5-行为与参数修饰符：operator、infix、vararg、默认参数、external、expect-actual"><a href="#13-5-行为与参数修饰符：operator、infix、vararg、默认参数、external、expect-actual" class="headerlink" title="13.5 行为与参数修饰符：operator、infix、vararg、默认参数、external、expect/actual"></a>13.5 行为与参数修饰符：<code>operator</code>、<code>infix</code>、<code>vararg</code>、默认参数、<code>external</code>、<code>expect/actual</code></h2><blockquote>
+<p>来源：自编（常见题型）＋ 改编（公开面经聚合） ｜ 难度：★★★★（4&#x2F;5） ｜ 频率：中 ｜ <strong>★真题级</strong></p>
+</blockquote>
+<p><strong>面试考点</strong></p>
+<ul>
+<li>「<code>operator</code> 能重载哪些运算符？函数名和参数有什么限制？」</li>
+<li>「<code>infix</code> 有什么限制？和 <code>operator</code> 有什么区别？」</li>
+<li>「<code>vararg</code> 能有几个？为什么后面参数要用命名参数？<code>*array</code> 是什么？」</li>
+<li>「默认参数&#x2F;命名参数在 Java 里能用吗？<code>@JvmOverloads</code> 有什么用？覆写能改默认值吗？」</li>
+<li>「<code>external</code> 和 <code>expect/actual</code> 都是「没有函数体」，区别是什么？」</li>
+</ul>
+<p><strong>详细解析</strong></p>
+<blockquote>
+<p><strong>读这节前你只需要知道</strong>：Java 有可变参数 <code>void f(String... args)</code>，没有默认参数和命名参数；C 可以在头文件里声明函数、在别处实现。Kotlin 把这些概念分开：<code>vararg</code> 管可变参数，默认参数&#x2F;命名参数管调用写法，<code>external</code> 管 JNI 实现，<code>expect/actual</code> 管多平台实现。</p>
+</blockquote>
+<p><strong>1）<code>operator</code>：把函数绑定到固定操作符名的调用约定。</strong></p>
+<p><code>operator</code> 只是让某个函数名被编译器识别为对应操作符，<strong>运算符的语义（参数个数&#x2F;返回什么）由你实现</strong>；必须满足：</p>
+<ul>
+<li>必须是<strong>成员函数或扩展函数</strong>（不能在文件顶层声明一个无接收者的 <code>operator fun plus</code>）；</li>
+<li><strong>函数名</strong>必须是对应的约定名（如 <code>plus</code>、<code>get</code>、<code>invoke</code>）；</li>
+<li>参数个数与操作符匹配（一元&#x2F;二元；<code>get/set/invoke</code> 可以有多个参数）。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>表达式</th>
+<th>约定函数名</th>
+<th>常见签名</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>a + b</code> &#x2F; <code>-</code> &#x2F; <code>*</code> &#x2F; <code>/</code> &#x2F; <code>%</code></td>
+<td><code>plus</code> &#x2F; <code>minus</code> &#x2F; <code>times</code> &#x2F; <code>div</code> &#x2F; <code>rem</code></td>
+<td><code>operator fun plus(other: T): T</code></td>
+</tr>
+<tr>
+<td><code>a..b</code> &#x2F; <code>a..&lt;b</code>（1.7+）</td>
+<td><code>rangeTo</code> &#x2F; <code>rangeUntil</code></td>
+<td>返回区间对象</td>
+</tr>
+<tr>
+<td><code>a += b</code></td>
+<td><code>plusAssign</code>（或 <code>plus</code> 返回后赋值）</td>
+<td>注意二选一，同时定义会歧义</td>
+</tr>
+<tr>
+<td><code>a in b</code></td>
+<td><code>contains</code></td>
+<td><code>operator fun contains(x: T): Boolean</code></td>
+</tr>
+<tr>
+<td><code>a[i]</code> &#x2F; <code>a[i] = v</code></td>
+<td><code>get</code> &#x2F; <code>set</code></td>
+<td>多参数索引也行</td>
+</tr>
+<tr>
+<td><code>a()</code></td>
+<td><code>invoke</code></td>
+<td>任意参数个数</td>
+</tr>
+<tr>
+<td><code>a.unaryPlus()</code> &#x2F; <code>!a</code> &#x2F; <code>a++</code></td>
+<td><code>unaryPlus</code> &#x2F; <code>not</code> &#x2F; <code>inc</code></td>
+<td>一元约定</td>
+</tr>
+<tr>
+<td><code>a == b</code> &#x2F; <code>a &lt; b</code></td>
+<td><code>equals</code> &#x2F; <code>compareTo</code></td>
+<td><code>compareTo</code> 返回 Int；<code>equals</code> 由 Any 提供</td>
+</tr>
+<tr>
+<td><code>for (x in a)</code></td>
+<td><code>iterator</code> + <code>hasNext</code> + <code>next</code></td>
+<td>迭代协议</td>
+</tr>
+<tr>
+<td><code>val (x, y) = a</code></td>
+<td><code>component1()</code>、<code>component2()</code></td>
+<td>解构声明；<code>data class</code> 自动生成</td>
+</tr>
+</tbody></table>
+<p><code>operator</code> 是<strong>调用语法</strong>，不会让运算变快，也不会绕过类型检查；滥用可读性会下降（尤其是 <code>get</code>&#x2F;<code>invoke</code> 语义不清时）。</p>
+<p><strong>2）<code>infix</code>：允许 <code>a foo b</code> 的无点无括号调用。</strong></p>
+<p>限制：</p>
+<ul>
+<li>必须是<strong>成员函数或扩展函数</strong>（有明确接收者）；</li>
+<li><strong>只能有一个参数</strong>；</li>
+<li>该参数<strong>不能是 <code>vararg</code></strong>，也不能有<strong>默认值</strong>；</li>
+<li>调用时接收者和参数都要写：<code>this add &quot;x&quot;</code>（不能省接收者）；不支持 <code>a + b</code> 这类符号重载（那是 <code>operator</code>）。</li>
+</ul>
+<p><code>infix</code> 的价值是 DSL 可读性：<code>1 to &quot;a&quot;</code>（<code>to</code> 返回 <code>Pair</code>）、<code>a shl 2</code>、测试断言 <code>result shouldBe expected</code>。中缀调用优先级低于算术&#x2F;类型转换&#x2F;<code>rangeTo</code>，高于 <code>&amp;&amp;</code>&#x2F;<code>||</code>&#x2F;<code>is</code>&#x2F;<code>in</code>，复杂表达式要加括号避免歧义。<code>suspend</code> 和 <code>infix</code> 语法上可组合（如 <code>suspend infix fun</code>），但不是常规业务写法；Kotlin 1.9 起对「中缀调用 + 匿名函数字面量」的解析有兼容性限制，跨版本 API 要谨慎。</p>
+<p><strong>3）<code>vararg</code>：可变数量参数。</strong></p>
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">fun</span> <span class="title">log</span><span class="params">(tag: <span class="type">String</span>, <span class="keyword">vararg</span> values: <span class="type">Any</span>, level: <span class="type">Int</span> = <span class="number">0</span>)</span></span> &#123; ... &#125;</span><br><span class="line"></span><br><span class="line">log(<span class="string">&quot;X&quot;</span>, <span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>)                    <span class="comment">// 直接传多个</span></span><br><span class="line"><span class="keyword">val</span> arr = arrayOf(<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>)</span><br><span class="line">log(<span class="string">&quot;X&quot;</span>, *arr)                       <span class="comment">// 展开数组：* 是 spread 操作符</span></span><br><span class="line">log(<span class="string">&quot;X&quot;</span>, <span class="number">1</span>, level = <span class="number">2</span>)               <span class="comment">// vararg 不是最后一个参数时，后面必须用命名参数</span></span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>一个函数<strong>最多一个 <code>vararg</code></strong>；</li>
+<li>调用侧传数组要加 <code>*</code>；在函数体内 <code>values</code> 是 <code>Array&lt;out Any&gt;</code>（元素类型）；</li>
+<li>与默认参数搭配时注意：<code>vararg</code> 后面的参数必须命名传，否则解析歧义。</li>
+</ul>
+<p><strong>4）默认参数与命名参数：Kotlin 调用便利，JVM 需要桥接。</strong></p>
+<ul>
+<li>默认参数：<code>fun load(force: Boolean = false, page: Int = 1)</code>；调用可省略，编译器生成合成方法（如 <code>load$default</code>）处理默认值；<strong>默认值在调用时求值</strong>，不是类初始化时。</li>
+<li>命名参数：<code>load(page = 2)</code>；Java 没有命名参数，Java 调用带默认参数的 Kotlin 函数要么把参数全传，要么用 <code>@JvmOverloads</code> 生成重载（见 13.6）。</li>
+<li><strong>覆写不能重新声明默认值</strong>：子类 <code>override fun load(force: Boolean)</code> 不能写 <code>= false</code>；默认值来自父类声明，调用按静态类型解析。若子类写不同默认值，编译器会报错。</li>
+<li>默认参数 + <code>vararg</code> + 命名参数组合时，可读性优先；DSL 里常见。</li>
+</ul>
+<p><strong>5）<code>external</code> 与 <code>expect/actual</code>：两种「没有函数体」。</strong></p>
+<table>
+<thead>
+<tr>
+<th>关键字</th>
+<th>配套机制</th>
+<th>使用场景</th>
+<th>关键点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>external</code></td>
+<td>JNI &#x2F; 平台原生函数</td>
+<td>JVM 上声明 native 方法：<code>external fun nativeInit()</code>，通过 <code>System.loadLibrary</code> 加载 <code>.so</code></td>
+<td>只有声明没有 Kotlin 函数体；由 JVM&#x2F;native 实现；Android NDK 场景（见 <a href="/2026/12/10/Android%E9%9D%A2%E8%AF%95/90-NDK-JNI%E4%B8%8EFramework/" title="90 · NDK、JNI 与 Framework 层">90-NDK-JNI与Framework</a>）</td>
+</tr>
+<tr>
+<td><code>expect</code> &#x2F; <code>actual</code></td>
+<td>Kotlin Multiplatform</td>
+<td>公共源集声明 <code>expect fun platformName(): String</code>，各平台源集提供 <code>actual fun platformName()</code></td>
+<td>需要 KMP 工程与对应源集；单一 Android 工程不用；<code>actual</code> 签名要匹配，编译期检查</td>
+</tr>
+</tbody></table>
+<p><code>external</code> 是 JNI 声明，不是「跨平台抽象」；<code>expect/actual</code> 是编译目标抽象，不是「运行时反射」。在普通 Android 业务代码里，二者都少用；面试要能分清。</p>
+<p><strong>6）非函数关键字，顺带排除。</strong></p>
+<ul>
+<li><code>const</code>：只能修饰 <code>val</code> 且要求顶层&#x2F;object&#x2F;companion、基本类型或 String，编译期常量；</li>
+<li><code>lateinit</code>：只能修饰 <code>var</code> 非空属性；</li>
+<li><code>suspend</code>&#x2F;<code>inline</code>&#x2F;<code>tailrec</code> 见 13.3&#x2F;13.4；<code>open/final/abstract/override</code> 见 13.1&#x2F;13.2。</li>
+</ul>
+<p><strong>代码</strong></p>
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 1) operator：自定义复数 =====</span></span><br><span class="line"><span class="keyword">data</span> <span class="keyword">class</span> <span class="title class_">Complex</span>(<span class="keyword">val</span> real: <span class="built_in">Double</span>, <span class="keyword">val</span> imag: <span class="built_in">Double</span>) &#123;</span><br><span class="line">    <span class="keyword">operator</span> <span class="function"><span class="keyword">fun</span> <span class="title">plus</span><span class="params">(other: <span class="type">Complex</span>)</span></span> = Complex(real + other.real, imag + other.imag)</span><br><span class="line">    <span class="keyword">operator</span> <span class="function"><span class="keyword">fun</span> <span class="title">unaryMinus</span><span class="params">()</span></span> = Complex(-real, -imag)</span><br><span class="line">    <span class="keyword">operator</span> <span class="function"><span class="keyword">fun</span> <span class="title">get</span><span class="params">(index: <span class="type">Int</span>)</span></span>: <span class="built_in">Double</span> = <span class="keyword">if</span> (index == <span class="number">0</span>) real <span class="keyword">else</span> imag</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">fun</span> <span class="title">main</span><span class="params">()</span></span> &#123;</span><br><span class="line">    <span class="keyword">val</span> a = Complex(<span class="number">1.0</span>, <span class="number">2.0</span>)</span><br><span class="line">    <span class="keyword">val</span> b = Complex(<span class="number">3.0</span>, <span class="number">4.0</span>)</span><br><span class="line">    println(a + b)       <span class="comment">// 等价于 a.plus(b)</span></span><br><span class="line">    println(-a)          <span class="comment">// 等价于 a.unaryMinus()</span></span><br><span class="line">    println(a[<span class="number">1</span>])        <span class="comment">// 等价于 a.get(1)</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 2) infix：条件与自定义 DSL =====</span></span><br><span class="line"><span class="keyword">data</span> <span class="keyword">class</span> <span class="title class_">Point</span>(<span class="keyword">val</span> x: <span class="built_in">Int</span>, <span class="keyword">val</span> y: <span class="built_in">Int</span>) &#123;</span><br><span class="line">    <span class="keyword">infix</span> <span class="function"><span class="keyword">fun</span> <span class="title">distanceTo</span><span class="params">(other: <span class="type">Point</span>)</span></span>: <span class="built_in">Int</span> = kotlin.math.abs(x - other.x) + kotlin.math.abs(y - other.y)</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">fun</span> <span class="title">main</span><span class="params">()</span></span> &#123;</span><br><span class="line">    <span class="keyword">val</span> p = Point(<span class="number">0</span>, <span class="number">0</span>)</span><br><span class="line">    <span class="keyword">val</span> q = Point(<span class="number">3</span>, <span class="number">4</span>)</span><br><span class="line">    println(p distanceTo q)        <span class="comment">// 等价于 p.distanceTo(q)</span></span><br><span class="line">    println(<span class="number">1</span> to <span class="string">&quot;a&quot;</span>)              <span class="comment">// 标准库 infix fun &lt;A, B&gt; A.to(that: B): Pair&lt;A, B&gt;</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 3) vararg + 命名参数 + 默认参数 =====</span></span><br><span class="line"><span class="function"><span class="keyword">fun</span> <span class="title">printAll</span><span class="params">(prefix: <span class="type">String</span> = <span class="string">&quot;[log]&quot;</span>, <span class="keyword">vararg</span> items: <span class="type">Any</span>, suffix: <span class="type">String</span> = <span class="string">&quot;&quot;</span>)</span></span> &#123;</span><br><span class="line">    println(prefix + items.joinToString(<span class="string">&quot;,&quot;</span>) + suffix)</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">fun</span> <span class="title">main</span><span class="params">()</span></span> &#123;</span><br><span class="line">    printAll(items = *arrayOf(<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>))                  <span class="comment">// 跳过 prefix，vararg 用命名传</span></span><br><span class="line">    printAll(<span class="string">&quot;tag&quot;</span>, <span class="number">1</span>, <span class="number">2</span>, suffix = <span class="string">&quot;!&quot;</span>)                  <span class="comment">// vararg 后面的参数必须命名</span></span><br><span class="line">    <span class="comment">// 覆盖时不能改默认值：</span></span><br><span class="line">    <span class="comment">// class Sub : Base() &#123; override fun load(force: Boolean = false) &#123;&#125; &#125; // ❌</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 4) external（JNI）与 expect/actual（KMP）的形态 =====</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">NativeLib</span> &#123;</span><br><span class="line">    <span class="keyword">external</span> <span class="function"><span class="keyword">fun</span> <span class="title">nativeAdd</span><span class="params">(a: <span class="type">Int</span>, b: <span class="type">Int</span>)</span></span>: <span class="built_in">Int</span>          <span class="comment">// JNI 实现，加载库后调用</span></span><br><span class="line">    <span class="keyword">companion</span> <span class="keyword">object</span> &#123; <span class="keyword">init</span> &#123; System.loadLibrary(<span class="string">&quot;native-lib&quot;</span>) &#125; &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// commonMain:</span></span><br><span class="line"><span class="keyword">expect</span> <span class="function"><span class="keyword">fun</span> <span class="title">platformName</span><span class="params">()</span></span>: String</span><br><span class="line"><span class="comment">// androidMain:</span></span><br><span class="line"><span class="keyword">actual</span> <span class="function"><span class="keyword">fun</span> <span class="title">platformName</span><span class="params">()</span></span>: String = <span class="string">&quot;Android&quot;</span></span><br><span class="line"><span class="comment">// iosMain:</span></span><br><span class="line"><span class="comment">// actual fun platformName(): String = &quot;iOS&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p><strong>同类辨析</strong></p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>作用范围</th>
+<th>关键限制</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>operator</code></td>
+<td>特定操作符名的函数</td>
+<td>必须成员&#x2F;扩展；约定名和参数个数匹配</td>
+<td><code>plus</code>、<code>get</code>、<code>invoke</code></td>
+</tr>
+<tr>
+<td><code>infix</code></td>
+<td>中缀调用语法</td>
+<td>成员&#x2F;扩展；单参数；非 vararg、无默认值</td>
+<td><code>to</code>、<code>shl</code>、自定义 <code>distanceTo</code></td>
+</tr>
+<tr>
+<td><code>vararg</code></td>
+<td>参数声明</td>
+<td>每函数最多一个；数组调用要 <code>*</code>；后续参数命名传</td>
+<td><code>log(tag, *arr)</code></td>
+</tr>
+<tr>
+<td>默认参数</td>
+<td>参数缺省值</td>
+<td>覆写不能重写默认值；Java 需 <code>@JvmOverloads</code></td>
+<td><code>load(force = false)</code></td>
+</tr>
+<tr>
+<td>命名参数</td>
+<td>调用语法</td>
+<td>仅 Kotlin；Java 不支持</td>
+<td><code>load(page = 2)</code></td>
+</tr>
+<tr>
+<td><code>external</code></td>
+<td>无函数体声明</td>
+<td>JNI&#x2F;原生实现，依赖库已加载</td>
+<td><code>external fun nativeInit()</code></td>
+</tr>
+<tr>
+<td><code>expect/actual</code></td>
+<td>KMP 源集</td>
+<td>需要多平台工程与配套 actual</td>
+<td><code>expect fun platformName()</code></td>
+</tr>
+</tbody></table>
+<p><strong>易错混淆点</strong></p>
+<table>
+<thead>
+<tr>
+<th>误区</th>
+<th>正确说法</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>「<code>operator</code> 可以重载任意符号」</td>
+<td>只能对应固定约定名（<code>plus</code>、<code>get</code> 等），不能自造 <code>**</code></td>
+<td>Kotlin 只认一组约定名</td>
+</tr>
+<tr>
+<td>「<code>operator</code> 可以是顶层普通函数」</td>
+<td>必须是成员或扩展函数</td>
+<td>操作符总需要一个左操作数作为接收者（除非扩展）</td>
+</tr>
+<tr>
+<td>「<code>infix</code> 什么函数都能加」</td>
+<td>必须成员&#x2F;扩展、单参数、无默认值、非 vararg</td>
+<td>否则语法无法无括号调用</td>
+</tr>
+<tr>
+<td>「<code>a + b</code> 和 <code>a += b</code> 都用 <code>plus</code>」</td>
+<td><code>+=</code> 可能走 <code>plusAssign</code>，两者都定义会歧义；可变集合常用 <code>plusAssign</code></td>
+<td>编译期在返回类型与 assign 约定间选择</td>
+</tr>
+<tr>
+<td>「默认参数在 Java 里自动生效」</td>
+<td>不会自动生成重载，需要 <code>@JvmOverloads</code> 或全参调用</td>
+<td>JVM 方法签名不支持默认值</td>
+</tr>
+<tr>
+<td>「子类覆写可以改默认值」</td>
+<td>不允许，默认值由父类声明决定</td>
+<td>避免多态调用时默认值随动态类型变化</td>
+</tr>
+<tr>
+<td>「<code>external</code> 和 <code>expect</code> 都是声明」</td>
+<td><code>external</code> 是 JNI 实现；<code>expect</code> 是 KMP 多平台配对</td>
+<td>一个面向原生库，一个面向多目标编译</td>
+</tr>
+</tbody></table>
+<p><strong>变式提问</strong></p>
+<ol>
+<li>「<code>operator fun plus</code> 必须是成员吗？扩展函数可以吗？顶层可以吗？」</li>
+<li>「<code>infix</code> 的参数为什么不能有默认值？如果有，调用 <code>a foo</code> 怎么解析？」</li>
+<li>「为什么 <code>+=</code> 同时定义 <code>plus</code> 和 <code>plusAssign</code> 会报错？怎么选？」</li>
+<li>「Java 调用带默认参数的 Kotlin 函数会怎样？怎么让它方便？」</li>
+<li>「<code>external</code> 在 Android 上怎么和 JNI 对接？<code>expect/actual</code> 和它有什么互操作关系？」</li>
+</ol>
+<p><strong>拓展思考</strong></p>
+<ul>
+<li><strong>约定优于语法</strong>：Kotlin 的 <code>operator</code>&#x2F;<code>infix</code>&#x2F;<code>componentN</code>&#x2F;<code>iterator</code> 都是「约定」——编译器按固定名字和签名生成调用，用户实现行为。这与注解处理器&#x2F;反射不同，是纯语言层约定。</li>
+<li><strong>DSL 设计边界</strong>：<code>infix</code> 适合高可读性的二目关系（<code>to</code>、<code>shouldBe</code>、<code>at</code>）；运算&#x2F;取值优先 <code>operator</code>；大量运算符重载会让类型行为难推理，库作者要谨慎。</li>
+<li><strong>JNI 与 KMP</strong>：Android 的 <code>external</code> 方法不是 KMP 的 <code>expect/actual</code>；如果 KMP 项目要在各平台用原生库，通常在 <code>iosMain</code> 用 <code>actual</code> + Swift&#x2F;ObjC 互操作，在 <code>androidMain</code> 用 <code>actual</code> + JNI&#x2F;NDK，而不是把所有 <code>external</code> 混在一起。</li>
+</ul>
+<p><strong>面试常问</strong></p>
+<p><strong>主题目：<code>operator</code>、<code>infix</code>、<code>vararg</code>、默认参数、<code>external</code>&#x2F;<code>expect</code> 各有什么规则和边界？</strong></p>
+<p><strong>★ 真题级答法</strong></p>
+<p><strong>① 结论句</strong>：<code>operator</code> 把固定约定函数名映射成运算符调用，必须成员&#x2F;扩展；<code>infix</code> 让成员&#x2F;扩展函数可无点无括号调用，要求单参数、非 vararg、无默认值；<code>vararg</code> 每个函数最多一个，数组要用 <code>*</code> 展开，非末位时后续参数要用命名参数；默认参数&#x2F;命名参数是 Kotlin 调用特性，Java 需要 <code>@JvmOverloads</code>，覆写不能重定义默认值；<code>external</code> 是 JNI 无体声明，<code>expect/actual</code> 是 KMP 平台配对声明。</p>
+<p><strong>② 是什么</strong>：<code>operator fun plus</code> 对应 <code>a + b</code>，<code>get/set</code> 对应 <code>a[i]</code>，<code>invoke</code> 对应 <code>a()</code>，<code>componentN</code> 对应解构；<code>infix fun to</code> 对应 <code>1 to &quot;a&quot;</code>。<code>vararg</code> 参数在函数体内是数组，调用时 <code>*array</code> 做展开；默认参数在调用点上补值，JVM 侧通过合成方法处理；Java 看不到 Kotlin 默认值和命名参数。<code>external</code> 声明由 JVM&#x2F;native 实现；<code>expect</code> 在公共源集声明、<code>actual</code> 在各平台源集提供实现。</p>
+<p><strong>③ 为什么这样设计</strong>：Kotlin 不改变 JVM 的方法调用模型，所以把操作符&#x2F;中缀&#x2F;解构都做成「固定名字的约定」，编译期解析成普通方法调用；默认参数通过编译器生成的桥接实现，避免每个默认值组合都写重载（<code>@JvmOverloads</code> 才生成 Java 重载）；<code>external</code> 复用 JVM native 方法机制支持 JNI；<code>expect/actual</code> 针对多平台源集做静态分派，不引入运行时反射。</p>
+<p><strong>④ 边界与取舍</strong>：<code>operator</code> 不能发明符号；<code>infix</code> 限制严格且优先级不算高，滥用会降低可读性；<code>vararg</code> 只有一个，数组调用需 <code>*</code>；默认值覆写规则与静态解析有关，子类默认值和父类不一致会让多态调用困惑；命名参数只存在于 Kotlin，Java 互操作要 <code>@JvmOverloads</code> 或全参。<code>external</code> 依赖库加载与 JNI 签名，安全性&#x2F;ABI 风险详见 NDK 章节；<code>expect/actual</code> 只在 KMP 工程使用，单一 Android 工程不需要。</p>
+<p><strong>⑤ 实际场景怎么用</strong>：Kotlin 标准库 <code>1 to &quot;a&quot;</code> 是 <code>infix</code>，<code>a[i]</code>&#x2F;<code>a()</code> 是 <code>operator</code>，<code>data class</code> 自动生成 <code>componentN</code>；Android 项目里写日志封装 <code>fun log(tag: String, vararg msgs: Any)</code>、工具类 <code>@JvmOverloads</code> 构造器、JNI 库 <code>external fun</code> 声明。灵江项目里的业务代码以显式命名参数&#x2F;默认参数为主，不滥用运算符重载；<code>@JvmOverloads constructor</code> 在自定义 View 构造器中用来兼容 XML&#x2F;Java 构造方式。</p>
+<p><strong>答法 A（30 秒）</strong>：<code>operator</code> 是按固定函数名做操作符重载，必须成员或扩展；<code>infix</code> 是中缀调用，要求一个参数、非 vararg、无默认值；<code>vararg</code> 最多一个，数组用 <code>*</code> 展开，非末尾时后续参数要命名传；默认参数&#x2F;命名参数只保证 Kotlin 调用方便，Java 要 <code>@JvmOverloads</code> 生成重载，覆写不能指定默认值；<code>external</code> 是 JNI 无体声明，<code>expect/actual</code> 是 KMP 的平台声明&#x2F;实现，两者不是一回事。</p>
+<p><strong>答法 B（2 分钟）</strong>：补约定与编译期。<code>a + b</code> 被编译器解析为 <code>a.plus(b)</code>，<code>a[i]</code> → <code>a.get(i)</code>，<code>a()</code> → <code>a.invoke()</code>，<code>for</code> → <code>iterator/hasNext/next</code>，解构 → <code>componentN</code>，这就是约定名表。<code>infix</code> 调用 <code>a foo b</code> 只是去掉点和括号，优先级由语法决定，不能用于顶层无接收者，也不能带默认值&#x2F;vararg 参数。<code>vararg</code> 在函数体内是 <code>Array&lt;out T&gt;</code>；Java 互调用默认参数写全或加 <code>@JvmOverloads</code>，<code>@JvmName</code> 还能处理擦除后的重载冲突。<code>external</code> 通过 <code>System.loadLibrary</code> + JNI 实现，<code>expect/actual</code> 由 KMP 源集提供 actual。</p>
+<p><strong>答法 C（3 分钟）</strong>：加取舍和项目。操作符重载适合数值&#x2F;向量&#x2F;集合等数学语义明确的类型；用 <code>infix</code> 做 DSL 时只用于可读的二元关系，避免把普通函数都变中缀；默认参数提升 API 可读性但要注意 Java 互操作、覆写默认值限制与二进制兼容（改默认值不影响二进制但影响调用方行为）；<code>vararg</code> 与 Java varargs 互操作、<code>*</code> 展开性能；<code>external</code> 仅在 JNI 层用，普通业务不要写；KMP 工程用 <code>expect/actual</code>，与 Android 单模块无关。项目里自定义 View 构造器的 <code>@JvmOverloads</code> 与常规业务显式参数是更常见的工程实践。</p>
+<blockquote>
+<p><strong>面试官在听什么</strong></p>
+<ul>
+<li>听你能把「操作符」解释成固定约定名的方法调用，而不是「C++ 式重载」。</li>
+<li>听你记得 <code>infix</code> 的限制和 <code>vararg</code> 的「最多一个 + 命名参数 + <code>*</code> 展开」。</li>
+<li>听你区分 <code>external</code>（JNI）与 <code>expect/actual</code>（KMP）。</li>
+<li>听你了解默认参数与 Java 互操作、覆写默认值的限制。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>加分点</strong></p>
+<ul>
+<li>主动给出约定名表的关键项（<code>plus/get/invoke/contains/compareTo/componentN/iterator</code>）。</li>
+<li>说出 <code>plus</code> 与 <code>plusAssign</code> 同时定义会歧义、默认值静态解析与 <code>$default</code> 合成方法。</li>
+<li>说明 <code>@JvmOverloads</code> 是注解，不是关键字，且只为带默认参数的方法生成重载。</li>
+<li>联系 NDK 章节说明 <code>external</code> 的调用必须加载 native 库，普通业务不用。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>常见减分点</strong></p>
+<ul>
+<li>说「Kotlin 可以随便重载操作符」「顶层普通函数也能 operator」。</li>
+<li>说「<code>infix</code> 可以带多个参数&#x2F;默认值」「<code>vararg</code> 可以有多个」。</li>
+<li>认为 Java 能直接用默认参数&#x2F;命名参数，或子类可以修改默认值。</li>
+<li>把 <code>external</code> 和 <code>expect/actual</code> 混为「跨平台声明」。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>如果你只记住一句话</strong>：<strong><code>operator</code> 是固定约定名的成员&#x2F;扩展函数，<code>infix</code> 是单参数无默认的中缀调用，<code>vararg</code> 最多一个且非末位后要命名参数；默认参数&#x2F;命名参数是 Kotlin 便利、Java 需要 <code>@JvmOverloads</code>，覆写不能改默认值；<code>external</code> 是 JNI 无体声明，<code>expect/actual</code> 是 KMP 平台配对。</strong></p>
+</blockquote>
+<hr>
+<h2 id="13-6-互操作注解与组合实战：-Jvm-、-PublishedApi、-JvmInline"><a href="#13-6-互操作注解与组合实战：-Jvm-、-PublishedApi、-JvmInline" class="headerlink" title="13.6 互操作注解与组合实战：@Jvm*、@PublishedApi、@JvmInline"></a>13.6 互操作注解与组合实战：<code>@Jvm*</code>、<code>@PublishedApi</code>、<code>@JvmInline</code></h2><blockquote>
+<p>来源：自编（常见题型）＋ 项目源码 <code>D:\AndroidProject\LingJiang</code>（只读） ｜ 难度：★★★★（4&#x2F;5） ｜ 频率：中高 ｜ <strong>★真题级</strong></p>
+</blockquote>
+<p><strong>面试考点</strong></p>
+<ul>
+<li>「<code>@JvmOverloads</code>、<code>@JvmName</code>、<code>@JvmStatic</code>、<code>@JvmField</code>、<code>@Throws</code> 分别解决什么 Java 互操作问题？」</li>
+<li>「<code>@PublishedApi</code> 和 <code>@InlineOnly</code> 是什么？和 <code>public inline</code> 有什么关系？」</li>
+<li>「<code>@JvmInline value class</code> 是内联函数的一类吗？」</li>
+<li>「<code>@Synchronized</code>、<code>@Volatile</code> 和 Kotlin 的可见性&#x2F;并发有什么关系？」</li>
+<li>「项目里的 <code>private suspend inline fun &lt;reified T : BmobObject&gt;</code> 和 <code>@JvmOverloads constructor</code> 怎么组合出来的？」</li>
+</ul>
+<p><strong>详细解析</strong></p>
+<blockquote>
+<p><strong>读这节前你只需要知道</strong>：Kotlin 编译到 JVM 后，函数是方法、属性是 getter&#x2F;setter（或字段）、默认参数是合成方法。Java 互操作注解的作用是<strong>调整这些生成物的名字、可见性或桥接形态</strong>，让 Java 调用更顺手；它们不是 Kotlin 关键字。</p>
+</blockquote>
+<p><strong>1）Java 互操作注解清单。</strong></p>
+<table>
+<thead>
+<tr>
+<th>注解</th>
+<th>作用</th>
+<th>典型场景</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>@JvmOverloads</code></td>
+<td>为带默认参数的函数&#x2F;构造器生成 Java 重载</td>
+<td>自定义 View 构造器、Android API 封装</td>
+<td>只能用于有默认参数的函数&#x2F;构造器；接口&#x2F;抽象函数上不适用</td>
+</tr>
+<tr>
+<td><code>@JvmName</code></td>
+<td>改 JVM 方法&#x2F;文件类名</td>
+<td>解决擦除后的重载冲突、给 Java 提供顺手的名字</td>
+<td>只改 JVM 名字，Kotlin 调用名不变；文件级用 <code>@file:JvmName(&quot;X&quot;)</code></td>
+</tr>
+<tr>
+<td><code>@JvmStatic</code></td>
+<td>让 companion&#x2F;object 成员在外部类上生成静态方法</td>
+<td>Java 调用 Kotlin 工具方法、Builder</td>
+<td>一般用于 companion object；也可用于 object 成员</td>
+</tr>
+<tr>
+<td><code>@JvmField</code></td>
+<td>把属性暴露成 Java 字段，不生成 getter&#x2F;setter</td>
+<td>Java 直接访问字段、Parcelable&#x2F;反射框架</td>
+<td>要求属性不是 private、无自定义访问器、非 <code>const</code> 等条件（以编译器为准）</td>
+</tr>
+<tr>
+<td><code>@Throws</code></td>
+<td>声明受检异常，让 Java 知道要 try&#x2F;catch</td>
+<td>Kotlin 调 Java 的 <code>IOException</code> 风格 API</td>
+<td>Kotlin 本身不检查异常；Java 才需要</td>
+</tr>
+<tr>
+<td><code>@Synchronized</code></td>
+<td>生成 <code>synchronized</code> 方法</td>
+<td>简单 JVM 同步</td>
+<td>锁的是 this（或类对象）；协程&#x2F;挂起函数不用它做挂起同步</td>
+</tr>
+<tr>
+<td><code>@Volatile</code></td>
+<td>属性 backing field 加 <code>volatile</code></td>
+<td>线程间可见性标志</td>
+<td>只保证可见性&#x2F;有序性，不保证复合操作原子性</td>
+</tr>
+<tr>
+<td><code>@PublishedApi</code></td>
+<td>把 <code>internal</code> 成员标记为 public inline 的「已发布依赖」</td>
+<td>库 API 的 inline 函数需要访问内部实现</td>
+<td>不是公开 API 的推荐方式，改它要当成 API 变更评估</td>
+</tr>
+<tr>
+<td><code>@InlineOnly</code></td>
+<td>函数只允许被 inline 调用，不生成普通可调用方法</td>
+<td>标准库内部实现</td>
+<td>普通业务不要轻易使用</td>
+</tr>
+<tr>
+<td><code>@JvmInline</code></td>
+<td>标记 <code>value class</code>（替代旧 <code>inline class</code>）</td>
+<td>类型安全 ID、减少包装分配</td>
+<td>与函数内联无关；底层擦除&#x2F;装箱规则另算</td>
+</tr>
+<tr>
+<td><code>@Deprecated</code></td>
+<td>编译期弃用提示与替换建议</td>
+<td>API 演进</td>
+<td>可设 <code>level</code>&#x2F;<code>replaceWith</code>，不等于删除</td>
+</tr>
+<tr>
+<td><code>@RequiresOptIn</code> + <code>@OptIn</code></td>
+<td>API 稳定性&#x2F;实验性门禁</td>
+<td>实验 API 明确 opt-in</td>
+<td>可标注函数&#x2F;类&#x2F;属性；不是并发注解</td>
+</tr>
+</tbody></table>
+<p><strong>2）<code>@JvmOverloads</code>：把 Kotlin 默认参数翻译成 Java 重载。</strong></p>
+<p>Kotlin 默认参数编译成合成方法，Java 直接调用会看到完整参数列表；给构造器或函数加 <code>@JvmOverloads</code>，编译器会从右往左为每组默认参数生成重载。灵江项目 <code>LinglingView</code> 的构造器：</p>
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">LinglingView</span> <span class="meta">@JvmOverloads</span> <span class="keyword">constructor</span>(</span><br><span class="line">    context: Context,</span><br><span class="line">    attrs: AttributeSet? = <span class="literal">null</span>,</span><br><span class="line">    defStyleAttr: <span class="built_in">Int</span> = <span class="number">0</span></span><br><span class="line">) : View(context, attrs, defStyleAttr)</span><br></pre></td></tr></table></figure>
+
+<p>Java 侧于是可以调用 <code>new LinglingView(context)</code>、<code>new LinglingView(context, attrs)</code>、<code>new LinglingView(context, attrs, defStyleAttr)</code>；XML inflate 与手动构造都能兼容。注意：<strong>默认值必须写在最后连续的位置</strong>才能生成对应重载；覆写函数不能写默认值，所以 <code>@JvmOverloads</code> 也不适用。</p>
+<p><strong>3）<code>@JvmName</code>：改 JVM 名，解决「擦除后签名相同」与 Java 可读性。</strong></p>
+<p>两个 Kotlin 函数参数都是 <code>List&lt;String&gt;</code> 和 <code>List&lt;Int&gt;</code> 时，JVM 擦除后都是 <code>List</code>，不能重载：</p>
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ❌ Platform declaration clash：JVM 签名都是 handle(Ljava/util/List;)V</span></span><br><span class="line"><span class="function"><span class="keyword">fun</span> <span class="title">handle</span><span class="params">(items: <span class="type">List</span>&lt;<span class="type">String</span>&gt;)</span></span> &#123;&#125;</span><br><span class="line"><span class="function"><span class="keyword">fun</span> <span class="title">handle</span><span class="params">(items: <span class="type">List</span>&lt;<span class="type">Int</span>&gt;)</span></span> &#123;&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// ✅ 改 JVM 名字，Kotlin 侧名字仍是 handle</span></span><br><span class="line"><span class="meta">@JvmName(<span class="string">&quot;handleStrings&quot;</span>)</span></span><br><span class="line"><span class="function"><span class="keyword">fun</span> <span class="title">handle</span><span class="params">(items: <span class="type">List</span>&lt;<span class="type">String</span>&gt;)</span></span> &#123;&#125;</span><br><span class="line"><span class="meta">@JvmName(<span class="string">&quot;handleInts&quot;</span>)</span></span><br><span class="line"><span class="function"><span class="keyword">fun</span> <span class="title">handle</span><span class="params">(items: <span class="type">List</span>&lt;<span class="type">Int</span>&gt;)</span></span> &#123;&#125;</span><br></pre></td></tr></table></figure>
+
+<p>Java 侧看到 <code>handleStrings</code> &#x2F; <code>handleInts</code>；这是泛型擦除的补偿手段，不是改变 Kotlin 类型检查。文件级别用 <code>@file:JvmName(&quot;CollectionUtils&quot;)</code> 给顶层函数所在的 JVM 类起名。</p>
+<p><strong>4）<code>@JvmStatic</code>、<code>@JvmField</code>、<code>@Throws</code>、<code>@Synchronized</code>&#x2F;<code>@Volatile</code>：各有边界。</strong></p>
+<ul>
+<li><code>@JvmStatic</code> 只改「Java 怎么调」：<code>companion object</code> 里的 <code>fun create(): Foo</code> 加注解后，Java 可以直接 <code>Foo.create()</code>，也可通过 <code>Foo.Companion.create()</code>（取决于声明）；Kotlin 调用不变。</li>
+<li><code>@JvmField</code> 暴露字段，省掉 <code>getX</code>&#x2F;<code>setX</code>；但 <strong>不能与自定义 getter&#x2F;setter 共存</strong>，不是所有属性都能用；<code>const val</code> 本身已是编译期常量，不需要它。</li>
+<li><code>@Throws(IOException::class)</code> 让 Java 把方法声明为 <code>throws IOException</code>；Kotlin 调用方仍不强制捕获，因为 Kotlin 没有受检异常检查。</li>
+<li><code>@Synchronized</code> 等价于 JVM 方法级 <code>synchronized</code>；<code>@Volatile</code> 只解决可见性，<code>count++</code> 仍不是原子的，仍需 <code>AtomicInteger</code>&#x2F;锁。协程里不能用阻塞锁代替 <code>Mutex</code>（会阻塞线程），<code>suspend</code> 函数也不该用 <code>@Synchronized</code> 处理挂起期间共享状态。</li>
+</ul>
+<p><strong>5）<code>@PublishedApi</code> 与 <code>@InlineOnly</code>：和 13.3 的 inline 规则配套。</strong></p>
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// public inline 函数体会复制到别的模块；不能访问本模块 private/internal</span></span><br><span class="line"><span class="keyword">private</span> <span class="keyword">const</span> <span class="keyword">val</span> TAG = <span class="string">&quot;Repo&quot;</span>                  <span class="comment">// ❌ 编译错误</span></span><br><span class="line"><span class="meta">@PublishedApi</span> <span class="keyword">internal</span> <span class="keyword">const</span> <span class="keyword">val</span> TAG = <span class="string">&quot;Repo&quot;</span>   <span class="comment">// ✅ 被标记为 public inline 的已发布依赖</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">inline</span> <span class="function"><span class="keyword">fun</span> <span class="title">logRepo</span><span class="params">(msg: <span class="type">String</span>)</span></span> = Log.d(TAG, msg)</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><code>@PublishedApi</code> 只适用于 <code>internal</code> 声明，告诉编译器「这个内部成员是公开 inline API 的一部分，不要当普通内部实现随便改」；它是 API 契约，不是运行时权限。</li>
+<li><code>@InlineOnly</code> 让函数只能被内联调用、不生成正常 JVM 方法；用于标准库内部避免暴露实现方法。业务代码一般用 <code>private inline</code> + <code>@PublishedApi</code> 的边界即可。</li>
+</ul>
+<p><strong>6）<code>@JvmInline value class</code>：不是函数内联。</strong></p>
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@JvmInline</span></span><br><span class="line">value <span class="keyword">class</span> <span class="title class_">UserId</span>(<span class="keyword">val</span> value: String)</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">fun</span> <span class="title">load</span><span class="params">(id: <span class="type">UserId</span>)</span></span> &#123; ... &#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><code>value class</code> 替代 Kotlin 1.5 之前的 <code>inline class</code>；它表示「只有一个属性的值包装类型」，编译时尽量擦除包装、减少对象分配，用于类型安全 ID（不会把 <code>UserId</code> 和 <code>OrderId</code> 混用）。</li>
+<li>它和 <code>inline</code> 函数&#x2F;<code>reified</code> 不是一条线：不会展开函数体，不提供非局部返回；装箱、泛型&#x2F;可空&#x2F;集合场景仍可能产生包装对象。</li>
+</ul>
+<p><strong>代码</strong></p>
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 1) 项目里的组合：private suspend inline fun + reified =====</span></span><br><span class="line"><span class="keyword">private</span> <span class="keyword">suspend</span> <span class="keyword">inline</span> <span class="function"><span class="keyword">fun</span> <span class="type">&lt;<span class="keyword">reified</span> T : BmobObject&gt;</span> <span class="title">queryAll</span><span class="params">()</span></span>: List&lt;T&gt; &#123;</span><br><span class="line">    <span class="comment">// T 在调用点被替换为具体 Bmob 实体类型，BmobQuery&lt;T&gt;() 不需要额外传 Class</span></span><br><span class="line">    <span class="keyword">return</span> BmobQuery&lt;T&gt;().findObjects()</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// ===== 2) crossinline 与异步边界 =====</span></span><br><span class="line"><span class="keyword">private</span> <span class="keyword">inline</span> <span class="function"><span class="keyword">fun</span> <span class="title">runOnMain</span><span class="params">(<span class="keyword">crossinline</span> block: () -&gt; <span class="type">Unit</span>)</span></span> &#123;</span><br><span class="line">    <span class="keyword">if</span> (Looper.myLooper() == Looper.getMainLooper()) block() <span class="keyword">else</span> handler.post &#123; block() &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// ===== 3) @JvmOverloads 构造器（自定义 View / 项目 LinglingView） =====</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">LinglingView</span> <span class="meta">@JvmOverloads</span> <span class="keyword">constructor</span>(</span><br><span class="line">    context: Context,</span><br><span class="line">    attrs: AttributeSet? = <span class="literal">null</span>,</span><br><span class="line">    defStyleAttr: <span class="built_in">Int</span> = <span class="number">0</span></span><br><span class="line">) : View(context, attrs, defStyleAttr)</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// ===== 4) Java 互操作注解 =====</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Foo</span> <span class="keyword">private</span> <span class="keyword">constructor</span>() &#123;</span><br><span class="line">    <span class="keyword">companion</span> <span class="keyword">object</span> &#123;</span><br><span class="line">        <span class="meta">@JvmStatic</span> <span class="function"><span class="keyword">fun</span> <span class="title">create</span><span class="params">()</span></span>: Foo = Foo()</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="meta">@Throws(IOException::class)</span></span><br><span class="line"><span class="function"><span class="keyword">fun</span> <span class="title">readConfig</span><span class="params">(path: <span class="type">String</span>)</span></span>: String = File(path).readText()</span><br><span class="line"></span><br><span class="line"><span class="meta">@JvmName(<span class="string">&quot;handleStrings&quot;</span>)</span></span><br><span class="line"><span class="function"><span class="keyword">fun</span> <span class="title">handle</span><span class="params">(items: <span class="type">List</span>&lt;<span class="type">String</span>&gt;)</span></span> &#123;&#125;</span><br><span class="line"><span class="meta">@JvmName(<span class="string">&quot;handleInts&quot;</span>)</span></span><br><span class="line"><span class="function"><span class="keyword">fun</span> <span class="title">handle</span><span class="params">(items: <span class="type">List</span>&lt;<span class="type">Int</span>&gt;)</span></span> &#123;&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// @Synchronized / @Volatile</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Counter</span> &#123;</span><br><span class="line">    <span class="meta">@Volatile</span> <span class="keyword">var</span> running: <span class="built_in">Boolean</span> = <span class="literal">false</span></span><br><span class="line">    <span class="meta">@Synchronized</span> <span class="function"><span class="keyword">fun</span> <span class="title">next</span><span class="params">()</span></span>: <span class="built_in">Int</span> = ++value</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">var</span> value = <span class="number">0</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// value class：与函数内联无关</span></span><br><span class="line"><span class="meta">@JvmInline</span> value <span class="keyword">class</span> <span class="title class_">UserId</span>(<span class="keyword">val</span> raw: String)</span><br></pre></td></tr></table></figure>
+
+<p><strong>同类辨析</strong></p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>解决什么</th>
+<th>影响范围</th>
+<th>和用法的关系</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>@JvmOverloads</code></td>
+<td>Java 调用默认参数</td>
+<td>JVM 生成重载方法</td>
+<td>Kotlin 调用不受影响，Java 变方便</td>
+</tr>
+<tr>
+<td><code>@JvmName</code></td>
+<td>JVM 名冲突&#x2F;可读性</td>
+<td>只改字节码方法名&#x2F;文件类名</td>
+<td>Kotlin 源码名字不变；反射&#x2F;Java 看到新名</td>
+</tr>
+<tr>
+<td><code>@JvmStatic</code></td>
+<td>Java 静态调用 companion&#x2F;object 成员</td>
+<td>生成静态桥接</td>
+<td>Kotlin 仍按对象成员方式调用</td>
+</tr>
+<tr>
+<td><code>@JvmField</code></td>
+<td>Java 直接字段访问</td>
+<td>属性生成字段、省 getter&#x2F;setter</td>
+<td>限制多，不能用自定义访问器</td>
+</tr>
+<tr>
+<td><code>@Throws</code></td>
+<td>Java 受检异常声明</td>
+<td>JVM <code>throws</code> 子句</td>
+<td>Kotlin 无受检异常，不强制 catch</td>
+</tr>
+<tr>
+<td><code>@PublishedApi</code></td>
+<td>public inline 访问 internal</td>
+<td>编译器可见性检查</td>
+<td>不是 public API，是 inline 依赖契约</td>
+</tr>
+<tr>
+<td><code>@InlineOnly</code></td>
+<td>仅允许内联调用</td>
+<td>标准库实现方法</td>
+<td>普通函数不要用</td>
+</tr>
+<tr>
+<td><code>@JvmInline</code></td>
+<td>值类包装优化</td>
+<td>值类擦除&#x2F;装箱规则</td>
+<td>与 inline 函数无关</td>
+</tr>
+<tr>
+<td><code>@Volatile</code>&#x2F;<code>@Synchronized</code></td>
+<td>线程可见性&#x2F;互斥</td>
+<td>属性&#x2F;方法</td>
+<td>不替代协程 <code>Mutex</code>、不保证复合原子性</td>
+</tr>
+</tbody></table>
+<p><strong>易错混淆点</strong></p>
+<table>
+<thead>
+<tr>
+<th>误区</th>
+<th>正确说法</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>「<code>@JvmOverloads</code> 能加在覆盖函数上」</td>
+<td>覆盖函数不能声明默认值，也不能靠它「重定义默认」</td>
+<td>默认值由父类声明；<code>@JvmOverloads</code> 只给有默认参数的函数生成重载</td>
+</tr>
+<tr>
+<td>「<code>@JvmName</code> 能解决所有重载冲突」</td>
+<td>能改 JVM 名避免签名冲突，但 Kotlin 调用侧仍同名，调用会按参数类型解析；可读性&#x2F;兼容性要权衡</td>
+<td>只是字节码名字不同</td>
+</tr>
+<tr>
+<td>「<code>@JvmStatic</code> 后 Kotlin 调用也变成静态」</td>
+<td>Kotlin 仍通过 Companion&#x2F;object 访问；Java 才多一个静态入口</td>
+<td>注解面向 Java 互操作</td>
+</tr>
+<tr>
+<td>「<code>@JvmField</code> 什么属性都能加」</td>
+<td>private、自定义 getter&#x2F;setter、override 等条件受限</td>
+<td>字段暴露不了有访问器语义的属性</td>
+</tr>
+<tr>
+<td>「<code>@Throws</code> 让 Kotlin 也强制 catch」</td>
+<td>Kotlin 仍不检查受检异常；只影响 Java 侧 <code>throws</code></td>
+<td>Kotlin 无 checked exception 体系</td>
+</tr>
+<tr>
+<td>「<code>@Volatile</code> 让 <code>count++</code> 线程安全」</td>
+<td>只保证可见性&#x2F;有序性，复合操作仍需锁&#x2F;Atomic</td>
+<td>读-改-写不是原子</td>
+</tr>
+<tr>
+<td>「<code>@PublishedApi</code> 是公开 API 标记」</td>
+<td>它是 internal 成员的公开 inline 依赖标记，不应作为普通 public 替代</td>
+<td>只在 public inline 的可见性场景使用</td>
+</tr>
+<tr>
+<td>「<code>@JvmInline value class</code> 就是 inline 函数」</td>
+<td>它是值类优化，和 inline fun&#x2F;reified 无关</td>
+<td>名字都带 inline 但作用对象不同</td>
+</tr>
+</tbody></table>
+<p><strong>变式提问</strong></p>
+<ol>
+<li>「Java 要调用带默认参数的 Kotlin 构造器，有几种做法？<code>@JvmOverloads</code> 的生成规则是什么？」</li>
+<li>「为什么 <code>fun handle(List&lt;String&gt;)</code> 和 <code>fun handle(List&lt;Int&gt;)</code> 冲突？如何用 <code>@JvmName</code> 解决？」</li>
+<li>「<code>@JvmStatic</code>、<code>@JvmField</code> 在 companion object 里的效果分别是什么？各自有什么限制？」</li>
+<li>「<code>@Throws</code> 在 Kotlin 调用方和 Java 调用方行为有什么不同？」</li>
+<li>「<code>@PublishedApi</code>、<code>@InlineOnly</code>、<code>@JvmInline</code> 分别服务于什么？如何区分？」</li>
+</ol>
+<p><strong>拓展思考</strong></p>
+<ul>
+<li><strong>注解不是关键字</strong>：面试中把 <code>@JvmOverloads</code> 说成「修饰符」通常不会直接扣分，但能把「修饰符决定语言语义、注解影响编译产物&#x2F;框架」说清更稳；很多 Android 框架注解（<code>@RequiresApi</code>、<code>@SuppressLint</code>、<code>@MainThread</code>）也属于同一类工具。</li>
+<li><strong>二进制兼容</strong>：<code>@JvmName</code>&#x2F;<code>@JvmOverloads</code> 改变 Java 可见的 JVM 签名，发布后改名会破坏 Java 调用方；<code>@PublishedApi internal</code> 改行为可能影响已编译的 inline 调用方。这是 API 演进要评估的边界，不只是语法。</li>
+<li><strong>并发边界</strong>：Android 主线程与后台线程共享状态时，<code>@Volatile</code> 只能保证 flag 可见；复合状态用 <code>AtomicReference</code>&#x2F;<code>Mutex</code>&#x2F;单线程收敛。项目里仓库单例采用 <code>private constructor</code> + <code>@Volatile</code>&#x2F;<code>synchronized</code> 双重检查（见 <a href="/2026/11/20/Android%E9%9D%A2%E8%AF%95/12-Kotlin%E7%B1%BB%E4%BD%93%E7%B3%BB%E5%85%A8%E8%A7%A3/" title="12 · Kotlin 类体系全解：data &#x2F; sealed &#x2F; object &#x2F; 单例 &#x2F; inner 与嵌套（专题）">12-Kotlin类体系全解</a>），<code>@Volatile</code> 在这里负责发布对象的可见性。</li>
+</ul>
+<p><strong>面试常问</strong></p>
+<p><strong>主题目：Kotlin 的 Java 互操作注解有哪些？<code>@PublishedApi</code>、<code>@JvmInline</code> 怎么和函数修饰符区分？</strong></p>
+<p><strong>★ 真题级答法</strong></p>
+<p><strong>① 结论句</strong>：<code>@JvmOverloads</code>、<code>@JvmName</code>、<code>@JvmStatic</code>、<code>@JvmField</code>、<code>@Throws</code> 等是<strong>注解</strong>，调整 JVM 生成物的重载、名字、静态入口、字段与异常声明；<code>@PublishedApi</code> 解决 <code>public inline</code> 访问 <code>internal</code> 成员的可见性问题，<code>@InlineOnly</code> 限制只内联调用，<code>@JvmInline</code> 用于 <code>value class</code>；它们都不是 Kotlin 语言修饰符，和 <code>inline</code>&#x2F;<code>private</code>&#x2F;<code>suspend</code> 属于不同层。</p>
+<p><strong>② 是什么</strong>：<code>@JvmOverloads</code> 为默认参数生成 Java 重载；<code>@JvmName</code> 改 JVM 方法&#x2F;文件类名，用于擦除后重载冲突或 Java 可读性；<code>@JvmStatic</code> 让 companion&#x2F;object 成员出现在外部类静态入口；<code>@JvmField</code> 暴露字段省 getter&#x2F;setter；<code>@Throws</code> 生成 Java <code>throws</code>；<code>@PublishedApi internal</code> 允许 public inline 访问内部成员；<code>@InlineOnly</code> 让函数只作为内联代码存在；<code>@JvmInline value class</code> 做单值包装优化。</p>
+<p><strong>③ 为什么这样设计</strong>：Kotlin 编译到 JVM 的方法&#x2F;字段模型与 Kotlin 源码语义有差异（无默认参数、无命名参数、无静态成员、无受检异常），<code>@Jvm*</code> 把差异显式补齐而不改变 Kotlin 语义；<code>public inline</code> 的展开跨模块，需要 <code>@PublishedApi</code> 显式声明「这个内部实现是公开 inline API 的依赖」；<code>value class</code> 是为了在保留类型安全的同时减少包装对象的分配。</p>
+<p><strong>④ 边界与取舍</strong>：<code>@JvmOverloads</code> 只适用于有默认参数的函数&#x2F;构造器，生成的 Java 重载会改变 ABI；<code>@JvmName</code> 只改 JVM 名字，Kotlin 侧调用名不变；<code>@JvmField</code> 有可见性与访问器限制；<code>@Throws</code> 不改变 Kotlin 不检查异常的事实；<code>@Volatile</code> 不保证复合操作原子性，<code>@Synchronized</code> 会阻塞线程、不适用于 suspend 的挂起等待。<code>@PublishedApi</code> 是公开 inline 的依赖契约，不是普通内部代码的出口；<code>@JvmInline</code> 与函数内联无关。</p>
+<p><strong>⑤ 实际场景怎么用</strong>：灵江项目 <code>LinglingView</code> 用 <code>@JvmOverloads constructor</code> 同时兼容 XML 与 Java 调用；自定义 View 的 Kotlin 默认参数若不给 Java 调用就不需要注解。仓库 <code>private suspend inline fun &lt;reified T : BmobObject&gt; queryAll()</code> 是 <code>private</code>，因此不触发 <code>@PublishedApi</code>；若某库要 <code>public inline</code> 访问内部 <code>internal</code> 成员，则用 <code>@PublishedApi internal</code> 并把它当 API 维护。<code>@JvmName</code> 用于 <code>List&lt;String&gt;</code>&#x2F;<code>List&lt;Int&gt;</code> 等擦除冲突；<code>@Volatile</code> 只在单例发布&#x2F;标志位等场景解决可见性。</p>
+<p><strong>答法 A（30 秒）</strong>：这些都是注解不是关键字：<code>@JvmOverloads</code> 让默认参数生成 Java 重载，<code>@JvmName</code> 改 JVM 名解决擦除冲突，<code>@JvmStatic</code>&#x2F;<code>@JvmField</code> 帮 Java 访问 companion&#x2F;字段，<code>@Throws</code> 声明受检异常，<code>@PublishedApi</code> 让 public inline 访问 internal，<code>@InlineOnly</code> 只允许内联调用，<code>@JvmInline</code> 是值类不是函数内联。它们只影响编译产物&#x2F;Java 互操作，不改变 Kotlin 源码语义。</p>
+<p><strong>答法 B（2 分钟）</strong>：逐项说场景与边界。默认参数 + <code>@JvmOverloads</code> 为每个后缀默认生成重载，要按连续默认参数使用；<code>@JvmName</code> 解决 <code>List&lt;String&gt;</code>&#x2F;<code>List&lt;Int&gt;</code> 擦除后同签名；<code>@JvmStatic</code> 在外部类生成静态桥接，Kotlin 调用仍是对象成员；<code>@JvmField</code> 省 getter&#x2F;setter 但不能有自定义访问器；<code>@Throws</code> 只让 Java 知道 checked exception；<code>@Volatile</code> 只管可见性，<code>@Synchronized</code> 是阻塞锁；<code>@PublishedApi internal</code> 是 public inline 的依赖边界，<code>@InlineOnly</code> 用于标准库内部，<code>@JvmInline value class</code> 是值类包装优化。</p>
+<p><strong>答法 C（3 分钟）</strong>：加项目与 API 视角。项目 <code>LinglingView @JvmOverloads constructor</code> 给 Java&#x2F;XML 兼容；<code>queryAll&lt;T&gt;</code> 是 <code>private suspend inline</code>，设计成私有避免公共 inline 的二进制兼容与 <code>@PublishedApi</code> 负担；若要做库，公开 inline API 只暴露小而稳定的函数，内部依赖标 <code>@PublishedApi internal</code> 并当公开契约维护。最后强调 <code>@JvmName</code>&#x2F;<code>@JvmOverloads</code> 改变 ABI、<code>@JvmInline</code> 与 <code>inline fun</code> 区分。</p>
+<blockquote>
+<p><strong>面试官在听什么</strong></p>
+<ul>
+<li>听你能不能明确「注解 ≠ 关键字&#x2F;修饰符」，并知道它们影响生成字节码。</li>
+<li>听你能否把每个 <code>@Jvm*</code> 对应到具体 Java 互操作痛点（默认参数、名字、静态、字段、异常）。</li>
+<li>听你分得清 <code>@PublishedApi</code>、<code>@InlineOnly</code>、<code>@JvmInline</code> 三者的归属与用途。</li>
+<li>听你知不知道 <code>@Volatile</code>&#x2F;<code>@Synchronized</code> 的并发边界，不把它们当万能锁。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>加分点</strong></p>
+<ul>
+<li>主动说出 <code>@JvmOverloads</code> 的生成规则、覆写不能写默认值、连续默认参数要求。</li>
+<li>用 <code>@JvmName</code> 解决擦除重载冲突并说明只改 JVM 名。</li>
+<li>给出项目里的 <code>@JvmOverloads constructor</code>、<code>private suspend inline fun</code> 的实际对照。</li>
+<li>说明 <code>@PublishedApi</code> 是 API 契约而非权限、<code>@JvmInline value class</code> 不是函数内联。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>常见减分点</strong></p>
+<ul>
+<li>把 <code>@JvmOverloads</code> 等说成 Kotlin 关键字，或认为它们会改变 Kotlin 源码语义。</li>
+<li>认为 <code>@Throws</code> 能让 Kotlin 强制捕获、<code>@Volatile</code> 能让 <code>count++</code> 线程安全。</li>
+<li>把 <code>@JvmInline value class</code> 和 <code>inline fun</code> 混为一谈。</li>
+<li>认为 <code>@PublishedApi</code> 用于公开普通 internal API，忽略它只服务于 public inline 的可见性。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>如果你只记住一句话</strong>：<strong><code>@JvmOverloads</code>&#x2F;<code>@JvmName</code>&#x2F;<code>@JvmStatic</code>&#x2F;<code>@JvmField</code>&#x2F;<code>@Throws</code> 是调整 Java 互操作产物的注解；<code>@PublishedApi</code> 是 public inline 访问 internal 的依赖契约，<code>@InlineOnly</code> 只允许内联调用，<code>@JvmInline</code> 是值类优化——它们都不是函数关键字，也不改变 Kotlin 源码语义。</strong></p>
+</blockquote>
+<hr>
+<h3 id="最后"><a href="#最后" class="headerlink" title="最后"></a>最后</h3><blockquote>
+<p><em><strong><del>请我喝杯奶茶好吗</del></strong></em></p>
+<p>₍˄·͈༝·͈˄*₎◞ ̑̑</p>
+</blockquote>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://moliangxx.github.io">Liang_Mo</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://moliangxx.github.io/2026/11/21/Android%E9%9D%A2%E8%AF%95/13-Kotlin%E5%87%BD%E6%95%B0%E5%85%B3%E9%94%AE%E5%AD%97%E5%85%A8%E8%A7%A3/">https://moliangxx.github.io/2026/11/21/Android%E9%9D%A2%E8%AF%95/13-Kotlin%E5%87%BD%E6%95%B0%E5%85%B3%E9%94%AE%E5%AD%97%E5%85%A8%E8%A7%A3/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://moliangxx.github.io" target="_blank">莫良的小窝</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E6%B3%A8%E8%A7%A3/">注解</a><a class="post-meta__tags" href="/tags/Kotlin/">Kotlin</a><a class="post-meta__tags" href="/tags/%E5%86%85%E8%81%94%E5%87%BD%E6%95%B0/">内联函数</a><a class="post-meta__tags" href="/tags/suspend/">suspend</a><a class="post-meta__tags" href="/tags/%E5%85%B3%E9%94%AE%E5%AD%97/">关键字</a></div><div class="post-share"><div class="social-share" data-image="/img/cover/cover-41.jpg" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>“请我喝杯奶茶~”</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="/img/brand/wechat.jpg" target="_blank"><img class="post-qr-code-img" src="/img/brand/wechat.jpg"/ loading='lazy'></a><div class="post-qr-code-desc"></div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/11/22/Android%E9%9D%A2%E8%AF%95/20-Java%E4%B8%8EJVM/" title="20 · Java 与 JVM"><img class="cover" src="/img/cover/cover-02.jpg" onerror="onerror=null;src='/img/error/error-2.jpg'" alt="cover of previous post" loading='lazy'><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">20 · Java 与 JVM</div></div><div class="info-2"><div class="info-item-1">20 · Java 与 JVM 覆盖：运行时内存区域、对象创建、GC 与收集器、类加载与双亲委派、JMM&#x2F;happens-before、HashMap&#x2F;ConcurrentHashMap、线程池、反射与代理、Java 基础高频、枚举、注解、Java 序列化、ART 与 JVM 差异。 本章已按《android&#x2F;README.md》的「零基础可读规则」与「★真题级答案展开标准」重写：每个术语第一次出现先给人话解释再给官方叫法，每个「设计成这样」的结论前面先讲「不这样会怎样」。 前置：10 Kotlin 语言基础 ｜ 上一章：11 协程与 Flow ｜ 下一章：30 Android 基础与四大组件 ｜ 交叉：61 多线程与并发、60 性能优化 版本基线：JDK 17（Android 编译与 Gradle 运行环境）、AGP 8.x、compileSdk&#x2F;targetSdk 36、ART（Android 14+ 的 GC 与 Profile 机制）。JVM 行为以 HotSpot JDK 17 为准，Android 运行时以 ART 为准（差异见...</div></div></div></a><a class="pagination-related" href="/2026/11/20/Android%E9%9D%A2%E8%AF%95/12-Kotlin%E7%B1%BB%E4%BD%93%E7%B3%BB%E5%85%A8%E8%A7%A3/" title="12 · Kotlin 类体系全解：Data / Sealed / Object / 单例 / Inner 与嵌套（专题）"><img class="cover" src="/img/cover/cover-57.jpg" onerror="onerror=null;src='/img/error/error-2.jpg'" alt="cover of next post" loading='lazy'><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">12 · Kotlin 类体系全解：Data / Sealed / Object / 单例 / Inner 与嵌套（专题）</div></div><div class="info-2"><div class="info-item-1">12 · Kotlin 类体系全解：data &#x2F; sealed &#x2F; object &#x2F; 单例 &#x2F; inner 与嵌套（专题） 覆盖：Kotlin 全部类声明形式、修饰符组合合法性矩阵、class &#x2F; open &#x2F; abstract &#x2F; interface &#x2F; fun interface、data class、data object、object &#x2F; companion object、五种单例写法对比、sealed class &#x2F; sealed interface 与「密封数据类 &#x2F; 密封枚举数据类」的真实写法、inner 与嵌套类、匿名对象、局部类、enum class、value class、annotation class、嵌套形态清单，以及灵江项目里的真实嵌套结构。 前置：10 Kotlin 语言基础（1.2 data&#x2F;sealed&#x2F;enum 选型、1.6 object&#x2F;companion object、1.8 value class、1...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2026/11/18/Android%E9%9D%A2%E8%AF%95/10-Kotlin%E8%AF%AD%E8%A8%80%E5%9F%BA%E7%A1%80/" title="10 · Kotlin 语言基础"><img class="cover" src="/img/cover/cover-33.jpg" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-18</div><div class="info-item-2">10 · Kotlin 语言基础</div></div><div class="info-2"><div class="info-item-1">10 · Kotlin 语言基础 覆盖：可空性与平台类型、data&#x2F;sealed&#x2F;enum 选型、inline&#x2F;reified&#x2F;noinline&#x2F;crossinline、高阶函数与 SAM 转换、委托、单例、泛型型变、value class、集合与 Sequence、Java 互操作、K2 与 Kotlin 2.x、枚举、注解、反射、泛型擦除与泛型应用、序列化。 本章按《android&#x2F;README.md》的「零基础可读规则」重写：每个机制先回答「不用它会出什么问题」，再讲它怎么实现；每个术语第一次出现先给一句人话，再给官方叫法；每节末尾有一句可以直接背走的结论。 前置：只需要会写 Java —— 知道类、接口、泛型、null 是什么就够了，Kotlin 语法本章从零讲 ｜ 下一章：11 协程与 Flow ｜ 类的全景&#x2F;组合矩阵&#x2F;嵌套专题：12 Kotlin 类体系全解 ｜ 交叉：20 Java 与 JVM、40 Jetpack Compose、61 多线程与并发 版本基线：Kotlin 2.x（2....</div></div></div></a><a class="pagination-related" href="/2026/11/11/android-kotlin-enum-constants/" title="枚举、Const Val、普通 Val 与 @IntDef：灵江项目的四种&quot;常量&quot;取舍"><img class="cover" src="/img/cover/cover-16.jpg" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-11</div><div class="info-item-2">枚举、Const Val、普通 Val 与 @IntDef：灵江项目的四种&quot;常量&quot;取舍</div></div><div class="info-2"><div class="info-item-1">枚举、const val、普通 val 与 @IntDef：灵江项目的四种”常量”取舍“常量用枚举还是 const val？”这个问题在面试里经常被答成一句”枚举更安全”。但真实项目里，灵江同时存在四类常量：  M.kt 里几十个 const val 的 Int； GrowthEvent 里八个 const val 的 String； WeatherAlertLevel &#x2F; WeatherAlertType &#x2F; SeedModule 这种带属性和方法的枚举； ChatFragment 里直接把选项下标映射成 Int 模式值。  它们不是风格混乱，而是每种常量承担的职责不同：有的要进数据库，有的要跨进程&#x2F;跨端，有的要做 UI 展示，有的只是编译期标签。这篇按灵江真实代码逐个拆。 一、场景：一个 App 里为什么会有四种常量先看灵江的数据模型，常量大致分四类用途：  持久化值：growth_event.type、ancient_checkin.source、architecture_part.childType 直接写进 Room 列，甚至参与复合主键；...</div></div></div></a><a class="pagination-related" href="/2026/10/27/Android_Kotlin/Kotlin%20%E8%AF%AD%E6%B3%95%E9%80%9F%E8%A7%88%E4%B8%8E%E5%8D%8F%E7%A8%8B%E5%85%A5%E9%97%A8/" title="Kotlin 语法速览与协程入门"><img class="cover" src="/img/cover/cover-40.jpg" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-27</div><div class="info-item-2">Kotlin 语法速览与协程入门</div></div><div class="info-2"><div class="info-item-1">Kotlin 语法速览与协程入门如果你已经写过 Android 的 Java 代码，Kotlin 不是“另一门语言”，而是把常见的样板代码折叠起来的工具。这篇笔记按“写业务时最常用”的顺序整理，最后落到协程。 一、空安全：把 NPE 挡在编译期1234var name: String? = null      // 可空类型name?.length                  // 安全调用，null 时返回 nullname ?: &quot;匿名&quot;                // Elvis：null 时给默认值name!!.length                 // 非空断言，确认不为 null 才用     写法 含义 建议    String? 可以为 null 网络、数据库字段默认用它   String 一定不为 null 内部确定值用它   ?. 安全调用 首选   !! 强制非空 只在确定不会为 null 时用    一个经验：!! 出现在业务代码里，通常意味着“这里应该有兜底逻辑”。  二、val &#x2F; var、数据类与解构1...</div></div></div></a><a class="pagination-related" href="/2026/11/20/Android%E9%9D%A2%E8%AF%95/12-Kotlin%E7%B1%BB%E4%BD%93%E7%B3%BB%E5%85%A8%E8%A7%A3/" title="12 · Kotlin 类体系全解：Data &#x2F; Sealed &#x2F; Object &#x2F; 单例 &#x2F; Inner 与嵌套（专题）"><img class="cover" src="/img/cover/cover-57.jpg" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-20</div><div class="info-item-2">12 · Kotlin 类体系全解：Data &#x2F; Sealed &#x2F; Object &#x2F; 单例 &#x2F; Inner 与嵌套（专题）</div></div><div class="info-2"><div class="info-item-1">12 · Kotlin 类体系全解：data &#x2F; sealed &#x2F; object &#x2F; 单例 &#x2F; inner 与嵌套（专题） 覆盖：Kotlin 全部类声明形式、修饰符组合合法性矩阵、class &#x2F; open &#x2F; abstract &#x2F; interface &#x2F; fun interface、data class、data object、object &#x2F; companion object、五种单例写法对比、sealed class &#x2F; sealed interface 与「密封数据类 &#x2F; 密封枚举数据类」的真实写法、inner 与嵌套类、匿名对象、局部类、enum class、value class、annotation class、嵌套形态清单，以及灵江项目里的真实嵌套结构。 前置：10 Kotlin 语言基础（1.2 data&#x2F;sealed&#x2F;enum 选型、1.6 object&#x2F;companion object、1.8 value class、1...</div></div></div></a><a class="pagination-related" href="/2026/11/13/android-data-class-room/" title="数据类与存储策略：灵江的 Data Class、单表&#x2F;拆表与 Room 幂等"><img class="cover" src="/img/cover/cover-51.jpg" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-13</div><div class="info-item-2">数据类与存储策略：灵江的 Data Class、单表&#x2F;拆表与 Room 幂等</div></div><div class="info-2"><div class="info-item-1">数据类与存储策略：灵江的 data class、单表&#x2F;拆表与 Room 幂等这篇回答两个面试里经常被割裂的问题：  data class 到底替你生成了什么？为什么它不能 open&#x2F;abstract？ 一张表什么时候该拆、什么时候该冗余？”幂等计分”只加一个唯一索引就够了吗？  灵江项目 d:\AndroidProject\LingJiang 正好把这两个问题连在一起：GrowthEvent 是成长流水（data class + Room 实体），CatalogUnlockPart 是图鉴解锁关系（唯一索引 + 幂等计分），AncientCheckin 是”单表内嵌游记 + 快照冗余”的典型。下面全部按真实代码（路径相对 app/src/main/java/com/lingjiang/）拆。 一、场景：一次打卡会写哪些表用户在灵江打卡一次，可能发生：  写一条 ancient_checkin（打卡本体，含照片、地点、游记）； 关联 architecture_part（这座古建包含哪些结构&#x2F;文物，属于知识层）； 写 catalog_unlock（谁解锁...</div></div></div></a><a class="pagination-related" href="/2026/11/12/android-kotlin-coroutines-flow/" title="协程与 Flow：灵江项目里的搜索防抖、聊天发送与 Room 订阅"><img class="cover" src="/img/cover/cover-44.jpg" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-12</div><div class="info-item-2">协程与 Flow：灵江项目里的搜索防抖、聊天发送与 Room 订阅</div></div><div class="info-2"><div class="info-item-1">协程与 Flow：灵江项目里的搜索防抖、聊天发送与 Room 订阅协程的面试题很容易变成名词默写：launch、async、withContext、SupervisorJob、StateFlow……但真实项目里，决定代码对不对的往往不是”知不知道这个 API”，而是：  这个 launch 应该挂在哪个作用域？ 取消之后，catch (e: Exception) 会不会把取消也吞掉？ 为什么搜索结果用 StateFlow，而”回前台补查”用 SharedFlow？ Room 的 Flow 到底在哪个线程查、哪个线程收？  这篇全部对照灵江项目 d:\AndroidProject\LingJiang 的真实代码（路径相对 app/src/main/java/com/lingjiang/），把协程讲成”一套有生命周期、可取消、结构化的工作管理方式”。 一、场景：灵江里协程出现的五个位置 搜索防抖：输入 300ms 后才查，点搜索按钮要立刻取消防抖任务； 聊天发送：落库用户消息 → 调 AI → 落库回复，期间要防止重复发送； 首页&#x2F;我的页订阅：Room Flow 在页面可见...</div></div></div></a><a class="pagination-related" href="/2026/11/19/Android%E9%9D%A2%E8%AF%95/11-%E5%8D%8F%E7%A8%8B%E4%B8%8EFlow/" title="11 · 协程与 Flow"><img class="cover" src="/img/cover/cover-26.jpg" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-19</div><div class="info-item-2">11 · 协程与 Flow</div></div><div class="info-2"><div class="info-item-1">11 · 协程与 Flow 覆盖：挂起与恢复原理、结构化并发、调度器、取消与超时、异常传播、Channel、Flow 冷流、背压、StateFlow&#x2F;SharedFlow、Android 工程落地。 本章已按《android&#x2F;README.md》的「零基础可读规则」与「★真题级答案展开标准」重写，作为全库样板。 前置：10 Kotlin 语言基础 ｜ 下一章：20 Java 与 JVM ｜ 交叉：61 多线程与并发、60 性能优化 版本基线：Kotlin 2.x（K2）、kotlinx-coroutines 1.10.x、lifecycle 2.8+、Compose BOM 2026.09.00。协程库迭代较快，具体 API 以 kotlinx.coroutines releases 为准。   本章速览   小节 考点 难度（1~5 星） 频率    2.1 挂起与恢复原理（CPS + 状态机） ★★★★（4） 高   2.2 结构化并发与作用域 ★★★★（4） 高   2.3 调度器与线程切换 ★★★（3） 高   2.4 取消与超时 ★★★★★（5） 高...</div></div></div></a><a class="pagination-related" href="/2026/11/09/android-annotations-in-practice/" title="注解的运用：编译期生成代码，还是运行时反射？"><img class="cover" src="/img/cover/cover-75.jpg" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-09</div><div class="info-item-2">注解的运用：编译期生成代码，还是运行时反射？</div></div><div class="info-2"><div class="info-item-1">注解的运用：编译期生成代码，还是运行时反射？注解（Annotation）是 Android 面试里”看起来简单、一问就露底”的知识点。多数人能说出 @Override、@Deprecated，但被追问”@Entity 是什么时候生效的、@GET 为什么能发请求、@Volatile 到底改了什么、@JvmStatic 不写会怎样”时，答案往往就变成”框架自动处理的”。 这篇按灵江项目里真实出现的注解来讲，每个都对应具体文件和真实代码，并明确区分：编译期生成代码 &#x2F; 编译期检查 &#x2F; 运行时反射 &#x2F; 只是给编译器看的。 一、场景：灵江用到了哪些注解先列清单，后面逐类拆。以下全部来自 d:\AndroidProject\LingJiang 的实际代码：    注解 出现位置 生效时机 谁在处理    @Entity &#x2F; @PrimaryKey &#x2F; @Index data/arch/local/catalog/AncientArchitecture.kt 编译期 Room 注解处理器（KSP）   @Dao &#x2F; @Query &#...</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="giscus-wrap"></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By Liang_Mo</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.1</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.5.3</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="translateLink" type="button" title="简繁转换">繁</button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.5.3"></script><script src="/js/main.js?v=5.5.3"></script><script src="/js/tw_cn.js?v=5.5.3"></script><script src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = {"mapping":"pathname","crossorigin":"anonymous"}
+
+  const getGiscusTheme = theme => theme === 'dark' ? 'dark' : 'light'
+
+  const createScriptElement = config => {
+    const ele = document.createElement('script')
+    Object.entries(config).forEach(([key, value]) => {
+      ele.setAttribute(key, value)
+    })
+    return ele
+  }
+
+  const loadGiscus = (el = document, key) => {
+    const mappingConfig = isShuoshuo
+      ? { 'data-mapping': 'specific', 'data-term': key }
+      : { 'data-mapping': (option && option['data-mapping']) || 'pathname' }
+
+    const giscusConfig = {
+      src: 'https://giscus.app/client.js',
+      'data-repo': 'moliangxx/moliangxx.github.io',
+      'data-repo-id': 'R_kgDOQkNdpQ',
+      'data-category-id': 'DIC_kwDOQkNdpc4C0z4Q',
+      'data-theme': getGiscusTheme(document.documentElement.getAttribute('data-theme')),
+      'data-reactions-enabled': '1',
+      crossorigin: 'anonymous',
+      async: true,
+      ...option,
+      ...mappingConfig
+    }
+
+    const scriptElement = createScriptElement(giscusConfig)
+
+    el.querySelector('#giscus-wrap').appendChild(scriptElement)
+
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyGiscus = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+  }
+
+  const changeGiscusTheme = theme => {
+    const iframe = document.querySelector('#giscus-wrap iframe')
+    if (iframe) {
+      const message = {
+        giscus: {
+          setConfig: {
+            theme: getGiscusTheme(theme)
+          }
+        }
+      }
+      iframe.contentWindow.postMessage(message, 'https://giscus.app')
+    }
+  }
+
+  btf.addGlobalFn('themeChange', changeGiscusTheme, 'giscus')
+
+  if (isShuoshuo) {
+    'Giscus' === 'Giscus'
+      ? window.shuoshuoComment = { loadComment: loadGiscus }
+      : window.loadOtherComment = loadGiscus
+    return
+  }
+
+  if ('Giscus' === 'Giscus' || !false) {
+    if (false) btf.loadComment(document.getElementById('giscus-wrap'), loadGiscus)
+    else loadGiscus()
+  } else {
+    window.loadOtherComment = loadGiscus
+  }
+})()</script></div><script src="/js/custom.js?v=20261216a"></script><script src="/js/secret-door.js?v=20261219a"></script><script src="/js/winter.js?v=20261216a"></script><script src="/js/river.js?v=20261216a"></script><script src="/js/tag-heart.js?v=20261216a"></script><script src="/js/category-cards.js?v=20261216a"></script><script src="/js/project-lingjiang.js?v=20261216a"></script><script src="/js/project-jiangling.js?v=20261216a"></script><script src="/js/controls.js?v=20261216a"></script><script src="https://fastly.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.js"></script><script src="/js/player.js?v=20261216a"></script><script src="https://fastly.jsdelivr.net/npm/live2d-widgets@1.0.1/dist/autoload.js"></script><script src="https://cdn.jsdelivr.net/npm/pjax@0.2.8/pjax.min.js" defer="defer"></script><script>document.addEventListener('DOMContentLoaded', () => {
+  const pjaxSelectors = ["meta[property=\"og:image\"]","meta[property=\"og:title\"]","meta[property=\"og:url\"]","meta[property=\"og:description\"]","link[rel=\"canonical\"]","head > title","#config-diff","#body-wrap","#rightside-config-hide","#rightside-config-show",".js-pjax"]
+
+  window.pjax = new Pjax({
+    elements: 'a:not([target="_blank"])',
+    selectors: pjaxSelectors,
+    cacheBust: false,
+    analytics: false,
+    scrollRestoration: false
+  })
+
+  const triggerPjaxFn = (val) => {
+    if (!val) return
+    Object.values(val).forEach(fn => {
+      try {
+        fn()
+      } catch (err) {
+        console.debug('Pjax callback failed:', err)
+      }
+    })
+  }
+
+  document.addEventListener('pjax:send', () => {
+    // removeEventListener
+    btf.removeGlobalFnEvent('pjaxSendOnce')
+    btf.removeGlobalFnEvent('themeChange')
+
+    // reset readmode
+    const $bodyClassList = document.body.classList
+    if ($bodyClassList.contains('read-mode')) $bodyClassList.remove('read-mode')
+
+    triggerPjaxFn(window.globalFn.pjaxSend)
+  })
+
+  document.addEventListener('pjax:complete', () => {
+    btf.removeGlobalFnEvent('pjaxCompleteOnce')
+    document.querySelectorAll('script[data-pjax]').forEach(item => {
+      const newScript = document.createElement('script')
+      const content = item.text || item.textContent || item.innerHTML || ""
+      Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
+      newScript.appendChild(document.createTextNode(content))
+      item.parentNode.replaceChild(newScript, item)
+    })
+
+    triggerPjaxFn(window.globalFn.pjaxComplete)
+  })
+
+  document.addEventListener('pjax:error', e => {
+    if (e.request.status === 404) {
+      true
+        ? pjax.loadUrl('/404.html')
+        : window.location.href = e.request.responseURL
+    }
+  })
+})</script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
