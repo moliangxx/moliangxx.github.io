@@ -1,7 +1,11 @@
 /* ============================================================
-   Warm Winter · 交互与氛围脚本
+   LiangMo 小窝 · 四季主题与交互脚本（season.js）
    依赖：Hexo Butterfly + pjax（已启用）
    与 custom.js 共存：本文件只做增量增强，不替换原有效果
+
+   模块顺序：四季状态 → 转场 → 背景粒子 → 指针光晕 → 光标态 → 光斑跟随 →
+             磁吸 → 空属性清理 → 水波纹 → 进场 → 视差 → 切换器 → 点击特效 →
+             Pjax 重置 → 启动
    ============================================================ */
 (function () {
   'use strict';
@@ -29,7 +33,7 @@
 
   /* ---------------- 四季状态 ---------------- */
   /* shape 约定：petal 春花瓣 / dot 夏萤火 / leaf 秋枫叶 / star 冬雪。
-     粒子全部由 Canvas 程序绘制，不依赖图片素材；颜色取 flake / ember。 */
+     粒子全部由 Canvas 程序绘制，不依赖图片素材；颜色取 spark / glow。 */
   var SEASON_KEYS = ['spring', 'summer', 'autumn', 'winter'];
   var SEASON_INTERVAL = 4 * 60 * 1000; // 四分钟轮换一次
   var SEASON_META = {
@@ -37,36 +41,32 @@
       label: '春',
       text: '春风正把新芽吹来',
       prompts: ['春风正把新芽吹来', '花瓣落在翻开的页角', '把春天装进这一页'],
-      ink: '255, 208, 222',
-      flake: '255, 208, 222',
-      ember: '255, 206, 176',
+      spark: '255, 208, 222',
+      glow: '255, 206, 176',
       shape: 'petal'
     },
     summer: {
       label: '夏',
       text: '萤火正在点亮夏夜',
       prompts: ['萤火正在点亮夏夜', '晚风送来蝉鸣与星光', '沿星光慢慢往前走'],
-      ink: '236, 248, 200',
-      flake: '214, 244, 196',
-      ember: '255, 226, 150',
+      spark: '214, 244, 196',
+      glow: '255, 226, 150',
       shape: 'dot'
     },
     autumn: {
       label: '秋',
       text: '落叶正随晚风赶来',
       prompts: ['落叶正随晚风赶来', '枫色铺满归途', '把秋意折进书签'],
-      ink: '255, 186, 120',
-      flake: '255, 178, 112',
-      ember: '255, 196, 120',
+      spark: '255, 178, 112',
+      glow: '255, 196, 120',
       shape: 'leaf'
     },
     winter: {
       label: '冬',
       text: 'LiangMo正在迎着风雪赶来',
       prompts: ['LiangMo正在迎着风雪赶来', '雪落无声，页面渐暖', '在炉火旁慢慢展开'],
-      ink: '255, 250, 240',
-      flake: '255, 250, 240',
-      ember: '255, 214, 160',
+      spark: '255, 250, 240',
+      glow: '255, 214, 160',
       shape: 'star'
     }
   };
@@ -103,7 +103,7 @@
   }
 
   /* ---------------- 页面转场 ---------------- */
-  /* 图形统一用 currentColor，颜色由 --w-tr-ink 控制，日间/夜间自动适配 */
+  /* 图形统一用 currentColor，颜色由 --lm-tr-ink 控制，随 html[data-season] 覆盖 */
   function transitionGlyph(name) {
     if (name === 'spring') {
       return '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
@@ -150,13 +150,13 @@
     if (overlay) return overlay;
 
     overlay = document.createElement('div');
-    overlay.id = 'winter-transition';
+    overlay.id = 'season-transition';
     overlay.setAttribute('aria-hidden', 'true');
     overlay.innerHTML =
-      '<div class="wt-inner">' +
-      '  <div class="wt-flake">' + transitionGlyph(currentSeason) + '</div>' +
-      '  <div class="wt-text">' + firstPrompt(currentSeason) + '</div>' +
-      '  <div class="wt-line"></div>' +
+      '<div class="season-transition__inner">' +
+      '  <div class="season-transition__glyph">' + transitionGlyph(currentSeason) + '</div>' +
+      '  <div class="season-transition__text">' + firstPrompt(currentSeason) + '</div>' +
+      '  <div class="season-transition__line"></div>' +
       '</div>';
     document.body.appendChild(overlay);
     return overlay;
@@ -174,7 +174,7 @@
     clearTimeout(overlayMaxTimer);
     el.classList.remove('is-out');
     // 每次跳页换一句当季提示词，避免长时间看同一句话
-    var textEl = el.querySelector('.wt-text');
+    var textEl = el.querySelector('.season-transition__text');
     if (textEl) textEl.textContent = nextPrompt(currentSeason);
     promptIndex += 1;
     // 强制重排，保证连续跳转时幕布动画能重新开始
@@ -227,21 +227,21 @@
     });
   }
 
-  /* ---------------- 自动粒子雪景 ---------------- */
+  /* ---------------- 背景四季粒子（Canvas：瓣 / 萤 / 叶 / 雪） ---------------- */
   function initParticles() {
     if (prefersReduced || particlesStarted) return;
     if (!document.body) return;
     particlesStarted = true;
 
     var canvas = document.createElement('canvas');
-    canvas.id = 'winter-particles';
+    canvas.id = 'season-particles';
     document.body.appendChild(canvas);
     var ctx = canvas.getContext('2d');
     if (!ctx) return;
 
     var w = 0;
     var h = 0;
-    var flakes = [];
+    var motes = [];
     var embers = [];
     var rafId = null;
     var pointerX = 0;
@@ -258,7 +258,7 @@
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     }
 
-    function makeFlake(depth) {
+    function makeMote(depth) {
       var near = depth === 2;
       return {
         x: Math.random() * w,
@@ -275,16 +275,16 @@
     }
 
     function buildField() {
-      flakes = [];
+      motes = [];
       embers = [];
       var meta = seasonMeta();
       var area = w * h;
       var base = Math.min(96, Math.max(34, Math.round(area / 17000)));
       if (meta.shape === 'dot') base = Math.round(base * 0.72);
       if (meta.shape === 'petal') base = Math.round(base * 1.12);
-      for (var i = 0; i < base; i++) flakes.push(makeFlake(0));
-      for (var j = 0; j < Math.round(base * 0.55); j++) flakes.push(makeFlake(1));
-      for (var k = 0; k < Math.round(base * 0.28); k++) flakes.push(makeFlake(2));
+      for (var i = 0; i < base; i++) motes.push(makeMote(0));
+      for (var j = 0; j < Math.round(base * 0.55); j++) motes.push(makeMote(1));
+      for (var k = 0; k < Math.round(base * 0.28); k++) motes.push(makeMote(2));
 
       var emberCount = w < 700 ? 6 : 14;
       if (meta.shape === 'dot') emberCount = w < 700 ? 10 : 22;
@@ -302,11 +302,11 @@
       }
     }
 
-    function drawStarFlake(x, y, r, alpha) {
+    function drawSnow(x, y, r, alpha) {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(time * 0.0004 + x);
-      ctx.strokeStyle = 'rgba(' + seasonMeta().flake + ', ' + alpha + ')';
+      ctx.strokeStyle = 'rgba(' + seasonMeta().spark + ', ' + alpha + ')';
       ctx.lineWidth = 0.8;
       for (var i = 0; i < 3; i++) {
         ctx.rotate(Math.PI / 3);
@@ -322,7 +322,7 @@
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(rot);
-      ctx.fillStyle = 'rgba(' + seasonMeta().flake + ', ' + alpha + ')';
+      ctx.fillStyle = 'rgba(' + seasonMeta().spark + ', ' + alpha + ')';
       ctx.beginPath();
       ctx.ellipse(0, 0, r * 1.5, r * 0.78, 0, 0, Math.PI * 2);
       ctx.fill();
@@ -333,7 +333,7 @@
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(rot);
-      ctx.fillStyle = 'rgba(' + seasonMeta().flake + ', ' + alpha + ')';
+      ctx.fillStyle = 'rgba(' + seasonMeta().spark + ', ' + alpha + ')';
       ctx.beginPath();
       ctx.moveTo(0, -r * 1.7);
       ctx.quadraticCurveTo(r * 1.2, -r * 0.2, 0, r * 1.7);
@@ -344,8 +344,8 @@
 
     function drawDot(x, y, r, alpha) {
       var grad = ctx.createRadialGradient(x, y, 0, x, y, r * 3.2);
-      grad.addColorStop(0, 'rgba(' + seasonMeta().flake + ', ' + alpha + ')');
-      grad.addColorStop(1, 'rgba(' + seasonMeta().flake + ', 0)');
+      grad.addColorStop(0, 'rgba(' + seasonMeta().spark + ', ' + alpha + ')');
+      grad.addColorStop(1, 'rgba(' + seasonMeta().spark + ', 0)');
       ctx.beginPath();
       ctx.fillStyle = grad;
       ctx.arc(x, y, r * 3.2, 0, Math.PI * 2);
@@ -362,8 +362,8 @@
 
       var shape = seasonMeta().shape;
 
-      for (var i = 0; i < flakes.length; i++) {
-        var f = flakes[i];
+      for (var i = 0; i < motes.length; i++) {
+        var f = motes[i];
         f.swing += f.swingSpeed;
         f.x += f.vx + Math.sin(f.swing) * (0.14 + f.depth * 0.1);
         f.y += f.vy;
@@ -384,10 +384,10 @@
         } else if (shape === 'dot') {
           drawDot(px, py, f.r, f.alpha);
         } else if (f.star) {
-          drawStarFlake(px, py, f.r, f.alpha);
+          drawSnow(px, py, f.r, f.alpha);
         } else {
           ctx.beginPath();
-          ctx.fillStyle = 'rgba(' + seasonMeta().flake + ', ' + f.alpha + ')';
+          ctx.fillStyle = 'rgba(' + seasonMeta().spark + ', ' + f.alpha + ')';
           ctx.arc(px, py, f.r, 0, Math.PI * 2);
           ctx.fill();
         }
@@ -405,8 +405,8 @@
         var glow = 0.5 + Math.sin(em.phase) * 0.5;
         var alpha = em.alpha * (0.5 + glow * 0.5);
         var grad = ctx.createRadialGradient(em.x, em.y, 0, em.x, em.y, em.r * 7);
-        grad.addColorStop(0, 'rgba(' + seasonMeta().ember + ', ' + alpha + ')');
-        grad.addColorStop(1, 'rgba(' + seasonMeta().ember + ', 0)');
+        grad.addColorStop(0, 'rgba(' + seasonMeta().glow + ', ' + alpha + ')');
+        grad.addColorStop(1, 'rgba(' + seasonMeta().glow + ', 0)');
         ctx.beginPath();
         ctx.fillStyle = grad;
         ctx.arc(em.x, em.y, em.r * 7, 0, Math.PI * 2);
@@ -465,7 +465,7 @@
     if (prefersReduced || !hasFinePointer) return;
 
     var glow = document.createElement('div');
-    glow.id = 'winter-cursor-glow';
+    glow.id = 'season-cursor-glow';
     document.body.appendChild(glow);
 
     var x = window.innerWidth / 2;
@@ -515,21 +515,21 @@
   /* ---------------- 自定义光标状态 ---------------- */
   function initCursorState() {
     if (!hasFinePointer) return;
-    document.documentElement.classList.add('winter-cursor');
+    document.documentElement.classList.add('season-cursor');
     if (cursorStateBound) return;
     cursorStateBound = true;
 
     document.addEventListener('pointerdown', function (e) {
       if (e.target.closest('input, textarea, select')) return;
-      document.documentElement.classList.add('winter-pressing');
+      document.documentElement.classList.add('season-pressing');
     });
 
     document.addEventListener('pointerup', function () {
-      document.documentElement.classList.remove('winter-pressing');
+      document.documentElement.classList.remove('season-pressing');
     });
 
     document.addEventListener('pointercancel', function () {
-      document.documentElement.classList.remove('winter-pressing');
+      document.documentElement.classList.remove('season-pressing');
     });
   }
 
@@ -591,7 +591,7 @@
     }
 
     function bindAll() {
-      document.querySelectorAll('#nav a, #pagination a, #rightside button, .winter-magnetic').forEach(bind);
+      document.querySelectorAll('#nav a, #pagination a, #rightside button, .season-magnetic').forEach(bind);
     }
 
     bindAll();
@@ -616,7 +616,7 @@
       if (e.target.closest('input, textarea, select')) return;
 
       var span = document.createElement('span');
-      span.className = 'winter-ripple';
+      span.className = 'season-ripple';
       var size = Math.max(76, Math.min(180, target.getBoundingClientRect().width * 1.4));
       span.style.position = 'fixed';
       span.style.left = e.clientX + 'px';
@@ -651,7 +651,7 @@
     if (!targets.length) return;
 
     try {
-      root.classList.add('winter-reveal-ready');
+      root.classList.add('season-reveal-ready');
 
       var observer = new IntersectionObserver(function (entries) {
         var delay = 0;
@@ -681,7 +681,7 @@
         });
       }, 1200);
     } catch (err) {
-      root.classList.remove('winter-reveal-ready');
+      root.classList.remove('season-reveal-ready');
       targets.forEach(function (el) {
         el.classList.add('is-revealed');
       });
@@ -718,34 +718,36 @@
     update();
   }
 
-  /* ---------------- 四季主题 ---------------- */
+  /* ---------------- 四季切换器（#season-switcher） ---------------- */
   function buildSeasonUI() {
-    if (document.getElementById('winter-season')) return;
+    if (document.getElementById('season-switcher')) return;
 
     var box = document.createElement('div');
-    box.id = 'winter-season';
+    box.id = 'season-switcher';
     box.innerHTML =
-      '<button class="ws-toggle" type="button" aria-label="切换四季主题" aria-expanded="false" title="点击选择季节">' +
-      '  <img class="ws-cur-icon" src="' + SEASON_CURSOR_ICON[currentSeason] + '" alt="" aria-hidden="true">' +
+      '<button class="season-switcher__toggle" type="button" aria-label="切换四季主题" aria-expanded="false" title="点击选择季节">' +
+      '  <img class="season-switcher__cur-icon" src="' + SEASON_CURSOR_ICON[currentSeason] + '" alt="" aria-hidden="true">' +
       '</button>' +
-      '<div class="ws-panel" role="group" aria-label="选择季节">' +
-      '  <button class="ws-opt" type="button" data-season="spring" title="春" aria-label="春">春</button>' +
-      '  <button class="ws-opt" type="button" data-season="summer" title="夏" aria-label="夏">夏</button>' +
-      '  <button class="ws-opt" type="button" data-season="autumn" title="秋" aria-label="秋">秋</button>' +
-      '  <button class="ws-opt" type="button" data-season="winter" title="冬" aria-label="冬">冬</button>' +
-      '  <button class="ws-lock" type="button" aria-label="锁定当前季节" aria-pressed="false" title="锁定当前季节">' +
-      '    <svg class="ws-lock-icon" viewBox="0 0 24 24" aria-hidden="true">' +
+      '<div class="season-switcher__panel" role="group" aria-label="选择季节">' +
+      '  <button class="season-switcher__opt" type="button" data-season="spring" title="春" aria-label="春">春</button>' +
+      '  <button class="season-switcher__opt" type="button" data-season="summer" title="夏" aria-label="夏">夏</button>' +
+      '  <button class="season-switcher__opt" type="button" data-season="autumn" title="秋" aria-label="秋">秋</button>' +
+      '  <button class="season-switcher__opt" type="button" data-season="winter" title="冬" aria-label="冬">冬</button>' +
+      '  <button class="season-switcher__lock" type="button" aria-label="锁定当前季节" aria-pressed="false" title="锁定当前季节">' +
+      '    <svg class="season-switcher__lock-icon" viewBox="0 0 24 24" aria-hidden="true">' +
       '      <rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/>' +
       '      <path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>' +
       '    </svg>' +
-      '    <svg class="ws-unlock-icon" viewBox="0 0 24 24" aria-hidden="true">' +
+      '    <svg class="season-switcher__unlock-icon" viewBox="0 0 24 24" aria-hidden="true">' +
       '      <rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/>' +
       '      <path d="M8.5 10V7.5a3.5 3.5 0 0 1 6.8-1.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>' +
       '    </svg>' +
-      '    <span class="ws-lock-text">锁定</span>' +
+      '    <span class="season-switcher__lock-text">锁定</span>' +
       '  </button>' +
       '</div>';
     document.body.appendChild(box);
+    // 通知 controls.js 等模块：切换器已进入 DOM，可以收进 #control-dock
+    try { document.dispatchEvent(new CustomEvent('season:ready')); } catch (err) {}
   }
 
   function applySeason(name, opts) {
@@ -756,34 +758,34 @@
     var root = document.documentElement;
     root.setAttribute('data-season', name);
 
-    var box = document.getElementById('winter-season');
+    var box = document.getElementById('season-switcher');
     if (box) {
-      var curIcon = box.querySelector('.ws-cur-icon');
+      var curIcon = box.querySelector('.season-switcher__cur-icon');
       if (curIcon) curIcon.setAttribute('src', SEASON_CURSOR_ICON[name]);
-      var options = box.querySelectorAll('.ws-opt');
+      var options = box.querySelectorAll('.season-switcher__opt');
       for (var i = 0; i < options.length; i++) {
         options[i].classList.toggle('is-active', options[i].getAttribute('data-season') === name);
       }
-      var lock = box.querySelector('.ws-lock');
+      var lock = box.querySelector('.season-switcher__lock');
       if (lock) {
         lock.classList.toggle('is-locked', seasonLocked);
         lock.setAttribute('aria-pressed', seasonLocked ? 'true' : 'false');
         lock.setAttribute('title', seasonLocked ? '已锁定，点击恢复自动轮换' : '锁定当前季节');
-        var lockText = lock.querySelector('.ws-lock-text');
+        var lockText = lock.querySelector('.season-switcher__lock-text');
         if (lockText) lockText.textContent = seasonLocked ? '已锁' : '锁定';
       }
     }
 
     // 转场幕布的图形与文案跟随季节
-    var flake = document.querySelector('#winter-transition .wt-flake');
-    if (flake) flake.innerHTML = transitionGlyph(name);
-    var text = document.querySelector('#winter-transition .wt-text');
+    var glyph = document.querySelector('#season-transition .season-transition__glyph');
+    if (glyph) glyph.innerHTML = transitionGlyph(name);
+    var text = document.querySelector('#season-transition .season-transition__text');
     if (text) text.textContent = firstPrompt(name);
 
     if (particleController) particleController.refresh();
 
     if (!opts.silent) {
-      try { localStorage.setItem('winter-season', name); } catch (err) {}
+      try { localStorage.setItem('lm-season', name); } catch (err) {}
     }
   }
 
@@ -804,8 +806,12 @@
     var saved = null;
     var locked = false;
     try {
-      saved = localStorage.getItem('winter-season');
-      locked = localStorage.getItem('winter-season-lock') === '1';
+      // 新键优先；兼容 2026-12-22 之前的旧键 winter-season / winter-season-lock
+      saved = localStorage.getItem('lm-season');
+      if (saved === null) saved = localStorage.getItem('winter-season');
+      var lockFlag = localStorage.getItem('lm-season-lock');
+      if (lockFlag === null) lockFlag = localStorage.getItem('winter-season-lock');
+      locked = lockFlag === '1';
     } catch (err) {}
     seasonLocked = locked;
 
@@ -821,22 +827,22 @@
     seasonClickBound = true;
 
     document.addEventListener('click', function (e) {
-      var box = document.getElementById('winter-season');
+      var box = document.getElementById('season-switcher');
       if (!box) return;
-      var inside = e.target.closest ? e.target.closest('#winter-season') : null;
+      var inside = e.target.closest ? e.target.closest('#season-switcher') : null;
       if (!inside) {
         box.classList.remove('is-open');
         return;
       }
 
-      var toggle = e.target.closest('.ws-toggle');
+      var toggle = e.target.closest('.season-switcher__toggle');
       if (toggle) {
         var open = box.classList.toggle('is-open');
         toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
         return;
       }
 
-      var opt = e.target.closest('.ws-opt');
+      var opt = e.target.closest('.season-switcher__opt');
       if (opt) {
         applySeason(opt.getAttribute('data-season'));
         startSeasonTimer(); // 手动选择后重新计时
@@ -844,23 +850,23 @@
         return;
       }
 
-      var lock = e.target.closest('.ws-lock');
+      var lock = e.target.closest('.season-switcher__lock');
       if (lock) {
         seasonLocked = !seasonLocked;
-        try { localStorage.setItem('winter-season-lock', seasonLocked ? '1' : '0'); } catch (err) {}
+        try { localStorage.setItem('lm-season-lock', seasonLocked ? '1' : '0'); } catch (err) {}
         applySeason(currentSeason, { silent: true });
         startSeasonTimer();
       }
     }, true);
   }
 
-  /* ---------------- 点击雪花特效（替换原星星） ---------------- */
-  function initSnowClick() {
+  /* ---------------- 点击粒子特效（四季：春芽 / 夏萤 / 秋叶 / 冬雪） ---------------- */
+  function initClickFx() {
     if (prefersReduced) return;
-    if (document.getElementById('winter-snowclick')) return;
+    if (document.getElementById('season-clickfx')) return;
 
     var canvas = document.createElement('canvas');
-    canvas.id = 'winter-snowclick';
+    canvas.id = 'season-clickfx';
     canvas.setAttribute('aria-hidden', 'true');
     canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:99999;';
     document.body.appendChild(canvas);
@@ -870,9 +876,9 @@
 
     var W = 0;
     var H = 0;
-    var flakes = [];
+    var sparks = [];
     var raf = null;
-    var flakeInk = '255, 250, 240';
+    var sparkInk = '255, 250, 240';
 
     function resize() {
       W = window.innerWidth;
@@ -961,7 +967,7 @@
       ctx.restore();
     }
 
-    function drawFlake(x, y, r, alpha, rot, lw) {
+    function drawSpark(x, y, r, alpha, rot, lw) {
       var shape = seasonMeta().shape;
 
       // 春天点击：长出一株绿芽 / 草
@@ -980,7 +986,7 @@
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(rot);
-        ctx.fillStyle = 'rgba(' + flakeInk + ', ' + alpha + ')';
+        ctx.fillStyle = 'rgba(' + sparkInk + ', ' + alpha + ')';
         if (shape === 'petal') {
           ctx.beginPath();
           ctx.ellipse(0, 0, r * 1.15, r * 0.58, 0, 0, Math.PI * 2);
@@ -1032,7 +1038,7 @@
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(rot);
-      ctx.strokeStyle = 'rgba(' + flakeInk + ', ' + alpha + ')';
+      ctx.strokeStyle = 'rgba(' + sparkInk + ', ' + alpha + ')';
       ctx.lineWidth = lw;
       ctx.lineCap = 'round';
       for (var i = 0; i < 6; i++) {
@@ -1068,7 +1074,7 @@
         for (var f = 0; f < fireflies; f++) {
           var fa = Math.random() * Math.PI * 2;
           var spread = 6 + Math.random() * 30;
-          flakes.push({
+          sparks.push({
             type: 'firefly',
             x: x + Math.cos(fa) * spread,
             y: y + Math.sin(fa) * spread * 0.7,
@@ -1088,7 +1094,7 @@
         return;
       }
 
-      flakes.push({
+      sparks.push({
         type: 'core',
         x: x,
         y: y,
@@ -1102,7 +1108,7 @@
       for (var i = 0; i < count; i++) {
         var angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
         var speed = 2 + Math.random() * 3.6;
-        flakes.push({
+        sparks.push({
           type: 'shard',
           x: x,
           y: y,
@@ -1122,7 +1128,7 @@
 
     function tick(now) {
       ctx.clearRect(0, 0, W, H);
-      flakes = flakes.filter(function (p) {
+      sparks = sparks.filter(function (p) {
         var t = (now - p.start) / p.dur;
         if (t < 0 || t >= 1) return t < 0;
 
@@ -1133,24 +1139,24 @@
           var alpha = edge * (0.28 + glow * 0.72);
           p.y += p.vy;
           p.x = p.bx + Math.sin(t * Math.PI * 3 + p.phase) * p.sway;
-          drawFlake(p.x, p.y, p.r * (0.8 + glow * 0.3), alpha, p.rot + t * 0.6, 1);
+          drawSpark(p.x, p.y, p.r * (0.8 + glow * 0.3), alpha, p.rot + t * 0.6, 1);
         } else if (p.type === 'core') {
           var grow = t < 0.4 ? t / 0.4 : 1;
           var fade = t < 0.4 ? 0 : (t - 0.4) / 0.6;
           var radius = 6 + (p.max - 6) * grow * (1 - fade * 0.55);
-          drawFlake(p.x, p.y, radius, (1 - fade) * 0.95, p.rot + t * 1.4, 1.5);
+          drawSpark(p.x, p.y, radius, (1 - fade) * 0.95, p.rot + t * 1.4, 1.5);
         } else {
           p.x += p.vx;
           p.y += p.vy;
           p.vy += 0.02;
           p.vx *= 0.982;
           p.vy *= 0.982;
-          drawFlake(p.x, p.y, p.r * (1 - t * 0.4), (1 - t) * p.alpha, p.rot + t * p.spin, 1);
+          drawSpark(p.x, p.y, p.r * (1 - t * 0.4), (1 - t) * p.alpha, p.rot + t * p.spin, 1);
         }
         return true;
       });
 
-      if (flakes.length) {
+      if (sparks.length) {
         raf = requestAnimationFrame(tick);
       } else {
         raf = null;
@@ -1160,8 +1166,8 @@
     function onClick(e) {
       if (e.target.closest('input, textarea, select')) return;
       try {
-        var ink = getComputedStyle(document.documentElement).getPropertyValue('--w-click-flake').trim();
-        if (ink) flakeInk = ink;
+        var ink = getComputedStyle(document.documentElement).getPropertyValue('--lm-click-color').trim();
+        if (ink) sparkInk = ink;
       } catch (err) {}
       spawn(e.clientX, e.clientY);
     }
@@ -1199,7 +1205,7 @@
     initMagnetic();
     cleanEmptyAttrs();
     initRipple();
-    initSnowClick();
+    initClickFx();
     initReveal();
     initHeroParallax();
 

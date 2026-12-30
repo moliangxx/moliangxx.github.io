@@ -1,5 +1,5 @@
 /* ============================================================
-   Warm Winter · 悬浮音乐播放器（固定位置 + 歌词浮层）
+   LiangMo 小窝 · 悬浮音乐播放器（#player + #player-lyrics）
    内核：APlayer 1.10.1（由 _config.butterfly.yml 的 inject 引入）
    歌单：Meting API（网易云公开接口，返回 name/artist/url/pic/lrc）
    本文件只负责固定小条容器、自有播放按钮与歌词同步；
@@ -13,8 +13,8 @@
 
   var PLAYLIST_API = 'https://api.injahow.cn/meting/?server=netease&type=playlist&id=3778678';
   var MAX_TRACKS = 80;
-  var LRC_KEY = 'wmp-lrc';
-  var POS_KEY = 'wmp-pos';
+  var LRC_KEY = 'player-lrc';
+  var POS_KEY = 'player-pos';
   var COLLAPSE_MS = 5000;
 
   var root = null;
@@ -39,35 +39,35 @@
     if (root) return;
 
     root = document.createElement('div');
-    root.id = 'wmp';
-    root.className = 'wmp';
+    root.id = 'player';
+    root.className = 'player';
     root.setAttribute('role', 'region');
     root.setAttribute('aria-label', '悬浮音乐播放器');
     root.innerHTML =
       /* 圆形本体：未展开时唯一可见元素，点击展开 */
-      '<button class="wmp-orb" type="button" aria-label="展开播放器" title="展开播放器">' +
+      '<button class="player-orb" type="button" aria-label="展开播放器" title="展开播放器">' +
       '  <svg viewBox="0 0 24 24" aria-hidden="true">' +
       '    <path d="M9 17.5V6.6l10-2.2v10.9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>' +
       '    <ellipse cx="6.6" cy="17.7" rx="2.9" ry="2.3" fill="currentColor" transform="rotate(-18 6.6 17.7)"/>' +
       '    <ellipse cx="16.6" cy="15.5" rx="2.9" ry="2.3" fill="currentColor" transform="rotate(-18 16.6 15.5)"/>' +
       '  </svg>' +
       '</button>' +
-      '<div class="wmp-body">' +
-      '  <span class="wmp-disc" aria-hidden="true"><span class="wmp-disc-art"></span></span>' +
-      '  <button class="wmp-btn wmp-prev" type="button" aria-label="上一首" title="上一首">' +
+      '<div class="player-body">' +
+      '  <span class="player-disc" aria-hidden="true"><span class="player-disc-art"></span></span>' +
+      '  <button class="player-btn player-prev" type="button" aria-label="上一首" title="上一首">' +
       '    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M19 6.2v11.6L9.8 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>' +
       '  </button>' +
-      '  <button class="wmp-btn wmp-toggle" type="button" aria-label="播放" title="播放">' +
-      '    <svg class="wmp-icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>' +
-      '    <svg class="wmp-icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5h3v13H8zM13.5 5.5h3v13h-3z" fill="currentColor"/></svg>' +
+      '  <button class="player-btn player-toggle" type="button" aria-label="播放" title="播放">' +
+      '    <svg class="player-icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>' +
+      '    <svg class="player-icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5h3v13H8zM13.5 5.5h3v13h-3z" fill="currentColor"/></svg>' +
       '  </button>' +
-      '  <button class="wmp-btn wmp-next" type="button" aria-label="下一首" title="下一首">' +
+      '  <button class="player-btn player-next" type="button" aria-label="下一首" title="下一首">' +
       '    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5v14M5 6.2v11.6L14.2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>' +
       '  </button>' +
-      '  <span class="wmp-track"><span class="wmp-title">四季电台</span></span>' +
-      '  <button class="wmp-btn wmp-lrc is-on" type="button" aria-label="隐藏歌词" title="隐藏歌词">词</button>' +
+      '  <span class="player-track"><span class="player-title">四季电台</span></span>' +
+      '  <button class="player-btn player-lrc is-on" type="button" aria-label="隐藏歌词" title="隐藏歌词">词</button>' +
       '</div>' +
-      '<div class="wmp-engine" aria-hidden="true"><div id="wmp-aplayer"></div></div>';
+      '<div class="player-engine" aria-hidden="true"><div id="player-aplayer"></div></div>';
 
     document.body.appendChild(root);
     buildLyrics();
@@ -81,9 +81,9 @@
   function buildLyrics() {
     if (lyricsEl) return;
     lyricsEl = document.createElement('div');
-    lyricsEl.id = 'wmp-lyrics';
+    lyricsEl.id = 'player-lyrics';
     lyricsEl.setAttribute('aria-hidden', 'true');
-    lyricsEl.innerHTML = '<p class="wml-cur"></p><p class="wml-next"></p>';
+    lyricsEl.innerHTML = '<p class="player-lyrics__cur"></p><p class="player-lyrics__next"></p>';
     document.body.appendChild(lyricsEl);
   }
 
@@ -122,8 +122,8 @@
 
   function renderLyrics(cur, next) {
     if (!lyricsEl) return;
-    lyricsEl.querySelector('.wml-cur').textContent = cur || '';
-    lyricsEl.querySelector('.wml-next').textContent = next || '';
+    lyricsEl.querySelector('.player-lyrics__cur').textContent = cur || '';
+    lyricsEl.querySelector('.player-lyrics__next').textContent = next || '';
     var show = !!cur && lyricsEnabled && root.classList.contains('is-playing');
     lyricsEl.classList.toggle('is-on', show);
   }
@@ -184,10 +184,10 @@
 
   /* ---------------- 控制按钮 ---------------- */
   function bindControls() {
-    var toggleBtn = root.querySelector('.wmp-toggle');
-    var prevBtn = root.querySelector('.wmp-prev');
-    var nextBtn = root.querySelector('.wmp-next');
-    var lrcBtn = root.querySelector('.wmp-lrc');
+    var toggleBtn = root.querySelector('.player-toggle');
+    var prevBtn = root.querySelector('.player-prev');
+    var nextBtn = root.querySelector('.player-next');
+    var lrcBtn = root.querySelector('.player-lrc');
 
     try {
       lyricsEnabled = localStorage.getItem(LRC_KEY) !== '0';
@@ -238,7 +238,7 @@
 
   function setTitle(text, sub) {
     if (!root) return;
-    var el = root.querySelector('.wmp-title');
+    var el = root.querySelector('.player-title');
     if (!el) return;
     el.textContent = text;
     el.title = sub ? text + ' · ' + sub : text;
@@ -246,7 +246,7 @@
 
   function syncPlayIcon(playing) {
     root.classList.toggle('is-playing', !!playing);
-    var btn = root.querySelector('.wmp-toggle');
+    var btn = root.querySelector('.player-toggle');
     if (btn) {
       btn.setAttribute('aria-label', playing ? '暂停' : '播放');
       btn.setAttribute('title', playing ? '暂停' : '播放');
@@ -265,7 +265,7 @@
   /* 展开态唱片封面：优先用歌曲封面，加载失败或缺失时回退到默认黑胶纹理 */
   function setCover(url) {
     if (!root) return;
-    var art = root.querySelector('.wmp-disc-art');
+    var art = root.querySelector('.player-disc-art');
     if (!art) return;
     art.style.backgroundImage = '';
     art.classList.remove('has-cover');
@@ -321,7 +321,7 @@
         if (!tracks.length) throw new Error('empty playlist');
 
         aplayer = new window.APlayer({
-          container: root.querySelector('#wmp-aplayer'),
+          container: root.querySelector('#player-aplayer'),
           audio: tracks,
           theme: '#f2b36d',
           lrcType: 0,
@@ -332,7 +332,7 @@
           volume: 0.55,
           listFolded: true,
           listMaxHeight: '1px',
-          storageName: 'wmp-aplayer-setting'
+          storageName: 'player-aplayer-setting'
         });
 
         aplayer.on('play', function () {
@@ -457,7 +457,7 @@
   }
 
   function bindShell() {
-    var orb = root.querySelector('.wmp-orb');
+    var orb = root.querySelector('.player-orb');
     if (orb) {
       orb.addEventListener('click', function (e) {
         e.stopPropagation();
@@ -468,7 +468,7 @@
     }
 
     /* 展开后任意按钮点击都算“有操作”，重置收起计时 */
-    Array.prototype.forEach.call(root.querySelectorAll('.wmp-btn'), function (btn) {
+    Array.prototype.forEach.call(root.querySelectorAll('.player-btn'), function (btn) {
       btn.addEventListener('click', function () {
         if (root.classList.contains('is-expanded')) scheduleCollapse();
       });
@@ -489,7 +489,7 @@
       if (e.button !== undefined && e.button !== 0) return;
       /* 圆形本体可作为拖动手柄；控制按钮不触发拖动 */
       var target = e.target;
-      if (target.closest && target.closest('.wmp-btn')) return;
+      if (target.closest && target.closest('.player-btn')) return;
       var rect = root.getBoundingClientRect();
       dragState = {
         id: e.pointerId,

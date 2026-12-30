@@ -1,9 +1,9 @@
 /* ============================================================
-   统一悬浮控件层（最后注入，集中覆盖 custom.css / winter.css）
+   统一悬浮控件层（最后注入，集中覆盖 custom.css / season.css）
    1. 去除链接悬浮时左侧小图标（保留下侧横线）
-   2. 右侧竖向工具栏 #w-dock：季节切换 + Butterfly rightside 按钮
-   3. 圆形音乐播放器 #wmp：可拖动 / 点击展开 / 5 秒无操作收起
-   兼容 winter-day 日间主题与四季色板，遵循 prefers-reduced-motion。
+   2. 右侧竖向工具栏 #control-dock：季节切换 + Butterfly rightside 按钮
+   3. 圆形音乐播放器 #player：可拖动 / 点击展开 / 5 秒无操作收起
+   适配四季色板（暗色为默认主题），遵循 prefers-reduced-motion。
    ============================================================ */
 
 /* ---------- 1. 去除悬浮左侧小图标（爪印 / 三个点） ---------- */
@@ -44,7 +44,7 @@ footer .copyright::before,
   margin-right: 0 !important;
 }
 
-/* 下侧横线去重：文章内链接旧层 ::after 与 winter 的下划线叠加，只留一条 */
+/* 下侧横线去重：文章内链接旧层 ::after 与 season.css 的下划线叠加，只留一条 */
 #article-container a::after,
 #article-container a:hover::after {
   content: none !important;
@@ -52,13 +52,13 @@ footer .copyright::before,
 }
 
 /* ---------- 2. 右侧统一竖向工具栏 ---------- */
-/* 用 --w-dock-* 令牌随四季换色；默认沿用暖冬琥珀 */
-#w-dock {
-  --w-dock-accent: var(--w-amber, #f2b36d);
-  --w-dock-accent-soft: rgba(242, 179, 109, 0.18);
-  --w-dock-bg: rgba(20, 26, 35, 0.66);
-  --w-dock-brd: rgba(242, 179, 109, 0.2);
-  --w-dock-ink: var(--w-mist, #d6cec2);
+/* 用 --dock-* 令牌随四季换色；默认沿用暖冬琥珀 */
+#control-dock {
+  --dock-accent: var(--lm-amber, #f2b36d);
+  --dock-accent-soft: rgba(242, 179, 109, 0.18);
+  --dock-bg: rgba(20, 26, 35, 0.66);
+  --dock-brd: rgba(242, 179, 109, 0.2);
+  --dock-ink: var(--lm-text-2, #d6cec2);
   position: fixed;
   right: 16px;
   top: 50%;
@@ -69,49 +69,41 @@ footer .copyright::before,
   gap: 4px;
   padding: 8px 6px;
   box-sizing: border-box;
-  border: 1px solid var(--w-dock-brd);
+  border: 1px solid var(--dock-brd);
   border-radius: 999px;
-  background: var(--w-dock-bg);
+  background: var(--dock-bg);
   box-shadow: 0 20px 48px -24px rgba(0, 0, 0, 0.9),
     inset 0 1px 0 rgba(255, 255, 255, 0.06);
   -webkit-backdrop-filter: blur(16px) saturate(1.25);
   backdrop-filter: blur(16px) saturate(1.25);
   transform: translateY(-50%);
-  font-family: var(--w-font-body);
+  font-family: var(--lm-font-body);
 }
 
 /* 四季换色：只覆盖令牌，不动结构 */
-html[data-season="spring"] #w-dock {
-  --w-dock-accent: #f3a9b8;
-  --w-dock-accent-soft: rgba(243, 169, 184, 0.18);
-  --w-dock-brd: rgba(243, 169, 184, 0.24);
+html[data-season="spring"] #control-dock {
+  --dock-accent: #f3a9b8;
+  --dock-accent-soft: rgba(243, 169, 184, 0.18);
+  --dock-brd: rgba(243, 169, 184, 0.24);
 }
-html[data-season="summer"] #w-dock {
-  --w-dock-accent: #cfe57e;
-  --w-dock-accent-soft: rgba(207, 229, 126, 0.18);
-  --w-dock-brd: rgba(207, 229, 126, 0.24);
+html[data-season="summer"] #control-dock {
+  --dock-accent: #cfe57e;
+  --dock-accent-soft: rgba(207, 229, 126, 0.18);
+  --dock-brd: rgba(207, 229, 126, 0.24);
 }
-html[data-season="autumn"] #w-dock {
-  --w-dock-accent: #f0a060;
-  --w-dock-accent-soft: rgba(240, 160, 96, 0.18);
-  --w-dock-brd: rgba(240, 160, 96, 0.26);
+html[data-season="autumn"] #control-dock {
+  --dock-accent: #f0a060;
+  --dock-accent-soft: rgba(240, 160, 96, 0.18);
+  --dock-brd: rgba(240, 160, 96, 0.26);
 }
-html[data-season="winter"] #w-dock {
-  --w-dock-accent: #bfe9ff;
-  --w-dock-accent-soft: rgba(191, 233, 255, 0.18);
-  --w-dock-brd: rgba(191, 233, 255, 0.24);
-}
-
-html.winter-day #w-dock {
-  --w-dock-bg: rgba(255, 253, 249, 0.9);
-  --w-dock-brd: rgba(150, 111, 70, 0.22);
-  --w-dock-ink: #5a4a38;
-  box-shadow: 0 16px 40px -22px rgba(92, 73, 52, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+html[data-season="winter"] #control-dock {
+  --dock-accent: #bfe9ff;
+  --dock-accent-soft: rgba(191, 233, 255, 0.18);
+  --dock-brd: rgba(191, 233, 255, 0.24);
 }
 
 /* 工具条内所有按钮统一为圆形 */
-#w-dock button {
+#control-dock button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -122,29 +114,24 @@ html.winter-day #w-dock {
   border: 1px solid transparent;
   border-radius: 50% !important;
   background: transparent !important;
-  color: var(--w-dock-ink) !important;
+  color: var(--dock-ink) !important;
   font-size: 14px;
   line-height: 1;
   cursor: pointer;
-  transition: transform 0.28s var(--w-ease-out, ease),
+  transition: transform 0.28s var(--lm-ease-out, ease),
     color 0.2s ease, background 0.2s ease, border-color 0.28s ease !important;
 }
 
-html.winter-day #w-dock button,
-html.winter-day #w-dock #winter-season .ws-toggle {
-  color: #5a4a38 !important;
-}
-
 /* 悬浮：柔和抬升 + 季节色描边，不再旋转 */
-#w-dock button:hover {
+#control-dock button:hover {
   transform: translateX(-4px) !important;
-  color: var(--w-dock-accent) !important;
-  background: var(--w-dock-accent-soft) !important;
-  border-color: var(--w-dock-brd) !important;
+  color: var(--dock-accent) !important;
+  background: var(--dock-accent-soft) !important;
+  border-color: var(--dock-brd) !important;
 }
 
 /* 季节控件：从右上角 fixed 改为工具条内静态项 */
-#w-dock #winter-season {
+#control-dock #season-switcher {
   position: static !important;
   top: auto !important;
   right: auto !important;
@@ -156,36 +143,32 @@ html.winter-day #w-dock #winter-season .ws-toggle {
   font-family: inherit;
 }
 
-#w-dock #winter-season .ws-toggle {
+#control-dock #season-switcher .season-switcher__toggle {
   width: 42px;
   height: 42px;
-  border-color: var(--w-dock-brd);
-  background: var(--w-dock-accent-soft) !important;
-  color: var(--w-dock-accent) !important;
-}
-
-html.winter-day #w-dock #winter-season .ws-toggle {
-  border-color: rgba(150, 111, 70, 0.28);
+  border-color: var(--dock-brd);
+  background: var(--dock-accent-soft) !important;
+  color: var(--dock-accent) !important;
 }
 
 /* 收起态显示当前季节的鼠标图标（春芽/夏萤/秋枫/冬雪），不再显示文字 */
-#w-dock #winter-season .ws-toggle {
+#control-dock #season-switcher .season-switcher__toggle {
   background:
-    radial-gradient(circle at 50% 45%, var(--w-dock-accent-soft), transparent 72%) !important;
+    radial-gradient(circle at 50% 45%, var(--dock-accent-soft), transparent 72%) !important;
 }
 
-#w-dock #winter-season .ws-cur-icon {
+#control-dock #season-switcher .season-switcher__cur-icon {
   width: 32px;
   height: 32px;
   object-fit: contain;
   display: block;
   pointer-events: none;
   /* 冬雪图标本身偏淡，轻微提亮保证在深色/浅色底都可见 */
-  filter: drop-shadow(0 0 3px var(--w-dock-accent));
+  filter: drop-shadow(0 0 3px var(--dock-accent));
 }
 
 /* 季节面板浮在工具条上方展开，不占用竖排空间、不遮挡其它按钮 */
-#w-dock #winter-season .ws-panel {
+#control-dock #season-switcher .season-switcher__panel {
   position: absolute;
   top: 0;
   right: 54px;
@@ -193,18 +176,18 @@ html.winter-day #w-dock #winter-season .ws-toggle {
   z-index: 2;
 }
 
-#w-dock #winter-season.is-open .ws-panel {
+#control-dock #season-switcher.is-open .season-switcher__panel {
   transform: translateY(0) scale(1);
 }
 
-#w-dock #winter-season .ws-opt,
-#w-dock #winter-season .ws-lock {
+#control-dock #season-switcher .season-switcher__opt,
+#control-dock #season-switcher .season-switcher__lock {
   width: 42px;
   height: 34px;
 }
 
 /* Butterfly rightside：并入工具条后常显，取消主题位移/透明度控制 */
-#w-dock #rightside {
+#control-dock #rightside {
   position: static !important;
   right: auto !important;
   bottom: auto !important;
@@ -222,7 +205,7 @@ html.winter-day #w-dock #winter-season .ws-toggle {
   box-shadow: none !important;
 }
 
-#w-dock #rightside > div {
+#control-dock #rightside > div {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -231,88 +214,81 @@ html.winter-day #w-dock #winter-season .ws-toggle {
 }
 
 /* 保留“设置”展开/收起子按钮的原有交互，只去掉位移与高度动画 */
-#w-dock #rightside #rightside-config-hide {
+#control-dock #rightside #rightside-config-hide {
   height: auto;
   opacity: 1;
   transform: none !important;
-  transition: opacity var(--w-base) var(--w-ease-soft) !important;
+  transition: opacity var(--lm-base) var(--lm-ease-soft) !important;
 }
 
-#w-dock #rightside #rightside-config-hide:not(.show):not(.status) {
+#control-dock #rightside #rightside-config-hide:not(.show):not(.status) {
   height: 0;
   opacity: 0;
   overflow: hidden;
   pointer-events: none;
 }
 
-#w-dock #rightside button {
+#control-dock #rightside button {
   width: 40px;
   height: 40px;
   margin: 0;
   border-radius: 50% !important;
 }
 
-#w-dock #rightside button i,
-#w-dock #rightside button .scroll-percent {
+#control-dock #rightside button i,
+#control-dock #rightside button .scroll-percent {
   line-height: 40px;
 }
 
 /* 回到顶部的进度环保持可读 */
-#w-dock #rightside #go-up .scroll-percent {
+#control-dock #rightside #go-up .scroll-percent {
   border-radius: 50%;
   font-size: 11px;
 }
 
 /* ---------- 3. 圆形音乐播放器 ---------- */
 /* 收起态：季节色唱片；展开态：精致胶囊。令牌随四季变化。 */
-#wmp {
-  --wmp-accent: var(--w-amber, #f2b36d);
-  --wmp-glow: rgba(242, 179, 109, 0.45);
+#player {
+  --player-accent: var(--lm-amber, #f2b36d);
+  --player-glow: rgba(242, 179, 109, 0.45);
   box-sizing: border-box;
   border-radius: 999px !important;
-  transition: width 340ms var(--w-ease-out, ease), height 340ms var(--w-ease-out, ease),
-    border-radius 340ms var(--w-ease-out, ease), border-color 0.2s ease,
+  transition: width 340ms var(--lm-ease-out, ease), height 340ms var(--lm-ease-out, ease),
+    border-radius 340ms var(--lm-ease-out, ease), border-color 0.2s ease,
     background-color 0.2s ease, box-shadow 0.3s ease !important;
 }
-html[data-season="spring"] #wmp { --wmp-accent: #f3a9b8; --wmp-glow: rgba(243, 169, 184, 0.45); }
-html[data-season="summer"] #wmp { --wmp-accent: #cfe57e; --wmp-glow: rgba(207, 229, 126, 0.45); }
-html[data-season="autumn"] #wmp { --wmp-accent: #f0a060; --wmp-glow: rgba(240, 160, 96, 0.45); }
-html[data-season="winter"] #wmp { --wmp-accent: #bfe9ff; --wmp-glow: rgba(191, 233, 255, 0.5); }
+html[data-season="spring"] #player { --player-accent: #f3a9b8; --player-glow: rgba(243, 169, 184, 0.45); }
+html[data-season="summer"] #player { --player-accent: #cfe57e; --player-glow: rgba(207, 229, 126, 0.45); }
+html[data-season="autumn"] #player { --player-accent: #f0a060; --player-glow: rgba(240, 160, 96, 0.45); }
+html[data-season="winter"] #player { --player-accent: #bfe9ff; --player-glow: rgba(191, 233, 255, 0.5); }
 
-#wmp.is-collapsed {
+#player.is-collapsed {
   width: 58px !important;
   height: 58px !important;
   min-width: 58px;
   padding: 0 !important;
-  border: 1px solid var(--wmp-glow) !important;
+  border: 1px solid var(--player-glow) !important;
   border-radius: 50% !important;
   justify-content: center;
   background:
     radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.22), transparent 46%),
-    linear-gradient(150deg, color-mix(in srgb, var(--wmp-accent) 32%, #171d26), #121822 78%) !important;
-  box-shadow: 0 14px 34px -14px var(--wmp-glow), 0 0 0 4px rgba(255, 255, 255, 0.03),
-    inset 0 0 12px -4px var(--wmp-glow) !important;
+    linear-gradient(150deg, color-mix(in srgb, var(--player-accent) 32%, #171d26), #121822 78%) !important;
+  box-shadow: 0 14px 34px -14px var(--player-glow), 0 0 0 4px rgba(255, 255, 255, 0.03),
+    inset 0 0 12px -4px var(--player-glow) !important;
 }
 
-html.winter-day #wmp.is-collapsed {
-  background:
-    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.9), transparent 46%),
-    linear-gradient(150deg, color-mix(in srgb, var(--wmp-accent) 30%, #fff), #f3ece0 80%) !important;
-  box-shadow: 0 12px 28px -14px rgba(92, 73, 52, 0.55), inset 0 0 10px -4px var(--wmp-glow) !important;
-}
-
-#wmp.is-expanded {
+#player.is-expanded {
   width: 272px !important;
   height: 48px !important;
   min-width: 272px;
   padding: 0 8px !important;
-  border-color: var(--wmp-glow) !important;
+  border-color: var(--player-glow) !important;
   border-radius: 999px !important;
-  box-shadow: 0 16px 38px -18px var(--wmp-glow);
+  box-shadow: 0 16px 38px -18px var(--player-glow);
 }
 
 /* 展开态旋转唱片：中心用当前歌曲封面，无封面时回退到黑胶纹理 */
-#wmp .wmp-disc {
+#player .player-disc {
   position: relative;
   flex: 0 0 auto;
   width: 34px;
@@ -325,7 +301,7 @@ html.winter-day #wmp.is-collapsed {
     0 2px 6px -2px rgba(0, 0, 0, 0.7);
   overflow: hidden;
 }
-#wmp .wmp-disc-art {
+#player .player-disc-art {
   position: absolute;
   inset: 0;
   border-radius: 50%;
@@ -333,7 +309,7 @@ html.winter-day #wmp.is-collapsed {
   background-position: center;
   background-size: cover;
 }
-#wmp .wmp-disc-art.has-cover::after {
+#player .player-disc-art.has-cover::after {
   /* 封面时叠加中心孔，保持唱片观感 */
   content: "";
   position: absolute;
@@ -347,15 +323,15 @@ html.winter-day #wmp.is-collapsed {
   transform: translate(-50%, -50%);
 }
 /* 播放时唱片缓慢旋转，暂停时静止 */
-#wmp.is-playing.is-expanded .wmp-disc {
-  animation: wmpDiscSpin 5s linear infinite;
+#player.is-playing.is-expanded .player-disc {
+  animation: playerDiscSpin 5s linear infinite;
 }
-@keyframes wmpDiscSpin {
+@keyframes playerDiscSpin {
   to { transform: rotate(360deg); }
 }
 
 /* 圆形本体按钮 */
-#wmp .wmp-orb {
+#player .player-orb {
   display: none;
   align-items: center;
   justify-content: center;
@@ -366,37 +342,36 @@ html.winter-day #wmp.is-collapsed {
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--wmp-accent);
+  color: var(--player-accent);
   cursor: grab;
   touch-action: none;
   transition: color 0.2s ease;
 }
 
-#wmp .wmp-orb:hover { color: #fff; }
-html.winter-day #wmp .wmp-orb:hover { color: #7a4a20; }
+#player .player-orb:hover { color: #fff; }
 
-#wmp.is-collapsed .wmp-orb {
+#player.is-collapsed .player-orb {
   display: flex;
 }
 
-#wmp .wmp-orb svg {
+#player .player-orb svg {
   width: 29px;
   height: 29px;
-  filter: drop-shadow(0 0 8px var(--wmp-glow));
+  filter: drop-shadow(0 0 8px var(--player-glow));
 }
 
 /* 播放时音符随节拍轻微搏动，暂停时静止 */
-#wmp.is-playing.is-collapsed .wmp-orb svg {
-  animation: wmpNoteBeat 1.1s ease-in-out infinite;
+#player.is-playing.is-collapsed .player-orb svg {
+  animation: playerNoteBeat 1.1s ease-in-out infinite;
 }
 
-@keyframes wmpNoteBeat {
+@keyframes playerNoteBeat {
   0%, 100% { transform: scale(1) rotate(-4deg); }
   50% { transform: scale(1.12) rotate(4deg); }
 }
 
 /* 展开态内容：收起时完全隐藏 */
-#wmp .wmp-body {
+#player .player-body {
   display: none;
   align-items: center;
   gap: 2px;
@@ -404,73 +379,73 @@ html.winter-day #wmp .wmp-orb:hover { color: #7a4a20; }
   height: 100%;
 }
 
-#wmp.is-expanded .wmp-body {
+#player.is-expanded .player-body {
   display: flex;
 }
 
-#wmp .wmp-body .wmp-grip {
+#player .player-body .player-grip {
   width: 10px;
 }
 
-#wmp .wmp-track {
+#player .player-track {
   font-size: 12px;
 }
 
-/* 展开态按钮 hover 跟随季节色（覆盖 winter.css 固定琥珀） */
-#wmp .wmp-btn:hover {
-  color: var(--wmp-accent);
-  background: color-mix(in srgb, var(--wmp-accent) 16%, transparent);
+/* 展开态按钮 hover 跟随季节色（覆盖 season.css 固定琥珀） */
+#player .player-btn:hover {
+  color: var(--player-accent);
+  background: color-mix(in srgb, var(--player-accent) 16%, transparent);
 }
 
 /* 展开态下的拖动条 */
-#wmp.is-expanded {
+#player.is-expanded {
   cursor: grab;
 }
 
-#wmp.is-dragging,
-#wmp.is-dragging * {
+#player.is-dragging,
+#player.is-dragging * {
   cursor: grabbing !important;
 }
 
 /* 圆形态也保留拖动光标 */
-#wmp.is-collapsed {
+#player.is-collapsed {
   cursor: grab;
 }
 
 /* ---------------- 移动端 ---------------- */
 @media (max-width: 900px) {
-  #w-dock {
+  #control-dock {
     right: 8px;
     gap: 4px;
     padding: 7px 5px;
     border-radius: 999px;
   }
 
-  #w-dock button,
-  #w-dock #rightside button,
-  #w-dock #winter-season .ws-toggle {
+  #control-dock button,
+  #control-dock #rightside button,
+  #control-dock #season-switcher .season-switcher__toggle {
     width: 38px;
     height: 38px;
   }
 
-  #w-dock #winter-season .ws-panel {
+  #control-dock #season-switcher .season-switcher__panel {
     right: 46px;
   }
 
-  #wmp.is-collapsed {
+  #player.is-collapsed {
     width: 52px !important;
     height: 52px !important;
     min-width: 52px;
   }
 
-  #wmp .wmp-orb {
+  #player .player-orb {
     width: 50px;
     height: 50px;
   }
 }
 
 @media (max-width: 768px) {
-  #wmp.is-expanded {
+  #player.is-expanded {
     width: 240px !important;
     min-width: 240px;
   }
@@ -478,14 +453,14 @@ html.winter-day #wmp .wmp-orb:hover { color: #7a4a20; }
 
 /* ---------------- 减少动态效果 ---------------- */
 @media (prefers-reduced-motion: reduce) {
-  #wmp,
-  #w-dock button,
-  #w-dock #rightside button {
+  #player,
+  #control-dock button,
+  #control-dock #rightside button {
     transition: none !important;
   }
 
-  #wmp.is-playing.is-collapsed .wmp-orb svg,
-  #wmp.is-playing.is-expanded .wmp-disc {
+  #player.is-playing.is-collapsed .player-orb svg,
+  #player.is-playing.is-expanded .player-disc {
     animation: none;
   }
 }
@@ -539,7 +514,7 @@ html[data-season="autumn"] {
   --card-veil: rgba(240, 160, 96, 0.24);
 }
 
-/* 夜间：卡片背景明显带季节色 + 饱和边框 */
+/* 卡片背景带季节色 + 饱和边框（暗色为默认主题） */
 .recent-post-item,
 .card-widget,
 #pagination,
@@ -547,10 +522,10 @@ html[data-season="autumn"] {
 #aside_content .card-widget,
 #aside_content .card-toc {
   border-color: var(--card-line) !important;
-  background-color: color-mix(in srgb, var(--w-glass) 78%, var(--card-tint)) !important;
+  background-color: color-mix(in srgb, var(--lm-glass) 78%, var(--card-tint)) !important;
 }
 
-/* 常驻季节色：顶边 + 角落光晕（::before 空闲，用它；::after 留给 winter.js 光斑） */
+/* 常驻季节色：顶边 + 角落光晕（::before 空闲，用它；::after 留给 season.js 光斑） */
 .recent-post-item::before,
 .card-widget::before {
   content: "";
@@ -564,7 +539,7 @@ html[data-season="autumn"] {
     radial-gradient(220px circle at 92% 6%, var(--card-veil), transparent 62%);
 }
 
-/* 鼠标跟随光斑改为季节色，并提高亮度（winter.css 写死琥珀，这里覆盖） */
+/* 鼠标跟随光斑改为季节色，并提高亮度（season.css 写死琥珀，这里覆盖） */
 .recent-post-item::after,
 .card-widget::after {
   background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%),
@@ -587,31 +562,10 @@ html[data-season="autumn"] {
 
 /* 文章标题常态带一点季节色，hover 更明显 */
 .recent-post-item .article-title {
-  color: color-mix(in srgb, var(--w-snow, #e8edf5) 82%, rgb(var(--card-glow))) !important;
+  color: color-mix(in srgb, var(--lm-text, #e8edf5) 82%, rgb(var(--card-glow))) !important;
 }
 .recent-post-item:hover .article-title,
 .card .card-title a:hover {
   color: rgb(var(--card-glow)) !important;
 }
 
-/* 日间主题：季节色边框 + 浅色渐变，文字保持深色可读 */
-html.winter-day .recent-post-item,
-html.winter-day .card-widget,
-html.winter-day #pagination,
-html.winter-day #comments {
-  border-color: var(--card-line-hover) !important;
-  background-color: color-mix(in srgb, rgba(255, 253, 249, 0.88) 76%, var(--card-tint)) !important;
-}
-html.winter-day .recent-post-item::before,
-html.winter-day .card-widget::before {
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--card-veil) 45%, transparent) 0%, transparent 20%),
-    radial-gradient(220px circle at 92% 6%, color-mix(in srgb, var(--card-veil) 45%, transparent), transparent 62%);
-}
-html.winter-day .recent-post-item .article-title {
-  color: color-mix(in srgb, #4a3b2c 84%, rgb(var(--card-glow))) !important;
-}
-html.winter-day .recent-post-item:hover .article-title,
-html.winter-day .card .card-title a:hover {
-  color: color-mix(in srgb, rgb(var(--card-glow)) 62%, #5c4732) !important;
-}

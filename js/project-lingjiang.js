@@ -2,7 +2,6 @@
  * 灵江项目定制页交互
  * - 滚动揭示（IntersectionObserver）
  * - 顶部章节导航高亮
- * - 小灵语音试听（单例 <audio>，点同类项暂停）
  * - 统计数字滚动计数
  * 依赖：页面结构 .lj-page；无第三方库；兼容 PJAX。
  */
@@ -82,60 +81,6 @@
       stats.forEach(function (el) { statObserver.observe(el); });
     } else {
       stats.forEach(countUp);
-    }
-
-    /* ---------- 语音试听 ---------- */
-    var voiceItems = Array.prototype.slice.call(scope.querySelectorAll(".lj-voice-item"));
-    if (voiceItems.length) {
-      var audio = new Audio();
-      audio.preload = "none";
-      var current = null;
-
-      var reset = function (item) {
-        if (!item) return;
-        item.classList.remove("is-playing");
-        var icon = item.querySelector(".lj-voice-icon i");
-        if (icon) icon.className = "ri-play-mini-fill";
-      };
-
-      var stop = function () {
-        audio.pause();
-        audio.currentTime = 0;
-        reset(current);
-        current = null;
-      };
-
-      audio.addEventListener("ended", function () {
-        reset(current);
-        current = null;
-      });
-
-      voiceItems.forEach(function (item) {
-        item.addEventListener("click", function () {
-          var src = item.getAttribute("data-src");
-          if (!src) return;
-          if (current === item) {
-            stop();
-            return;
-          }
-          reset(current);
-          current = item;
-          audio.src = src;
-          item.classList.add("is-playing");
-          var icon = item.querySelector(".lj-voice-icon i");
-          if (icon) icon.className = "ri-pause-mini-fill";
-          var play = audio.play();
-          if (play && typeof play.catch === "function") {
-            play.catch(function () {
-              reset(item);
-              current = null;
-            });
-          }
-        });
-      });
-
-      // 离开页面时停止播放
-      scope.addEventListener("lj:leave", stop);
     }
   }
 

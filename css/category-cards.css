@@ -21,7 +21,7 @@
   --cat-card-bg-2: rgba(18, 24, 33, 0.82);
   --cat-line: rgba(255, 255, 255, 0.12);
   --cat-line-strong: rgba(255, 255, 255, 0.22);
-  --cat-text: var(--w-snow, #e8edf5);
+  --cat-text: var(--lm-text, #e8edf5);
   --cat-title: #ffffff;
   --cat-muted: #93a1b3;
   --cat-blur: 14px;
@@ -525,50 +525,6 @@ html[data-season="winter"] #category.cat-atelier { --season-hue: 198; --season-h
 }
 #category .cat-post-link i { font-style: normal; transition: transform 0.25s var(--cat-ease); }
 #category .cat-post-card:hover .cat-post-link i { transform: translateX(5px); }
-
-/* ==================================================================
-   日间主题
-   ================================================================== */
-html.winter-day #page .cat-garden,
-html.winter-day #category.cat-atelier {
-  --cat-card-bg: rgba(255, 253, 249, 0.92);
-  --cat-card-bg-2: rgba(246, 239, 228, 0.94);
-  --cat-line: rgba(120, 90, 60, 0.18);
-  --cat-line-strong: rgba(120, 90, 60, 0.26);
-  --cat-text: #4a3b2c;
-  --cat-title: #3c2f22;
-  --cat-muted: #7c6a56;
-}
-html.winter-day #page .cat-card,
-html.winter-day #category .cat-post-card {
-  box-shadow: 0 16px 34px -24px rgba(92, 73, 52, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-}
-html.winter-day #page .cat-card-name,
-html.winter-day #category .cat-post-name { color: var(--cat-title); }
-html.winter-day #page .cat-card:hover .cat-card-name,
-html.winter-day #category .cat-post-card:hover .cat-post-name a { color: hsl(var(--cat-hue) 68% 38%); }
-html.winter-day #page .cat-card-name,
-html.winter-day #page .cat-card-count,
-html.winter-day #category .cat-post-name,
-html.winter-day #category .cat-post-meta { -webkit-text-fill-color: initial; }
-html.winter-day #page .cat-stat-num {
-  background: linear-gradient(135deg, #5c4732, hsl(var(--season-hue) 62% 38%));
-  -webkit-background-clip: text;
-  background-clip: text;
-}
-html.winter-day #page .cat-card-icon,
-html.winter-day #category .cat-post-link { color: hsl(var(--cat-hue) 62% 38%); }
-html.winter-day #page .cat-kid {
-  color: hsl(var(--cat-hue) 58% 32%);
-  background: hsl(var(--cat-hue) 65% 55% / 0.1);
-}
-html.winter-day #page .cat-kid:hover { color: hsl(var(--cat-hue) 55% 22%); }
-html.winter-day #category .cat-hero-title { text-shadow: none; }
-html.winter-day #category .cat-hero-icon { color: hsl(var(--season-hue) 62% 42% / 0.12); }
-html.winter-day #category .cat-hero-kicker { color: hsl(var(--season-hue) 62% 42%); }
-html.winter-day #category .cat-switch-item.is-active { color: #fff; }
-html.winter-day #category .cat-post-thumb-ph { color: hsl(var(--cat-hue) 55% 46% / 0.6); }
-html.winter-day #category .cat-post-thumb::after { background: linear-gradient(180deg, transparent 45%, rgba(120, 100, 70, 0.18)); }
 
 /* ==================================================================
    响应式

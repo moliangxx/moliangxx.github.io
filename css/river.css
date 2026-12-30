@@ -100,10 +100,10 @@ html[data-season="winter"] .river-shell {
 
 .river-top-title {
   margin: 0;
-  font-family: var(--w-font-display, inherit);
+  font-family: var(--lm-font-display, inherit);
   font-size: 22px;
   line-height: 1.3;
-  color: var(--w-snow, #f8f4ec);
+  color: var(--lm-text, #f8f4ec);
 }
 
 .river-top-sub {
@@ -395,7 +395,7 @@ html[data-season="autumn"] .river-shape--autumn {
   border: 0;
   background: transparent;
   color: var(--river-title);
-  font-family: var(--w-font-display, inherit);
+  font-family: var(--lm-font-display, inherit);
   font-size: 23px;
   font-weight: 600;
   line-height: 1;
@@ -578,7 +578,7 @@ html[data-season="autumn"] .river-shape--autumn {
   display: block;
   width: fit-content;
   margin: 0 auto;
-  color: var(--w-amber, #f2b36d);
+  color: var(--lm-amber, #f2b36d);
   font-size: 13px;
   text-decoration: none;
 }

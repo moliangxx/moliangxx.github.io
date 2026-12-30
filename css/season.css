@@ -1,0 +1,2394 @@
+/* ============================================================
+   LiangMo 小窝 · 四季主题皮肤层（season.css）
+   职责：设计令牌（--lm-*）+ 基础排版 + 全站组件覆盖 + 四季差异
+       四季差异统一通过 html[data-season] 覆盖令牌或局部变量实现
+   加载顺序：custom.css -> season.css
+   ============================================================ */
+
+/* ---------- 1. 设计令牌 ---------- */
+:root {
+  --lm-bg: #10141b;
+  --lm-text: #f8f4ec;
+  --lm-text-2: #d6cec2;
+  --lm-text-3: #a9a294;
+  --lm-amber: #f2b36d;
+  --lm-amber-deep: #d68f4f;
+  --lm-ember: #e07a4f;
+  --lm-maple: #c75d52;
+  --lm-rose: #e8a3a6;
+  --lm-ice: #a8c7d9;
+
+  --lm-glass: rgba(23, 29, 38, 0.56);
+  --lm-glass-hover: rgba(26, 33, 43, 0.72);
+  --lm-line: rgba(242, 179, 109, 0.16);
+  --lm-line-strong: rgba(242, 179, 109, 0.34);
+
+  --lm-radius-xl: 22px;
+  --lm-radius-lg: 16px;
+  --lm-radius-md: 12px;
+  --lm-radius-sm: 8px;
+
+  --lm-shadow: 0 18px 44px -18px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 22px rgba(168, 199, 217, 0.06);
+  --lm-shadow-hover: 0 28px 60px -20px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(242, 179, 109, 0.22), 0 0 42px -12px rgba(242, 179, 109, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 0 26px rgba(168, 199, 217, 0.1);
+
+  /* 组件级令牌：所有装饰只读这层，由 html[data-season] 整体切换 */
+  --lm-nav-line: #ffffff;
+  --lm-nav-line-shadow: 0 0 6px rgba(255, 255, 255, 0.75), 0 0 14px rgba(242, 179, 109, 0.45);
+  --lm-nav-icon-hover: #ffffff;
+  /* 点击粒子特效颜色（RGB 分量，供 JS 读取后拼 rgba） */
+  --lm-click-color: 255, 250, 240;
+
+  /* 换页幕布默认（冬季），四季在 html[data-season] 中覆盖 */
+  --lm-tr-bg:
+    radial-gradient(ellipse 60% 45% at 30% 20%, rgba(242, 179, 109, 0.18), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 78% 78%, rgba(199, 93, 82, 0.16), transparent 70%),
+    linear-gradient(145deg, #0d1118 0%, #151b24 48%, #10151d 100%);
+  --lm-tr-ink: #ffe6c4;
+  --lm-tr-line: rgba(242, 179, 109, 0.8);
+  --lm-tr-glow: rgba(242, 179, 109, 0.55);
+  --lm-tr-dot-a: rgba(255, 255, 255, 0.7);
+  --lm-tr-dot-b: rgba(255, 224, 184, 0.5);
+  --lm-tr-spin: 6s;
+
+  /* 头像：只保留极细描边 + 轻微光晕 */
+  --lm-avatar-ring: rgba(255, 255, 255, 0.36);
+  --lm-avatar-halo: rgba(242, 179, 109, 0.2);
+
+  --lm-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --lm-ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  --lm-fast: 140ms;
+  --lm-base: 260ms;
+  --lm-slow: 480ms;
+
+  --lm-font-display: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --lm-font-body: "Noto Sans SC", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+
+  /* 覆盖既有暖色令牌，保持兼容 */
+  --main-color: var(--lm-amber);
+  --main-light: #ffe0b8;
+  --main-warm: var(--lm-ember);
+  --bg-base: var(--lm-bg);
+  --card-bg: var(--lm-glass);
+  --nav-bg: rgba(16, 20, 27, 0.72);
+  --text-primary: var(--lm-text);
+  --text-secondary: var(--lm-text-2);
+  --border-color: var(--lm-line);
+  --radius-lg: var(--lm-radius-lg);
+  --radius-md: var(--lm-radius-md);
+  --radius-sm: var(--lm-radius-sm);
+}
+
+/* ---------- 2. 基础排版与背景 ---------- */
+body {
+  font-family: var(--lm-font-body);
+  letter-spacing: 0.012em;
+  background-color: var(--lm-bg);
+  color: var(--lm-text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, h5, h6,
+#site-title,
+.article-title,
+.post-title {
+  font-family: var(--lm-font-display);
+  letter-spacing: 0.02em;
+}
+
+#web_bg {
+  filter: saturate(0.96) brightness(0.88);
+  transform: scale(1.02);
+}
+
+#web_bg::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(1200px 620px at 18% -8%, rgba(242, 179, 109, 0.16), transparent 62%),
+    radial-gradient(900px 520px at 88% 12%, rgba(199, 93, 82, 0.13), transparent 60%),
+    radial-gradient(1000px 700px at 50% 108%, rgba(127, 160, 140, 0.12), transparent 65%),
+    linear-gradient(180deg, rgba(16, 20, 27, 0.5) 0%, rgba(16, 20, 27, 0.34) 45%, rgba(16, 20, 27, 0.58) 100%);
+}
+
+/* 极细雪霜噪点，增加纸张/毛毡质感 */
+#web_bg::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0.5;
+  mix-blend-mode: soft-light;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.35) 0.6px, transparent 0.7px),
+    radial-gradient(rgba(242, 179, 109, 0.3) 0.6px, transparent 0.7px);
+  background-size: 34px 34px, 58px 58px;
+  background-position: 0 0, 17px 23px;
+}
+
+::selection {
+  background: rgba(232, 163, 166, 0.28);
+  color: var(--lm-text);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* ---------- 3. 氛围粒子画布 & 指针光晕 ---------- */
+#season-particles {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 900ms var(--lm-ease-out);
+}
+
+#season-particles.is-ready {
+  opacity: 0.9;
+}
+
+#season-cursor-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 96px;
+  height: 96px;
+  margin: -48px 0 0 -48px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 99997;
+  opacity: 0;
+  background: radial-gradient(circle, rgba(242, 179, 109, 0.32) 0%, rgba(242, 179, 109, 0.12) 38%, transparent 68%);
+  filter: blur(3px);
+  transition: opacity 300ms var(--lm-ease-out), width 220ms var(--lm-ease-out), height 220ms var(--lm-ease-out);
+  will-change: transform;
+}
+
+#season-cursor-glow.is-on {
+  opacity: 1;
+}
+
+#season-cursor-glow.is-press {
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  background: radial-gradient(circle, rgba(255, 224, 184, 0.5) 0%, rgba(224, 122, 79, 0.18) 42%, transparent 70%);
+}
+
+#body-wrap {
+  position: relative;
+  z-index: 2;
+}
+
+#rightside {
+  z-index: 6;
+}
+
+/* ---------- 4. 顶部横幅与首屏 ---------- */
+#page-header {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-position: center 30%;
+  background-size: cover;
+  filter: saturate(1.02);
+}
+
+#page-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(16, 20, 27, 0.42) 0%, rgba(16, 20, 27, 0.14) 38%, rgba(16, 20, 27, 0.62) 78%, var(--lm-bg) 100%),
+    radial-gradient(ellipse 70% 55% at 26% 78%, rgba(242, 179, 109, 0.22), transparent 72%);
+}
+
+#page-header::after {
+  content: "";
+  position: absolute;
+  inset: -20% -10% 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.55;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.85) 1px, transparent 1.4px),
+    radial-gradient(rgba(255, 255, 255, 0.5) 1px, transparent 1.4px);
+  background-size: 120px 120px, 220px 220px;
+  background-position: 0 0, 40px 80px;
+  animation: season-dust 14s linear infinite;
+}
+
+@keyframes season-dust {
+  from { transform: translate3d(0, -14%, 0); }
+  to { transform: translate3d(-24px, 14%, 0); }
+}
+
+#page-header.full_page {
+  min-height: 100vh;
+}
+
+#site-info {
+  position: relative;
+  z-index: 2;
+  padding-bottom: 8vh;
+}
+
+#site-title {
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-shadow: 0 0 32px rgba(242, 179, 109, 0.35), 0 4px 24px rgba(0, 0, 0, 0.5);
+}
+
+#site-title::after {
+  content: "";
+  display: block;
+  width: 64px;
+  height: 2px;
+  margin: 18px auto 0;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--lm-amber), var(--lm-rose), transparent);
+  opacity: 0.8;
+}
+
+#site-subtitle {
+  color: var(--lm-text-2);
+  letter-spacing: 0.06em;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
+}
+
+#scroll-down {
+  z-index: 3;
+}
+
+#scroll-down::before {
+  border-color: rgba(255, 224, 184, 0.5) !important;
+  animation-duration: 1.8s;
+}
+
+/* 文章页横幅标题区 */
+#page-header.post-bg #post-info {
+  position: relative;
+  z-index: 2;
+}
+
+#page-header.post-bg #post-info .post-title {
+  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.6);
+}
+
+#page-header.post-bg::after {
+  animation-duration: 18s;
+}
+
+/* ---------- 5. 导航与菜单动效 ---------- */
+#nav {
+  background: linear-gradient(180deg, rgba(16, 20, 27, 0.78), rgba(16, 20, 27, 0.4));
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border-bottom: 1px solid var(--lm-line);
+  transition: background var(--lm-base) var(--lm-ease-soft), box-shadow var(--lm-base) var(--lm-ease-soft);
+}
+
+#nav.show {
+  box-shadow: 0 12px 36px -18px rgba(0, 0, 0, 0.8);
+}
+
+/* 站点标题在导航内垂直居中 */
+#nav #blog-info {
+  display: flex;
+  align-items: center;
+  height: 60px;
+}
+
+#nav #blog-info .nav-site-title {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0;
+}
+
+#nav .menus_items {
+  display: inline-flex;
+  align-items: center;
+  height: 60px;
+}
+
+#nav .menus_item {
+  display: inline-flex;
+  align-items: center;
+}
+
+#nav .site-page {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#nav .site-page > i {
+  margin-right: 0;
+  transition: color var(--lm-base) var(--lm-ease-out), transform var(--lm-base) var(--lm-ease-out);
+}
+
+#nav a {
+  position: relative;
+  color: var(--lm-text-2);
+  transition: color var(--lm-base) var(--lm-ease-out), transform var(--lm-base) var(--lm-ease-out);
+}
+
+#nav a:hover {
+  color: var(--lm-text);
+}
+
+/* 分组项是 <span class="site-page group">，不是 <a>，主题只给 a 上了色，
+   这里补齐分组文字与展开子项的颜色，避免白天浅底上发白看不清 */
+#nav span.site-page.group {
+  color: var(--lm-text-2) !important;
+}
+
+#nav span.site-page.group:hover,
+#nav span.site-page.group.active {
+  color: var(--lm-text) !important;
+}
+
+/* 主题对子菜单 a 用了 #nav .menus_items .menus_item .menus_item_child li a
+   的 color:var(--font-color) !important，必须用同等或更高权重覆盖 */
+#nav .menus_items .menus_item .menus_item_child li a {
+  color: var(--lm-text-2) !important;
+}
+
+#nav .menus_items .menus_item .menus_item_child li a:hover {
+  color: var(--lm-text) !important;
+}
+
+/* 悬停：一条雪白横线，与文字基线严格对齐 */
+#nav .menus_item > a.site-page::after,
+#nav .menus_item > span.site-page.group::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1px;
+  border-radius: 1px;
+  background: var(--lm-nav-line);
+  box-shadow: var(--lm-nav-line-shadow);
+  opacity: 0;
+  transform: scaleX(0.2);
+  transform-origin: center;
+  transition: transform 320ms var(--lm-ease-out), opacity 180ms var(--lm-ease-soft);
+  pointer-events: none;
+}
+
+#nav .menus_item > a.site-page:hover::after,
+#nav .menus_item > a.site-page.active::after,
+#nav .menus_item > span.site-page.group:hover::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+#nav .menus_item > a.site-page:hover > i {
+  color: var(--lm-nav-icon-hover);
+  transform: translateY(-1px) rotate(-6deg);
+}
+
+#nav .site-page.group::after {
+  content: "";
+}
+
+#nav .active {
+  color: var(--lm-amber);
+}
+
+#nav .site-name {
+  color: var(--lm-text);
+  font-family: var(--lm-font-display);
+  letter-spacing: 0.08em;
+}
+
+#nav .nav-site-title::after,
+#nav .site-name::after {
+  display: none;
+}
+
+#nav .menus_item > .menus_item_child {
+  background: rgba(20, 26, 34, 0.9) !important;
+  border: 1px solid var(--lm-line);
+  border-radius: var(--lm-radius-md);
+  box-shadow: var(--lm-shadow);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  overflow: hidden;
+}
+
+#nav .menus_item_child li a {
+  transition: background var(--lm-fast) var(--lm-ease-soft), padding-left var(--lm-fast) var(--lm-ease-soft);
+}
+
+#nav .menus_item_child li a:hover {
+  background: rgba(242, 179, 109, 0.12);
+  padding-left: 6px;
+}
+
+#toggle-menu .site-page {
+  color: var(--lm-text);
+}
+
+/* ---------- 6. 卡片系统 ---------- */
+.recent-post-item,
+.card-widget,
+#pagination,
+#comments,
+.nav-links,
+#aside_content .card-widget,
+#aside_content .card-toc {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--lm-line) !important;
+  border-radius: var(--lm-radius-xl) !important;
+  background-color: var(--lm-glass) !important;
+  box-shadow: var(--lm-shadow) !important;
+  backdrop-filter: blur(18px) saturate(1.15) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.15) !important;
+  transition: transform var(--lm-slow) var(--lm-ease-out), box-shadow var(--lm-slow) var(--lm-ease-out),
+    border-color var(--lm-base) var(--lm-ease-soft), background-color var(--lm-base) var(--lm-ease-soft) !important;
+}
+
+/* 鼠标跟随的琥珀光斑（由 season.js 写入 --mx / --my） */
+.recent-post-item::after,
+.card-widget::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(242, 179, 109, 0.16), rgba(242, 179, 109, 0.05) 38%, transparent 62%);
+  transition: opacity var(--lm-base) var(--lm-ease-soft);
+}
+
+.recent-post-item:hover::after,
+.card-widget:hover::after {
+  opacity: 1;
+}
+
+.recent-post-item:hover,
+.card-widget:hover,
+#pagination:hover,
+#comments:hover,
+#aside_content .card-toc:hover {
+  transform: translateY(-6px) !important;
+  background-color: var(--lm-glass-hover) !important;
+  border-color: var(--lm-line-strong) !important;
+  box-shadow: var(--lm-shadow-hover) !important;
+}
+
+#aside_content .card-widget:hover {
+  transform: translateY(-4px) !important;
+}
+
+.post_cover,
+.recent-post-item .post_cover {
+  border-radius: var(--lm-radius-lg) !important;
+}
+
+.post_cover img,
+.recent-post-item img.post_bg {
+  transition: transform 900ms var(--lm-ease-out), filter 600ms var(--lm-ease-out) !important;
+  will-change: transform;
+}
+
+.recent-post-item:hover .post_cover img,
+.recent-post-item:hover img.post_bg {
+  transform: scale(1.06) !important;
+  filter: saturate(1.08) brightness(1.04);
+}
+
+.recent-post-item .article-title,
+.card .card-title,
+#post .post-title {
+  color: var(--lm-text) !important;
+  transition: color var(--lm-base) var(--lm-ease-out), letter-spacing var(--lm-base) var(--lm-ease-out) !important;
+}
+
+.recent-post-item:hover .article-title,
+.card .card-title a:hover {
+  color: #ffe0b8 !important;
+  letter-spacing: 0.03em;
+}
+
+.layout_post > .post,
+.layout_post.layout_post > .post {
+  border-radius: var(--lm-radius-xl) !important;
+  background: rgba(23, 29, 38, 0.52) !important;
+  border: 1px solid var(--lm-line) !important;
+  box-shadow: var(--lm-shadow) !important;
+  backdrop-filter: blur(14px) saturate(1.1) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.1) !important;
+}
+
+.layout_post > .post:hover,
+.layout_post.layout_post > .post:hover {
+  transform: none !important;
+  box-shadow: var(--lm-shadow) !important;
+  background: rgba(23, 29, 38, 0.56) !important;
+}
+
+/* ---------- 7. 控件：按钮 / 链接 / 分页 / 标签 ---------- */
+button,
+.btn,
+.vsubmit,
+.tk-submit,
+#pagination a,
+.pagination a {
+  border-radius: 999px !important;
+  transition: transform var(--lm-fast) var(--lm-ease-soft), box-shadow var(--lm-base) var(--lm-ease-out),
+    background var(--lm-base) var(--lm-ease-soft), color var(--lm-fast) var(--lm-ease-soft) !important;
+}
+
+button:active,
+.btn:active,
+.vsubmit:active,
+.tk-submit:active,
+#pagination a:active,
+.pagination a:active {
+  transform: scale(0.96) !important;
+}
+
+.vsubmit,
+.tk-submit {
+  background: linear-gradient(135deg, var(--lm-amber), #ffd9a8 55%, var(--lm-rose)) !important;
+  color: #3b2716 !important;
+  box-shadow: 0 10px 24px -10px rgba(242, 179, 109, 0.6) !important;
+}
+
+.vsubmit:hover,
+.tk-submit:hover {
+  box-shadow: 0 14px 30px -10px rgba(242, 179, 109, 0.8) !important;
+  transform: translateY(-2px) !important;
+}
+
+#pagination .page-number,
+#pagination .extend {
+  border-radius: 999px !important;
+  border: 1px solid transparent !important;
+  transition: all var(--lm-base) var(--lm-ease-out) !important;
+}
+
+#pagination .page-number:hover,
+#pagination .extend:hover {
+  background: rgba(242, 179, 109, 0.14) !important;
+  border-color: var(--lm-line-strong) !important;
+  color: #ffe0b8 !important;
+}
+
+#pagination .page-number.current {
+  background: linear-gradient(135deg, var(--lm-amber), var(--lm-ember)) !important;
+  color: #2a1a10 !important;
+  font-weight: 700;
+  box-shadow: 0 8px 20px -8px rgba(242, 179, 109, 0.8);
+}
+
+/* 链接下划线扫动 */
+#article-container a:not(.headerlink):not(.post-copyright a),
+.card-info a,
+.friends-link-item a {
+  position: relative;
+  text-decoration: none;
+  background-image: linear-gradient(90deg, var(--lm-amber), var(--lm-rose));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  transition: background-size var(--lm-base) var(--lm-ease-out), color var(--lm-base) var(--lm-ease-out);
+}
+
+#article-container a:not(.headerlink):not(.post-copyright a):hover,
+.card-info a:hover,
+.friends-link-item a:hover {
+  background-size: 100% 1px;
+  color: #ffe0b8;
+}
+
+#article-container a.headerlink {
+  color: var(--lm-amber);
+  opacity: 0;
+  transition: opacity var(--lm-fast) var(--lm-ease-soft), transform var(--lm-fast) var(--lm-ease-soft);
+}
+
+#article-container h2:hover .headerlink,
+#article-container h3:hover .headerlink {
+  opacity: 1;
+  transform: translateX(3px);
+}
+
+/* 标签 */
+.tag-cloud a,
+.category-list a,
+.article-tag-list a,
+.tags a {
+  border-radius: 999px !important;
+  border: 1px solid transparent !important;
+  transition: transform var(--lm-base) var(--lm-ease-out), background var(--lm-base) var(--lm-ease-soft),
+    color var(--lm-fast) var(--lm-ease-soft), border-color var(--lm-base) var(--lm-ease-soft) !important;
+}
+
+.tag-cloud a:hover,
+.category-list a:hover,
+.article-tag-list a:hover,
+.tags a:hover {
+  background: linear-gradient(135deg, rgba(242, 179, 109, 0.2), rgba(232, 163, 166, 0.12)) !important;
+  border-color: var(--lm-line-strong) !important;
+  color: #ffe0b8 !important;
+  transform: translateY(-3px) scale(1.03) !important;
+}
+
+/* 社交图标 */
+#site_social_icons a,
+#aside_content .card-info-social-icons a {
+  transition: transform var(--lm-base) var(--lm-ease-out), color var(--lm-fast) var(--lm-ease-soft);
+}
+
+#site_social_icons a:hover,
+#aside_content .card-info-social-icons a:hover {
+  color: #ffe0b8 !important;
+  transform: translateY(-4px) rotate(-6deg) scale(1.12);
+}
+
+/* 点击水波纹（由 season.js 注入 .season-ripple） */
+.season-ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0);
+  background: radial-gradient(circle, rgba(255, 224, 184, 0.5), rgba(242, 179, 109, 0.18) 45%, transparent 70%);
+  animation: season-ripple 620ms var(--lm-ease-out) forwards;
+  z-index: 20;
+}
+
+@keyframes season-ripple {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+  70% { opacity: 0.5; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+}
+
+/* ---------- 8. 文章正文 ---------- */
+#article-container {
+  color: #f2eee6;
+}
+
+#article-container p {
+  color: #efe9df;
+  line-height: 1.9;
+}
+
+#article-container h1,
+#article-container h2,
+#article-container h3,
+#article-container h4 {
+  color: var(--lm-text);
+  scroll-margin-top: 90px;
+}
+
+#article-container h2 {
+  position: relative;
+  padding-bottom: 10px;
+  margin-top: 2.2em;
+  font-size: 1.5rem;
+}
+
+#article-container h2::after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 1px;
+  margin-top: 10px;
+  background: linear-gradient(90deg, rgba(242, 179, 109, 0.5), rgba(232, 163, 166, 0.22) 38%, transparent 78%);
+}
+
+#article-container h3::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 10px;
+  border-radius: 3px 3px 3px 1px;
+  background: linear-gradient(135deg, var(--lm-amber), var(--lm-ember));
+  box-shadow: 0 0 12px rgba(242, 179, 109, 0.5);
+  transform: translateY(-1px) rotate(-6deg);
+}
+
+#article-container blockquote {
+  position: relative;
+  padding: 16px 20px 16px 24px;
+  border-left: 2px solid transparent !important;
+  border-radius: 0 var(--lm-radius-md) var(--lm-radius-md) 0;
+  background: linear-gradient(90deg, rgba(242, 179, 109, 0.1), rgba(242, 179, 109, 0.02) 60%, transparent) !important;
+  color: #e6ded1 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+#article-container blockquote::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--lm-amber), var(--lm-rose));
+  box-shadow: 0 0 14px rgba(242, 179, 109, 0.45);
+}
+
+#article-container blockquote::after {
+  display: none;
+}
+
+#article-container code:not([class*="hljs"]):not([class*="language-"]) {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(242, 179, 109, 0.14) !important;
+  color: #ffdcaa !important;
+  font-size: 0.88em;
+  border: 1px solid var(--lm-line);
+}
+
+#article-container .highlight,
+#article-container .code-wrap {
+  border-radius: var(--lm-radius-md) !important;
+  border: 1px solid var(--lm-line) !important;
+  background: rgba(14, 18, 24, 0.86) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 12px 30px -18px rgba(0, 0, 0, 0.8);
+}
+
+#article-container table {
+  border-radius: var(--lm-radius-md);
+  overflow: hidden;
+  border: 1px solid var(--lm-line) !important;
+  background: rgba(23, 29, 38, 0.55);
+  box-shadow: 0 10px 28px -20px rgba(0, 0, 0, 0.8);
+}
+
+#article-container table th {
+  background: linear-gradient(180deg, rgba(242, 179, 109, 0.16), rgba(242, 179, 109, 0.08)) !important;
+  color: #ffe0b8 !important;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+#article-container table th,
+#article-container table td {
+  border-color: var(--lm-line) !important;
+  padding: 10px 14px;
+}
+
+#article-container table tr:hover {
+  background: rgba(242, 179, 109, 0.06) !important;
+}
+
+#article-container hr {
+  border: none;
+  height: 28px;
+  position: relative;
+  margin: 34px auto;
+  width: 72%;
+  background: linear-gradient(90deg, transparent, rgba(242, 179, 109, 0.22), transparent) center / 100% 1px no-repeat;
+}
+
+#article-container hr::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, var(--lm-amber));
+  box-shadow: 0 0 14px rgba(242, 179, 109, 0.8);
+}
+
+#article-container img {
+  border-radius: var(--lm-radius-md);
+  box-shadow: 0 16px 40px -22px rgba(0, 0, 0, 0.9);
+  transition: transform var(--lm-slow) var(--lm-ease-out), box-shadow var(--lm-slow) var(--lm-ease-out) !important;
+}
+
+#article-container img:hover {
+  transform: translateY(-3px) scale(1.01) !important;
+  box-shadow: 0 24px 52px -22px rgba(0, 0, 0, 0.95), 0 0 30px -12px rgba(242, 179, 109, 0.3) !important;
+}
+
+/* note 模块 */
+#article-container .note {
+  border-radius: var(--lm-radius-md) !important;
+  border: 1px solid var(--lm-line) !important;
+  background: rgba(23, 29, 38, 0.62) !important;
+  backdrop-filter: blur(10px);
+}
+
+/* 文章元信息 */
+.layout_post > .post .article-meta-wrap {
+  color: #b3aa9c !important;
+}
+
+.layout_post > .post .article-meta-wrap a {
+  color: var(--lm-amber) !important;
+}
+
+#post .post-title {
+  font-size: 2rem;
+  line-height: 1.35;
+}
+
+/* 目录 */
+#aside_content .card-toc {
+  border-radius: var(--lm-radius-lg) !important;
+}
+
+#toc a {
+  position: relative;
+  transition: color var(--lm-fast) var(--lm-ease-soft), transform var(--lm-base) var(--lm-ease-out);
+}
+
+#toc a:hover {
+  color: #ffe0b8 !important;
+  transform: translateX(4px);
+}
+
+#toc .toc-active,
+#toc .active {
+  color: var(--lm-amber) !important;
+  font-weight: 600;
+}
+
+#toc .toc-active::before {
+  background: radial-gradient(circle at 35% 30%, #fff, var(--lm-amber)) !important;
+  box-shadow: 0 0 10px rgba(242, 179, 109, 0.8);
+  width: 6px !important;
+  height: 6px !important;
+}
+
+/* 右侧悬浮按钮 */
+#rightside > div > button,
+#rightside div.rightside-group > button,
+#rightside .rightside-item {
+  border-radius: 50% !important;
+  background: rgba(23, 29, 38, 0.72) !important;
+  border: 1px solid var(--lm-line) !important;
+  color: var(--lm-text-2) !important;
+  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.7);
+  transition: transform var(--lm-base) var(--lm-ease-out), color var(--lm-fast) var(--lm-ease-soft),
+    background var(--lm-fast) var(--lm-ease-soft), border-color var(--lm-base) var(--lm-ease-soft) !important;
+}
+
+#rightside > div > button:hover,
+#rightside div.rightside-group > button:hover,
+#rightside .rightside-item:hover {
+  transform: translateY(-3px) rotate(-8deg) !important;
+  color: #ffe0b8 !important;
+  background: rgba(242, 179, 109, 0.16) !important;
+  border-color: var(--lm-line-strong) !important;
+}
+
+/* 头像与作者卡 */
+#aside_content .card-widget .card-info-data {
+  border-top-color: var(--lm-line);
+}
+
+/* 页脚：只保留底色，不要描边与顶部装饰线 */
+#footer {
+  position: relative;
+  background: linear-gradient(180deg, rgba(16, 20, 27, 0.2), rgba(12, 15, 20, 0.72)) !important;
+  border-top: 0;
+}
+
+#footer .copyright {
+  color: var(--lm-text-3);
+}
+
+.footer-wrap {
+  border-radius: 0 !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* 搜索 */
+#search-mask {
+  background: rgba(10, 13, 18, 0.78) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+#search-dialog {
+  border-radius: var(--lm-radius-xl) !important;
+  border: 1px solid rgba(242, 179, 109, 0.22) !important;
+  background: rgba(20, 26, 34, 0.92) !important;
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.03) !important;
+}
+
+#search-input {
+  border-radius: var(--lm-radius-md) !important;
+  border: 1px solid rgba(242, 179, 109, 0.24) !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+  color: var(--lm-text) !important;
+  transition: border-color var(--lm-base) var(--lm-ease-soft), box-shadow var(--lm-base) var(--lm-ease-soft) !important;
+}
+
+#search-input:focus {
+  border-color: var(--lm-amber) !important;
+  box-shadow: 0 0 0 4px rgba(242, 179, 109, 0.14) !important;
+  outline: none;
+}
+
+/* 滚动条 */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(16, 20, 27, 0.6);
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 6px;
+  background: linear-gradient(180deg, var(--lm-amber), var(--lm-ember) 60%, var(--lm-maple));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #ffd9a8, var(--lm-amber));
+}
+
+/* ---------- 9. 自定义光标（四季 · PNG 三态） ---------- */
+/* Chrome 不支持 SVG 光标，统一使用 tools/generate_season_cursors.py 导出的 PNG。
+   热点 16 16 = 图标中心；具体图案由 html[data-season] 上的 --lm-cursor* 令牌决定。 */
+html.season-cursor,
+html.season-cursor body {
+  cursor: var(--lm-cursor);
+}
+
+html.season-cursor a,
+html.season-cursor button,
+html.season-cursor summary,
+html.season-cursor [role="button"],
+html.season-cursor .btn,
+html.season-cursor .recent-post-item,
+html.season-cursor .card-widget,
+html.season-cursor .nav-links,
+html.season-cursor #pagination a,
+html.season-cursor .tag-cloud a,
+html.season-cursor .category-list a,
+html.season-cursor .article-title,
+html.season-cursor .menus_item_child li,
+html.season-cursor #rightside button,
+html.season-cursor input[type="submit"],
+html.season-cursor .river-viewport,
+html.season-cursor .river-card,
+html.season-cursor .river-num,
+html.season-cursor .tag-heart-item,
+html.season-cursor .projects-card,
+html.season-cursor .projects-btn,
+html.season-cursor .projects-back,
+html.season-cursor .projects-next {
+  cursor: var(--lm-cursor-hover);
+}
+
+html.season-cursor.season-pressing,
+html.season-cursor.season-pressing body,
+html.season-cursor.season-pressing a,
+html.season-cursor.season-pressing button,
+html.season-cursor.season-pressing .river-viewport {
+  cursor: var(--lm-cursor-press);
+}
+
+html.season-cursor input,
+html.season-cursor textarea,
+html.season-cursor select {
+  cursor: text;
+}
+
+/* ---------- 10. 页面转场（风雪幕布） ---------- */
+#season-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 99998;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  background: var(--lm-tr-bg);
+  /* 入场不再从屏幕外滑入：点击瞬间就铺满，避免本地快速跳转时看不到幕布 */
+  transform: translateY(0);
+  transition: transform 560ms var(--lm-ease-out), opacity 300ms linear, visibility 0s linear;
+  will-change: transform;
+  overflow: hidden;
+}
+
+#season-transition::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.6;
+  background-image:
+    radial-gradient(var(--lm-tr-dot-a) 1px, transparent 1.5px),
+    radial-gradient(var(--lm-tr-dot-b) 1px, transparent 1.5px);
+  background-size: 140px 140px, 210px 210px;
+  background-position: 0 0, 60px 90px;
+  animation: transition-drift 6s linear infinite;
+}
+
+#season-transition::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 18vh;
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.06));
+  filter: blur(6px);
+}
+
+@keyframes transition-drift {
+  from { background-position: 0 -140px, 60px -50px; }
+  to { background-position: 0 140px, 60px 250px; }
+}
+
+#season-transition.is-in {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  /* 点击后尽快入场，避免本地快速跳转时“还没看见就结束” */
+  transition: transform 300ms var(--lm-ease-out), opacity 120ms linear, visibility 0s linear;
+}
+
+#season-transition.is-out {
+  opacity: 0;
+  visibility: visible;
+  transform: translateY(100%);
+  transition: transform 560ms var(--lm-ease-out), opacity 300ms linear 200ms;
+}
+
+.season-transition__inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  transform: translateY(14px);
+  opacity: 0;
+  transition: transform 520ms var(--lm-ease-out) 120ms, opacity 420ms var(--lm-ease-soft) 120ms;
+}
+
+#season-transition.is-in .season-transition__inner {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.season-transition__glyph {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  color: var(--lm-tr-ink);
+  animation: season-tr-spin var(--lm-tr-spin) linear infinite;
+  filter: drop-shadow(0 0 14px var(--lm-tr-glow));
+}
+
+.season-transition__glyph svg {
+  width: 100%;
+  height: 100%;
+  animation: season-tr-breathe 2.8s var(--lm-ease-soft) infinite;
+}
+
+@keyframes season-tr-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes season-tr-breathe {
+  0%, 100% { transform: scale(1); opacity: 0.92; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
+.season-transition__text {
+  font-family: var(--lm-font-display);
+  font-size: 0.98rem;
+  letter-spacing: 0.12em;
+  color: var(--lm-tr-ink);
+  text-indent: 0.12em;
+  text-align: center;
+  max-width: 80vw;
+}
+
+.season-transition__line {
+  width: 160px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--lm-tr-line), transparent);
+  position: relative;
+  overflow: hidden;
+  border-radius: 1px;
+}
+
+.season-transition__line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, #fff, transparent);
+  animation: season-tr-line-sweep 1.4s var(--lm-ease-soft) infinite;
+}
+
+@keyframes season-tr-line-sweep {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(320%); }
+}
+
+/* ---------- 11. 内容进场 ---------- */
+html.season-reveal-ready #article-container > * {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 620ms var(--lm-ease-out), transform 620ms var(--lm-ease-out);
+}
+
+html.season-reveal-ready #article-container > *.is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+/* 首页卡片：在既有 animate-in 基础上增强 */
+html.season-reveal-ready .recent-post-item {
+  opacity: 0;
+  transform: translateY(20px) scale(0.995);
+  transition: opacity 700ms var(--lm-ease-out), transform 700ms var(--lm-ease-out),
+    box-shadow var(--lm-slow) var(--lm-ease-out), border-color var(--lm-base) var(--lm-ease-soft),
+    background var(--lm-base) var(--lm-ease-soft);
+}
+
+html.season-reveal-ready .recent-post-item.animate-in {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* 阅读进度条 */
+#reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  z-index: 9999;
+  pointer-events: none;
+  transition: width 120ms linear;
+  height: 2px !important;
+  background: linear-gradient(90deg, var(--lm-amber), var(--lm-rose), var(--lm-maple)) !important;
+  box-shadow: 0 0 14px rgba(242, 179, 109, 0.7);
+  border-radius: 0 2px 2px 0;
+}
+
+/* 顶部固定导航滚动态 */
+#page-header.fixed {
+  box-shadow: 0 10px 40px -20px rgba(0, 0, 0, 0.85);
+}
+
+/* 归档 / 分类 / 标签时间线：统一暖色，去掉主题默认的蓝色节点 */
+.article-sort {
+  border-left-color: rgba(242, 179, 109, 0.3) !important;
+}
+
+.article-sort-title::before {
+  border-color: rgba(242, 179, 109, 0.6) !important;
+  background: var(--lm-bg) !important;
+}
+
+.article-sort-title::after {
+  background: rgba(242, 179, 109, 0.3) !important;
+}
+
+.article-sort-item::before {
+  border-color: rgba(242, 179, 109, 0.45) !important;
+  background: var(--lm-bg) !important;
+}
+
+.article-sort-item.year::before {
+  border-color: var(--lm-amber) !important;
+}
+
+.article-sort-item-title:hover {
+  color: var(--lm-amber) !important;
+}
+
+/* 正文与分类页的圆点列表：主题默认蓝色，统一成暖色 */
+.list-beauty li::before,
+.category-list ul li::before {
+  border-color: rgba(242, 179, 109, 0.5) !important;
+}
+
+.list-beauty li:hover::before,
+.category-list ul li:hover::before {
+  border-color: var(--lm-amber) !important;
+}
+
+.timeline-item::before {
+  background: radial-gradient(circle at 35% 30%, #fff, var(--lm-amber)) !important;
+  box-shadow: 0 0 12px rgba(242, 179, 109, 0.7);
+}
+
+.timeline-item:hover {
+  transform: translateX(4px);
+}
+
+/* 评论区 */
+.comment-list > li {
+  background: rgba(23, 29, 38, 0.5);
+  border: 1px solid var(--lm-line);
+  border-radius: var(--lm-radius-md);
+  transition: border-color var(--lm-base) var(--lm-ease-soft), background var(--lm-base) var(--lm-ease-soft);
+}
+
+.comment-list > li:hover {
+  border-color: var(--lm-line-strong);
+  background: rgba(23, 29, 38, 0.64);
+}
+
+/* 键盘可访问性 */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--lm-amber);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* ---------- 12. 响应式 ---------- */
+@media (max-width: 900px) {
+  #site-info {
+    padding-bottom: 6vh;
+  }
+
+  .layout_post > .post,
+  .layout_post.layout_post > .post {
+    border-radius: var(--lm-radius-lg) !important;
+  }
+
+  .recent-post-item,
+  .card-widget,
+  #pagination,
+  #comments {
+    border-radius: var(--lm-radius-lg) !important;
+  }
+
+  #season-cursor-glow {
+    display: none;
+  }
+
+  #page-header::after {
+    opacity: 0.35;
+  }
+}
+
+@media (max-width: 600px) {
+  #post .post-title {
+    font-size: 1.5rem;
+  }
+
+  #article-container h2 {
+    font-size: 1.28rem;
+  }
+
+  .season-transition__text {
+    letter-spacing: 0.18em;
+    font-size: 0.82rem;
+  }
+}
+
+/* 触摸设备不启用自定义光标，恢复系统光标 */
+@media (hover: none), (pointer: coarse) {
+  html.season-cursor,
+  html.season-cursor body,
+  html.season-cursor a,
+  html.season-cursor button,
+  html.season-cursor .recent-post-item,
+  html.season-cursor .card-widget {
+    cursor: auto;
+  }
+
+  #season-cursor-glow {
+    display: none;
+  }
+}
+
+/* ---------- 13. 减少动效 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html.season-reveal-ready #article-container > *,
+  html.season-reveal-ready .recent-post-item {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  #season-transition {
+    display: none;
+  }
+
+  #page-header::after,
+  .season-transition__glyph,
+  .season-transition__line::after {
+    animation: none !important;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* ============================================================
+   15. 头像：清掉旧旋转渐变环 / 白边，只留细描边 + 轻光晕
+   ============================================================ */
+
+.card-widget .avatar-img,
+#aside-content .card-widget .avatar-img,
+#aside_content .card-widget .avatar-img {
+  position: relative;
+  overflow: visible;
+  box-shadow: none !important;
+}
+
+/* custom.css 的 ::before 是旋转渐变环，这里换成静态暖色柔光 */
+.card-widget .avatar-img::before {
+  content: "" !important;
+  inset: -6px !important;
+  border-radius: 50% !important;
+  background: radial-gradient(circle, var(--lm-avatar-halo) 0%, transparent 68%) !important;
+  background-size: auto !important;
+  animation: none !important;
+  opacity: 0.9;
+  z-index: 0;
+}
+
+/* custom.css 的 ::after 是白色内描边，这里改成 1px 细描边 */
+.card-widget .avatar-img::after {
+  content: "" !important;
+  inset: 0 !important;
+  border: 1px solid var(--lm-avatar-ring) !important;
+  border-radius: 50% !important;
+  background: none !important;
+  box-shadow: 0 6px 18px -10px var(--lm-avatar-halo);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.card-widget .avatar-img img {
+  position: relative;
+  z-index: 1;
+  border: 0 !important;
+  border-radius: 50% !important;
+  box-shadow: none !important;
+}
+
+.card-widget .avatar-img:hover {
+  transform: none !important;
+}
+
+/* ============================================================
+   16. 清理 custom.css 旧导航装饰（猫爪 + 琥珀下划线）
+   旧规则残留 width:0 / hover 时 left:10% width:80%，会和新雪线错位
+   ============================================================ */
+#nav a::before,
+#nav .menus_item > span.site-page.group::before {
+  content: none !important;
+  display: none !important;
+}
+
+/* 旧的 padding-left 会把图标和文字整体推右，导致雪线不居中 */
+#nav a {
+  padding-left: 0;
+}
+
+/* 明确覆盖旧规则的 width / left / right，雪线始终与菜单项等宽 */
+#nav .menus_item > a.site-page::after,
+#nav .menus_item > span.site-page.group::after {
+  top: auto;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 1px;
+  margin: 0;
+}
+
+#nav .menus_item > a.site-page:hover::after,
+#nav .menus_item > a.site-page.active::after,
+#nav .menus_item > span.site-page.group:hover::after {
+  left: 0;
+  width: 100%;
+}
+
+/* ============================================================
+   17. 侧栏卡片标题统一：全站一律“无图标”，只保留竖线锚点
+   理由：标题图标混用 Font Awesome / Remix 两套字体，部分卡片加载失败
+   会留下空槽，导致“有的有、有的没有”；统一按纯文字处理最稳。
+   ============================================================ */
+.card-widget .item-headline::after {
+  content: none !important;
+  display: none !important;
+}
+
+#aside-content .card-widget .item-headline,
+#aside_content .card-widget .item-headline {
+  display: flex;
+  align-items: center;
+  min-height: 26px;
+  padding-left: 16px;
+  line-height: 1.5;
+}
+
+#aside-content .card-widget .item-headline > i,
+#aside_content .card-widget .item-headline > i {
+  display: none !important;
+}
+
+#aside-content .card-widget .item-headline > span,
+#aside_content .card-widget .item-headline > span {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0;
+  line-height: 1.5;
+}
+
+#aside-content .card-widget .item-headline > a.card-more-btn,
+#aside_content .card-widget .item-headline > a.card-more-btn {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+/* ============================================================
+   18. 分页条：整条垂直居中，页码 / 省略号 / 箭头同轴
+   ============================================================ */
+#pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+}
+
+#pagination .pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 0;
+  line-height: 1;
+}
+
+#pagination .pagination > * {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  height: 2.5em;
+  margin: 0 !important;
+  line-height: 1 !important;
+  vertical-align: middle;
+}
+
+#pagination .pagination .extend > i,
+#pagination .pagination .page-number > i {
+  display: block;
+  line-height: 1;
+}
+
+/* ============================================================
+   19. 页脚与主体同轴：最大宽度对齐主内容容器
+   ============================================================ */
+#footer .footer-other {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+
+/* ============================================================
+   20. 顶部导航图标槽位：宽度/高度固定，图标缺失时也不塌陷
+   根因是菜单 icon 类名写错导致 ::before 无字形；
+   这里兜底保证未来再有缺字形，也不会让文字左右或上下偏移。
+   ============================================================ */
+#nav .site-page > i.fa-fw {
+  flex: 0 0 1.25em;
+  width: 1.25em;
+  min-height: 1em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: inherit;
+  vertical-align: middle;
+}
+
+/* ============================================================
+   21. 右侧控件区：只要四个圆形按钮，外层不要卡片底/边框/阴影
+   custom.css 给 #rightside 加了背景、描边和投影，这里整体去掉。
+   按钮本身的 50% 圆角、#go-up 进度环保持不变。
+   ============================================================ */
+#rightside,
+#rightside.rightside-show {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* ============================================================
+   22. 看板娘置顶：autoload.js 默认 #waifu z-index:1，
+   被 #body-wrap（z-index:2）和卡片层盖住；这里提到最上层，
+   但 pointer-events:none，避免挡住导航、分页和右侧按钮；
+   只放开工具栏按钮的点击。
+   ============================================================ */
+#waifu,
+#live2d-widget,
+.live2d-widget {
+  z-index: 99990 !important;
+  pointer-events: none !important;
+}
+
+/* 整个看板娘不接收鼠标，避免盖住正文链接与分页；
+   想看板娘工具栏可点左下角的 #waifu-toggle 开合 */
+#waifu-tool,
+#waifu-tips {
+  pointer-events: none !important;
+}
+
+#waifu-toggle {
+  pointer-events: auto !important;
+  z-index: 99989 !important;
+}
+
+/* ============================================================
+   23. 转场遮罩出现时拦截重复点击，保证每次跳转只播一次
+   （幕布本身 pointer-events:none，只有 is-in 期间接管）
+   ============================================================ */
+#season-transition.is-in {
+  pointer-events: auto;
+}
+
+/* ============================================================
+   24. 悬浮音乐播放器：紧凑单行小条
+   只放 上一首 / 播放暂停 / 下一首 / 当前曲名，不展开大面板；
+   APlayer 仅作音频内核，挂 1px 隐藏容器，视觉全部由本文件接管。
+   拖动与位置记忆由 /js/player.js 处理。
+   层级：高于正文、右侧按钮与看板娘(99990)，低于转场(99998)
+   ============================================================ */
+#player {
+  position: fixed;
+  right: 70px;
+  bottom: 28px;
+  z-index: 99992;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  box-sizing: border-box;
+  width: 236px;
+  max-width: calc(100vw - 88px);
+  height: 42px;
+  padding: 0 6px 0 8px;
+  border-radius: var(--lm-radius-md);
+  border: 1px solid var(--lm-line);
+  background: rgba(23, 29, 38, 0.82);
+  color: var(--lm-text);
+  box-shadow: 0 10px 26px -16px rgba(0, 0, 0, 0.8);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+  backdrop-filter: blur(10px) saturate(1.1);
+  font-family: var(--lm-font-body);
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: border-color var(--lm-fast) var(--lm-ease-soft),
+    background-color var(--lm-fast) var(--lm-ease-soft);
+}
+
+#player:hover {
+  border-color: var(--lm-line-strong);
+}
+
+#player.is-dragging,
+#player.is-dragging * {
+  cursor: grabbing !important;
+}
+
+/* 左侧拖动手柄：六点 */
+#player .player-grip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  color: var(--lm-text-3);
+  opacity: 0.65;
+}
+
+#player .player-grip svg {
+  width: 10px;
+  height: 16px;
+  fill: currentColor;
+}
+
+#player .player-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--lm-text-2);
+  cursor: pointer;
+  transition: color var(--lm-fast) var(--lm-ease-soft),
+    background-color var(--lm-fast) var(--lm-ease-soft);
+}
+
+#player .player-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+#player .player-btn:hover {
+  color: var(--lm-amber);
+  background: rgba(242, 179, 109, 0.14);
+}
+
+#player .player-prev,
+#player .player-next {
+  opacity: 0.7;
+}
+
+#player .player-prev:hover,
+#player .player-next:hover {
+  opacity: 1;
+}
+
+/* 播放/暂停图标随状态切换 */
+#player .player-icon-pause {
+  display: none;
+}
+
+#player.is-playing .player-icon-play {
+  display: none;
+}
+
+#player.is-playing .player-icon-pause {
+  display: block;
+}
+
+/* 当前曲名：单行省略 */
+#player .player-track {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-left: 4px;
+  padding-right: 2px;
+  font-size: 12px;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  color: var(--lm-text);
+}
+
+#player .player-title {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#player.is-loading .player-title {
+  color: var(--lm-text-3);
+  letter-spacing: 0.08em;
+}
+
+#player.is-error .player-title {
+  color: var(--lm-amber);
+}
+
+/* APlayer 只作音频内核：容器压到 1px 并移出可视区 */
+#player .player-engine {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 768px) {
+  #player {
+    right: 58px;
+    bottom: 16px;
+    width: 224px;
+    max-width: calc(100vw - 84px);
+  }
+}
+
+/* ============================================================
+   25. 全站单背景 + 去掉 banner
+   背景由 #web_bg 固定铺满，四季只替换 --lm-season-bg；
+   页面内容正常滚动，背景保持不动。
+   ============================================================ */
+html {
+  --lm-season-bg: url("/img/season/winter/background.jpg");
+  --lm-click-color: 255, 250, 240;
+  --lm-cursor: url("/img/season/winter/cursor.png") 16 16, auto;
+  --lm-cursor-hover: url("/img/season/winter/cursor-hover.png") 16 16, pointer;
+  --lm-cursor-press: url("/img/season/winter/cursor-press.png") 16 16, pointer;
+}
+
+html[data-season="spring"] {
+  /* 边框 / 描边随季节变化（此前四季块缺失，全站永远琥珀色） */
+  --lm-line: rgba(243, 201, 196, 0.18);
+  --lm-line-strong: rgba(243, 201, 196, 0.4);
+  --lm-avatar-ring: rgba(255, 233, 236, 0.62);
+  --lm-avatar-halo: rgba(243, 201, 196, 0.26);
+  --lm-season-bg: url("/img/season/spring/background.jpg");
+  --lm-click-color: 255, 208, 222;
+  --lm-cursor: url("/img/season/spring/cursor.png") 16 16, auto;
+  --lm-cursor-hover: url("/img/season/spring/cursor-hover.png") 16 16, pointer;
+  --lm-cursor-press: url("/img/season/spring/cursor-press.png") 16 16, pointer;
+  --lm-tr-bg:
+    radial-gradient(ellipse 60% 45% at 28% 22%, rgba(243, 201, 196, 0.2), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 78% 78%, rgba(127, 160, 140, 0.16), transparent 70%),
+    linear-gradient(145deg, #10131a 0%, #181822 48%, #10151d 100%);
+  --lm-tr-ink: #ffdbe2;
+  --lm-tr-line: rgba(243, 201, 196, 0.8);
+  --lm-tr-glow: rgba(243, 201, 196, 0.6);
+  --lm-tr-dot-a: rgba(255, 235, 240, 0.75);
+  --lm-tr-dot-b: rgba(243, 201, 196, 0.45);
+  --lm-tr-spin: 8s;
+}
+
+html[data-season="summer"] {
+  --lm-line: rgba(217, 232, 168, 0.2);
+  --lm-line-strong: rgba(217, 232, 168, 0.42);
+  --lm-avatar-ring: rgba(236, 250, 205, 0.6);
+  --lm-avatar-halo: rgba(217, 232, 168, 0.26);
+  --lm-season-bg: url("/img/season/summer/background.jpg");
+  --lm-click-color: 236, 248, 200;
+  --lm-cursor: url("/img/season/summer/cursor.png") 16 16, auto;
+  --lm-cursor-hover: url("/img/season/summer/cursor-hover.png") 16 16, pointer;
+  --lm-cursor-press: url("/img/season/summer/cursor-press.png") 16 16, pointer;
+  --lm-tr-bg:
+    radial-gradient(ellipse 60% 45% at 30% 20%, rgba(217, 232, 168, 0.16), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 78% 78%, rgba(242, 179, 109, 0.16), transparent 70%),
+    linear-gradient(145deg, #0c1418 0%, #122022 48%, #0d1418 100%);
+  --lm-tr-ink: #e8f6c8;
+  --lm-tr-line: rgba(217, 232, 168, 0.8);
+  --lm-tr-glow: rgba(217, 232, 168, 0.55);
+  --lm-tr-dot-a: rgba(240, 252, 220, 0.75);
+  --lm-tr-dot-b: rgba(255, 226, 150, 0.5);
+  --lm-tr-spin: 5s;
+}
+
+html[data-season="autumn"] {
+  --lm-line: rgba(255, 186, 120, 0.2);
+  --lm-line-strong: rgba(255, 186, 120, 0.44);
+  --lm-avatar-ring: rgba(255, 224, 190, 0.62);
+  --lm-avatar-halo: rgba(240, 167, 106, 0.28);
+  --lm-season-bg: url("/img/season/autumn/background.jpg");
+  --lm-click-color: 255, 186, 120;
+  --lm-cursor: url("/img/season/autumn/cursor.png") 16 16, auto;
+  --lm-cursor-hover: url("/img/season/autumn/cursor-hover.png") 16 16, pointer;
+  --lm-cursor-press: url("/img/season/autumn/cursor-press.png") 16 16, pointer;
+  --lm-tr-bg:
+    radial-gradient(ellipse 60% 45% at 30% 20%, rgba(240, 167, 106, 0.2), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 78% 78%, rgba(199, 93, 82, 0.18), transparent 70%),
+    linear-gradient(145deg, #14100e 0%, #1c1614 48%, #12100f 100%);
+  --lm-tr-ink: #ffd9b4;
+  --lm-tr-line: rgba(240, 167, 106, 0.8);
+  --lm-tr-glow: rgba(240, 167, 106, 0.6);
+  --lm-tr-dot-a: rgba(255, 232, 210, 0.75);
+  --lm-tr-dot-b: rgba(240, 167, 106, 0.45);
+  --lm-tr-spin: 7s;
+}
+
+html[data-season="winter"] {
+  --lm-line: rgba(191, 233, 255, 0.18);
+  --lm-line-strong: rgba(191, 233, 255, 0.4);
+  --lm-avatar-ring: rgba(226, 244, 255, 0.6);
+  --lm-avatar-halo: rgba(168, 199, 217, 0.28);
+  --lm-season-bg: url("/img/season/winter/background.jpg");
+  --lm-click-color: 255, 250, 240;
+  --lm-cursor: url("/img/season/winter/cursor.png") 16 16, auto;
+  --lm-cursor-hover: url("/img/season/winter/cursor-hover.png") 16 16, pointer;
+  --lm-cursor-press: url("/img/season/winter/cursor-press.png") 16 16, pointer;
+}
+
+#web_bg {
+  background-image: var(--lm-season-bg) !important;
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+/* disable_top_img 后页头只剩导航条：清掉暖色渐变与雪尘，避免凭空多出一条色带 */
+#page-header.not-top-img {
+  background: none !important;
+  filter: none !important;
+  margin-bottom: 16px;
+}
+
+#page-header.not-top-img::before,
+#page-header.not-top-img::after {
+  display: none !important;
+}
+
+/* 首页站点文字区：透明铺在固定背景图上，不引入 banner 图 */
+#page-header.not-top-img.home-hero {
+  height: auto;
+  min-height: 100vh;
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+#page-header.home-hero #site-info {
+  position: relative;
+  top: auto;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 96px 24px 8vh;
+  text-align: center;
+}
+
+#page-header.home-hero #site-title {
+  margin: 0;
+  font-size: clamp(2.3rem, 5vw, 3.6rem);
+  line-height: 1.3;
+  color: var(--lm-text);
+}
+
+#page-header.home-hero #site-subtitle {
+  margin-top: 18px;
+  font-size: clamp(1rem, 1.6vw, 1.35rem);
+  line-height: 1.6;
+}
+
+#page-header.home-hero #site_social_icons {
+  margin-top: 24px;
+}
+
+#page-header.home-hero #scroll-down {
+  bottom: 26px;
+}
+
+@media (max-width: 768px) {
+  #page-header.not-top-img.home-hero {
+    min-height: 100vh;
+  }
+
+  #page-header.home-hero #site-info {
+    padding: 84px 20px 10vh;
+  }
+
+  /* 移动端播放器固定在底部中间，向上让开向下箭头 */
+  #page-header.home-hero #scroll-down {
+    bottom: 84px;
+  }
+}
+
+/* ============================================================
+   26. 四季切换面板（由 season.js 注入，controls.js 收进 #control-dock）
+   本节是未收编时的独立悬浮样式；进入 #control-dock 后的外观见 controls.css 第 2 节
+   ============================================================ */
+
+#season-switcher {
+  position: fixed;
+  top: 78px;
+  right: 20px;
+  z-index: 99995;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  font-family: var(--lm-font-body);
+}
+
+#season-switcher .season-switcher__toggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid rgba(242, 179, 109, 0.28);
+  border-radius: 50%;
+  background: rgba(23, 29, 38, 0.78);
+  color: var(--lm-amber);
+  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.8);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition: transform var(--lm-base) var(--lm-ease-out), border-color var(--lm-base) var(--lm-ease-soft),
+    background var(--lm-base) var(--lm-ease-soft);
+}
+
+#season-switcher .season-switcher__toggle:hover {
+  transform: translateY(-2px);
+  border-color: var(--lm-amber);
+  background: rgba(242, 179, 109, 0.14);
+}
+
+#season-switcher .season-switcher__cur {
+  font-family: var(--lm-font-display);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+#season-switcher .season-switcher__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--lm-line);
+  border-radius: var(--lm-radius-md);
+  background: rgba(23, 29, 38, 0.9);
+  box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.85);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  opacity: 0;
+  transform: translateY(-6px) scale(0.96);
+  transform-origin: top right;
+  pointer-events: none;
+  transition: opacity var(--lm-base) var(--lm-ease-out), transform var(--lm-base) var(--lm-ease-out);
+}
+
+#season-switcher.is-open .season-switcher__panel {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+#season-switcher .season-switcher__opt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--lm-text-2);
+  font-family: var(--lm-font-display);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background var(--lm-fast) var(--lm-ease-soft), color var(--lm-fast) var(--lm-ease-soft),
+    border-color var(--lm-fast) var(--lm-ease-soft);
+}
+
+#season-switcher .season-switcher__opt:hover {
+  color: #ffe0b8;
+  background: rgba(242, 179, 109, 0.12);
+}
+
+#season-switcher .season-switcher__opt.is-active {
+  color: #ffe0b8;
+  background: rgba(242, 179, 109, 0.2);
+  border-color: var(--lm-line-strong);
+}
+
+#season-switcher .season-switcher__lock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 44px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--lm-text-3);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: color var(--lm-fast) var(--lm-ease-soft), background var(--lm-fast) var(--lm-ease-soft),
+    border-color var(--lm-fast) var(--lm-ease-soft);
+}
+
+#season-switcher .season-switcher__lock:hover {
+  color: #ffe0b8;
+  background: rgba(242, 179, 109, 0.12);
+}
+
+#season-switcher .season-switcher__lock.is-locked {
+  color: var(--lm-amber);
+  background: rgba(242, 179, 109, 0.18);
+  border-color: var(--lm-line-strong);
+}
+
+#season-switcher .season-switcher__lock svg {
+  width: 13px;
+  height: 13px;
+  flex: 0 0 auto;
+}
+
+#season-switcher .season-switcher__lock-text {
+  line-height: 1;
+  white-space: nowrap;
+}
+
+#season-switcher .season-switcher__lock .season-switcher__unlock-icon {
+  display: none;
+}
+
+#season-switcher .season-switcher__lock.is-locked .season-switcher__lock-icon {
+  display: none;
+}
+
+#season-switcher .season-switcher__lock.is-locked .season-switcher__unlock-icon {
+  display: block;
+}
+
+/* ============================================================
+   27. 播放器：固定位置 + 播放时歌词浮层
+   ============================================================ */
+#player {
+  cursor: default;
+  touch-action: auto;
+}
+
+#player .player-grip {
+  display: none;
+}
+
+#player .player-lrc {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  margin-left: 2px;
+  border-radius: 50%;
+  font-size: 11px;
+  letter-spacing: 0;
+  color: var(--lm-text-3);
+  transition: color var(--lm-fast) var(--lm-ease-soft), background var(--lm-fast) var(--lm-ease-soft);
+}
+
+#player .player-lrc:hover {
+  color: var(--lm-amber);
+  background: rgba(242, 179, 109, 0.14);
+}
+
+#player .player-lrc.is-on {
+  color: var(--lm-amber);
+}
+
+#player-lyrics {
+  position: fixed;
+  left: 50%;
+  top: 26vh;
+  z-index: 99991;
+  width: min(720px, 84vw);
+  transform: translateX(-50%);
+  pointer-events: none;
+  text-align: center;
+  opacity: 0;
+  transition: opacity var(--lm-slow) var(--lm-ease-soft);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#player-lyrics.is-on {
+  opacity: 0.78;
+}
+
+#player-lyrics .player-lyrics__cur {
+  margin: 0;
+  font-family: var(--lm-font-display);
+  font-size: clamp(18px, 2.1vw, 26px);
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  color: #fffaf0;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 4px 26px rgba(0, 0, 0, 0.95),
+    0 0 44px rgba(0, 0, 0, 0.6);
+}
+
+#player-lyrics .player-lyrics__next {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #f0e6d6;
+  opacity: 0.8;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 2px 18px rgba(0, 0, 0, 0.9);
+}
+
+@media (max-width: 767px) {
+  #season-switcher {
+    top: 70px;
+    right: 12px;
+  }
+
+  #season-switcher .season-switcher__toggle {
+    width: 36px;
+    height: 36px;
+  }
+
+  #season-switcher .season-switcher__opt,
+  #season-switcher .season-switcher__lock {
+    width: 40px;
+    height: 28px;
+  }
+
+  #player-lyrics {
+    top: 21vh;
+    width: 88vw;
+  }
+
+  #player-lyrics .player-lyrics__cur {
+    font-size: 17px;
+  }
+}
+
+/* ============================================================
+   28. 个人项目列表页（/projects/，容器 .projects）
+   项目详情页使用各自的 .lj-page / .jl-page，见 project-*.css
+   ============================================================ */
+#page:has(.projects) .page-title {
+  display: none;
+}
+
+.projects {
+  --proj-line: rgba(242, 179, 109, 0.16);
+  --proj-line-strong: rgba(242, 179, 109, 0.38);
+  color: var(--lm-text);
+}
+
+.projects a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* 顶部信息区 */
+.projects-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 40px 36px 34px;
+  border: 1px solid var(--proj-line);
+  border-radius: var(--lm-radius-xl);
+  background:
+    radial-gradient(720px 320px at 10% -16%, rgba(242, 179, 109, 0.18), transparent 62%),
+    radial-gradient(560px 300px at 100% -10%, rgba(168, 199, 217, 0.12), transparent 60%),
+    linear-gradient(158deg, rgba(26, 33, 43, 0.94), rgba(16, 20, 27, 0.96));
+  box-shadow: var(--lm-shadow);
+}
+
+.projects-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.55;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.projects-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.projects-eyebrow {
+  margin: 0 0 14px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--lm-amber);
+  opacity: 0.9;
+}
+
+.projects-title {
+  margin: 0;
+  font-family: var(--lm-font-display);
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.2;
+  color: var(--lm-text);
+}
+
+.projects-lead {
+  margin: 16px 0 0;
+  max-width: 64ch;
+  font-size: 14.5px;
+  line-height: 1.95;
+  color: var(--lm-text-2);
+}
+
+/* 项目卡片网格 */
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 22px;
+}
+
+.projects-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 26px 26px 24px;
+  border: 1px solid var(--proj-line);
+  border-radius: var(--lm-radius-xl);
+  background: linear-gradient(165deg, rgba(26, 33, 43, 0.86), rgba(16, 20, 27, 0.9));
+  box-shadow: var(--lm-shadow);
+  transition: transform var(--lm-base) var(--lm-ease-out), border-color var(--lm-base) var(--lm-ease-out),
+    box-shadow var(--lm-base) var(--lm-ease-out);
+}
+
+.projects-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 26px;
+  right: 26px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(242, 179, 109, 0.7), transparent);
+  opacity: 0.6;
+}
+
+.projects-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--proj-line-strong);
+  box-shadow: var(--lm-shadow-hover);
+}
+
+/* 全局链接下划线渐变优先级高于组件背景，这里把卡片背景还原回来 */
+#article-container .projects-card {
+  background-size: auto !important;
+  background-position: 0 0 !important;
+  background: linear-gradient(165deg, rgba(26, 33, 43, 0.86), rgba(16, 20, 27, 0.9)) !important;
+}
+
+.projects-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.projects-no {
+  font-family: var(--lm-font-display);
+  font-size: 26px;
+  line-height: 1;
+  color: rgba(242, 179, 109, 0.55);
+}
+
+.projects-badge {
+  padding: 5px 10px;
+  border: 1px solid rgba(242, 179, 109, 0.24);
+  border-radius: 999px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--lm-amber);
+}
+
+.projects-name {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--lm-font-display);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  color: var(--lm-text);
+}
+
+.projects-name small {
+  font-family: var(--lm-font-body);
+  font-size: 11.5px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  color: var(--lm-text-3);
+}
+
+.projects-card p {
+  flex: 1 1 auto;
+  margin: 12px 0 18px;
+  font-size: 13.5px;
+  line-height: 1.85;
+  color: var(--lm-text-2);
+}
+
+.projects-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.projects-tags li {
+  padding: 4px 9px;
+  border: 1px solid var(--lm-line);
+  border-radius: 6px;
+  background: rgba(242, 179, 109, 0.08);
+  font-size: 11.5px;
+  color: var(--lm-text-2);
+}
+
+.projects-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  font-size: 13px;
+  color: var(--lm-amber) !important;
+}
+
+.projects-go i {
+  transition: transform var(--lm-base) var(--lm-ease-out);
+}
+
+.projects-card:hover .projects-go i {
+  transform: translateX(4px);
+}
+
+@media (max-width: 767px) {
+  .projects-hero {
+    padding: 28px 22px 26px;
+  }
+
+  .projects-grid {
+    grid-template-columns: 1fr;
+  }
+}

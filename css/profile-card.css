@@ -1,7 +1,7 @@
 /* ============================================================
    头像框 + 侧栏个人卡（card-info）四季定制层
    - 作用域：#aside-content 的 .card-info 与 .avatar-img，不污染其他卡片
-   - 加载顺序：winter.css -> controls.css -> profile-card.css（最后注入，覆盖旧头像样式）
+   - 加载顺序：season.css -> controls.css -> profile-card.css（最后注入，覆盖旧头像样式）
    - 全部配色走 html[data-season] 令牌，日夜各有取值
    ============================================================ */
 
@@ -12,8 +12,8 @@
   --av-c3: #a8c7d9;
   --av-halo: rgba(242, 179, 109, 0.28);
   --av-frame-size: 3px;                   /* 渐变环宽度 */
-  --av-ink: var(--w-snow, #f8f4ec);
-  --av-muted: var(--w-muted, #a9a294);
+  --av-ink: var(--lm-text, #f8f4ec);
+  --av-muted: var(--lm-text-3, #a9a294);
   --pc-btn-ink: #2a1a10;                  /* 按钮文字（渐变深底上） */
 }
 html[data-season="spring"] {
@@ -41,18 +41,6 @@ html[data-season="winter"] {
   --av-halo: rgba(168, 199, 217, 0.3);
 }
 
-/* 日间：浅底上用更深的季节色，保证对比可读 */
-html.winter-day {
-  --av-ink: #2b2822;
-  --av-muted: #6f675b;
-  --pc-btn-ink: #ffffff;
-  --av-halo: rgba(198, 123, 60, 0.18);
-}
-html.winter-day[data-season="spring"] { --av-c1: #c67b7b; --av-c2: #a84b62; --av-c3: #5f8271; }
-html.winter-day[data-season="summer"] { --av-c2: #5f8271; --av-c1: #7e9e4a; --av-c3: #8a6a2e; }
-html.winter-day[data-season="autumn"] { --av-c1: #c67b3c; --av-c2: #a84b47; --av-c3: #c95f3b; }
-html.winter-day[data-season="winter"] { --av-c1: #6f95ad; --av-c2: #a8602a; --av-c3: #8f9aa4; }
-
 /* ---------- 1. 头像框：旋转渐变环 + 呼吸光晕 ---------- */
 #aside-content .card-info .avatar-img,
 #aside-content .card-widget.card-info .avatar-img {
@@ -65,7 +53,7 @@ html.winter-day[data-season="winter"] { --av-c1: #6f95ad; --av-c2: #a8602a; --av
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.18);
   box-shadow: 0 10px 30px -14px var(--av-halo), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
-  transition: transform var(--w-base, 260ms) var(--w-ease-out, ease);
+  transition: transform var(--lm-base, 260ms) var(--lm-ease-out, ease);
 }
 
 /* 光晕：季节色，缓慢呼吸 */
@@ -175,7 +163,7 @@ html.winter-day[data-season="winter"] { --av-c1: #6f95ad; --av-c2: #a8602a; --av
 #aside-content .card-info .site-data {
   margin-top: 16px;
   padding-top: 14px;
-  border-top: 1px solid var(--w-line, rgba(242, 179, 109, 0.16)) !important;
+  border-top: 1px solid var(--lm-line, rgba(242, 179, 109, 0.16)) !important;
 }
 #aside-content .card-info .site-data a {
   position: relative;
@@ -194,7 +182,7 @@ html.winter-day[data-season="winter"] { --av-c1: #6f95ad; --av-c2: #a8602a; --av
   color: var(--av-c1) !important;
   font-size: 19px;
   font-weight: 700;
-  transition: transform var(--w-fast, 140ms) ease, color var(--w-fast, 140ms) ease;
+  transition: transform var(--lm-fast, 140ms) ease, color var(--lm-fast, 140ms) ease;
 }
 #aside-content .card-info .site-data .headline {
   color: var(--av-muted) !important;
@@ -223,7 +211,7 @@ html.winter-day[data-season="winter"] { --av-c1: #6f95ad; --av-c2: #a8602a; --av
   box-shadow: 0 10px 24px -12px var(--av-halo), inset 0 1px 0 rgba(255, 255, 255, 0.4);
   overflow: hidden;
   position: relative;
-  transition: transform var(--w-base, 260ms) var(--w-ease-out, ease), box-shadow var(--w-base, 260ms) ease;
+  transition: transform var(--lm-base, 260ms) var(--lm-ease-out, ease), box-shadow var(--lm-base, 260ms) ease;
 }
 #aside-content .card-info #card-info-btn::after {
   content: "";
@@ -243,7 +231,7 @@ html.winter-day[data-season="winter"] { --av-c1: #6f95ad; --av-c2: #a8602a; --av
 
 /* 社交图标：季节色悬停 */
 #aside-content .card-info .card-info-social-icons a {
-  transition: transform var(--w-base, 260ms) ease, color var(--w-fast, 140ms) ease;
+  transition: transform var(--lm-base, 260ms) ease, color var(--lm-fast, 140ms) ease;
 }
 #aside-content .card-info .card-info-social-icons a:hover {
   color: var(--av-c1) !important;

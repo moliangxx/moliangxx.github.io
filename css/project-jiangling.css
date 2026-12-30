@@ -2,7 +2,7 @@
    江灵项目定制展示层（/projects/jiangling/）
    - 与灵江页同设计语言，硬件 / 电路主题，配色随 data-season 变化
    - 作用域限定 .jl-*，不污染普通文章与其他项目页
-   - 加载顺序：winter.css -> project-jiangling.css
+   - 加载顺序：season.css -> project-jiangling.css
    ============================================================ */
 
 /* ---------- 0. 令牌 ---------- */
@@ -11,11 +11,11 @@
 }
 
 .jl-page {
-  --jl-accent: var(--w-amber, #f2b36d);
-  --jl-accent-2: var(--w-ice, #a8c7d9);
-  --jl-ink: var(--w-snow, #f8f4ec);
-  --jl-mist: var(--w-mist, #d6cec2);
-  --jl-muted: var(--w-muted, #a9a294);
+  --jl-accent: var(--lm-amber, #f2b36d);
+  --jl-accent-2: var(--lm-ice, #a8c7d9);
+  --jl-ink: var(--lm-text, #f8f4ec);
+  --jl-mist: var(--lm-text-2, #d6cec2);
+  --jl-muted: var(--lm-text-3, #a9a294);
   --jl-line: rgba(242, 179, 109, 0.18);
   --jl-line-strong: rgba(242, 179, 109, 0.4);
   --jl-glass: rgba(23, 29, 38, 0.56);
@@ -23,7 +23,7 @@
   --jl-shadow: 0 18px 44px -18px rgba(0, 0, 0, 0.65);
   --jl-ease: cubic-bezier(0.22, 1, 0.36, 1);
   color: var(--jl-ink);
-  font-family: var(--w-font-body, inherit);
+  font-family: var(--lm-font-body, inherit);
 }
 
 .jl-page a {
@@ -56,20 +56,6 @@ html[data-season="winter"] .jl-page {
   --jl-line-strong: rgba(191, 233, 255, 0.46);
 }
 
-/* 日间主题：深一点的季节色，保证浅底可读 */
-html.winter-day .jl-page {
-  --jl-ink: #2b2822;
-  --jl-mist: #4f4940;
-  --jl-muted: #6f675b;
-  --jl-glass: rgba(255, 252, 246, 0.78);
-  --jl-glass-2: rgba(255, 251, 244, 0.92);
-  --jl-shadow: 0 16px 40px -22px rgba(92, 73, 52, 0.42);
-}
-html.winter-day[data-season="spring"] .jl-page { --jl-accent: #c67b7b; --jl-accent-2: #5f8271; --jl-line: rgba(198, 123, 112, 0.34); --jl-line-strong: rgba(198, 123, 112, 0.56); }
-html.winter-day[data-season="summer"] .jl-page { --jl-accent: #7e9e4a; --jl-accent-2: #5f8271; --jl-line: rgba(126, 158, 74, 0.34); --jl-line-strong: rgba(126, 158, 74, 0.56); }
-html.winter-day[data-season="autumn"] .jl-page { --jl-accent: #c67b3c; --jl-accent-2: #a84b47; --jl-line: rgba(198, 123, 60, 0.34); --jl-line-strong: rgba(198, 123, 60, 0.56); }
-html.winter-day[data-season="winter"] .jl-page { --jl-accent: #6f95ad; --jl-accent-2: #a8602a; --jl-line: rgba(111, 149, 173, 0.34); --jl-line-strong: rgba(111, 149, 173, 0.56); }
-
 /* ---------- 1. 顶部导航 ---------- */
 .jl-nav {
   position: sticky;
@@ -96,7 +82,7 @@ html.winter-day[data-season="winter"] .jl-page { --jl-accent: #6f95ad; --jl-acce
   gap: 7px;
   padding: 4px 12px;
   margin-right: 4px;
-  font-family: var(--w-font-display, inherit);
+  font-family: var(--lm-font-display, inherit);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -112,7 +98,7 @@ html.winter-day[data-season="winter"] .jl-page { --jl-accent: #6f95ad; --jl-acce
   font-size: 12.5px;
   color: var(--jl-muted);
   white-space: nowrap;
-  transition: color var(--w-fast, 140ms), background var(--w-fast, 140ms);
+  transition: color var(--lm-fast, 140ms), background var(--lm-fast, 140ms);
 }
 .jl-nav a:hover,
 .jl-nav a.is-on {
@@ -126,18 +112,14 @@ html.winter-day[data-season="winter"] .jl-page { --jl-accent: #6f95ad; --jl-acce
   overflow: hidden;
   padding: 58px 44px 48px;
   border: 1px solid var(--jl-line);
-  border-radius: var(--w-radius-xl, 22px);
+  border-radius: var(--lm-radius-xl, 22px);
   background:
     radial-gradient(680px 320px at 8% -12%, color-mix(in srgb, var(--jl-accent) 22%, transparent), transparent 64%),
     radial-gradient(520px 300px at 100% 0%, color-mix(in srgb, var(--jl-accent-2) 16%, transparent), transparent 62%),
     linear-gradient(158deg, rgba(26, 33, 43, 0.94), rgba(16, 20, 27, 0.97));
   box-shadow: var(--jl-shadow);
 }
-html.winter-day .jl-hero {
-  background:
-    radial-gradient(680px 320px at 8% -12%, color-mix(in srgb, var(--jl-accent) 14%, transparent), transparent 64%),
-    linear-gradient(158deg, rgba(255, 252, 246, 0.96), rgba(246, 239, 228, 0.97));
-}
+
 .jl-hero::after {
   content: "";
   position: absolute;
@@ -181,7 +163,7 @@ html.winter-day .jl-hero {
 
 .jl-title {
   margin: 0;
-  font-family: var(--w-font-display, inherit);
+  font-family: var(--lm-font-display, inherit);
   font-size: clamp(44px, 7vw, 76px);
   font-weight: 700;
   line-height: 1.06;
@@ -194,7 +176,7 @@ html.winter-day .jl-hero {
 .jl-title small {
   display: block;
   margin-top: 6px;
-  font-family: var(--w-font-body, inherit);
+  font-family: var(--lm-font-body, inherit);
   font-size: clamp(15px, 2.2vw, 21px);
   font-weight: 400;
   letter-spacing: 0.32em;
@@ -243,9 +225,9 @@ html.winter-day .jl-hero {
   border-radius: 10px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--w-night, #10141b);
+  color: var(--lm-bg, #10141b);
   background: var(--jl-accent);
-  transition: transform var(--w-fast, 140ms), box-shadow var(--w-base, 260ms);
+  transition: transform var(--lm-fast, 140ms), box-shadow var(--lm-base, 260ms);
 }
 .jl-btn:hover {
   transform: translateY(-2px);
@@ -289,9 +271,7 @@ html.winter-day .jl-hero {
   align-items: center;
   justify-content: center;
 }
-html.winter-day .jl-vehicle-body {
-  background: linear-gradient(160deg, rgba(255, 253, 248, 0.96), rgba(238, 230, 217, 0.96));
-}
+
 .jl-vehicle-cam {
   position: absolute;
   top: -11px;
@@ -312,7 +292,7 @@ html.winter-day .jl-vehicle-body {
   box-shadow: 0 0 8px var(--jl-accent);
 }
 .jl-vehicle-core {
-  font-family: var(--w-font-display, inherit);
+  font-family: var(--lm-font-display, inherit);
   font-size: 42px;
   font-weight: 700;
   color: var(--jl-accent);
@@ -372,7 +352,7 @@ html.winter-day .jl-vehicle-body {
   gap: 1px;
   margin: 22px 0 0;
   border: 1px solid var(--jl-line);
-  border-radius: var(--w-radius-lg, 16px);
+  border-radius: var(--lm-radius-lg, 16px);
   overflow: hidden;
   background: var(--jl-line);
 }
@@ -383,7 +363,7 @@ html.winter-day .jl-vehicle-body {
 }
 .jl-stat strong {
   display: block;
-  font-family: var(--w-font-display, inherit);
+  font-family: var(--lm-font-display, inherit);
   font-size: 34px;
   line-height: 1;
   color: var(--jl-accent);
@@ -410,14 +390,14 @@ html.winter-day .jl-vehicle-body {
   border-bottom: 1px solid var(--jl-line);
 }
 .jl-section-no {
-  font-family: var(--w-font-display, inherit);
+  font-family: var(--lm-font-display, inherit);
   font-size: 13px;
   letter-spacing: 0.1em;
   color: var(--jl-accent);
 }
 .jl-section-head h2 {
   margin: 0;
-  font-family: var(--w-font-display, inherit);
+  font-family: var(--lm-font-display, inherit);
   font-size: 27px;
   font-weight: 600;
 }
@@ -440,18 +420,18 @@ html.winter-day .jl-vehicle-body {
   overflow: hidden;
   padding: 26px;
   border: 1px solid var(--jl-line);
-  border-radius: var(--w-radius-lg, 16px);
+  border-radius: var(--lm-radius-lg, 16px);
   background: var(--jl-glass);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  transition: transform var(--w-base, 260ms) var(--jl-ease), border-color var(--w-base, 260ms), box-shadow var(--w-base, 260ms);
+  transition: transform var(--lm-base, 260ms) var(--jl-ease), border-color var(--lm-base, 260ms), box-shadow var(--lm-base, 260ms);
 }
 .jl-feature::after {
   content: attr(data-no);
   position: absolute;
   top: -8px;
   right: 12px;
-  font-family: var(--w-font-display, inherit);
+  font-family: var(--lm-font-display, inherit);
   font-size: 76px;
   font-weight: 700;
   line-height: 1;
@@ -470,7 +450,7 @@ html.winter-day .jl-vehicle-body {
 }
 .jl-feature h3 {
   margin: 16px 0 10px;
-  font-family: var(--w-font-display, inherit);
+  font-family: var(--lm-font-display, inherit);
   font-size: 18px;
   font-weight: 600;
 }
@@ -501,9 +481,9 @@ html.winter-day .jl-vehicle-body {
   position: relative;
   padding: 22px 24px;
   border: 1px solid var(--jl-line);
-  border-radius: var(--w-radius-lg, 16px);
+  border-radius: var(--lm-radius-lg, 16px);
   background: var(--jl-glass);
-  transition: border-color var(--w-fast, 140ms), transform var(--w-fast, 140ms);
+  transition: border-color var(--lm-fast, 140ms), transform var(--lm-fast, 140ms);
 }
 .jl-decision:hover { border-color: var(--jl-line-strong); transform: translateY(-2px); }
 .jl-decision--wide { grid-column: 1 / -1; }
@@ -519,7 +499,7 @@ html.winter-day .jl-vehicle-body {
 }
 .jl-decision h3 {
   margin: 0 0 8px;
-  font-family: var(--w-font-display, inherit);
+  font-family: var(--lm-font-display, inherit);
   font-size: 17px;
   font-weight: 600;
 }
@@ -540,7 +520,7 @@ html.winter-day .jl-vehicle-body {
 .jl-codes {
   padding: 26px;
   border: 1px solid var(--jl-line);
-  border-radius: var(--w-radius-lg, 16px);
+  border-radius: var(--lm-radius-lg, 16px);
   background: var(--jl-glass);
 }
 .jl-frame h3,
@@ -549,7 +529,7 @@ html.winter-day .jl-vehicle-body {
   align-items: center;
   gap: 10px;
   margin: 0 0 20px;
-  font-family: var(--w-font-display, inherit);
+  font-family: var(--lm-font-display, inherit);
   font-size: 18px;
   font-weight: 600;
 }
@@ -570,11 +550,11 @@ html.winter-day .jl-vehicle-body {
   min-width: 88px;
   padding: 10px 12px;
   border: 1px solid var(--jl-line-strong);
-  border-radius: var(--w-radius-md, 12px);
+  border-radius: var(--lm-radius-md, 12px);
   background: color-mix(in srgb, var(--jl-accent) 7%, transparent);
 }
 .jl-field b {
-  font-family: var(--w-font-display, inherit);
+  font-family: var(--lm-font-display, inherit);
   font-size: 13px;
   letter-spacing: 0.06em;
   color: var(--jl-accent);
@@ -626,9 +606,9 @@ html.winter-day .jl-vehicle-body {
   gap: 16px;
   padding: 20px 22px;
   border: 1px solid var(--jl-line);
-  border-radius: var(--w-radius-lg, 16px);
+  border-radius: var(--lm-radius-lg, 16px);
   background: var(--jl-glass);
-  transition: border-color var(--w-fast, 140ms), transform var(--w-fast, 140ms);
+  transition: border-color var(--lm-fast, 140ms), transform var(--lm-fast, 140ms);
 }
 .jl-repo-item:hover { border-color: var(--jl-line-strong); transform: translateX(3px); }
 .jl-repo-item > i {
@@ -646,7 +626,7 @@ html.winter-day .jl-vehicle-body {
 }
 .jl-repo-item h3 {
   margin: 0 0 4px;
-  font-family: var(--w-font-display, inherit);
+  font-family: var(--lm-font-display, inherit);
   font-size: 14.5px;
   font-weight: 600;
 }
@@ -657,7 +637,7 @@ html.winter-day .jl-vehicle-body {
 }
 .jl-repo-no {
   margin-left: auto;
-  font-family: var(--w-font-display, inherit);
+  font-family: var(--lm-font-display, inherit);
   font-size: 22px;
   color: var(--jl-accent);
   opacity: 0.5;
@@ -675,9 +655,9 @@ html.winter-day .jl-vehicle-body {
   gap: 14px;
   padding: 18px 20px;
   border: 1px solid var(--jl-line);
-  border-radius: var(--w-radius-lg, 16px);
+  border-radius: var(--lm-radius-lg, 16px);
   background: var(--jl-glass);
-  transition: border-color var(--w-fast, 140ms), transform var(--w-fast, 140ms);
+  transition: border-color var(--lm-fast, 140ms), transform var(--lm-fast, 140ms);
 }
 .jl-notes a:hover { border-color: var(--jl-line-strong); transform: translateY(-3px); }
 .jl-notes a::before {
@@ -702,7 +682,7 @@ html.winter-day .jl-vehicle-body {
   margin-left: auto;
   font-size: 16px;
   color: var(--jl-accent);
-  transition: transform var(--w-fast, 140ms);
+  transition: transform var(--lm-fast, 140ms);
 }
 .jl-notes a:hover::after { transform: translateX(4px); }
 
@@ -723,7 +703,7 @@ html.winter-day .jl-vehicle-body {
   gap: 6px;
   font-size: 13px;
   color: var(--jl-muted);
-  transition: color var(--w-fast, 140ms);
+  transition: color var(--lm-fast, 140ms);
 }
 .jl-back:hover { color: var(--jl-accent); }
 .jl-next {
@@ -735,7 +715,7 @@ html.winter-day .jl-vehicle-body {
   border-radius: 10px;
   font-size: 13px;
   color: var(--jl-accent);
-  transition: background var(--w-fast, 140ms);
+  transition: background var(--lm-fast, 140ms);
 }
 .jl-next:hover { background: color-mix(in srgb, var(--jl-accent) 10%, transparent); }
 

@@ -1,8 +1,8 @@
 /* ============================================================
    灵江项目定制展示层（/projects/lingjiang/）
-   - 与 winter.css 主题令牌一致，配色随 data-season 变化
+   - 与 season.css 主题令牌一致，配色随 data-season 变化
    - 作用域限定 .lj-*，不污染普通文章与其他项目页
-   - 加载顺序：winter.css -> project-lingjiang.css
+   - 加载顺序：season.css -> project-lingjiang.css
    ============================================================ */
 
 /* ---------- 0. 令牌 ---------- */
@@ -11,11 +11,11 @@
 }
 
 .lj-page {
-  --lj-accent: var(--w-amber, #f2b36d);
-  --lj-accent-2: var(--w-ice, #a8c7d9);
-  --lj-ink: var(--w-snow, #f8f4ec);
-  --lj-mist: var(--w-mist, #d6cec2);
-  --lj-muted: var(--w-muted, #a9a294);
+  --lj-accent: var(--lm-amber, #f2b36d);
+  --lj-accent-2: var(--lm-ice, #a8c7d9);
+  --lj-ink: var(--lm-text, #f8f4ec);
+  --lj-mist: var(--lm-text-2, #d6cec2);
+  --lj-muted: var(--lm-text-3, #a9a294);
   --lj-line: rgba(242, 179, 109, 0.18);
   --lj-line-strong: rgba(242, 179, 109, 0.4);
   --lj-glass: rgba(23, 29, 38, 0.56);
@@ -23,7 +23,7 @@
   --lj-shadow: 0 18px 44px -18px rgba(0, 0, 0, 0.65);
   --lj-ease: cubic-bezier(0.22, 1, 0.36, 1);
   color: var(--lj-ink);
-  font-family: var(--w-font-body, inherit);
+  font-family: var(--lm-font-body, inherit);
 }
 
 .lj-page a {
@@ -56,31 +56,6 @@ html[data-season="winter"] .lj-page {
   --lj-line-strong: rgba(191, 233, 255, 0.46);
 }
 
-/* 日间主题：深一点的季节色，保证浅底可读 */
-html.winter-day .lj-page {
-  --lj-ink: #2b2822;
-  --lj-mist: #4f4940;
-  --lj-muted: #6f675b;
-  --lj-glass: rgba(255, 252, 246, 0.78);
-  --lj-glass-2: rgba(255, 251, 244, 0.92);
-  --lj-shadow: 0 16px 40px -22px rgba(92, 73, 52, 0.42);
-}
-html.winter-day[data-season="spring"] .lj-page { --lj-accent: #c67b7b; --lj-accent-2: #5f8271; --lj-line: rgba(198, 123, 112, 0.34); --lj-line-strong: rgba(198, 123, 112, 0.56); }
-html.winter-day[data-season="summer"] .lj-page { --lj-accent: #7e9e4a; --lj-accent-2: #5f8271; --lj-line: rgba(126, 158, 74, 0.34); --lj-line-strong: rgba(126, 158, 74, 0.56); }
-html.winter-day[data-season="autumn"] .lj-page { --lj-accent: #c67b3c; --lj-accent-2: #a84b47; --lj-line: rgba(198, 123, 60, 0.34); --lj-line-strong: rgba(198, 123, 60, 0.56); }
-html.winter-day[data-season="winter"] .lj-page { --lj-accent: #6f95ad; --lj-accent-2: #a8602a; --lj-line: rgba(111, 149, 173, 0.34); --lj-line-strong: rgba(111, 149, 173, 0.56); }
-html.winter-day .lj-hero {
-  background:
-    radial-gradient(680px 320px at 8% -12%, color-mix(in srgb, var(--lj-accent) 14%, transparent), transparent 64%),
-    linear-gradient(158deg, rgba(255, 252, 246, 0.96), rgba(246, 239, 228, 0.97));
-}
-html.winter-day .lj-nav {
-  background: var(--lj-glass-2);
-}
-html.winter-day .lj-btn {
-  color: #fff;
-}
-
 /* ---------- 1. 顶部导航 ---------- */
 .lj-nav {
   position: sticky;
@@ -107,7 +82,7 @@ html.winter-day .lj-btn {
   gap: 7px;
   padding: 4px 12px;
   margin-right: 4px;
-  font-family: var(--w-font-display, inherit);
+  font-family: var(--lm-font-display, inherit);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -123,7 +98,7 @@ html.winter-day .lj-btn {
   font-size: 12.5px;
   color: var(--lj-muted);
   white-space: nowrap;
-  transition: color var(--w-fast, 140ms), background var(--w-fast, 140ms);
+  transition: color var(--lm-fast, 140ms), background var(--lm-fast, 140ms);
 }
 .lj-nav a:hover,
 .lj-nav a.is-on {
@@ -137,7 +112,7 @@ html.winter-day .lj-btn {
   overflow: hidden;
   padding: 58px 44px 48px;
   border: 1px solid var(--lj-line);
-  border-radius: var(--w-radius-xl, 22px);
+  border-radius: var(--lm-radius-xl, 22px);
   background:
     radial-gradient(680px 320px at 8% -12%, color-mix(in srgb, var(--lj-accent) 22%, transparent), transparent 64%),
     radial-gradient(520px 300px at 100% 0%, color-mix(in srgb, var(--lj-accent-2) 16%, transparent), transparent 62%),
@@ -185,7 +160,7 @@ html.winter-day .lj-btn {
 
 .lj-title {
   margin: 0;
-  font-family: var(--w-font-display, inherit);
+  font-family: var(--lm-font-display, inherit);
   font-size: clamp(44px, 7vw, 76px);
   font-weight: 700;
   line-height: 1.06;
@@ -198,7 +173,7 @@ html.winter-day .lj-btn {
 .lj-title small {
   display: block;
   margin-top: 6px;
-  font-family: var(--w-font-body, inherit);
+  font-family: var(--lm-font-body, inherit);
   font-size: clamp(15px, 2.2vw, 21px);
   font-weight: 400;
   letter-spacing: 0.32em;
@@ -247,9 +222,9 @@ html.winter-day .lj-btn {
   border-radius: 10px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--w-night, #10141b);
+  color: var(--lm-bg, #10141b);
   background: var(--lj-accent);
-  transition: transform var(--w-fast, 140ms), box-shadow var(--w-base, 260ms);
+  transition: transform var(--lm-fast, 140ms), box-shadow var(--lm-base, 260ms);
 }
 .lj-btn:hover {
   transform: translateY(-2px);
@@ -303,7 +278,7 @@ html.winter-day .lj-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--w-font-display, inherit);
+  font-family: var(--lm-font-display, inherit);
   font-size: 54px;
   color: var(--lj-accent);
 }
@@ -327,7 +302,7 @@ html.winter-day .lj-btn {
   gap: 1px;
   margin: 22px 0 0;
   border: 1px solid var(--lj-line);
-  border-radius: var(--w-radius-lg, 16px);
+  border-radius: var(--lm-radius-lg, 16px);
   overflow: hidden;
   background: var(--lj-line);
 }
@@ -338,7 +313,7 @@ html.winter-day .lj-btn {
 }
 .lj-stat strong {
   display: block;
-  font-family: var(--w-font-display, inherit);
+  font-family: var(--lm-font-display, inherit);
   font-size: 36px;
   line-height: 1;
   color: var(--lj-accent);
@@ -365,14 +340,14 @@ html.winter-day .lj-btn {
   border-bottom: 1px solid var(--lj-line);
 }
 .lj-section-no {
-  font-family: var(--w-font-display, inherit);
+  font-family: var(--lm-font-display, inherit);
   font-size: 13px;
   letter-spacing: 0.1em;
   color: var(--lj-accent);
 }
 .lj-section-head h2 {
   margin: 0;
-  font-family: var(--w-font-display, inherit);
+  font-family: var(--lm-font-display, inherit);
   font-size: 27px;
   font-weight: 600;
 }
@@ -394,18 +369,18 @@ html.winter-day .lj-btn {
   overflow: hidden;
   padding: 26px;
   border: 1px solid var(--lj-line);
-  border-radius: var(--w-radius-lg, 16px);
+  border-radius: var(--lm-radius-lg, 16px);
   background: var(--lj-glass);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  transition: transform var(--w-base, 260ms) var(--lj-ease), border-color var(--w-base, 260ms), box-shadow var(--w-base, 260ms);
+  transition: transform var(--lm-base, 260ms) var(--lj-ease), border-color var(--lm-base, 260ms), box-shadow var(--lm-base, 260ms);
 }
 .lj-feature::after {
   content: attr(data-no);
   position: absolute;
   top: -8px;
   right: 12px;
-  font-family: var(--w-font-display, inherit);
+  font-family: var(--lm-font-display, inherit);
   font-size: 76px;
   font-weight: 700;
   line-height: 1;
@@ -424,7 +399,7 @@ html.winter-day .lj-btn {
 }
 .lj-feature h3 {
   margin: 16px 0 10px;
-  font-family: var(--w-font-display, inherit);
+  font-family: var(--lm-font-display, inherit);
   font-size: 18px;
   font-weight: 600;
 }
@@ -471,7 +446,7 @@ html.winter-day .lj-btn {
   height: 9px;
   border: 2px solid var(--lj-accent);
   border-radius: 50%;
-  background: var(--w-night, #10141b);
+  background: var(--lm-bg, #10141b);
   box-shadow: 0 0 12px -2px var(--lj-accent);
 }
 .lj-timeline h3 {
@@ -500,12 +475,12 @@ html.winter-day .lj-btn {
 .lj-layer {
   padding: 20px 16px;
   border: 1px solid var(--lj-line);
-  border-radius: var(--w-radius-md, 12px);
+  border-radius: var(--lm-radius-md, 12px);
   background: linear-gradient(160deg, rgba(30, 37, 48, 0.72), rgba(18, 23, 30, 0.8));
 }
 .lj-layer h3 {
   margin: 0 0 4px;
-  font-family: var(--w-font-display, inherit);
+  font-family: var(--lm-font-display, inherit);
   font-size: 15px;
   color: var(--lj-accent);
 }
@@ -543,7 +518,7 @@ html.winter-day .lj-btn {
   padding: 22px 24px;
   border: 1px solid var(--lj-line);
   border-left: 3px solid var(--lj-accent);
-  border-radius: 0 var(--w-radius-md, 12px) var(--w-radius-md, 12px) 0;
+  border-radius: 0 var(--lm-radius-md, 12px) var(--lm-radius-md, 12px) 0;
   background: var(--lj-glass);
 }
 .lj-contract h3 {
@@ -558,71 +533,7 @@ html.winter-day .lj-btn {
   color: var(--lj-mist);
 }
 
-/* ---------- 9. 小灵语音试听 ---------- */
-.lj-voice-note {
-  margin: 0 0 20px;
-  font-size: 13px;
-  line-height: 1.8;
-  color: var(--lj-mist);
-}
-.lj-voice-note b { color: var(--lj-accent); }
-.lj-voice-list {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-}
-.lj-voice-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 12px 14px;
-  border: 1px solid var(--lj-line);
-  border-radius: var(--w-radius-md, 12px);
-  background: var(--lj-glass);
-  color: var(--lj-ink);
-  font-family: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color var(--w-fast, 140ms), background var(--w-fast, 140ms), transform var(--w-fast, 140ms);
-}
-.lj-voice-item:hover {
-  border-color: var(--lj-line-strong);
-  background: var(--lj-glass-2);
-  transform: translateX(3px);
-}
-.lj-voice-item.is-playing {
-  border-color: var(--lj-accent);
-  background: color-mix(in srgb, var(--lj-accent) 10%, transparent);
-}
-.lj-voice-icon {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  font-size: 14px;
-  color: var(--lj-accent);
-  background: color-mix(in srgb, var(--lj-accent) 14%, transparent);
-}
-.lj-voice-body { min-width: 0; }
-.lj-voice-line {
-  font-size: 12.5px;
-  line-height: 1.5;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.lj-voice-meta {
-  margin-top: 3px;
-  font-size: 10.5px;
-  letter-spacing: 0.06em;
-  color: var(--lj-muted);
-}
-
-/* ---------- 10. 文档索引 ---------- */
+/* ---------- 9. 文档索引 ---------- */
 .lj-docs {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -631,9 +542,9 @@ html.winter-day .lj-btn {
 .lj-doc {
   padding: 16px 18px;
   border: 1px solid var(--lj-line);
-  border-radius: var(--w-radius-md, 12px);
+  border-radius: var(--lm-radius-md, 12px);
   background: rgba(255, 255, 255, 0.02);
-  transition: border-color var(--w-fast, 140ms), transform var(--w-fast, 140ms);
+  transition: border-color var(--lm-fast, 140ms), transform var(--lm-fast, 140ms);
 }
 .lj-doc:hover {
   border-color: var(--lj-line-strong);
@@ -653,7 +564,7 @@ html.winter-day .lj-btn {
   color: var(--lj-muted);
 }
 
-/* ---------- 11. 页脚 ---------- */
+/* ---------- 10. 页脚 ---------- */
 .lj-end {
   display: flex;
   align-items: center;
@@ -670,7 +581,7 @@ html.winter-day .lj-btn {
   gap: 6px;
   font-size: 13px;
   color: var(--lj-muted);
-  transition: color var(--w-fast, 140ms);
+  transition: color var(--lm-fast, 140ms);
 }
 .lj-back:hover { color: var(--lj-accent); }
 .lj-next {
@@ -682,11 +593,11 @@ html.winter-day .lj-btn {
   border-radius: 10px;
   font-size: 13px;
   color: var(--lj-accent);
-  transition: background var(--w-fast, 140ms);
+  transition: background var(--lm-fast, 140ms);
 }
 .lj-next:hover { background: color-mix(in srgb, var(--lj-accent) 10%, transparent); }
 
-/* ---------- 12. 滚动揭示 ---------- */
+/* ---------- 11. 滚动揭示 ---------- */
 .lj-reveal {
   opacity: 0;
   transform: translateY(22px);
@@ -697,7 +608,7 @@ html.winter-day .lj-btn {
   transform: none;
 }
 
-/* ---------- 13. 响应式 ---------- */
+/* ---------- 12. 响应式 ---------- */
 @media (max-width: 900px) {
   .lj-hero { padding: 40px 26px 34px; }
   .lj-hero-grid { grid-template-columns: 1fr; }
@@ -708,8 +619,7 @@ html.winter-day .lj-btn {
 }
 @media (max-width: 640px) {
   .lj-features,
-  .lj-contracts,
-  .lj-voice-list { grid-template-columns: 1fr; }
+  .lj-contracts { grid-template-columns: 1fr; }
   .lj-arch,
   .lj-docs { grid-template-columns: 1fr; }
   .lj-section-head { flex-wrap: wrap; }

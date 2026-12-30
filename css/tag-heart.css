@@ -22,7 +22,7 @@
   --tag-card-bg-2: rgba(18, 24, 33, 0.82);
   --tag-line: rgba(255, 255, 255, 0.12);
   --tag-line-strong: rgba(255, 255, 255, 0.22);
-  --tag-text: var(--w-snow, #e8edf5);
+  --tag-text: var(--lm-text, #e8edf5);
   --tag-title: #ffffff;
   --tag-muted: #93a1b3;
   --tag-blur: 14px;
@@ -160,11 +160,7 @@ html[data-season="winter"] .tag-garden { --season-hue: 198; --season-hue-2: 262;
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
-html.winter-day .tag-bed {
-  background:
-    radial-gradient(120% 150% at 4% 0%, hsl(var(--bed-hue, 198) 75% 60% / 0.1), transparent 58%),
-    linear-gradient(150deg, rgba(255, 253, 249, 0.7), rgba(246, 239, 228, 0.75));
-}
+
 .tag-bed::before {
   content: "";
   position: absolute; left: 22px; right: 22px; top: 0;
@@ -187,14 +183,14 @@ html.winter-day .tag-bed {
   border: 1px solid hsl(var(--bed-hue, 198) 82% 66% / 0.35);
   box-shadow: 0 8px 20px -12px hsl(var(--bed-hue, 198) 80% 52% / 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
-html.winter-day .tag-bed-icon { color: hsl(var(--bed-hue, 198) 62% 42%); }
+
 .tag-bed-titles { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .tag-bed-name {
   margin: 0;
   font-size: 17px; font-weight: 800; letter-spacing: 0.02em;
   color: hsl(var(--bed-hue, 198) 90% 82%);
 }
-html.winter-day .tag-bed-name { color: hsl(var(--bed-hue, 198) 58% 38%); }
+
 .tag-bed-desc { font-size: 11px; letter-spacing: 0.08em; color: var(--tag-muted); }
 .tag-bed-count {
   margin-left: auto; flex: 0 0 auto;
@@ -204,7 +200,6 @@ html.winter-day .tag-bed-name { color: hsl(var(--bed-hue, 198) 58% 38%); }
   background: hsl(var(--bed-hue, 198) 75% 58% / 0.14);
   border: 1px solid hsl(var(--bed-hue, 198) 78% 66% / 0.3);
 }
-html.winter-day .tag-bed-count { color: hsl(var(--bed-hue, 198) 58% 40%); }
 
 /* ---------- 标签卡片网格（3D 倾斜 + 光斑 + 渐入）---------- */
 .tag-grid {
@@ -297,31 +292,6 @@ html.winter-day .tag-bed-count { color: hsl(var(--bed-hue, 198) 58% 40%); }
   background: hsl(var(--tag-hue) 70% 58% / 0.16);
   border: 1px solid hsl(var(--tag-hue) 72% 66% / 0.3);
 }
-
-/* ---------- 日间主题 ---------- */
-html.winter-day .tag-garden {
-  --tag-card-bg: rgba(255, 253, 249, 0.92);
-  --tag-card-bg-2: rgba(246, 239, 228, 0.94);
-  --tag-line: rgba(120, 90, 60, 0.18);
-  --tag-line-strong: rgba(120, 90, 60, 0.26);
-  --tag-text: #4a3b2c;
-  --tag-title: #3c2f22;
-  --tag-muted: #7c6a56;
-}
-html.winter-day .tag-card {
-  box-shadow: 0 14px 30px -22px rgba(92, 73, 52, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-}
-html.winter-day .tag-card-name { color: var(--tag-title); }
-html.winter-day .tag-card:hover .tag-card-name { color: hsl(var(--tag-hue) 68% 38%); }
-html.winter-day .tag-card-flower,
-html.winter-day .tag-card-count { color: hsl(var(--tag-hue) 58% 42%); }
-html.winter-day .tag-stat-num {
-  background: linear-gradient(135deg, #5c4732, hsl(var(--season-hue) 62% 38%));
-  -webkit-background-clip: text; background-clip: text;
-}
-html.winter-day .tag-hero-title { text-shadow: none; }
-html.winter-day .tag-hero-heart { color: hsl(var(--season-hue) 62% 42% / 0.12); }
-html.winter-day .tag-hero-kicker { color: hsl(var(--season-hue) 62% 42%); }
 
 /* ---------- 响应式 ---------- */
 @media (max-width: 767px) {
