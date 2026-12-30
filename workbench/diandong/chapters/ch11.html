@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第11章 模拟量和数字量的转换 · 电工学下册复习</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<script defer src="../vendor/katex/katex.min.js"></script>
+<script defer src="../vendor/katex/contrib/auto-render.min.js"></script>
+<script src="../assets/circuit.js"></script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="../index.html">电工学·下册复习<small>第八版知识体系</small></a>
+    <nav class="topnav">
+      <a href="../index.html" class="">首页</a>
+      <a href="../chapters/ch01.html" class="">1</a><a href="../chapters/ch02.html" class="">2</a><a href="../chapters/ch03.html" class="">3</a><a href="../chapters/ch04.html" class="">4</a><a href="../chapters/ch05.html" class="">5</a><a href="../chapters/ch06.html" class="">6</a><a href="../chapters/ch07.html" class="">7</a><a href="../chapters/ch08.html" class="">8</a><a href="../chapters/ch09.html" class="">9</a><a href="../chapters/ch10.html" class="">10</a><a href="../chapters/ch11.html" class="cur">11</a>
+      <span class="sep"></span>
+      <a href="../papers/paper1.html" class="">模拟卷一</a>
+      <a href="../papers/paper2.html" class="">模拟卷二</a>
+      <a href="../homework.html" class="">分组18题</a>
+      <a href="../legacy/old-notes.html">旧版笔记</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+  <div class="layout">
+    
+<aside class="sidenav">
+  <h4>章节</h4>
+  <a href="../chapters/ch01.html" class="">1. 半导体器件</a><a href="../chapters/ch02.html" class="">2. 基本放大电路</a><a href="../chapters/ch03.html" class="">3. 集成运算放大电路</a><a href="../chapters/ch04.html" class="">4. 电子电路中的反馈</a><a href="../chapters/ch05.html" class="">5. 直流稳压电源</a><a href="../chapters/ch06.html" class="">6. 电力电子技术</a><a href="../chapters/ch07.html" class="">7. 门电路和组合逻辑电路</a><a href="../chapters/ch08.html" class="">8. 触发器和时序逻辑电路</a><a href="../chapters/ch09.html" class="">9. 信号发生电路</a><a href="../chapters/ch10.html" class="">10. 存储器和可编程逻辑器件</a><a href="../chapters/ch11.html" class="active">11. 模拟量和数字量的转换</a>
+  <h4 style="margin-top:14px">模拟卷</h4>
+  <a href="../papers/paper1.html" class="">模拟试卷（一）</a><a href="../papers/paper2.html" class="">模拟试卷（二）</a>
+  <a href="../homework.html" class="">分组任务 18 题</a>
+  <h4 style="margin-top:14px">工具</h4>
+  <span style="display:block;padding:4px 10px;color:var(--muted);font-size:12px;font-family:var(--mono)">python tools/serve.py</span>
+  <a href="../README.md">使用说明 README</a>
+</aside>
+    <main>
+      <div class="crumb"><a href="../index.html">首页</a> / 第11章</div>
+      <div class="chapter-head">
+        <h1>第11章　模拟量和数字量的转换</h1>
+        <p class="lead">D/A与A/D转换原理、倒T形网络、逐次逼近</p>
+      </div>
+<!-- ============ 第11章 模拟量和数字量的转换 ============ -->
+
+<h3 class="sec" id="s1">一、D/A 转换器（DAC）</h3>
+<p>DAC 把数字量 \(D\) 按权转换成模拟电压。\(n\) 位 DAC 能分辨的最小输出为 1 LSB：</p>
+<div class="formula">
+  $$ \text{分辨率}=\frac{1}{2^n-1},\qquad
+     u_o\approx-\frac{V_{REF}R_f}{2^nR}\,D $$
+  <span class="cap">式（11-1）　倒 T 形电阻网络 DAC 的典型关系（\(D\) 为输入二进制对应的十进制值）。</span>
+</div>
+<ul>
+  <li><strong>倒 T 形电阻网络</strong>：只有 \(R、2R\) 两种电阻，便于集成，各支路电流恒定、切换速度快。</li>
+  <li>主要指标：分辨率（位数）、转换精度、建立时间（速度）、线性度。</li>
+</ul>
+
+<figure class="fig">
+  <div id="fig-11-1" class="ckt" data-static="1"><svg viewBox="0 0 620 170" width="620" height="170" preserveAspectRatio="xMidYMid meet" role="img" aria-label="电路图" data-fig="fig-11-1"><defs><marker id="cktArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#222831"/></marker></defs><path d="M145,85 L195,85" class="wire " /><path d="M195,85 L185,85" class="wire " /><path d="M315,85 L315,85" class="wire " /><path d="M315,85 L345,85" class="wire " /><path d="M475,85 L465,85" class="wire " /><path d="M465,85 L505,85" class="wire " /><g transform="translate(80,85) rotate(0)"><rect x="-55" y="-30" width="110" height="60" rx="6" class="shape fill-soft"/><line x1="55" y1="0" x2="65" y2="0" class="wire"/><text x="0" y="-4" text-anchor="middle" class="wlabel" style="font-size:14px">模拟信号</text><text x="0" y="14" text-anchor="middle" class="vlabel">传感器</text><text x="49" y="4" class="plabel" text-anchor="end">o</text></g><g transform="translate(250,85) rotate(0)"><rect x="-55" y="-32" width="110" height="64" rx="6" class="shape fill-soft"/><line x1="-65" y1="0" x2="-55" y2="0" class="wire"/><line x1="55" y1="0" x2="65" y2="0" class="wire"/><text x="0" y="-4" text-anchor="middle" class="wlabel" style="font-size:14px">A/D</text><text x="0" y="14" text-anchor="middle" class="vlabel">量化编码</text><text x="-49" y="4" class="plabel" text-anchor="start">IN</text><text x="49" y="4" class="plabel" text-anchor="end">D</text></g><g transform="translate(410,85) rotate(0)"><rect x="-55" y="-32" width="110" height="64" rx="6" class="shape fill-soft"/><line x1="-65" y1="0" x2="-55" y2="0" class="wire"/><line x1="55" y1="0" x2="65" y2="0" class="wire"/><text x="0" y="-4" text-anchor="middle" class="wlabel" style="font-size:14px">数字系统</text><text x="0" y="14" text-anchor="middle" class="vlabel">CPU/FPGA</text><text x="-49" y="4" class="plabel" text-anchor="start">di</text><text x="49" y="4" class="plabel" text-anchor="end">do</text></g><g transform="translate(560,85) rotate(0)"><rect x="-45" y="-32" width="90" height="64" rx="6" class="shape fill-soft"/><line x1="-55" y1="0" x2="-45" y2="0" class="wire"/><line x1="45" y1="0" x2="55" y2="0" class="wire"/><text x="0" y="5" text-anchor="middle" class="wlabel" style="font-size:14px">D/A</text><text x="-39" y="4" class="plabel" text-anchor="start">D</text><text x="39" y="4" class="plabel" text-anchor="end">OUT</text></g><text x="560" y="140" text-anchor="middle" class="vlabel" style="">模拟输出</text></svg></div>
+  <figcaption><b>图 11-1</b>　ADC/DAC 在信号系统中的位置。</figcaption>
+</figure>
+
+
+<h3 class="sec" id="s2">二、A/D 转换器（ADC）</h3>
+<p>转换过程：<strong>采样 → 保持 → 量化 → 编码</strong>。采样频率须满足采样定理 \(f_s\ge2f_{\max}\)。</p>
+<table>
+  <thead><tr><th>类型</th><th>速度</th><th>精度/特点</th><th>适用</th></tr></thead>
+  <tbody>
+    <tr><td>并行比较型</td><td>最快</td><td>元件数随位数指数增长，精度受限</td><td>高速、低分辨率</td></tr>
+    <tr><td>逐次逼近型 SAR</td><td>中等</td><td>精度较高、功耗低、性价比高</td><td>通用数据采集（最常见）</td></tr>
+    <tr><td>双积分型</td><td>慢</td><td>精度高、抗工频干扰、成本低</td><td>数字万用表等低速高精度场合</td></tr>
+  </tbody>
+</table>
+<p>量化必然产生误差；位数越多、参考电压越稳定，分辨率和精度越高。</p>
+
+<h3 class="sec" id="s3">三、例题与练习</h3>
+<div class="example">
+  <div class="hd">【例 11-1】DAC 分辨率与输出</div>
+  <div class="bd">
+    <p class="q">8 位 DAC，\(V_{REF}=5\,\mathrm V\)，求分辨率（相对值）和 1 LSB 对应的输出电压量级（按 \(V_{REF}/2^n\) 估算）。</p>
+    <div class="ans">
+      <p>分辨率：
+      \[\frac{1}{2^8-1}=\frac1{255}\approx0.392\%\]
+      1 LSB 电压量级：
+      \[\frac{5}{256}\approx19.5\,\mathrm{mV}\]
+      满度数字量 \(D=255\) 时输出接近 \(5\times255/256\approx4.98\,\mathrm V\)（具体极性/系数以电路为准）。</p>
+    </div>
+  </div>
+</div>
+<div class="example">
+  <div class="hd">【例 11-2】10 位 ADC 的分辨率与数字输出</div>
+  <div class="bd">
+    <p class="q">某 10 位 ADC，满量程输入电压 \(0\sim5\,\mathrm V\)。
+      （1）求量化等级数、1 LSB 对应的电压及分辨率（相对满量程的百分数）；
+      （2）当输入 \(u_i=3.20\,\mathrm V\) 时，输出数字量约为多少？量化误差多大？</p>
+    <div class="ans">
+      <div class="at">解</div>
+      <ol class="steps">
+        <li>\[2^{10}=1024\ \text{个量化等级}\]</li>
+        <li>\[1\,\mathrm{LSB}=\frac{U_{FS}}{2^{10}}=\frac{5}{1024}\approx4.88\,\mathrm{mV}\]</li>
+        <li>分辨率（相对满量程）：\[\frac{1}{1024}\times100\%\approx0.098\%\approx0.1\%\]</li>
+        <li>输出数字量：\[\frac{3.20}{4.88\times10^{-3}}\approx655.4\]
+          取整为 655，即二进制 \(1010001111\)（十六进制 \(0x28F\)）。</li>
+        <li>对应的量化值 \(655\times4.88\,\mathrm{mV}\approx3.198\,\mathrm V\)，误差约 \(1.8\,\mathrm{mV}\)，小于 1 LSB；
+          一般 ADC 的量化误差不超过 \(\pm\frac12\mathrm{LSB}\sim1\,\mathrm{LSB}\)（约 \(2.4\sim4.9\,\mathrm{mV}\)）。</li>
+      </ol>
+      <p><strong>结论：</strong>位数越高，量化等级越多，1 LSB 越小，分辨率越高；对固定满量程，分辨率由位数唯一决定。</p>
+    </div>
+  </div>
+</div>
+
+<div class="example">
+  <div class="hd">【例 11-3】ADC 转换时间与最高采样频率</div>
+  <div class="bd">
+    <p class="q">某 12 位逐次逼近型 ADC 的转换时间为 \(25\,\mu\mathrm s\)（不计采样保持时间）。
+      （1）求该 ADC 允许的最高采样速率；（2）若输入信号最高频率为 \(10\,\mathrm{kHz}\)，按采样定理应选多大的采样频率？该 ADC 能否满足？
+      （3）12 位 ADC（满量程 \(5\,\mathrm V\)）的分辨率约为多少？</p>
+    <div class="ans">
+      <div class="at">解</div>
+      <ol class="steps">
+        <li>每次转换（一次采样）耗时 \(25\,\mu\mathrm s\)，最高采样速率
+          \[f_{s,\max}=\frac{1}{25\times10^{-6}}=40\,000\ \text{次/秒}=40\,\mathrm{kSa/s}\]</li>
+        <li>采样定理要求 \(f_s\ge2f_{\max}=2\times10\,\mathrm{kHz}=20\,\mathrm{kHz}\)；取工程常用 \(2\sim5\) 倍余量即 \(40\sim100\,\mathrm{kHz}\)。
+          该 ADC 最高 \(40\,\mathrm{kSa/s}\)，刚好达到 2 倍余量，<strong>基本满足</strong>；若需更高倍数余量应选更快的 ADC 或增加采样保持电路。</li>
+        <li>12 位分辨率：\[\frac{1}{2^{12}}\times100\%=\frac{1}{4096}\times100\%\approx0.024\%\]
+          （满量程 \(5\,\mathrm V\) 时 1 LSB \(\approx1.22\,\mathrm{mV}\)）。</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<details class="exercise">
+  <summary><span class="qno">练习 11-1</span>10 位 ADC 把 0～5 V 量化，约有多少个量化等级？1 LSB 约多少 mV？
+    <span class="diff easy">计算</span></summary>
+  <div class="ex-body"><div class="solve"><div class="at">详解</div>
+    <p>\(2^{10}=1024\) 个等级；\(5/1024\approx4.88\,\mathrm{mV}\)。</p>
+  </div></div>
+</details>
+<details class="exercise">
+  <summary><span class="qno">练习 11-2</span>数字万用表测直流电压宜选哪种 ADC？高速示波器呢？
+    <span class="diff easy">选型</span></summary>
+  <div class="ex-body"><div class="solve"><div class="at">详解</div>
+    <p>万用表要求高精度、抗干扰、速度要求低，选<strong>双积分型</strong>；高速示波器要求高采样率，
+    选<strong>并行（闪速）型</strong>或高速 SAR/流水线型。</p>
+  </div></div>
+</details>
+
+
+<div class="box tip" id="ask-box">
+  <p class="bt">📮 本章错题 / 教材题定制解析</p>
+  <p>刷教材或做题时卡住，把<strong>题号、已知参数、你的步骤（或题目照片）</strong>发过来，
+  我会按“考点 → 思路 → 分步计算 → 对应电路图 → 易错点”补成一张解析卡，加到本页。
+  你也可以把题目文本放进 <code>content/ch11.html</code> 末尾的错题区，重新运行
+  <code>python tools/build.py</code> 即可。</p>
+</div>
+
+<div class="pager"><a class="prev" href="ch10.html">← 第10章 存储器和可编程逻辑器件</a></div>
+    </main>
+  </div>
+</div>
+<button class="totop" id="totop" title="回到顶部">↑</button>
+<footer>
+  本资料为依据第八版知识体系自编的学习辅助内容，非教材原文；电路图为程序绘制的示意图。<br>
+  教材原题请在正版教材上完成，遇到不会的题可按“题号+已知条件”单发获取逐题解析。
+</footer>
+</body>
+</html>

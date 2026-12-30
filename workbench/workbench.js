@@ -1,18 +1,20 @@
 /* ==========================================================================
-   liangmo的工作台 · 打卡任务
-   - 门禁：仅需 GitHub 访问令牌；令牌经 PBKDF2 派生密钥，任务/打卡/记录使用 AES-GCM 加密
-   - 同步：密文数据文件存放在 GitHub 仓库独立分支 workbench-data（部署不会覆盖），
-           换设备输入同一令牌即可拉取；令牌不写入云端文件，仅保存在页面内存
-   - 功能：任务设置（名称 / 开启时间 / 结束时间）、月历、当天打卡、一句话记录、统计
+   liangmo的工作台
+   - 已解封：无需输入 GitHub 令牌，打开即进入工作台
+   - 打卡任务：只读模式，仅展示历史任务 / 月历 / 打卡与一句话记录，不提供任何写入入口
+   - 电工学复习：内嵌 /workbench/diandong/ 静态复习资料站点（纯静态，可离线）
+   - 云端只读：如需查看加密保存在 GitHub workbench-data 分支的历史打卡数据，
+     在下方 STATIC_TOKEN 填入具备 Contents: Read 权限的 Fine-grained PAT，
+     页面会静默拉取并解密展示，不会上传或修改任何数据
    ========================================================================== */
 (function () {
   'use strict';
 
-  const STORAGE_KEY = 'lm_workbench_cloud_v3';
-  const PENDING_KEY = 'lm_workbench_cloud_pending_v3';
+  /* 静态令牌（可选）：留空 = 只读空状态直接打开；填入 PAT = 自动解密云端历史打卡数据（只读） */
+  const STATIC_TOKEN = '';
+
   const CHECK_TEXT = 'liangmo-workbench-check-v3';
   const PBKDF2_ITER = 310000;
-  const IDLE_LOCK_MS = 20 * 60 * 1000;
   const NOTE_MAX = 80;
   const PALETTE = ['#f2b36d', '#e8a3a6', '#a9d6b0', '#8fbfe0', '#c9a7eb', '#f0c674', '#7fc9c2', '#e58f7a'];
   const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
@@ -34,20 +36,11 @@
     token: null,
     remoteSha: null,
     vault: null,
-    dirty: false,
     selectedDate: null,
     viewYear: 0,
     viewMonth: 0,
-    todayDraft: '',
-    editTaskId: null,
-    modalColor: PALETTE[0],
-    confirmResolve: null,
-    idleTimer: null,
   };
 
-  let writeQueue = Promise.resolve();
-  let retryTimer = null;
-  let retryCount = 0;
   const els = {};
 
   /* ---------- 小工具 ---------- */
@@ -102,10 +95,6 @@
     return fmt(s) + ' – ' + fmt(e);
   }
 
-  function fmtInput(d) {
-    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + 'T' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
-  }
-
   function fmtTime(value) {
     const d = new Date(value);
     if (isNaN(d.getTime())) return '';
@@ -126,17 +115,7 @@
     return !!(window.crypto && window.crypto.subtle && window.crypto.getRandomValues);
   }
 
-  /* ---------- 编解码 / 加密 ---------- */
-  function bufToB64(buf) {
-    const bytes = new Uint8Array(buf);
-    let bin = '';
-    const chunk = 0x8000;
-    for (let i = 0; i < bytes.length; i += chunk) {
-      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
-    }
-    return btoa(bin);
-  }
-
+  /* ---------- 编解码 / 解密 ---------- */
   function b64ToBuf(str) {
     const bin = atob(str);
     const bytes = new Uint8Array(bin.length);
@@ -151,14 +130,8 @@
       base,
       { name: 'AES-GCM', length: 256 },
       false,
-      ['encrypt', 'decrypt']
+      ['decrypt']
     );
-  }
-
-  async function encryptText(key, text) {
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-    const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, te.encode(text));
-    return { iv: bufToB64(iv), data: bufToB64(ct) };
   }
 
   async function decryptText(key, blob) {
@@ -168,7 +141,7 @@
     return td.decode(pt);
   }
 
-  /* ---------- 数据模型 / 云端加密仓库 ---------- */
+  /* ---------- 数据模型 / 云端加密仓库（只读） ---------- */
   function emptyVault() {
     return { version: 1, tasks: [], checkins: {}, notes: {} };
   }
@@ -193,63 +166,21 @@
     );
   }
 
-  function readLocalMetaInfo() {
-    let raw = null;
-    try {
-      raw = localStorage.getItem(STORAGE_KEY);
-    } catch (e) {
-      return { invalid: true, meta: null };
-    }
-    if (!raw) return { empty: true, meta: null };
-    try {
-      const obj = JSON.parse(raw);
-      if (!isMeta(obj)) return { invalid: true, meta: null };
-      return { meta: obj };
-    } catch (e) {
-      return { invalid: true, meta: null };
-    }
-  }
-
-  function saveLocalMeta(meta) {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(meta));
-      return true;
-    } catch (e) {
-      return false;
-    }
-  }
-
-  function getPending() {
-    try {
-      return localStorage.getItem(PENDING_KEY) === '1';
-    } catch (e) {
-      return false;
-    }
-  }
-
-  function setPending(on) {
-    try {
-      if (on) localStorage.setItem(PENDING_KEY, '1');
-      else localStorage.removeItem(PENDING_KEY);
-    } catch (e) {}
-  }
-
   function tokenProblem(token) {
-    if (typeof token !== 'string' || !token) return '请输入 GitHub 访问令牌。';
-    if (/\s/.test(token)) return '令牌中不能包含空格或换行，请重新复制。';
-    if (token.length < 20) return '请填写有效的 GitHub 访问令牌（Fine-grained token）。';
+    if (typeof token !== 'string' || !token) return '未配置静态令牌。';
+    if (/\s/.test(token)) return '静态令牌中不能包含空格或换行。';
+    if (token.length < 20) return '静态令牌格式不正确。';
     return '';
   }
 
   function errText(err) {
     const m = err && err.message ? String(err.message) : '';
     if (!m || m === 'NETWORK' || /Failed to fetch|NetworkError|Load failed|fetch failed/i.test(m)) {
-      return '无法连接 GitHub，请检查网络后重试。';
+      return '无法连接 GitHub';
     }
     return m;
   }
 
-  /* ---------- GitHub 仓库读写：密文放在独立数据分支，避免被博客部署覆盖 ---------- */
   async function ghFetch(method, path, token, body) {
     const headers = {
       Accept: 'application/vnd.github+json',
@@ -276,31 +207,12 @@
 
   function ghErrorText(r, fallback) {
     const msg = r && r.data && r.data.message ? String(r.data.message) : '';
-    if (r && r.status === 401) return 'GitHub 令牌无效、已过期或输入有误，请检查后重试。';
-    if (r && r.status === 403 && /rate limit/i.test(msg)) return 'GitHub 接口访问受限，请稍后再试。';
-    if (r && r.status === 403) return '令牌权限不足：需要仓库 moliangxx.github.io 的 Contents 读写权限。';
-    if (r && r.status === 404) return '找不到 GitHub 仓库，或令牌没有该仓库的访问权限。';
+    if (r && r.status === 401) return 'GitHub 令牌无效或已过期';
+    if (r && r.status === 403 && /rate limit/i.test(msg)) return 'GitHub 接口访问受限';
+    if (r && r.status === 403) return '静态令牌权限不足';
+    if (r && r.status === 404) return '找不到云端数据';
     if (fallback) return fallback;
-    return 'GitHub 接口错误（' + (r ? r.status : '?') + '）' + (msg ? '：' + msg : '');
-  }
-
-  async function ensureDataBranch(token) {
-    const ref = await ghFetch('GET', '/git/ref/heads/' + GH.branch, token);
-    if (ref.ok) return;
-    if (ref.status !== 404 && ref.status !== 409) throw new Error(ghErrorText(ref));
-    const repo = await ghFetch('GET', '', token);
-    if (!repo.ok) throw new Error(ghErrorText(repo));
-    const defBranch = (repo.data && repo.data.default_branch) || 'main';
-    const base = await ghFetch('GET', '/git/ref/heads/' + defBranch, token);
-    if (!base.ok) throw new Error(ghErrorText(base, '无法读取仓库默认分支。'));
-    const sha = base.data && base.data.object && base.data.object.sha;
-    if (!sha) throw new Error('无法读取仓库默认分支。');
-    const created = await ghFetch('POST', '/git/refs', token, {
-      ref: 'refs/heads/' + GH.branch,
-      sha: sha,
-    });
-    if (created.ok || created.status === 422) return;
-    throw new Error(ghErrorText(created, '创建云端数据分支失败。'));
+    return 'GitHub 接口错误（' + (r ? r.status : '?') + '）';
   }
 
   function decodeMetaFromApi(j) {
@@ -342,45 +254,8 @@
     } catch (e) {
       if (e && e.message === '云端数据结构异常。') throw e;
       if (apiErr && /令牌/.test(apiErr.message)) throw apiErr;
-      throw new Error('无法读取云端数据，请检查网络后重试。');
+      throw new Error('无法读取云端数据。');
     }
-  }
-
-  async function putRemoteMeta(token, meta, sha) {
-    const content = bufToB64(te.encode(JSON.stringify(meta)));
-    let currentSha = sha || null;
-    for (let attempt = 0; attempt < 2; attempt++) {
-      const body = {
-        message: 'workbench: sync vault',
-        content: content,
-        branch: GH.branch,
-      };
-      if (currentSha) body.sha = currentSha;
-      const r = await ghFetch('PUT', '/contents/' + GH.path, token, body);
-      if (r.ok && r.data && r.data.content) {
-        return { sha: r.data.content.sha || null };
-      }
-      if (attempt === 0 && (r.status === 409 || r.status === 422)) {
-        const latest = await fetchRemoteMeta(token);
-        currentSha = latest && latest.sha ? latest.sha : null;
-        if (currentSha) continue;
-      }
-      throw new Error(ghErrorText(r, '云端保存失败。'));
-    }
-    throw new Error('云端保存失败：数据版本冲突，请重试。');
-  }
-
-  async function makeMeta(key, saltB64, iter, checkBlob, vault) {
-    const payload = await encryptText(key, JSON.stringify(vault));
-    return {
-      app: 'liangmo-workbench',
-      v: 3,
-      iter: iter,
-      salt: saltB64,
-      check: checkBlob,
-      payload: payload,
-      updatedAt: new Date().toISOString(),
-    };
   }
 
   async function decryptPayload(key, meta) {
@@ -388,7 +263,6 @@
       const raw = JSON.parse(await decryptText(key, meta.payload));
       return normalizeVault(raw);
     } catch (e) {
-      if (e && e.message === '云端数据解密失败。') throw e;
       throw new Error('云端数据解密失败。');
     }
   }
@@ -448,68 +322,56 @@
     return out;
   }
 
-  function setSyncState(mode) {
+  function setSyncState(mode, text, title) {
     if (!els.syncLine || !els.syncText) return;
-    els.syncLine.classList.toggle('is-pending', mode === 'pending' || mode === 'syncing');
+    els.syncLine.classList.toggle('is-pending', mode === 'loading');
     els.syncLine.classList.toggle('is-error', mode === 'error');
-    els.syncText.textContent =
-      mode === 'syncing' ? '正在同步到 GitHub…' : mode === 'pending' ? '待同步，将自动重试' : '已同步到 GitHub';
+    els.syncText.textContent = text || '只读模式';
+    els.syncText.title = title || '';
   }
 
-  function scheduleSyncRetry() {
-    clearTimeout(retryTimer);
-    if (retryCount >= 6) return;
-    retryTimer = setTimeout(function () {
-      if (!state.key || !state.token || !state.dirty) return;
-      retryCount++;
-      persistVault(true);
-    }, 6000);
+  async function unlockWithMeta(token, meta, sha) {
+    const key = await deriveKey(token, b64ToBuf(meta.salt), meta.iter || PBKDF2_ITER);
+    let ok = false;
+    try {
+      ok = (await decryptText(key, meta.check)) === CHECK_TEXT;
+    } catch (e) {
+      ok = false;
+    }
+    if (!ok) throw new Error('令牌与云端数据不匹配');
+    const vault = await decryptPayload(key, meta);
+    return { meta: meta, key: key, vault: vault, sha: sha || null };
   }
 
-  function persistVault(quiet) {
-    const key = state.key;
-    const meta = state.meta;
-    const token = state.token;
-    if (!key || !meta || !token) return Promise.resolve(false);
-    const snapshot = JSON.parse(JSON.stringify(state.vault));
-    const saltB64 = meta.salt;
-    const iter = meta.iter;
-    const check = meta.check;
-    const run = writeQueue
-      .catch(function () {})
-      .then(async function () {
-        setSyncState('syncing');
-        const nextMeta = await makeMeta(key, saltB64, iter, check, snapshot);
-        state.meta = nextMeta;
-        if (!saveLocalMeta(nextMeta) && !quiet) {
-          showToast('本机缓存写入失败，请检查浏览器存储设置', 'error');
-        }
-        try {
-          const res = await putRemoteMeta(token, nextMeta, state.remoteSha);
-          if (res.sha) state.remoteSha = res.sha;
-          setPending(false);
-          state.dirty = false;
-          retryCount = 0;
-          setSyncState('synced');
-          return true;
-        } catch (err) {
-          console.error('云端保存失败', err);
-          state.dirty = true;
-          setPending(true);
-          setSyncState('pending');
-          if (!quiet) showToast('云端同步失败：' + errText(err) + '（已暂存在本机，稍后自动重试）', 'error');
-          scheduleSyncRetry();
-          return false;
-        }
-      })
-      .catch(function (err) {
-        console.error('保存失败', err);
-        setSyncState('pending');
-        if (!quiet) showToast('保存失败，请稍后重试', 'error');
-        return false;
-      });
-    writeQueue = run;
-    return run;
+  async function loadCloudReadonly(token) {
+    const raw = (typeof token === 'string' ? token : '').trim();
+    if (!raw || tokenProblem(raw)) {
+      setSyncState('readonly', '只读模式 · 未连接云端');
+      return;
+    }
+    if (!hasCrypto()) {
+      setSyncState('error', '当前环境不支持解密（只读）');
+      return;
+    }
+    setSyncState('loading', '正在读取云端数据…');
+    try {
+      const remote = await fetchRemoteMeta(raw);
+      if (!remote || !remote.meta) {
+        setSyncState('readonly', '只读模式 · 云端暂无数据');
+        return;
+      }
+      const res = await unlockWithMeta(raw, remote.meta, remote.sha);
+      state.key = res.key;
+      state.meta = res.meta;
+      state.token = raw;
+      state.vault = res.vault;
+      state.remoteSha = res.sha || null;
+      renderAll();
+      setSyncState('ready', '云端数据已解密（只读）');
+    } catch (err) {
+      console.error('云端打卡数据读取失败', err);
+      setSyncState('error', '云端读取失败（只读）', '云端打卡数据读取失败：' + errText(err));
+    }
   }
 
   /* ---------- 任务辅助 ---------- */
@@ -541,11 +403,6 @@
     return 'active';
   }
 
-  function canCheckinNow(t) {
-    const now = Date.now();
-    return now >= taskStart(t) && now <= taskEnd(t);
-  }
-
   function checkedIdsOn(key) {
     const arr = state.vault.checkins[key];
     return Array.isArray(arr) ? arr : [];
@@ -555,49 +412,8 @@
     return checkedIdsOn(key).indexOf(id) !== -1;
   }
 
-  /* ---------- 弹窗 / 提示 ---------- */
-  function openModal(el) {
-    el.hidden = false;
-  }
-
-  function closeModal(el) {
-    el.hidden = true;
-  }
-
-  function closeAllModals() {
-    if (state.confirmResolve) {
-      const resolve = state.confirmResolve;
-      state.confirmResolve = null;
-      resolve(false);
-    }
-    if (els.taskModal) els.taskModal.hidden = true;
-    if (els.tokenModal) els.tokenModal.hidden = true;
-    if (els.confirmModal) els.confirmModal.hidden = true;
-  }
-
-  function askConfirm(opts) {
-    return new Promise(function (resolve) {
-      state.confirmResolve = resolve;
-      els.confirmTitle.textContent = opts.title || '确认操作';
-      els.confirmMsg.textContent = opts.message || '';
-      els.confirmOk.textContent = opts.confirmText || '确认';
-      openModal(els.confirmModal);
-      setTimeout(function () {
-        try {
-          els.confirmCancel.focus();
-        } catch (e) {}
-      }, 60);
-    });
-  }
-
-  function resolveConfirm(result) {
-    const resolve = state.confirmResolve;
-    state.confirmResolve = null;
-    els.confirmModal.hidden = true;
-    if (resolve) resolve(result);
-  }
-
   function showToast(message, type) {
+    if (!els.toastWrap) return;
     const el = document.createElement('div');
     el.className = 'toast' + (type ? ' is-' + type : '');
     el.textContent = message;
@@ -610,216 +426,20 @@
     }, 2400);
   }
 
-  /* ---------- 门禁（仅 GitHub 访问令牌） ---------- */
   function setSeason() {
     let season = 'winter';
     try {
-      const saved = localStorage.getItem('winter-season');
+      // 新键优先；兼容旧键 winter-season（与博客 season.js 保持一致）
+      let saved = localStorage.getItem('lm-season');
+      if (saved === null) saved = localStorage.getItem('winter-season');
       if (SEASONS.indexOf(saved) !== -1) season = saved;
     } catch (e) {}
     document.documentElement.dataset.season = season;
   }
 
-  function setGateError(msg, shake) {
-    els.gateError.textContent = msg || '';
-    if (shake) {
-      els.gateCard.classList.remove('shake');
-      void els.gateCard.offsetWidth;
-      els.gateCard.classList.add('shake');
-    }
-  }
-
-  function setGateBusy(busy) {
-    els.gateSubmit.disabled = busy;
-    els.gateToken.disabled = busy;
-    els.gateSubmit.textContent = busy ? '正在连接…' : '进入工作台';
-  }
-
-  function openGate(message) {
-    if (els.app) els.app.hidden = true;
-    els.gate.hidden = false;
-    els.gateCard.classList.remove('shake');
-    els.gateToken.value = '';
-    els.gateToken.type = 'password';
-    els.gateToken.disabled = false;
-    els.gateTokenEye.textContent = '显示';
-    els.gateTokenEye.setAttribute('aria-label', '显示令牌');
-    setGateBusy(false);
-    els.gateError.textContent = message || '';
-    setTimeout(function () {
-      try {
-        els.gateToken.focus();
-      } catch (e) {}
-    }, 80);
-  }
-
-  async function unlockWithMeta(token, meta, sha) {
-    const key = await deriveKey(token, b64ToBuf(meta.salt), meta.iter || PBKDF2_ITER);
-    let ok = false;
-    try {
-      ok = (await decryptText(key, meta.check)) === CHECK_TEXT;
-    } catch (e) {
-      ok = false;
-    }
-    if (!ok) throw new Error('TOKEN_MISMATCH');
-    const vault = await decryptPayload(key, meta);
-    return { meta: meta, key: key, vault: vault, sha: sha || null };
-  }
-
-  async function unlockOrSetup(token) {
-    const localInfo = readLocalMetaInfo();
-    const pending = getPending();
-    let netErr = null;
-    let remote = null;
-    if (!(pending && localInfo.meta)) {
-      try {
-        remote = await fetchRemoteMeta(token);
-      } catch (e) {
-        netErr = e;
-      }
-    }
-
-    if (remote && remote.meta) {
-      const res = await unlockWithMeta(token, remote.meta, remote.sha);
-      saveLocalMeta(res.meta);
-      return { created: false, meta: res.meta, key: res.key, vault: res.vault, sha: res.sha, dirty: false };
-    }
-
-    if (netErr) {
-      const msg = netErr && netErr.message ? String(netErr.message) : '';
-      const offlineLike = /无法连接 GitHub|无法读取云端数据|HTTP \d+|NETWORK|Failed to fetch/i.test(msg);
-      if (localInfo.meta && offlineLike) {
-        const res = await unlockWithMeta(token, localInfo.meta, null);
-        return { created: false, meta: res.meta, key: res.key, vault: res.vault, sha: null, dirty: true };
-      }
-      throw netErr;
-    }
-
-    // 云端还没有 vault.json：若本机缓存能用该令牌解密，则恢复并重新推送
-    if (localInfo.meta) {
-      try {
-        const res = await unlockWithMeta(token, localInfo.meta, null);
-        return { created: false, meta: res.meta, key: res.key, vault: res.vault, sha: null, dirty: true };
-      } catch (e) {
-        if (!e || e.message !== 'TOKEN_MISMATCH') throw e;
-      }
-    }
-
-    // 首次创建：建分支 → 再查一次避免并发重复创建 → 写入空 vault 密文
-    await ensureDataBranch(token);
-    const again = await fetchRemoteMeta(token);
-    if (again && again.meta) {
-      const res = await unlockWithMeta(token, again.meta, again.sha);
-      saveLocalMeta(res.meta);
-      return { created: false, meta: res.meta, key: res.key, vault: res.vault, sha: res.sha, dirty: false };
-    }
-
-    const salt = crypto.getRandomValues(new Uint8Array(16));
-    const saltB64 = bufToB64(salt);
-    const key = await deriveKey(token, salt, PBKDF2_ITER);
-    const check = await encryptText(key, CHECK_TEXT);
-    const vault = emptyVault();
-    const meta = await makeMeta(key, saltB64, PBKDF2_ITER, check, vault);
-    const put = await putRemoteMeta(token, meta, null);
-    saveLocalMeta(meta);
-    setPending(false);
-    return { created: true, meta: meta, key: key, vault: vault, sha: put.sha || null, dirty: false };
-  }
-
-  async function onGateSubmit(e) {
-    e.preventDefault();
-    if (!hasCrypto()) {
-      setGateError('当前环境不支持加密，请使用 HTTPS 访问。', true);
-      return;
-    }
-    const token = els.gateToken.value.trim();
-    const prob = tokenProblem(token);
-    if (prob) {
-      setGateError(prob, true);
-      els.gateToken.focus();
-      return;
-    }
-    setGateBusy(true);
-    setGateError('');
-    try {
-      const res = await unlockOrSetup(token);
-      state.key = res.key;
-      state.meta = res.meta;
-      state.token = token;
-      state.vault = res.vault;
-      state.remoteSha = res.sha || null;
-      state.dirty = !!res.dirty;
-      if (!res.dirty) setPending(false);
-      enterWorkbench();
-      if (res.dirty) persistVault(true);
-      if (res.created) showToast('云端工作台已创建', 'success');
-    } catch (err) {
-      console.error(err);
-      if (err && err.message === 'TOKEN_MISMATCH') {
-        setGateError('令牌不正确，或用该令牌无法解密云端数据。', true);
-      } else {
-        setGateError(errText(err), true);
-      }
-      try {
-        els.gateToken.select();
-      } catch (e) {}
-    } finally {
-      setGateBusy(false);
-    }
-  }
-
-  function enterWorkbench() {
-    const today = todayKey();
-    const d = parseDateKey(today);
-    state.selectedDate = today;
-    state.viewYear = d.getFullYear();
-    state.viewMonth = d.getMonth();
-    state.todayDraft = state.vault.notes[today] ? state.vault.notes[today].text : '';
-    state.editTaskId = null;
-    els.gate.hidden = true;
-    els.app.hidden = false;
-    closeSidebar();
-    closeAllModals();
-    renderAll();
-    setSyncState(state.dirty ? 'pending' : 'synced');
-    resetIdleTimer();
-  }
-
-  function lockWorkbench(message) {
-    clearTimeout(state.idleTimer);
-    state.idleTimer = null;
-    clearTimeout(retryTimer);
-    retryTimer = null;
-    state.key = null;
-    state.meta = null;
-    state.token = null;
-    state.remoteSha = null;
-    state.vault = null;
-    state.dirty = false;
-    state.todayDraft = '';
-    state.editTaskId = null;
-    closeAllModals();
-    if (els.stats) els.stats.innerHTML = '';
-    if (els.calGrid) els.calGrid.innerHTML = '';
-    if (els.dayTasks) els.dayTasks.innerHTML = '';
-    if (els.taskList) els.taskList.innerHTML = '';
-    if (els.noteInput) els.noteInput.value = '';
-    if (els.noteView) els.noteView.innerHTML = '';
-    closeSidebar();
-    openGate(message || '');
-  }
-
-  function resetIdleTimer() {
-    if (!state.key) return;
-    clearTimeout(state.idleTimer);
-    state.idleTimer = setTimeout(function () {
-      if (state.key) lockWorkbench('已闲置 20 分钟，已自动锁定。');
-    }, IDLE_LOCK_MS);
-  }
-
-  /* ---------- 渲染 ---------- */
+  /* ---------- 渲染（只读） ---------- */
   function renderAll() {
-    if (!state.vault || !state.key) return;
+    if (!state.vault) return;
     renderHeaderDates();
     renderStats();
     renderCalendar();
@@ -879,7 +499,7 @@
         label: '连续打卡天数',
         value: streak,
         unit: '天',
-        sub: streak ? (dayHasCheckin(today) ? '今天已打卡，继续保持' : '今天还没打卡') : '从今天开始积累',
+        sub: streak ? (dayHasCheckin(today) ? '今天已打卡' : '今天还没打卡') : '从今天开始积累',
         icon: 'i-flame',
       },
       {
@@ -970,7 +590,6 @@
     const isToday = selected === today;
     const isFuture = selected > today;
     const d = parseDateKey(selected);
-    const now = Date.now();
 
     els.dayTitle.textContent = fmtMD(d);
     els.dayWeek.textContent = weekdayLong(d);
@@ -985,14 +604,12 @@
       .map(function (t) {
         const checked = checkedSet.has(t.id);
         const phaseNow = taskPhaseNow(t);
-        const activeNow = now >= taskStart(t) && now <= taskEnd(t);
-        const canToggle = isToday && (activeNow || checked);
         let stateLabel;
         if (checked) stateLabel = '已打卡';
         else if (isToday) stateLabel = phaseNow === 'upcoming' ? '未开始' : phaseNow === 'ended' ? '已结束' : '未打卡';
         else if (isFuture) stateLabel = '未到日期';
         else stateLabel = '未打卡';
-        return { task: t, checked: checked, canToggle: canToggle, stateLabel: stateLabel };
+        return { task: t, checked: checked, stateLabel: stateLabel };
       });
 
     const doneCount = entries.filter(function (e) { return e.checked; }).length;
@@ -1013,20 +630,17 @@
 
     if (!entries.length) {
       let emptyText;
-      if (isToday) emptyText = '今天还没有可打卡的任务。';
+      if (isToday) emptyText = '今天没有打卡任务记录。';
       else if (isFuture) emptyText = '这一天没有安排任务。';
       else emptyText = '这一天没有进行中的任务。';
-      els.dayTasks.innerHTML =
-        '<div class="day-empty"><p>' + emptyText + '</p>' +
-        (isToday ? '<button type="button" class="btn btn-text btn-sm" data-action="new-task">＋ 新建任务</button>' : '') +
-        '</div>';
+      els.dayTasks.innerHTML = '<div class="day-empty"><p>' + emptyText + '</p></div>';
     } else {
       els.dayTasks.innerHTML = entries
         .map(function (e) {
           const t = e.task;
           return (
-            '<div class="day-task' + (e.checked ? ' is-checked' : '') + (e.canToggle ? '' : ' is-locked') + '" style="--task-color:' + t.color + '">' +
-            '<button type="button" class="check-btn" data-task-id="' + esc(t.id) + '" aria-pressed="' + (e.checked ? 'true' : 'false') + '" aria-label="' + (e.checked ? '取消打卡' : '打卡') + '：' + esc(t.name) + '"' + (e.canToggle ? '' : ' disabled') + '>' +
+            '<div class="day-task' + (e.checked ? ' is-checked' : '') + ' is-locked" style="--task-color:' + t.color + '">' +
+            '<button type="button" class="check-btn" data-task-id="' + esc(t.id) + '" aria-pressed="' + (e.checked ? 'true' : 'false') + '" aria-label="' + (e.checked ? '已打卡' : '未打卡') + '：' + esc(t.name) + '" disabled>' +
             '<svg class="ic"><use href="#i-check"/></svg>' +
             '</button>' +
             '<div class="day-task-info"><span class="day-task-name">' + esc(t.name) + '</span>' +
@@ -1038,42 +652,18 @@
         .join('');
     }
 
-    els.dayHint.hidden = isToday;
-    els.dayHint.textContent = isFuture
-      ? '这一天还没到，暂不能打卡和发表记录；仅可对今天操作。'
-      : '仅可对今天进行打卡和发表记录；过去日期仅供回看。';
+    els.dayHint.hidden = true;
 
     const note = state.vault.notes[selected];
-    if (isToday) {
-      els.noteTitle.textContent = '今日一句话';
-      els.noteCount.hidden = false;
-      els.noteEditor.hidden = false;
-      els.noteView.hidden = true;
-      els.noteView.innerHTML = '';
-      els.noteInput.value = state.todayDraft;
-      els.noteInput.disabled = false;
-      els.noteCount.textContent = state.todayDraft.length + ' / ' + NOTE_MAX;
-      els.noteSubmit.textContent = note ? '更新记录' : '发表记录';
-      els.noteSubmit.disabled = state.todayDraft.trim().length === 0;
-      if (note) {
-        els.noteSaved.hidden = false;
-        els.noteSaved.textContent = '已发布 · ' + fmtTime(note.at);
-      } else {
-        els.noteSaved.hidden = true;
-        els.noteSaved.textContent = '';
-      }
+    els.noteTitle.textContent = '当日记录';
+    els.noteCount.hidden = true;
+    els.noteView.hidden = false;
+    if (note) {
+      els.noteView.innerHTML =
+        '<figure class="note-quote"><blockquote>' + esc(note.text) + '</blockquote>' +
+        '<figcaption>' + fmtMD(parseDateKey(selected)) + ' ' + fmtTime(note.at) + ' 记录</figcaption></figure>';
     } else {
-      els.noteTitle.textContent = '当日记录';
-      els.noteCount.hidden = true;
-      els.noteEditor.hidden = true;
-      els.noteView.hidden = false;
-      if (note) {
-        els.noteView.innerHTML =
-          '<figure class="note-quote"><blockquote>' + esc(note.text) + '</blockquote>' +
-          '<figcaption>' + fmtMD(parseDateKey(selected)) + ' ' + fmtTime(note.at) + ' 记录</figcaption></figure>';
-      } else {
-        els.noteView.innerHTML = '<p class="note-empty">' + (isFuture ? '这一天还没有到。' : '这一天没有留下记录。') + '</p>';
-      }
+      els.noteView.innerHTML = '<p class="note-empty">' + (isFuture ? '这一天还没有到。' : '这一天没有留下记录。') + '</p>';
     }
   }
 
@@ -1083,9 +673,8 @@
       els.taskList.innerHTML =
         '<div class="empty-state">' +
         '<span class="empty-icon"><svg class="ic"><use href="#i-calendar"/></svg></span>' +
-        '<h3>还没有任务</h3>' +
-        '<p>先建一个小目标，比如「每天背 20 个单词」。<br>设定开启与结束时间后，就可以在当天打卡了。</p>' +
-        '<button type="button" class="btn btn-primary btn-sm" data-action="new-task"><svg class="ic"><use href="#i-plus"/></svg>新建第一个任务</button>' +
+        '<h3>暂无历史任务</h3>' +
+        '<p>打卡任务已转为只读，历史任务记录会在这里展示。</p>' +
         '</div>';
       return;
     }
@@ -1113,317 +702,13 @@
           '<p class="task-range"><svg class="ic"><use href="#i-clock"/></svg><span>' + fmtDateTime(t.startAt) + ' → ' + fmtDateTime(t.endAt) + '</span></p>' +
           '<div class="task-card-foot">' +
           '<span class="task-days"><strong>' + days + '</strong>天已打卡</span>' +
-          '<div class="task-actions">' +
-          '<button type="button" class="mini-btn" data-action="edit-task" data-id="' + esc(t.id) + '"><svg class="ic"><use href="#i-edit"/></svg>编辑</button>' +
-          '<button type="button" class="mini-btn danger" data-action="delete-task" data-id="' + esc(t.id) + '"><svg class="ic"><use href="#i-trash"/></svg>删除</button>' +
-          '</div></div></div></article>'
+          '</div></div></article>'
         );
       })
       .join('');
   }
 
-  /* ---------- 打卡 / 记录 ---------- */
-  async function toggleCheckin(taskId) {
-    const today = todayKey();
-    if (state.selectedDate !== today) {
-      showToast('仅可对今天打卡', 'info');
-      return;
-    }
-    const task = findTask(taskId);
-    if (!task) return;
-    const arr = checkedIdsOn(today).slice();
-    const idx = arr.indexOf(taskId);
-    if (idx === -1) {
-      if (!canCheckinNow(task)) {
-        showToast(taskPhaseNow(task) === 'upcoming' ? '任务还没到开启时间' : '任务已结束，无法打卡', 'info');
-        return;
-      }
-      arr.push(taskId);
-      state.vault.checkins[today] = arr;
-      renderAll();
-      await persistVault();
-      showToast('已打卡 · ' + task.name, 'success');
-    } else {
-      arr.splice(idx, 1);
-      if (arr.length) state.vault.checkins[today] = arr;
-      else delete state.vault.checkins[today];
-      renderAll();
-      await persistVault();
-      showToast('已取消打卡 · ' + task.name, 'info');
-    }
-  }
-
-  function onNoteInput() {
-    state.todayDraft = els.noteInput.value;
-    els.noteCount.textContent = state.todayDraft.length + ' / ' + NOTE_MAX;
-    els.noteSubmit.disabled = state.todayDraft.trim().length === 0;
-  }
-
-  async function submitNote() {
-    if (state.selectedDate !== todayKey()) return;
-    const text = state.todayDraft.trim();
-    if (!text) return;
-    const today = todayKey();
-    const existed = !!state.vault.notes[today];
-    state.vault.notes[today] = { text: text.slice(0, NOTE_MAX), at: new Date().toISOString() };
-    state.todayDraft = state.vault.notes[today].text;
-    renderAll();
-    await persistVault();
-    showToast(existed ? '记录已更新' : '记录已发表', 'success');
-  }
-
-  /* ---------- 任务弹窗 ---------- */
-  function clearTaskErrors() {
-    els.taskNameErr.textContent = '';
-    els.taskStartErr.textContent = '';
-    els.taskEndErr.textContent = '';
-    els.taskName.classList.remove('is-invalid');
-    els.taskStart.classList.remove('is-invalid');
-    els.taskEnd.classList.remove('is-invalid');
-  }
-
-  function renderColorSwatches() {
-    els.taskColors.innerHTML = PALETTE.map(function (c) {
-      const selected = c === state.modalColor;
-      return (
-        '<button type="button" class="color-swatch' + (selected ? ' is-selected' : '') + '" style="--swatch:' + c + '" data-color="' + c + '" role="radio" aria-checked="' + (selected ? 'true' : 'false') + '" aria-label="颜色 ' + c + '"></button>'
-      );
-    }).join('');
-  }
-
-  function openTaskModal(taskId) {
-    state.editTaskId = taskId || null;
-    clearTaskErrors();
-    const task = taskId ? findTask(taskId) : null;
-    if (task) {
-      els.taskModalTitle.textContent = '编辑任务';
-      els.taskName.value = task.name;
-      els.taskStart.value = fmtInput(new Date(task.startAt));
-      els.taskEnd.value = fmtInput(new Date(task.endAt));
-      state.modalColor = task.color;
-    } else {
-      els.taskModalTitle.textContent = '新建任务';
-      const now = new Date();
-      const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0);
-      const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 30, 23, 59);
-      els.taskName.value = '';
-      els.taskStart.value = fmtInput(start);
-      els.taskEnd.value = fmtInput(end);
-      const used = new Set(state.vault.tasks.map(function (t) { return t.color; }));
-      let color = PALETTE.find(function (c) { return !used.has(c); });
-      if (!color) color = PALETTE[state.vault.tasks.length % PALETTE.length];
-      state.modalColor = color;
-    }
-    renderColorSwatches();
-    openModal(els.taskModal);
-    setTimeout(function () {
-      try {
-        els.taskName.focus();
-      } catch (e) {}
-    }, 60);
-  }
-
-  async function onTaskSubmit(e) {
-    e.preventDefault();
-    clearTaskErrors();
-    const name = els.taskName.value.trim();
-    const startVal = els.taskStart.value;
-    const endVal = els.taskEnd.value;
-    let invalid = false;
-
-    if (!name) {
-      els.taskNameErr.textContent = '请输入任务名称。';
-      els.taskName.classList.add('is-invalid');
-      invalid = true;
-    }
-    if (!startVal) {
-      els.taskStartErr.textContent = '请选择开启时间。';
-      els.taskStart.classList.add('is-invalid');
-      invalid = true;
-    }
-    if (!endVal) {
-      els.taskEndErr.textContent = '请选择结束时间。';
-      els.taskEnd.classList.add('is-invalid');
-      invalid = true;
-    }
-    if (!invalid) {
-      const s = new Date(startVal).getTime();
-      const en = new Date(endVal).getTime();
-      if (!isFinite(s) || !isFinite(en)) {
-        els.taskStartErr.textContent = '时间格式不正确。';
-        els.taskStart.classList.add('is-invalid');
-        invalid = true;
-      } else if (en <= s) {
-        els.taskEndErr.textContent = '结束时间需要晚于开启时间。';
-        els.taskEnd.classList.add('is-invalid');
-        invalid = true;
-      }
-    }
-    if (invalid) return;
-
-    const existing = state.editTaskId ? findTask(state.editTaskId) : null;
-    if (existing) {
-      existing.name = name.slice(0, 30);
-      existing.startAt = startVal;
-      existing.endAt = endVal;
-      existing.color = state.modalColor;
-    } else {
-      state.vault.tasks.push({
-        id: genId(),
-        name: name.slice(0, 30),
-        color: state.modalColor,
-        startAt: startVal,
-        endAt: endVal,
-        createdAt: new Date().toISOString(),
-      });
-    }
-    const wasEdit = !!existing;
-    closeModal(els.taskModal);
-    renderAll();
-    await persistVault();
-    showToast(wasEdit ? '任务已更新' : '任务已创建', 'success');
-  }
-
-  async function deleteTask(id) {
-    const task = findTask(id);
-    if (!task) return;
-    const ok = await askConfirm({
-      title: '删除任务',
-      message: '确定删除任务「' + task.name + '」吗？该任务已产生的打卡记录会一起移除，统计也会更新。',
-      confirmText: '删除任务',
-    });
-    if (!ok) return;
-    state.vault.tasks = state.vault.tasks.filter(function (t) { return t.id !== id; });
-    for (const key of Object.keys(state.vault.checkins)) {
-      const next = state.vault.checkins[key].filter(function (x) { return x !== id; });
-      if (next.length) state.vault.checkins[key] = next;
-      else delete state.vault.checkins[key];
-    }
-    renderAll();
-    await persistVault();
-    showToast('任务已删除', 'info');
-  }
-
-  /* ---------- 更换 GitHub 令牌 ---------- */
-  function openTokenModal() {
-    els.tokenForm.reset();
-    els.tokenErr.textContent = '';
-    openModal(els.tokenModal);
-    setTimeout(function () {
-      try {
-        els.tokenNew.focus();
-      } catch (e) {}
-    }, 60);
-  }
-
-  async function onChangeToken(e) {
-    e.preventDefault();
-    els.tokenErr.textContent = '';
-    const newToken = (els.tokenNew.value || '').trim();
-    const prob = tokenProblem(newToken);
-    if (prob) {
-      els.tokenErr.textContent = prob;
-      return;
-    }
-    if (newToken === state.token) {
-      els.tokenErr.textContent = '新令牌与当前令牌相同，无需更换。';
-      return;
-    }
-    const submitBtn = els.tokenSubmit;
-    submitBtn.disabled = true;
-    submitBtn.textContent = '更新中…';
-    try {
-      await ensureDataBranch(newToken);
-      const remote = await fetchRemoteMeta(newToken);
-      if (!remote || !remote.meta) throw new Error('未找到云端工作台数据，无法更换令牌。');
-      const salt = crypto.getRandomValues(new Uint8Array(16));
-      const saltB64 = bufToB64(salt);
-      const newKey = await deriveKey(newToken, salt, PBKDF2_ITER);
-      const check = await encryptText(newKey, CHECK_TEXT);
-      await writeQueue.catch(function () {});
-      const nextMeta = await makeMeta(newKey, saltB64, PBKDF2_ITER, check, state.vault);
-      const res = await putRemoteMeta(newToken, nextMeta, remote.sha || state.remoteSha || null);
-      saveLocalMeta(nextMeta);
-      setPending(false);
-      state.key = newKey;
-      state.token = newToken;
-      state.meta = nextMeta;
-      state.remoteSha = res.sha || remote.sha || state.remoteSha || null;
-      state.dirty = false;
-      setSyncState('synced');
-      closeModal(els.tokenModal);
-      showToast('令牌已更新，其他设备请使用新令牌', 'success');
-      resetIdleTimer();
-    } catch (err) {
-      console.error(err);
-      els.tokenErr.textContent = '更新失败：' + errText(err);
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = '更新令牌';
-    }
-  }
-
-  /* ---------- 备份导出 / 导入 ---------- */
-  function exportBackup() {
-    if (!state.meta) return;
-    try {
-      const data = JSON.stringify(state.meta, null, 2);
-      const blob = new Blob([data], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const now = new Date();
-      const fname = 'liangmo-workbench-backup-' + now.getFullYear() + pad2(now.getMonth() + 1) + pad2(now.getDate()) + '-' + pad2(now.getHours()) + pad2(now.getMinutes()) + '.json';
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = fname;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(function () {
-        URL.revokeObjectURL(url);
-      }, 1000);
-      showToast('已导出加密备份', 'success');
-    } catch (err) {
-      console.error(err);
-      showToast('导出失败', 'error');
-    }
-  }
-
-  async function onImportFile(e) {
-    const input = e.target;
-    const file = input.files && input.files[0];
-    input.value = '';
-    if (!file) return;
-    if (file.size > 2 * 1024 * 1024) {
-      showToast('备份文件过大，无法导入', 'error');
-      return;
-    }
-    let obj = null;
-    try {
-      obj = JSON.parse(await file.text());
-    } catch (err) {
-      showToast('备份文件不是有效的 JSON', 'error');
-      return;
-    }
-    if (!isMeta(obj)) {
-      showToast('备份文件格式不正确（仅支持新版云端备份）', 'error');
-      return;
-    }
-    const ok = await askConfirm({
-      title: '导入备份',
-      message: '导入会用备份覆盖云端和本地的工作台数据，并需要输入该备份对应的 GitHub 令牌解锁。确定继续吗？',
-      confirmText: '导入并覆盖',
-    });
-    if (!ok) return;
-    await writeQueue.catch(function () {});
-    if (!saveLocalMeta(obj)) {
-      showToast('写入本地存储失败', 'error');
-      return;
-    }
-    setPending(true);
-    lockWorkbench('备份已导入，请输入该备份对应的 GitHub 令牌解锁（解锁后会自动同步到云端）。');
-  }
-
-  /* ---------- 侧栏 ---------- */
+  /* ---------- 侧栏 / 板块切换 ---------- */
   function openSidebar() {
     els.app.classList.add('side-open');
     els.sidebarMask.hidden = false;
@@ -1435,22 +720,38 @@
     if (els.sidebarMask) els.sidebarMask.hidden = true;
   }
 
+  function currentSectionFromHash() {
+    const h = (location.hash || '').toLowerCase();
+    return h === '#diandong' || h === '#/diandong' ? 'diandong' : 'checkin';
+  }
+
+  function switchSection(name, updateHash) {
+    const valid = name === 'diandong' ? 'diandong' : 'checkin';
+    Array.prototype.forEach.call(els.navItems, function (btn) {
+      const on = btn.dataset.section === valid;
+      btn.classList.toggle('is-active', on);
+      if (on) btn.setAttribute('aria-current', 'page');
+      else btn.removeAttribute('aria-current');
+    });
+    if (els.viewCheckin) els.viewCheckin.hidden = valid !== 'checkin';
+    if (els.viewDiandong) els.viewDiandong.hidden = valid !== 'diandong';
+    closeSidebar();
+    if (updateHash !== false) {
+      try {
+        const nextHash = valid === 'diandong' ? '#diandong' : '#/';
+        if (location.hash !== nextHash) history.replaceState(null, '', nextHash);
+      } catch (e) {}
+    }
+    try {
+      window.scrollTo(0, 0);
+    } catch (e) {}
+  }
+
   /* ---------- 事件绑定 ---------- */
   function cacheEls() {
-    els.gate = document.getElementById('gate');
-    els.gateCard = document.getElementById('gate-card');
-    els.gateDesc = document.getElementById('gate-desc');
-    els.gateForm = document.getElementById('gate-form');
-    els.gateToken = document.getElementById('gate-token');
-    els.gateTokenEye = document.getElementById('gate-token-eye');
-    els.gateError = document.getElementById('gate-error');
-    els.gateSubmit = document.getElementById('gate-submit');
-    els.gateHint = document.getElementById('gate-hint');
-
     els.app = document.getElementById('app');
     els.sidebarToggle = document.getElementById('sidebar-toggle');
     els.topbarDate = document.getElementById('topbar-date');
-    els.lockBtn = document.getElementById('lock-btn');
     els.sidebar = document.getElementById('sidebar');
     els.sidebarMask = document.getElementById('sidebar-mask');
     els.heroDay = document.getElementById('hero-day');
@@ -1461,7 +762,6 @@
     els.calToday = document.getElementById('cal-today');
     els.calNext = document.getElementById('cal-next');
     els.calGrid = document.getElementById('cal-grid');
-    els.dayCard = document.getElementById('day-card');
     els.dayKicker = document.getElementById('day-kicker');
     els.dayTitle = document.getElementById('day-title');
     els.dayWeek = document.getElementById('day-week');
@@ -1472,68 +772,25 @@
     els.dayHint = document.getElementById('day-hint');
     els.noteTitle = document.getElementById('note-title');
     els.noteCount = document.getElementById('note-count');
-    els.noteEditor = document.getElementById('note-editor');
-    els.noteInput = document.getElementById('note-input');
-    els.noteSubmit = document.getElementById('note-submit');
-    els.noteSaved = document.getElementById('note-saved');
     els.noteView = document.getElementById('note-view');
-    els.addTaskBtn = document.getElementById('add-task-btn');
     els.taskList = document.getElementById('task-list');
-
-    els.taskModal = document.getElementById('task-modal');
-    els.taskModalTitle = document.getElementById('task-modal-title');
-    els.taskForm = document.getElementById('task-form');
-    els.taskName = document.getElementById('task-name');
-    els.taskNameErr = document.getElementById('task-name-err');
-    els.taskColors = document.getElementById('task-colors');
-    els.taskStart = document.getElementById('task-start');
-    els.taskStartErr = document.getElementById('task-start-err');
-    els.taskEnd = document.getElementById('task-end');
-    els.taskEndErr = document.getElementById('task-end-err');
-    els.taskModalClose = document.getElementById('task-modal-close');
-    els.taskCancel = document.getElementById('task-cancel');
-
-    els.tokenModal = document.getElementById('token-modal');
-    els.tokenForm = document.getElementById('token-form');
-    els.tokenNew = document.getElementById('token-new');
-    els.tokenErr = document.getElementById('token-err');
-    els.tokenSubmit = document.getElementById('token-submit');
-    els.tokenModalClose = document.getElementById('token-modal-close');
-    els.tokenCancel = document.getElementById('token-cancel');
-
-    els.confirmModal = document.getElementById('confirm-modal');
-    els.confirmTitle = document.getElementById('confirm-title');
-    els.confirmMsg = document.getElementById('confirm-msg');
-    els.confirmOk = document.getElementById('confirm-ok');
-    els.confirmCancel = document.getElementById('confirm-cancel');
-
-    els.changeTokenBtn = document.getElementById('change-token-btn');
-    els.exportBtn = document.getElementById('export-btn');
-    els.importBtn = document.getElementById('import-btn');
-    els.importFile = document.getElementById('import-file');
     els.syncLine = document.getElementById('sync-line');
     els.syncText = document.getElementById('sync-text');
     els.toastWrap = document.getElementById('toast-wrap');
+    els.viewCheckin = document.getElementById('view-checkin');
+    els.viewDiandong = document.getElementById('view-diandong');
+    els.navItems = document.querySelectorAll('.side-nav .nav-item[data-section]');
   }
 
   function bindEvents() {
-    els.gateForm.addEventListener('submit', onGateSubmit);
-    els.gateTokenEye.addEventListener('click', function () {
-      const show = els.gateToken.type === 'password';
-      els.gateToken.type = show ? 'text' : 'password';
-      els.gateTokenEye.textContent = show ? '隐藏' : '显示';
-      els.gateTokenEye.setAttribute('aria-label', show ? '隐藏令牌' : '显示令牌');
-    });
-    window.addEventListener('online', function () {
-      if (state.key && state.token && state.dirty) persistVault(true);
-    });
-
-    els.lockBtn.addEventListener('click', function () {
-      lockWorkbench('');
-    });
-
     els.sidebarToggle.addEventListener('click', openSidebar);
     els.sidebarMask.addEventListener('click', closeSidebar);
+
+    Array.prototype.forEach.call(els.navItems, function (btn) {
+      btn.addEventListener('click', function () {
+        switchSection(btn.dataset.section, true);
+      });
+    });
 
     els.calPrev.addEventListener('click', function () {
       const d = new Date(state.viewYear, state.viewMonth - 1, 1);
@@ -1569,131 +826,34 @@
       renderDayPanel();
     });
 
-    els.dayTasks.addEventListener('click', function (e) {
-      const btn = e.target.closest('.check-btn');
-      if (btn) {
-        if (!btn.disabled) toggleCheckin(btn.dataset.taskId);
-        return;
-      }
-      if (e.target.closest('[data-action="new-task"]')) openTaskModal();
+    window.addEventListener('hashchange', function () {
+      switchSection(currentSectionFromHash(), false);
     });
-
-    els.noteInput.addEventListener('input', onNoteInput);
-    els.noteSubmit.addEventListener('click', submitNote);
-    els.noteInput.addEventListener('keydown', function (e) {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-        e.preventDefault();
-        submitNote();
-      }
-    });
-
-    els.addTaskBtn.addEventListener('click', function () {
-      openTaskModal();
-    });
-    els.taskList.addEventListener('click', function (e) {
-      const btn = e.target.closest('[data-action]');
-      if (!btn) return;
-      const action = btn.dataset.action;
-      if (action === 'new-task') openTaskModal();
-      else if (action === 'edit-task') openTaskModal(btn.dataset.id);
-      else if (action === 'delete-task') deleteTask(btn.dataset.id);
-    });
-
-    els.taskColors.addEventListener('click', function (e) {
-      const swatch = e.target.closest('.color-swatch');
-      if (!swatch) return;
-      state.modalColor = swatch.dataset.color;
-      renderColorSwatches();
-    });
-
-    els.taskForm.addEventListener('submit', onTaskSubmit);
-    els.taskModalClose.addEventListener('click', function () {
-      closeModal(els.taskModal);
-    });
-    els.taskCancel.addEventListener('click', function () {
-      closeModal(els.taskModal);
-    });
-    els.taskModal.addEventListener('click', function (e) {
-      if (e.target.matches('[data-close="task"]')) closeModal(els.taskModal);
-    });
-
-    if (els.taskName) {
-      els.taskName.addEventListener('input', function () {
-        els.taskName.classList.remove('is-invalid');
-        els.taskNameErr.textContent = '';
-      });
-    }
-    [els.taskStart, els.taskEnd].forEach(function (inp) {
-      const handler = function () {
-        inp.classList.remove('is-invalid');
-        if (inp === els.taskStart) els.taskStartErr.textContent = '';
-        else els.taskEndErr.textContent = '';
-      };
-      inp.addEventListener('input', handler);
-      inp.addEventListener('change', handler);
-    });
-
-    els.changeTokenBtn.addEventListener('click', openTokenModal);
-    els.tokenForm.addEventListener('submit', onChangeToken);
-    els.tokenModalClose.addEventListener('click', function () {
-      closeModal(els.tokenModal);
-    });
-    els.tokenCancel.addEventListener('click', function () {
-      closeModal(els.tokenModal);
-    });
-    els.tokenModal.addEventListener('click', function (e) {
-      if (e.target.matches('[data-close="token"]')) closeModal(els.tokenModal);
-    });
-
-    els.confirmOk.addEventListener('click', function () {
-      resolveConfirm(true);
-    });
-    els.confirmCancel.addEventListener('click', function () {
-      resolveConfirm(false);
-    });
-    els.confirmModal.addEventListener('click', function (e) {
-      if (e.target.matches('[data-confirm="cancel"]')) resolveConfirm(false);
-    });
-
-    els.exportBtn.addEventListener('click', exportBackup);
-    els.importBtn.addEventListener('click', function () {
-      els.importFile.click();
-    });
-    els.importFile.addEventListener('change', onImportFile);
 
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') {
-        if (!els.confirmModal.hidden) {
-          resolveConfirm(false);
-          return;
-        }
-        if (!els.taskModal.hidden) {
-          closeModal(els.taskModal);
-          return;
-        }
-        if (!els.tokenModal.hidden) {
-          closeModal(els.tokenModal);
-          return;
-        }
-        if (els.app.classList.contains('side-open')) closeSidebar();
-        return;
-      }
-      if (e.key === 'Tab' && !els.gate.hidden) {
-        // 门禁只在可见期间保持自然 Tab 顺序即可
-        return;
-      }
+      if (e.key === 'Escape' && els.app.classList.contains('side-open')) closeSidebar();
     });
+  }
 
-    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (evt) {
-      document.addEventListener(evt, resetIdleTimer, { passive: true });
-    });
+  function enterWorkbench() {
+    const today = todayKey();
+    const d = parseDateKey(today);
+    state.selectedDate = today;
+    state.viewYear = d.getFullYear();
+    state.viewMonth = d.getMonth();
+    if (!state.vault) state.vault = emptyVault();
+    renderAll();
+    switchSection(currentSectionFromHash(), false);
   }
 
   function init() {
     cacheEls();
     setSeason();
     bindEvents();
-    openGate('');
+    state.vault = emptyVault();
+    enterWorkbench();
+    setSyncState('readonly', '只读模式 · 未连接云端');
+    if (STATIC_TOKEN) loadCloudReadonly(STATIC_TOKEN);
   }
 
   if (document.readyState === 'loading') {

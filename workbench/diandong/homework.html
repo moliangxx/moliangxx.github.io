@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>翻转课堂 · 分组任务 18 题详解 · 电工学下册复习</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<script defer src="vendor/katex/katex.min.js"></script>
+<script defer src="vendor/katex/contrib/auto-render.min.js"></script>
+<script src="assets/circuit.js"></script>
+<script defer src="assets/app.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html">电工学·下册复习<small>第八版知识体系</small></a>
+    <nav class="topnav">
+      <a href="index.html" class="">首页</a>
+      <a href="chapters/ch01.html" class="">1</a><a href="chapters/ch02.html" class="">2</a><a href="chapters/ch03.html" class="">3</a><a href="chapters/ch04.html" class="">4</a><a href="chapters/ch05.html" class="">5</a><a href="chapters/ch06.html" class="">6</a><a href="chapters/ch07.html" class="">7</a><a href="chapters/ch08.html" class="">8</a><a href="chapters/ch09.html" class="">9</a><a href="chapters/ch10.html" class="">10</a><a href="chapters/ch11.html" class="">11</a>
+      <span class="sep"></span>
+      <a href="papers/paper1.html" class="">模拟卷一</a>
+      <a href="papers/paper2.html" class="">模拟卷二</a>
+      <a href="homework.html" class="cur">分组18题</a>
+      <a href="legacy/old-notes.html">旧版笔记</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+  <div class="layout">
+    <aside class="sidenav">
+<h4 style="margin-top:12px">二极管（第 1～3 题）</h4>
+<a href="#q01">1. 共阴极二极管求 I_O</a>
+<a href="#q02">2. 共阳极钳位</a>
+<a href="#q03">3. 共阴极钳位</a>
+<h4 style="margin-top:12px">放大电路（第 4～7 题）</h4>
+<a href="#q04">4. 分压偏置：静态+动态</a>
+<a href="#q05">5. 2N2222A 分压偏置</a>
+<a href="#q06">6. 由 U_CE 判状态</a>
+<a href="#q07">7. 故障与失真波形</a>
+<h4 style="margin-top:12px">波形与运放（第 8～11 题）</h4>
+<a href="#q08">8. 二极管限幅波形</a>
+<a href="#q09">9. 两级运放求 U_o</a>
+<a href="#q10">10. 电压串联负反馈</a>
+<a href="#q11">11. 电流并联负反馈</a>
+<h4 style="margin-top:12px">组合逻辑分析（第 12～14 题）</h4>
+<a href="#q12">12. 与-或非波形</a>
+<a href="#q13">13. 与/或波形</a>
+<a href="#q14">14. 同或门分析</a>
+<h4 style="margin-top:12px">组合逻辑设计（第 15～18 题）</h4>
+<a href="#q15">15. ≥10 检测器（3 个与非门）</a>
+<a href="#q16">16. 发电机控制</a>
+<a href="#q17">17. 保险柜报警</a>
+<a href="#q18">18. 二选一数据选择器</a>
+<h4 style="margin-top:12px">总结</h4>
+<a href="#s-cheatsheet">速记与检查清单</a>
+</aside>
+    <main>
+      <div class="crumb"><a href="index.html">首页</a> / 分组任务 18 题</div>
+      <div class="chapter-head">
+        <h1>翻转课堂 · 分组任务 18 题逐题详解</h1>
+        <p class="lead">二极管 4 题 + 三极管放大电路 4 题 + 运放与反馈 3 题 + 组合逻辑 7 题：每题配重绘电路图/波形图，步骤写到能照着算。</p>
+      </div>
+<!-- ============ 翻转课堂 · 分组任务 18 题 逐题详解（开头） ============ -->
+
+<div class="box key">
+  <p class="bt">这份资料怎么用</p>
+  <ul>
+    <li><strong>题目来源：</strong>翻转课堂分组任务的 5 张截图，共 18 道题（二极管 → 三极管放大电路 → 运放与反馈 → 组合逻辑）。题干按截图重新录入，电路图和波形图全部用工程里的元件库重画（静态 SVG，不依赖网络）。</li>
+    <li><strong>每题固定四段：</strong>「考点」→「思路」→「详解」（分步计算，公式可核对）→「答案 / 易错」。先遮住解析自己算，再对照步骤。</li>
+    <li><strong>计算约定：</strong>三极管 \(r_{be}=300+(1+\beta)\dfrac{26\,\mathrm{mV}}{I_E(\mathrm{mA})}\,\Omega\)（与本站《电工学下册复习资料》各章一致）；分压偏置电路按教材“估算法”取 \(I_C\approx I_E\)，并在题后附戴维南精确解供对照。</li>
+    <li><strong>公式与图：</strong>KaTeX 离线渲染；所有图在构建时已内联为 SVG。可整页打印（Ctrl+P）。</li>
+  </ul>
+</div>
+
+<h3 class="sec" id="s-answers">一、答案速览（做完再对）</h3>
+<table>
+  <thead>
+    <tr><th style="width:52px">题号</th><th style="width:190px">考点 / 对应章节</th><th>结论速览</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>二极管“先导通”判断（第 1 章）</td><td>\(D_2\) 导通、\(D_1\) 截止，\(I_O=(12-6)/6=1\,\mathrm A\)</td></tr>
+    <tr><td>2</td><td>共阳极二极管钳位（第 1 章）</td><td>\(D_1\) 导通，公共阳极 \(0.7\,\mathrm V\)，\(I=11.3/R\)（理想管：\(0\,\mathrm V\)，\(12/R\)）</td></tr>
+    <tr><td>3</td><td>共阴极二极管钳位（第 1 章）</td><td>\(D_3\) 导通，公共阴极 \(5.3\,\mathrm V\)，\(I=5.3/R\)（理想管：\(6\,\mathrm V\)，\(6/R\)）</td></tr>
+    <tr><td>4</td><td>分压偏置共射：静态 + 动态（第 2 章）</td><td>\(I_B\approx15.7\,\mu\mathrm A,\ I_C\approx0.78\,\mathrm{mA},\ U_{CE}\approx4.9\,\mathrm V\)；\(r_{be}\approx1.96\,\mathrm{k\Omega},\ A_u\approx-76.6,\ R_i\approx1.73\,\mathrm{k\Omega},\ R_o\approx6\,\mathrm{k\Omega}\)</td></tr>
+    <tr><td>5</td><td>2N2222A 分压偏置电路（第 2 章）</td><td>\(I_B\approx9.9\,\mu\mathrm A,\ I_C\approx1\,\mathrm{mA},\ U_{CE}\approx4.6\,\mathrm V\)；\(r_{be}\approx2.93\,\mathrm{k\Omega},\ A_u\approx-87,\ R_i\approx1.64\,\mathrm{k\Omega},\ R_o\approx5.1\,\mathrm{k\Omega}\)</td></tr>
+    <tr><td>6</td><td>固定偏置 Q 点异常判断（第 2 章）</td><td>(1) 截止：\(R_b\) 取大了，应减小；&nbsp;(2) 饱和：\(R_b\) 取小了，应增大</td></tr>
+    <tr><td>7</td><td>放大电路故障与失真（第 2 章）</td><td>(1) 基极偏置回路开路（\(R_b\) 断路等）；(2) \(R_b\) 短路或过小（或 \(c\)、\(e\) 间击穿）；(3) 截止失真，\(R_b\) 偏大；(4) 饱和失真，\(R_b\) 偏小</td></tr>
+    <tr><td>8</td><td>二极管限幅与半波波形（第 1 章）</td><td>(a) 正半周 \(D\) 导通，\(u_o\) 为正半波；(b) 正半周 \(D\) 导通把 \(u_o\) 钳在 \(0\)，负半周截止输出负半波</td></tr>
+    <tr><td>9</td><td>运放级联计算 + 反馈类型（第 3、4 章）</td><td>\(U_{o1}=10\,\mathrm{mV}\)，\(U_o=-10U_{o1}=-0.1\,\mathrm V\)；\(R_f\) 为电压并联负反馈</td></tr>
+    <tr><td>10</td><td>两级运放反馈类型（第 4 章）</td><td>电压串联负反馈</td></tr>
+    <tr><td>11</td><td>两级运放反馈类型（第 4 章）</td><td>电流并联负反馈</td></tr>
+    <tr><td>12</td><td>与-或非组合电路波形（第 7 章）</td><td>\(Y=\overline{AC+BC}=\overline{C(A+B)}=\overline C+\overline A\,\overline B\)，波形见图</td></tr>
+    <tr><td>13</td><td>与门 / 或门输出波形（第 7 章）</td><td>\(Y_1=A\cdot B\)，\(Y_2=A+B\)，波形见图</td></tr>
+    <tr><td>14</td><td>用与非门搭的组合电路分析（第 7 章）</td><td>\(Y=\overline{A\oplus B}=A\odot B\)（同或：\(A=B\) 时 \(Y=1\)）</td></tr>
+    <tr><td>15</td><td>4 位二进制“≥10”检测器设计（第 7 章）</td><td>\(B=A_3A_2+A_3A_1\)，用 3 个二输入与非门实现</td></tr>
+    <tr><td>16</td><td>三车间两台发电机控制（第 7 章）</td><td>\(G_1=AB+BC+CA\)，\(G_2=A\oplus B\oplus C\)</td></tr>
+    <tr><td>17</td><td>保险柜两层门报警（第 7 章）</td><td>\(L=S_1+S_2\)，一个或门即可</td></tr>
+    <tr><td>18</td><td>与非门组合电路分析（第 7 章）</td><td>\(Y=AC+\overline C\,B\)，是二选一数据选择器：\(C=1\) 选 \(A\)，\(C=0\) 选 \(B\)</td></tr>
+  </tbody>
+</table>
+
+<h3 class="sec" id="s-diode">二、二极管电路：谁先导通？（第 1 题～第 3 题）</h3>
+<div class="box tip">
+  <p class="bt">通用方法：断开尝试法</p>
+  <ol class="steps">
+    <li>先假设所有二极管都断开，分别算出每只二极管阳极、阴极的电位 \(V_A、V_K\)，求 \(U_{AK}=V_A-V_K\)。</li>
+    <li><strong>正向电压最大的那只最先导通</strong>（串联回路里压差大的先顶开）；把它换成“\(0.7\,\mathrm V\) 恒压源（理想管为短路）”重新算节点电位。</li>
+    <li>回头检查其余二极管：若 \(U_{AK}&lt;0\) 则截止（假设成立）；若仍为正则继续导通，直到全部自洽。</li>
+  </ol>
+</div>
+
+<div class="example" id="q01">
+  <div class="hd">第 1 题　两只二极管共阴极：先导通判断 + 求 \(I_O\)</div>
+  <div class="bd">
+    <p class="q"><strong>题目：</strong>图示电路中，\(U_{S1}=9\,\mathrm V\)，\(U_{S2}=12\,\mathrm V\)，\(U_{S3}=6\,\mathrm V\)，三个直流电源上正下负且负极共地；\(D_1、D_2\) 为二极管，正向压降忽略不计；两管阴极并接后经 \(6\,\Omega\) 电阻接到 \(U_{S3}\) 正极。求流过 \(6\,\Omega\) 电阻的电流 \(I_O\)。</p>
+
+    <figure class="fig">
+      <div id="fig-hw-1" class="ckt" data-static="1"><svg viewBox="0 0 600 400" width="600" height="400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="电路图" data-fig="fig-hw-1"><defs><marker id="cktArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#222831"/></marker></defs><path d="M130,268 L130,95 L322,95" class="wire " /><path d="M270,268 L270,180 L322,180" class="wire " /><path d="M378,95 L470,95" class="wire " /><path d="M470,95 L470,180 L470,202" class="wire " /><path d="M378,180 L470,180" class="wire " /><path d="M470,258 L470,268" class="wire " /><path d="M130,312 L130,345" class="wire " /><path d="M270,312 L270,345" class="wire " /><path d="M470,312 L470,345" class="wire " /><path d="M130,345 L470,345" class="wire " /><g transform="translate(130,290) rotate(0)"><line x1="0" y1="-22" x2="0" y2="-14" class="wire"/><circle cx="0" cy="0" r="14" class="shape"/><line x1="-5" y1="-4" x2="5" y2="-4" class="wire"/><line x1="0" y1="-9" x2="0" y2="1" class="wire"/><line x1="-5" y1="7" x2="5" y2="7" class="wire"/><line x1="0" y1="14" x2="0" y2="22" class="wire"/></g><g transform="translate(270,290) rotate(0)"><line x1="0" y1="-22" x2="0" y2="-14" class="wire"/><circle cx="0" cy="0" r="14" class="shape"/><line x1="-5" y1="-4" x2="5" y2="-4" class="wire"/><line x1="0" y1="-9" x2="0" y2="1" class="wire"/><line x1="-5" y1="7" x2="5" y2="7" class="wire"/><line x1="0" y1="14" x2="0" y2="22" class="wire"/></g><g transform="translate(470,290) rotate(0)"><line x1="0" y1="-22" x2="0" y2="-14" class="wire"/><circle cx="0" cy="0" r="14" class="shape"/><line x1="-5" y1="-4" x2="5" y2="-4" class="wire"/><line x1="0" y1="-9" x2="0" y2="1" class="wire"/><line x1="-5" y1="7" x2="5" y2="7" class="wire"/><line x1="0" y1="14" x2="0" y2="22" class="wire"/></g><g transform="translate(350,95) rotate(0)"><line x1="-28" y1="0" x2="-12" y2="0" class="wire"/><path d="M-12,-9 L-12,9 L6,0 Z" class="shape"/><line x1="9" y1="-10" x2="9" y2="10" class="shape" style="fill:none"/><line x1="9" y1="0" x2="28" y2="0" class="wire"/></g><text x="348" y="79" text-anchor="middle" class="wlabel">D<tspan baseline-shift="sub" font-size="0.76em">1</tspan></text><g transform="translate(350,180) rotate(0)"><line x1="-28" y1="0" x2="-12" y2="0" class="wire"/><path d="M-12,-9 L-12,9 L6,0 Z" class="shape"/><line x1="9" y1="-10" x2="9" y2="10" class="shape" style="fill:none"/><line x1="9" y1="0" x2="28" y2="0" class="wire"/></g><text x="348" y="164" text-anchor="middle" class="wlabel">D<tspan baseline-shift="sub" font-size="0.76em">2</tspan></text><g transform="translate(470,230) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="491" y="235" text-anchor="start" class="wlabel">6 Ω</text><g transform="translate(470,363) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><circle cx="470" cy="180" r="3.4" class="dot"/><circle cx="270" cy="345" r="3.4" class="dot"/><circle cx="470" cy="345" r="3.4" class="dot"/><text x="100" y="284" text-anchor="end" class="vlabel" style="">U<tspan baseline-shift="sub" font-size="0.76em">S1</tspan></text><text x="100" y="308" text-anchor="end" class="vlabel" style="">9 V</text><text x="240" y="284" text-anchor="end" class="vlabel" style="">U<tspan baseline-shift="sub" font-size="0.76em">S2</tspan></text><text x="240" y="308" text-anchor="end" class="vlabel" style="">12 V</text><text x="440" y="284" text-anchor="end" class="vlabel" style="">U<tspan baseline-shift="sub" font-size="0.76em">S3</tspan></text><text x="440" y="308" text-anchor="end" class="vlabel" style="">6 V</text><text x="152" y="274" text-anchor="start" class="plabel" style="">+</text><text x="152" y="310" text-anchor="start" class="plabel" style="">−</text><text x="292" y="274" text-anchor="start" class="plabel" style="">+</text><text x="292" y="310" text-anchor="start" class="plabel" style="">−</text><text x="492" y="274" text-anchor="start" class="plabel" style="">+</text><text x="492" y="310" text-anchor="start" class="plabel" style="">−</text><text x="524" y="238" text-anchor="start" class="wlabel" style="">I<tspan baseline-shift="sub" font-size="0.76em">O</tspan></text><text x="528" y="258" text-anchor="start" class="wlabel" style="">↓</text></svg></div>
+      <figcaption><b>图 H1</b>　第 1 题电路：\(D_1\) 阳极接 \(9\,\mathrm V\)，\(D_2\) 阳极接 \(12\,\mathrm V\)，两管共阴极经 \(6\,\Omega\) 接 \(6\,\mathrm V\) 电源正极，\(I_O\) 参考方向向下。</figcaption>
+    </figure>
+    
+
+    <div class="ans">
+      <div class="at">考点</div>
+      <p>多只二极管共阴极（或共阳极）时的<strong>优先导通</strong>与<strong>节点电位钳位</strong>：正向压差最大的二极管先导通，把公共节点电位“钉”住，再回头检验其余二极管是否反偏。</p>
+
+      <div class="at">思路</div>
+      <p>设两管共阴极节点为 \(N\)。先假设 \(D_1、D_2\) 都断开，此时 \(6\,\Omega\) 中没有电流，\(N\) 点与 \(U_{S3}\) 正极等电位，再比较两管的 \(U_{AK}\)。</p>
+
+      <div class="at">详解</div>
+      <ol class="steps">
+        <li>都断开：\(V_N=U_{S3}=6\,\mathrm V\)。
+          \[U_{AK1}=9-6=3\,\mathrm V,\qquad U_{AK2}=12-6=6\,\mathrm V\]
+          \(D_2\) 的正向压差更大，所以 <strong>\(D_2\) 先导通</strong>。</li>
+        <li>\(D_2\) 导通（理想管压降为 \(0\)），它把公共阴极节点钳位在
+          \[V_N=U_{S2}=12\,\mathrm V\]</li>
+        <li>检验 \(D_1\)：\(U_{AK1}=9-12=-3\,\mathrm V&lt;0\)，\(D_1\) 反偏截止，假设自洽。</li>
+        <li>求电流：\(N\) 点经 \(6\,\Omega\) 接 \(U_{S3}\) 正极（\(6\,\mathrm V\)），电流参考方向向下，与实际情况一致：
+          \[I_O=\frac{V_N-U_{S3}}{6\,\Omega}=\frac{12-6}{6}=1\,\mathrm A\]</li>
+        <li>验算功率（可选）：\(U_{S2}\) 输出 \(12\times1=12\,\mathrm W\)；\(U_{S3}\) 吸收 \(6\times1=6\,\mathrm W\)；电阻消耗 \(I_O^2R=1^2\times6=6\,\mathrm W\)。\(12\,\mathrm W=6\,\mathrm W+6\,\mathrm W\)，平衡。</li>
+      </ol>
+
+      <div class="at">答案</div>
+      <p>\(D_2\) 导通、\(D_1\) 截止，公共阴极电位 \(12\,\mathrm V\)，\(\boxed{I_O=1\,\mathrm A}\)（方向向下，流入 \(U_{S3}\) 正极）。</p>
+
+      <div class="at">易错提醒</div>
+      <p>① 不能一上来就假定 \(D_1\) 导通：若 \(D_1\) 导通会把 \(N\) 钳在 \(9\,\mathrm V\)，此时 \(U_{AK2}=12-9=3\,\mathrm V&gt;0\)，\(D_2\) 必然也导通，与“只有 \(D_1\) 导通”矛盾。② 压降忽略不计时 \(D_2\) 相当于短线，\(N\) 点就是 \(12\,\mathrm V\)，电阻另一端是 \(6\,\mathrm V\)，压差为 \(6\,\mathrm V\) 而不是 \(12\,\mathrm V\)。</p>
+    </div>
+  </div>
+</div>
+
+<div class="example" id="q02">
+  <div class="hd">第 2 题　三只二极管共阳极：求公共端电位与电阻电流</div>
+  <div class="bd">
+    <p class="q"><strong>题目：</strong>图示电路中，三只二极管 \(D_1、D_2、D_3\) 的阳极并接在一起（公共阳极经电阻 \(R\) 接 \(+12\,\mathrm V\)），阴极分别接到 \(0\,\mathrm V、3\,\mathrm V、8\,\mathrm V\) 三个端子。试判断各二极管的工作状态，求公共阳极电位和流过 \(R\) 的电流。设二极管为硅管，正向压降 \(0.7\,\mathrm V\)。</p>
+
+    <figure class="fig">
+      <div id="fig-hw-2" class="ckt" data-static="1"><svg viewBox="0 0 600 310" width="600" height="310" preserveAspectRatio="xMidYMid meet" role="img" aria-label="电路图" data-fig="fig-hw-2"><defs><marker id="cktArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#222831"/></marker></defs><path d="M90,110 L192,110" class="wire " /><path d="M90,190 L192,190" class="wire " /><path d="M90,270 L192,270" class="wire " /><path d="M248,110 L480,110" class="wire " /><path d="M248,190 L480,190" class="wire " /><path d="M248,270 L480,270" class="wire " /><path d="M480,110 L480,270" class="wire " /><path d="M480,92 L480,110" class="wire " /><path d="M480,190 L560,190" class="wire " /><g transform="translate(480,24) rotate(0)"><line x1="0" y1="12" x2="0" y2="2" class="wire"/><line x1="-11" y1="2" x2="11" y2="2" class="wire" style="stroke-width:2.4"/></g><text x="480" y="19" text-anchor="middle" class="netlabel">+12V</text><g transform="translate(480,64) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="501" y="69" text-anchor="start" class="wlabel">R</text><g transform="translate(220,110) rotate(180)"><line x1="-28" y1="0" x2="-12" y2="0" class="wire"/><path d="M-12,-9 L-12,9 L6,0 Z" class="shape"/><line x1="9" y1="-10" x2="9" y2="10" class="shape" style="fill:none"/><line x1="9" y1="0" x2="28" y2="0" class="wire"/></g><g transform="translate(220,190) rotate(180)"><line x1="-28" y1="0" x2="-12" y2="0" class="wire"/><path d="M-12,-9 L-12,9 L6,0 Z" class="shape"/><line x1="9" y1="-10" x2="9" y2="10" class="shape" style="fill:none"/><line x1="9" y1="0" x2="28" y2="0" class="wire"/></g><g transform="translate(220,270) rotate(180)"><line x1="-28" y1="0" x2="-12" y2="0" class="wire"/><path d="M-12,-9 L-12,9 L6,0 Z" class="shape"/><line x1="9" y1="-10" x2="9" y2="10" class="shape" style="fill:none"/><line x1="9" y1="0" x2="28" y2="0" class="wire"/></g><circle cx="480" cy="190" r="3.4" class="dot"/><text x="82" y="115" text-anchor="end" class="vlabel" style="">0 V</text><text x="82" y="195" text-anchor="end" class="vlabel" style="">3 V</text><text x="82" y="275" text-anchor="end" class="vlabel" style="">8 V</text><text x="220" y="92" text-anchor="middle" class="vlabel" style="font-size:13px">D<tspan baseline-shift="sub" font-size="0.76em">1</tspan></text><text x="220" y="172" text-anchor="middle" class="vlabel" style="font-size:13px">D<tspan baseline-shift="sub" font-size="0.76em">2</tspan></text><text x="220" y="252" text-anchor="middle" class="vlabel" style="font-size:13px">D<tspan baseline-shift="sub" font-size="0.76em">3</tspan></text><text x="478" y="244" text-anchor="end" class="vlabel" style="font-size:12px">公共阳极</text></svg></div>
+      <figcaption><b>图 H2</b>　第 2 题电路：三管共阳极，阴极分别接 \(0\,\mathrm V、3\,\mathrm V、8\,\mathrm V\)，公共阳极经 \(R\) 接 \(+12\,\mathrm V\)。</figcaption>
+    </figure>
+    
+
+    <div class="ans">
+      <div class="at">考点</div>
+      <p>共阳极二极管组：<strong>阴极电位最低</strong>的那只二极管正向压差最大，最先导通，并把公共阳极钳位在 \(V_K+0.7\,\mathrm V\)。</p>
+
+      <div class="at">详解</div>
+      <ol class="steps">
+        <li>设公共阳极节点为 \(P\)。先断开三只二极管：\(R\) 中无电流，\(V_P=+12\,\mathrm V\)。各管：
+          \[U_{AK1}=12-0=12\,\mathrm V,\quad U_{AK2}=12-3=9\,\mathrm V,\quad U_{AK3}=12-8=4\,\mathrm V\]
+          \(D_1\) 正向压差最大，<strong>\(D_1\) 先导通</strong>。</li>
+        <li>\(D_1\) 导通后把公共阳极钳位在
+          \[V_P=0+0.7=0.7\,\mathrm V\]</li>
+        <li>检验其余两管：
+          \[U_{AK2}=0.7-3=-2.3\,\mathrm V&lt;0,\qquad U_{AK3}=0.7-8=-7.3\,\mathrm V&lt;0\]
+          \(D_2、D_3\) 均反偏<strong>截止</strong>。</li>
+        <li>流过 \(R\) 的电流：
+          \[I=\frac{12-V_P}{R}=\frac{12-0.7}{R}=\frac{11.3}{R}\]
+          方向由 \(+12\,\mathrm V\) 经 \(R、D_1\) 流向 \(0\,\mathrm V\) 端，\(D_1\) 的电流就是 \(I\)，\(D_2、D_3\) 电流为 \(0\)。</li>
+        <li>若题目按<strong>理想二极管</strong>：\(V_P=0\,\mathrm V\)，\(I=12/R\)，\(D_2、D_3\) 仍截止。</li>
+      </ol>
+
+      <div class="at">答案</div>
+      <p>\(D_1\) 导通，\(D_2、D_3\) 截止；公共阳极电位 \(\boxed{0.7\,\mathrm V}\)（理想管 \(0\,\mathrm V\)）；\(\boxed{I=11.3/R}\)（理想管 \(12/R\)）。</p>
+
+      <div class="at">易错提醒</div>
+      <p>① 判断口诀：<strong>共阳看最低、共阴看最高</strong>——共阳极组里阴极电位最低的管子先导通。② 导通管的压降是 \(0.7\,\mathrm V\)，所以 \(R\) 上电压是 \(12-0.7=11.3\,\mathrm V\)，不是 \(12\,\mathrm V\)。③ 公共点电位 \(0.7\,\mathrm V\) 指的是阳极电位，别写成阴极的 \(0\,\mathrm V\)。</p>
+    </div>
+  </div>
+</div>
+
+<div class="example" id="q03">
+  <div class="hd">第 3 题　三只二极管共阴极：求公共端电位与电阻电流</div>
+  <div class="bd">
+    <p class="q"><strong>题目：</strong>图示电路中，三只二极管 \(D_1、D_2、D_3\) 的阳极分别接 \(0\,\mathrm V、4\,\mathrm V、6\,\mathrm V\) 端，阴极并接在一起，公共阴极经电阻 \(R\) 接地。试判断各二极管的工作状态，求公共阴极电位和流过 \(R\) 的电流。设二极管为硅管，正向压降 \(0.7\,\mathrm V\)。</p>
+
+    <figure class="fig">
+      <div id="fig-hw-3" class="ckt" data-static="1"><svg viewBox="0 0 600 360" width="600" height="360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="电路图" data-fig="fig-hw-3"><defs><marker id="cktArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#222831"/></marker></defs><path d="M90,75 L172,75" class="wire " /><path d="M228,75 L470,75" class="wire " /><path d="M90,155 L172,155" class="wire " /><path d="M228,155 L470,155" class="wire " /><path d="M90,235 L172,235" class="wire " /><path d="M228,235 L470,235" class="wire " /><path d="M470,75 L470,235" class="wire " /><path d="M470,235 L470,262" class="wire " /><path d="M470,235 L560,235" class="wire " /><g transform="translate(200,75) rotate(0)"><line x1="-28" y1="0" x2="-12" y2="0" class="wire"/><path d="M-12,-9 L-12,9 L6,0 Z" class="shape"/><line x1="9" y1="-10" x2="9" y2="10" class="shape" style="fill:none"/><line x1="9" y1="0" x2="28" y2="0" class="wire"/></g><text x="198" y="59" text-anchor="middle" class="wlabel">D<tspan baseline-shift="sub" font-size="0.76em">1</tspan></text><g transform="translate(200,155) rotate(0)"><line x1="-28" y1="0" x2="-12" y2="0" class="wire"/><path d="M-12,-9 L-12,9 L6,0 Z" class="shape"/><line x1="9" y1="-10" x2="9" y2="10" class="shape" style="fill:none"/><line x1="9" y1="0" x2="28" y2="0" class="wire"/></g><text x="198" y="139" text-anchor="middle" class="wlabel">D<tspan baseline-shift="sub" font-size="0.76em">2</tspan></text><g transform="translate(200,235) rotate(0)"><line x1="-28" y1="0" x2="-12" y2="0" class="wire"/><path d="M-12,-9 L-12,9 L6,0 Z" class="shape"/><line x1="9" y1="-10" x2="9" y2="10" class="shape" style="fill:none"/><line x1="9" y1="0" x2="28" y2="0" class="wire"/></g><text x="198" y="219" text-anchor="middle" class="wlabel">D<tspan baseline-shift="sub" font-size="0.76em">3</tspan></text><g transform="translate(470,290) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="491" y="295" text-anchor="start" class="wlabel">R</text><g transform="translate(470,336) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><circle cx="470" cy="235" r="3.4" class="dot"/><text x="82" y="80" text-anchor="end" class="vlabel" style="">0 V</text><text x="82" y="160" text-anchor="end" class="vlabel" style="">4 V</text><text x="82" y="240" text-anchor="end" class="vlabel" style="">6 V</text></svg></div>
+      <figcaption><b>图 H3</b>　第 3 题电路：三管共阴极，阳极分别接 \(0\,\mathrm V、4\,\mathrm V、6\,\mathrm V\)，公共阴极经 \(R\) 接地。</figcaption>
+    </figure>
+    
+
+    <div class="ans">
+      <div class="at">考点</div>
+      <p>共阴极二极管组：<strong>阳极电位最高</strong>的那只二极管正向压差最大，最先导通，并把公共阴极钳位在 \(V_A-0.7\,\mathrm V\)。</p>
+
+      <div class="at">详解</div>
+      <ol class="steps">
+        <li>设公共阴极节点为 \(N\)。先断开三只二极管：\(R\) 中无电流，\(V_N=0\,\mathrm V\)。各管：
+          \[U_{AK1}=0-0=0,\qquad U_{AK2}=4-0=4\,\mathrm V,\qquad U_{AK3}=6-0=6\,\mathrm V\]
+          \(D_3\) 正向压差最大，<strong>\(D_3\) 先导通</strong>。</li>
+        <li>\(D_3\) 导通后，公共阴极被钳位在
+          \[V_N=6-0.7=5.3\,\mathrm V\]</li>
+        <li>检验其余两管：
+          \[U_{AK1}=0-5.3=-5.3\,\mathrm V&lt;0,\qquad U_{AK2}=4-5.3=-1.3\,\mathrm V&lt;0\]
+          \(D_1、D_2\) 均<strong>截止</strong>。</li>
+        <li>流过 \(R\) 的电流（由公共阴极经 \(R\) 到地）：
+          \[I=\frac{V_N}{R}=\frac{5.3}{R}\]
+          \(D_3\) 的电流等于 \(I\)，\(D_1、D_2\) 电流为 \(0\)。</li>
+        <li>若按<strong>理想二极管</strong>：\(V_N=6\,\mathrm V\)，\(I=6/R\)。</li>
+      </ol>
+
+      <div class="at">答案</div>
+      <p>\(D_3\) 导通，\(D_1、D_2\) 截止；公共阴极电位 \(\boxed{5.3\,\mathrm V}\)（理想管 \(6\,\mathrm V\)）；\(\boxed{I=5.3/R}\)（理想管 \(6/R\)）。</p>
+
+      <div class="at">易错提醒</div>
+      <p>① 与第 2 题对照记：<strong>共阴极看最高</strong>（\(6\,\mathrm V\) 那一路胜出），共阳极看最低。② 电阻 \(R\) 上的电压是 \(5.3\,\mathrm V\) 而不是 \(6\,\mathrm V\)，少掉的 \(0.7\,\mathrm V\) 落在导通的 \(D_3\) 上。③ 被钳位后公共阴极电位高于 \(D_1、D_2\) 的阳极电位，所以它们一定截止。</p>
+    </div>
+  </div>
+</div>
+
+<h3 class="sec" id="s-bjt">三、三极管放大电路：先直流、后交流（第 4 题～第 7 题）</h3>
+<div class="box tip">
+  <p class="bt">通用套路：估算法求 Q 点 → 微变等效求动态</p>
+  <ol class="steps">
+    <li><strong>静态（直流通路）</strong>：电容开路。分压偏置先求 \(V_B\approx\dfrac{R_{B2}}{R_{B1}+R_{B2}}U_{CC}\)（前提 \(I_2\gg I_B\)，即 \((1+\beta)R_E\) 远大于 \(R_{B1}\parallel R_{B2}\)），再依次求 \(V_E、I_E、I_B、I_C、U_{CE}\)。</li>
+    <li><strong>动态（交流通路）</strong>：电容短路、直流电源接地。先求 \(r_{be}=300+(1+\beta)\dfrac{26}{I_E(\mathrm{mA})}\)，再算 \(A_u=-\dfrac{\beta R_L'}{r_{be}}、R_i=R_{B1}\parallel R_{B2}\parallel r_{be}、R_o\approx R_C\)。</li>
+    <li><strong>检查</strong>：\(U_{CE}&gt;U_{BE}\) 且留有足够摆幅，才说明 Q 点在放大区。</li>
+  </ol>
+</div>
+
+<div class="example" id="q04">
+  <div class="hd">第 4 题　分压偏置共射电路：静态工作点 + 动态指标</div>
+  <div class="bd">
+    <p class="q"><strong>题目：</strong>图示分压式偏置共射放大电路中，\(U_{CC}=12\,\mathrm V\)，\(R_{B1}=60\,\mathrm{k\Omega}\)，\(R_{B2}=20\,\mathrm{k\Omega}\)，\(R_C=6\,\mathrm{k\Omega}\)，\(R_E=3\,\mathrm{k\Omega}\)，\(R_L=6\,\mathrm{k\Omega}\)，\(\beta=50\)，\(U_{BE}=0.6\,\mathrm V\)，\(C_1、C_2、C_E\) 容量足够大。求：<br>(1) 静态工作点 \(I_B、I_C、U_{CE}\)；<br>(2) 电压放大倍数 \(A_u\)、输入电阻 \(r_i\)、输出电阻 \(r_o\)。</p>
+
+    <figure class="fig">
+      <div id="fig-hw-4" class="ckt" data-static="1"><svg viewBox="0 0 660 400" width="660" height="400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="电路图" data-fig="fig-hw-4"><defs><marker id="cktArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#222831"/></marker></defs><path d="M240,70 L420,70" class="wire " /><path d="M330,46 L330,70" class="wire " /><path d="M250,70 L250,84" class="wire " /><path d="M400,70 L400,84" class="wire " /><path d="M400,140 L400,170 L348,170" class="wire " /><path d="M400,170 L442,170" class="wire " /><path d="M250,140 L250,200 L310,200" class="wire " /><path d="M250,237 L250,200" class="wire " /><path d="M250,293 L250,297" class="wire " /><path d="M198,200 L310,200" class="wire " /><path d="M95,218 L95,200 L142,200" class="wire " /><path d="M95,262 L95,266" class="wire " /><path d="M348,230 L348,270 L348,270" class="wire " /><path d="M348,270 L430,270 L430,270" class="wire " /><path d="M348,326 L348,344" class="wire " /><path d="M430,326 L430,344" class="wire " /><path d="M348,344 L430,344" class="wire " /><path d="M498,170 L560,170 L560,217" class="wire " /><path d="M560,273 L560,300" class="wire " /><g transform="translate(330,34) rotate(0)"><line x1="0" y1="12" x2="0" y2="2" class="wire"/><line x1="-11" y1="2" x2="11" y2="2" class="wire" style="stroke-width:2.4"/></g><text x="330" y="29" text-anchor="middle" class="netlabel">+V<tspan baseline-shift="sub" font-size="0.76em">CC</tspan></text><g transform="translate(250,112) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="271" y="117" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">B1</tspan></text><g transform="translate(250,265) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="271" y="270" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">B2</tspan></text><g transform="translate(400,112) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="421" y="117" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">C</tspan></text><g transform="translate(340,200) rotate(0)"><circle cx="0" cy="0" r="21" class="shape" style="fill:none"/><line x1="-30" y1="0" x2="-8" y2="0" class="wire"/><line x1="-8" y1="-12" x2="-8" y2="12" class="wire" style="stroke-width:2.6"/><line x1="-8" y1="-5" x2="8" y2="-19.42" class="wire"/><line x1="8" y1="-19.42" x2="8" y2="-30" class="wire"/><line x1="-8" y1="5" x2="8" y2="19.42" class="wire"/><line x1="8" y1="19.42" x2="8" y2="30" class="wire"/><path d="M5,16.72 L-3.22,13.89 L1.34,8.84 Z" fill="#222831"/></g><text x="367" y="205" text-anchor="start" class="wlabel">T</text><g transform="translate(348,298) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="369" y="303" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">E</tspan></text><g transform="translate(430,298) rotate(90)"><line x1="-28" y1="0" x2="-2" y2="0" class="wire"/><line x1="-2" y1="-12" x2="-2" y2="12" class="shape" style="fill:none;stroke-width:2.4"/><path d="M4,-12 Q11,0 4,12" class="shape" style="fill:none;stroke-width:2.4"/><line x1="7.5" y1="0" x2="28" y2="0" class="wire"/><text x="-16" y="-8" class="wlabel" style="font-size:13px" text-anchor="middle">+</text></g><text x="451" y="303" text-anchor="start" class="wlabel">C<tspan baseline-shift="sub" font-size="0.76em">E</tspan></text><g transform="translate(170,200) rotate(0)"><line x1="-28" y1="0" x2="-3" y2="0" class="wire"/><line x1="-3" y1="-11" x2="-3" y2="11" class="shape" style="fill:none"/><line x1="3" y1="-11" x2="3" y2="11" class="shape" style="fill:none"/><line x1="3" y1="0" x2="28" y2="0" class="wire"/></g><text x="170" y="184" text-anchor="middle" class="wlabel">C<tspan baseline-shift="sub" font-size="0.76em">1</tspan></text><g transform="translate(470,170) rotate(0)"><line x1="-28" y1="0" x2="-3" y2="0" class="wire"/><line x1="-3" y1="-11" x2="-3" y2="11" class="shape" style="fill:none"/><line x1="3" y1="-11" x2="3" y2="11" class="shape" style="fill:none"/><line x1="3" y1="0" x2="28" y2="0" class="wire"/></g><text x="470" y="154" text-anchor="middle" class="wlabel">C<tspan baseline-shift="sub" font-size="0.76em">2</tspan></text><g transform="translate(560,245) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="581" y="250" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">L</tspan></text><g transform="translate(95,240) rotate(0)"><line x1="0" y1="-22" x2="0" y2="-14" class="wire"/><circle cx="0" cy="0" r="14" class="shape"/><path d="M-8,0 Q-4,-7 0,0 T8,0" class="wire"/><line x1="0" y1="14" x2="0" y2="22" class="wire"/></g><text x="111" y="244" text-anchor="start" class="wlabel">u<tspan baseline-shift="sub" font-size="0.76em">i</tspan></text><g transform="translate(250,315) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><g transform="translate(348,362) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><g transform="translate(95,284) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><g transform="translate(560,318) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><circle cx="400" cy="170" r="3.4" class="dot"/><circle cx="250" cy="200" r="3.4" class="dot"/><circle cx="348" cy="270" r="3.4" class="dot"/><circle cx="348" cy="344" r="3.4" class="dot"/><text x="524" y="148" text-anchor="start" class="wlabel" style="">u<tspan baseline-shift="sub" font-size="0.76em">o</tspan></text></svg></div>
+      <figcaption><b>图 H4</b>　第 4 题电路：\(R_{B1}=60\,\mathrm{k\Omega}\)、\(R_{B2}=20\,\mathrm{k\Omega}\)、\(R_C=6\,\mathrm{k\Omega}\)、\(R_E=3\,\mathrm{k\Omega}\)、\(R_L=6\,\mathrm{k\Omega}\)、\(U_{CC}=12\,\mathrm V\)；\(C_E\) 为发射极旁路电容，交流时把 \(R_E\) 短路。</figcaption>
+    </figure>
+    
+
+    <div class="ans">
+      <div class="at">考点</div>
+      <p>分压式偏置共射电路的静态估算、\(r_{be}\) 公式、共射电路 \(A_u、R_i、R_o\) 三个动态指标。对应教材第 2 章“分压式偏置放大电路”。</p>
+
+      <div class="at">解 (1) 静态工作点（直流通路：\(C_1、C_2、C_E\) 开路）</div>
+      <ol class="steps">
+        <li>基极电位由 \(R_{B1}、R_{B2}\) 分压（忽略 \(I_B\)）：
+          \[V_B\approx\frac{R_{B2}}{R_{B1}+R_{B2}}U_{CC}=\frac{20}{60+20}\times12=3\,\mathrm V\]</li>
+        <li>发射极电位与电流：
+          \[V_E=V_B-U_{BE}=3-0.6=2.4\,\mathrm V\]
+          \[I_E=\frac{V_E}{R_E}=\frac{2.4}{3\,\mathrm{k\Omega}}=0.8\,\mathrm{mA}\]</li>
+        <li>基极、集电极电流：
+          \[I_B=\frac{I_E}{1+\beta}=\frac{0.8}{51}\approx0.0157\,\mathrm{mA}=15.7\,\mu\mathrm A\]
+          \[I_C=\beta I_B=50\times0.0157\approx0.784\,\mathrm{mA}\quad(\approx I_E=0.8\,\mathrm{mA})\]</li>
+        <li>管压降：
+          \[U_{CE}=U_{CC}-I_CR_C-I_ER_E=12-0.784\times6-0.8\times3\approx4.9\,\mathrm V\]
+          若取 \(I_C\approx I_E=0.8\,\mathrm{mA}\)，则 \(U_{CE}=12-0.8\times(6+3)=4.8\,\mathrm V\)。</li>
+        <li>判断：\(U_{CE}\approx4.9\,\mathrm V&gt;U_{BE}=0.6\,\mathrm V\)，集电结反偏，管子工作在<strong>放大区</strong>。</li>
+      </ol>
+
+      <div class="at">解 (2) 动态指标（交流通路：电容短路、\(+U_{CC}\) 接地）</div>
+      <ol class="steps">
+        <li>输入电阻 \(r_{be}\)（按本站统一公式）：
+          \[r_{be}=300+(1+\beta)\frac{26\,\mathrm{mV}}{I_E(\mathrm{mA})}=300+51\times\frac{26}{0.8}\approx1958\,\Omega\approx1.96\,\mathrm{k\Omega}\]</li>
+        <li>交流等效负载（\(C_E\) 短路，发射极直接接地，\(R_E\) 不起作用）：
+          \[R_L'=R_C\parallel R_L=6\parallel6=3\,\mathrm{k\Omega}\]</li>
+        <li>电压放大倍数（负号表示共射输出与输入反相）：
+          \[A_u=-\beta\frac{R_L'}{r_{be}}=-50\times\frac{3}{1.958}\approx-76.6\]</li>
+        <li>输入电阻：
+          \[R_i=R_{B1}\parallel R_{B2}\parallel r_{be}=60\parallel20\parallel1.958\approx15\parallel1.958\approx1.73\,\mathrm{k\Omega}\]</li>
+        <li>输出电阻（\(r_{ce}\) 视为无穷大）：
+          \[R_o\approx R_C=6\,\mathrm{k\Omega}\]</li>
+      </ol>
+
+      <div class="at">答案</div>
+      <p>(1) \(I_B\approx15.7\,\mu\mathrm A\)，\(I_C\approx0.784\,\mathrm{mA}\)，\(U_{CE}\approx4.9\,\mathrm V\)（按 \(I_C\approx I_E\) 算为 \(4.8\,\mathrm V\)）；<br>
+      (2) \(r_{be}\approx1.96\,\mathrm{k\Omega}\)，\(A_u\approx-76.6\)，\(r_i\approx1.73\,\mathrm{k\Omega}\)，\(r_o\approx6\,\mathrm{k\Omega}\)。</p>
+
+      <div class="at">注（数值口径对照）</div>
+      <ul>
+        <li>若老师习惯用 \(r_{be}=200+(1+\beta)\frac{26}{I_E}\)，则 \(r_{be}=1858\,\Omega\)，得 \(A_u\approx-80.8\)，\(r_i=15\parallel1.858\approx1.66\,\mathrm{k\Omega}\)，方法完全相同，只是常数取 \(200\)。</li>
+        <li>若用戴维南等效精确求静态：\(V_{BB}=3\,\mathrm V\)，\(R_B=R_{B1}\parallel R_{B2}=15\,\mathrm{k\Omega}\)，
+          \(I_B=\dfrac{3-0.6}{15+51\times3}=14.3\,\mu\mathrm A\)，\(I_E\approx0.73\,\mathrm{mA}\)，\(U_{CE}\approx5.5\,\mathrm V\)。
+          考试通常按“估算法”作答即可。</li>
+      </ul>
+
+      <div class="at">易错提醒</div>
+      <p>① 动态分析时 \(C_E\) 把 \(R_E\) 交流短路，所以 \(A_u\) 的分母只有 \(r_{be}\)，不要写成 \(r_{be}+(1+\beta)R_E\)（只有没有 \(C_E\) 时才那样算）。② \(R_i\) 是 \(R_{B1}\parallel R_{B2}\parallel r_{be}\)，其中 \(R_{B1}\parallel R_{B2}=15\,\mathrm{k\Omega}\)，不是 \(80\,\mathrm{k\Omega}\)。③ \(R_o\) 不含 \(R_L\)，恒等于 \(R_C\)。</p>
+    </div>
+  </div>
+</div>
+
+<div class="example" id="q05">
+  <div class="hd">第 5 题　2N2222A 分压偏置电路：静态 + 动态完整计算</div>
+  <div class="bd">
+    <p class="q"><strong>题目：</strong>图示电路中，三极管为 2N2222A，\(\beta=100\)，\(U_{BE}=0.7\,\mathrm V\)；\(V_{CC}=12\,\mathrm V\)，\(R_1=15\,\mathrm{k\Omega}\)（\(V_{CC}\)→基极），\(R_2=5\,\mathrm{k\Omega}\)（基极→地），\(R_3=5.1\,\mathrm{k\Omega}\)（\(V_{CC}\)→集电极），\(R_4=2.3\,\mathrm{k\Omega}\)（发射极→地），\(C_3\) 为旁路电容，\(C_1、C_2\) 为耦合电容，\(R_L=5.1\,\mathrm{k\Omega}\)。求静态工作点 \(I_B、I_C、U_{CE}\) 及动态指标 \(A_u、R_i、R_o\)。</p>
+
+    <figure class="fig">
+      <div id="fig-hw-5" class="ckt" data-static="1"><svg viewBox="0 0 660 400" width="660" height="400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="电路图" data-fig="fig-hw-5"><defs><marker id="cktArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#222831"/></marker></defs><path d="M240,70 L420,70" class="wire " /><path d="M330,46 L330,70" class="wire " /><path d="M250,70 L250,84" class="wire " /><path d="M400,70 L400,84" class="wire " /><path d="M400,140 L400,170 L348,170" class="wire " /><path d="M400,170 L442,170" class="wire " /><path d="M250,140 L250,200 L310,200" class="wire " /><path d="M250,237 L250,200" class="wire " /><path d="M250,293 L250,297" class="wire " /><path d="M198,200 L310,200" class="wire " /><path d="M95,218 L95,200 L142,200" class="wire " /><path d="M95,262 L95,266" class="wire " /><path d="M348,230 L348,270 L348,270" class="wire " /><path d="M348,270 L430,270 L430,270" class="wire " /><path d="M348,326 L348,344" class="wire " /><path d="M430,326 L430,344" class="wire " /><path d="M348,344 L430,344" class="wire " /><path d="M498,170 L560,170 L560,217" class="wire " /><path d="M560,273 L560,300" class="wire " /><g transform="translate(330,34) rotate(0)"><line x1="0" y1="12" x2="0" y2="2" class="wire"/><line x1="-11" y1="2" x2="11" y2="2" class="wire" style="stroke-width:2.4"/></g><text x="330" y="29" text-anchor="middle" class="netlabel">+V<tspan baseline-shift="sub" font-size="0.76em">CC</tspan></text><g transform="translate(250,112) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="271" y="117" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">1</tspan></text><g transform="translate(250,265) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="271" y="270" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">2</tspan></text><g transform="translate(400,112) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="421" y="117" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">3</tspan></text><g transform="translate(340,200) rotate(0)"><circle cx="0" cy="0" r="21" class="shape" style="fill:none"/><line x1="-30" y1="0" x2="-8" y2="0" class="wire"/><line x1="-8" y1="-12" x2="-8" y2="12" class="wire" style="stroke-width:2.6"/><line x1="-8" y1="-5" x2="8" y2="-19.42" class="wire"/><line x1="8" y1="-19.42" x2="8" y2="-30" class="wire"/><line x1="-8" y1="5" x2="8" y2="19.42" class="wire"/><line x1="8" y1="19.42" x2="8" y2="30" class="wire"/><path d="M5,16.72 L-3.22,13.89 L1.34,8.84 Z" fill="#222831"/></g><text x="367" y="205" text-anchor="start" class="wlabel">T</text><g transform="translate(348,298) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="369" y="303" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">4</tspan></text><g transform="translate(430,298) rotate(90)"><line x1="-28" y1="0" x2="-2" y2="0" class="wire"/><line x1="-2" y1="-12" x2="-2" y2="12" class="shape" style="fill:none;stroke-width:2.4"/><path d="M4,-12 Q11,0 4,12" class="shape" style="fill:none;stroke-width:2.4"/><line x1="7.5" y1="0" x2="28" y2="0" class="wire"/><text x="-16" y="-8" class="wlabel" style="font-size:13px" text-anchor="middle">+</text></g><text x="451" y="303" text-anchor="start" class="wlabel">C<tspan baseline-shift="sub" font-size="0.76em">3</tspan></text><g transform="translate(170,200) rotate(0)"><line x1="-28" y1="0" x2="-3" y2="0" class="wire"/><line x1="-3" y1="-11" x2="-3" y2="11" class="shape" style="fill:none"/><line x1="3" y1="-11" x2="3" y2="11" class="shape" style="fill:none"/><line x1="3" y1="0" x2="28" y2="0" class="wire"/></g><text x="170" y="184" text-anchor="middle" class="wlabel">C<tspan baseline-shift="sub" font-size="0.76em">1</tspan></text><g transform="translate(470,170) rotate(0)"><line x1="-28" y1="0" x2="-3" y2="0" class="wire"/><line x1="-3" y1="-11" x2="-3" y2="11" class="shape" style="fill:none"/><line x1="3" y1="-11" x2="3" y2="11" class="shape" style="fill:none"/><line x1="3" y1="0" x2="28" y2="0" class="wire"/></g><text x="470" y="154" text-anchor="middle" class="wlabel">C<tspan baseline-shift="sub" font-size="0.76em">2</tspan></text><g transform="translate(560,245) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="581" y="250" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">L</tspan></text><g transform="translate(95,240) rotate(0)"><line x1="0" y1="-22" x2="0" y2="-14" class="wire"/><circle cx="0" cy="0" r="14" class="shape"/><path d="M-8,0 Q-4,-7 0,0 T8,0" class="wire"/><line x1="0" y1="14" x2="0" y2="22" class="wire"/></g><text x="111" y="244" text-anchor="start" class="wlabel">u<tspan baseline-shift="sub" font-size="0.76em">i</tspan></text><g transform="translate(250,315) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><g transform="translate(348,362) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><g transform="translate(95,284) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><g transform="translate(560,318) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><circle cx="400" cy="170" r="3.4" class="dot"/><circle cx="250" cy="200" r="3.4" class="dot"/><circle cx="348" cy="270" r="3.4" class="dot"/><circle cx="348" cy="344" r="3.4" class="dot"/><text x="524" y="148" text-anchor="start" class="wlabel" style="">u<tspan baseline-shift="sub" font-size="0.76em">o</tspan></text></svg></div>
+      <figcaption><b>图 H5</b>　第 5 题电路：\(R_1=15\,\mathrm{k\Omega}\)、\(R_2=5\,\mathrm{k\Omega}\)、\(R_3=5.1\,\mathrm{k\Omega}\)、\(R_4=2.3\,\mathrm{k\Omega}\)、\(R_L=5.1\,\mathrm{k\Omega}\)、\(C_3\) 旁路 \(R_4\)，三极管 2N2222A（NPN 硅管）。</figcaption>
+    </figure>
+    
+
+    <div class="ans">
+      <div class="at">考点</div>
+      <p>与第 4 题同型：分压偏置 + 旁路电容。核心是把题中编号 \(R_1\sim R_4\) 对号入座：\(R_1、R_2\) 是基极分压电阻，\(R_3\) 是集电极电阻，\(R_4\) 是发射极电阻。</p>
+
+      <div class="at">解 (1) 静态工作点</div>
+      <ol class="steps">
+        <li>基极电位：
+          \[V_B\approx\frac{R_2}{R_1+R_2}V_{CC}=\frac{5}{15+5}\times12=3\,\mathrm V\]</li>
+        <li>发射极电位、电流（\(C_3\) 直流开路，\(R_4\) 全部接入直流）：
+          \[V_E=V_B-U_{BE}=3-0.7=2.3\,\mathrm V\]
+          \[I_E=\frac{V_E}{R_4}=\frac{2.3}{2.3\,\mathrm{k\Omega}}=1\,\mathrm{mA}\]</li>
+        <li>基极、集电极电流：
+          \[I_B=\frac{I_E}{1+\beta}=\frac{1\,\mathrm{mA}}{101}\approx9.9\,\mu\mathrm A\]
+          \[I_C=\beta I_B=100\times9.9\,\mu\mathrm A\approx0.99\,\mathrm{mA}\approx1\,\mathrm{mA}\]</li>
+        <li>管压降：
+          \[U_{CE}=V_{CC}-I_CR_3-I_ER_4=12-0.99\times5.1-1\times2.3\approx4.65\,\mathrm V\approx4.6\,\mathrm V\]</li>
+        <li>判断：\(U_{CE}\approx4.6\,\mathrm V&gt;U_{BE}\)，放大区，且电源电压有一半以上落在管子上，动态范围较好。</li>
+      </ol>
+
+      <div class="at">解 (2) 动态指标</div>
+      <ol class="steps">
+        <li>
+          \[r_{be}=300+(1+\beta)\frac{26}{I_E(\mathrm{mA})}=300+101\times\frac{26}{1}\approx2926\,\Omega\approx2.93\,\mathrm{k\Omega}\]</li>
+        <li>交流等效负载：
+          \[R_L'=R_3\parallel R_L=5.1\parallel5.1=2.55\,\mathrm{k\Omega}\]</li>
+        <li>电压放大倍数：
+          \[A_u=-\beta\frac{R_L'}{r_{be}}=-100\times\frac{2.55}{2.926}\approx-87.2\]</li>
+        <li>输入电阻（\(R_1\parallel R_2=15\parallel5=3.75\,\mathrm{k\Omega}\)）：
+          \[R_i=R_1\parallel R_2\parallel r_{be}=3.75\parallel2.926\approx1.64\,\mathrm{k\Omega}\]</li>
+        <li>输出电阻：
+          \[R_o\approx R_3=5.1\,\mathrm{k\Omega}\]</li>
+      </ol>
+
+      <div class="at">答案</div>
+      <p>(1) \(I_B\approx9.9\,\mu\mathrm A\)，\(I_C\approx1\,\mathrm{mA}\)（精确 \(0.99\,\mathrm{mA}\)），\(U_{CE}\approx4.6\,\mathrm V\)；<br>
+      (2) \(r_{be}\approx2.93\,\mathrm{k\Omega}\)，\(A_u\approx-87.2\)，\(R_i\approx1.64\,\mathrm{k\Omega}\)，\(R_o\approx5.1\,\mathrm{k\Omega}\)。</p>
+
+      <div class="at">注</div>
+      <p>若采用 \(r_{be}=200+(1+\beta)\frac{26}{I_E}\)，则 \(r_{be}=2826\,\Omega\)，\(A_u\approx-90.2\)，\(R_i=3.75\parallel2.826\approx1.61\,\mathrm{k\Omega}\)。用戴维南精确算静态：\(R_B=R_1\parallel R_2=3.75\,\mathrm{k\Omega}\)，\(I_B=\dfrac{3-0.7}{3.75+101\times2.3}=9.74\,\mu\mathrm A\)，\(U_{CE}\approx4.8\,\mathrm V\)，与估算相差不到 \(4\%\)。</p>
+
+      <div class="at">易错提醒</div>
+      <p>① 本题编号和教材常用的 \(R_{B1}、R_{B2}、R_C、R_E\) 不一样，先在图旁标清再代公式。② 旁路电容 \(C_3\) 接在 \(R_4\) 两端，所以动态时 \(R_4\) 被短路，\(A_u\) 不包含 \(R_4\)。③ 求 \(I_B\) 用 \(I_E/(1+\beta)\) 而不是 \(I_E/\beta\)，两者差 \(1\%\) 左右，但公式别写错。</p>
+    </div>
+  </div>
+</div>
+
+<div class="example" id="q06">
+  <div class="hd">第 6 题　固定偏置电路：由 \(U_{CE}\) 判断管子状态并调整 \(R_b\)</div>
+  <div class="bd">
+    <p class="q"><strong>题目：</strong>图示为固定偏置共射放大电路，\(V_{CC}=+12\,\mathrm V\)，\(R_c=3\,\mathrm{k\Omega}\)，基极偏置电阻为 \(R_b\)，\(C_1、C_2\) 为耦合电容，负载为 \(R_L\)。用直流电压表测得：<br>(1) 若 \(U_{CE}\approx U_{CC}\)，说明三极管处于什么状态？应如何调整 \(R_b\) 才能恢复正常放大？<br>(2) 若测得 \(U_{CE}&lt;U_{BE}\)（约 \(0.3\,\mathrm V\)），说明三极管处于什么状态？应如何调整 \(R_b\)？</p>
+
+    <figure class="fig">
+      <div id="fig-hw-6" class="ckt" data-static="1"><svg viewBox="0 0 620 360" width="620" height="360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="电路图" data-fig="fig-hw-6"><defs><marker id="cktArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#222831"/></marker></defs><path d="M250,70 L390,70" class="wire " /><path d="M300,46 L300,70" class="wire " /><path d="M250,70 L250,84" class="wire " /><path d="M390,70 L390,84" class="wire " /><path d="M250,140 L250,200 L300,200" class="wire " /><path d="M228,200 L250,200" class="wire " /><path d="M120,220 L120,200 L172,200" class="wire " /><path d="M120,264 L120,268" class="wire " /><path d="M390,140 L390,170 L338,170" class="wire " /><path d="M390,170 L412,170" class="wire " /><path d="M338,230 L338,270" class="wire " /><path d="M468,170 L520,170 L520,217" class="wire " /><path d="M520,273 L520,300" class="wire " /><g transform="translate(300,34) rotate(0)"><line x1="0" y1="12" x2="0" y2="2" class="wire"/><line x1="-11" y1="2" x2="11" y2="2" class="wire" style="stroke-width:2.4"/></g><text x="300" y="29" text-anchor="middle" class="netlabel">+V<tspan baseline-shift="sub" font-size="0.76em">CC</tspan></text><g transform="translate(250,112) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="271" y="117" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">b</tspan></text><g transform="translate(390,112) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="411" y="117" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">c</tspan></text><g transform="translate(330,200) rotate(0)"><circle cx="0" cy="0" r="21" class="shape" style="fill:none"/><line x1="-30" y1="0" x2="-8" y2="0" class="wire"/><line x1="-8" y1="-12" x2="-8" y2="12" class="wire" style="stroke-width:2.6"/><line x1="-8" y1="-5" x2="8" y2="-19.42" class="wire"/><line x1="8" y1="-19.42" x2="8" y2="-30" class="wire"/><line x1="-8" y1="5" x2="8" y2="19.42" class="wire"/><line x1="8" y1="19.42" x2="8" y2="30" class="wire"/><path d="M5,16.72 L-3.22,13.89 L1.34,8.84 Z" fill="#222831"/></g><text x="357" y="205" text-anchor="start" class="wlabel">T</text><g transform="translate(200,200) rotate(0)"><line x1="-28" y1="0" x2="-3" y2="0" class="wire"/><line x1="-3" y1="-11" x2="-3" y2="11" class="shape" style="fill:none"/><line x1="3" y1="-11" x2="3" y2="11" class="shape" style="fill:none"/><line x1="3" y1="0" x2="28" y2="0" class="wire"/></g><text x="200" y="184" text-anchor="middle" class="wlabel">C<tspan baseline-shift="sub" font-size="0.76em">1</tspan></text><g transform="translate(440,170) rotate(0)"><line x1="-28" y1="0" x2="-3" y2="0" class="wire"/><line x1="-3" y1="-11" x2="-3" y2="11" class="shape" style="fill:none"/><line x1="3" y1="-11" x2="3" y2="11" class="shape" style="fill:none"/><line x1="3" y1="0" x2="28" y2="0" class="wire"/></g><text x="440" y="154" text-anchor="middle" class="wlabel">C<tspan baseline-shift="sub" font-size="0.76em">2</tspan></text><g transform="translate(520,245) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="541" y="250" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">L</tspan></text><g transform="translate(120,242) rotate(0)"><line x1="0" y1="-22" x2="0" y2="-14" class="wire"/><circle cx="0" cy="0" r="14" class="shape"/><path d="M-8,0 Q-4,-7 0,0 T8,0" class="wire"/><line x1="0" y1="14" x2="0" y2="22" class="wire"/></g><text x="136" y="246" text-anchor="start" class="wlabel">u<tspan baseline-shift="sub" font-size="0.76em">i</tspan></text><g transform="translate(120,286) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><g transform="translate(338,288) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><g transform="translate(520,318) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><circle cx="250" cy="200" r="3.4" class="dot"/><circle cx="390" cy="170" r="3.4" class="dot"/><text x="485" y="146" text-anchor="start" class="wlabel" style="">u<tspan baseline-shift="sub" font-size="0.76em">o</tspan></text></svg></div>
+      <figcaption><b>图 H6</b>　第 6 题电路：固定偏置共射放大电路，\(R_b\) 为基极偏置电阻，\(R_c=3\,\mathrm{k\Omega}\)，\(V_{CC}=+12\,\mathrm V\)，输入 \(u_i\) 经 \(C_1\) 耦合，输出 \(u_o\) 经 \(C_2\) 耦合到 \(R_L\)。</figcaption>
+    </figure>
+    
+
+    <div class="ans">
+      <div class="at">考点</div>
+      <p>固定偏置电路的直流通路：\(I_B=\dfrac{V_{CC}-U_{BE}}{R_b}\)，\(I_C=\beta I_B\)，\(U_{CE}=V_{CC}-I_CR_c\)。三个量由 \(R_b\) 一个元件牵动，是“Q 点调节”题的原型。</p>
+
+      <div class="at">解 (1) \(U_{CE}\approx U_{CC}=12\,\mathrm V\)</div>
+      <ol class="steps">
+        <li>若管子导通放大，\(U_{CE}=V_{CC}-I_CR_c\) 应明显小于 \(V_{CC}\)。现在 \(U_{CE}\approx V_{CC}\)，说明 \(I_CR_c\approx0\)，即 \(I_C\approx0\)、\(I_B\approx0\)。</li>
+        <li>结论：三极管处于<strong>截止状态</strong>（发射结未正偏或基极回路没有电流）。</li>
+        <li>原因：\(R_b\) 太大，使 \(I_B\) 太小、不足以让管子导通（也可能 \(R_b\) 支路断路）。</li>
+        <li>调整：<strong>减小 \(R_b\)</strong>。\(R_b\downarrow\Rightarrow I_B\uparrow\Rightarrow I_C=\beta I_B\uparrow\Rightarrow U_{CE}=V_{CC}-I_CR_c\downarrow\)，Q 点上移到放大区中部。</li>
+      </ol>
+
+      <div class="at">解 (2) \(U_{CE}\approx0.3\,\mathrm V&lt;U_{BE}\)</div>
+      <ol class="steps">
+        <li>硅管饱和时 \(U_{CE(sat)}\approx0.2\sim0.3\,\mathrm V\)，集电结和发射结都正偏（\(U_{CE}&lt;U_{BE}\) 是饱和的判据）。</li>
+        <li>结论：三极管处于<strong>饱和状态</strong>。此时 \(I_B\) 已经很大，\(I_C\) 受外电路限制 \(I_{C(sat)}\approx\dfrac{V_{CC}-U_{CE(sat)}}{R_c}\approx\dfrac{12-0.3}{3\,\mathrm{k\Omega}}\approx3.9\,\mathrm{mA}\)，不再满足 \(I_C=\beta I_B\)。</li>
+        <li>原因：\(R_b\) 太小，使 \(I_B\) 过大（\(I_B&gt;\dfrac{I_{C(sat)}}{\beta}\)）。</li>
+        <li>调整：<strong>增大 \(R_b\)</strong>，使 \(I_B\downarrow\)、\(I_C\downarrow\)、\(U_{CE}\uparrow\)，退出饱和回到放大区（也可减小 \(R_c\) 或提高 \(V_{CC}\)）。</li>
+      </ol>
+
+      <div class="at">答案</div>
+      <p>(1) 管子<strong>截止</strong>，应<strong>减小 \(R_b\)</strong>；&nbsp;&nbsp;(2) 管子<strong>饱和</strong>，应<strong>增大 \(R_b\)</strong>。</p>
+
+      <div class="at">易错提醒</div>
+      <p>① 判断截止记“\(U_{CE}\) 逼近 \(V_{CC}\)、\(I_C\approx0\)”，判断饱和记“\(U_{CE}\) 降到 \(0.3\,\mathrm V\) 左右、\(U_{CE}&lt;U_{BE}\)”。② 调 \(R_b\) 的方向别弄反：<strong>增大 \(R_b\) → \(I_B\) 减小 → Q 点下移</strong>；<strong>减小 \(R_b\) → Q 点上移</strong>。③ 真实测量时 \(U_{CE}\) 用直流电压表接 \(c、e\) 两端，别测到电容后面去。</p>
+    </div>
+  </div>
+</div>
+
+<div class="example" id="q07">
+  <div class="hd">第 7 题　放大电路故障与失真波形判断：四种典型现象</div>
+  <div class="bd">
+    <p class="q"><strong>题目：</strong>上题固定偏置共射放大电路中（\(V_{CC}=12\,\mathrm V\)、\(R_c=3\,\mathrm{k\Omega}\)、偏置电阻 \(R_b\)），测得或观察到下列四种现象，分别说明电路发生了什么问题（故障或失真类型），并指出原因：<br>(1) 静态测得 \(U_{CEQ}=12\,\mathrm V\)，有输入信号，输出为 \(0\)；<br>(2) 静态测得 \(U_{CEQ}\approx0.3\,\mathrm V\)，输出几乎为 \(0\)；<br>(3) 输出波形顶部被削平；<br>(4) 输出波形底部被削平。</p>
+
+    <figure class="fig">
+<div class="ckt"><svg viewBox="0 0 760 418" width="760" height="418" role="img" aria-label="模拟波形" xmlns="http://www.w3.org/2000/svg">
+<line x1="170.5" y1="34" x2="170.5" y2="350" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="249" y1="34" x2="249" y2="350" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="327.5" y1="34" x2="327.5" y2="350" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="406" y1="34" x2="406" y2="350" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="484.5" y1="34" x2="484.5" y2="350" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="563" y1="34" x2="563" y2="350" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="641.5" y1="34" x2="641.5" y2="350" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="720" y1="34" x2="720" y2="350" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="92" y1="46" x2="720" y2="46" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="2 5"/>
+<line x1="92" y1="114" x2="720" y2="114" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="2 5"/>
+<line x1="92" y1="80" x2="730" y2="80" stroke="#222831" stroke-width="1.3"/>
+<path d="M738,80 L730,76 L730,84 Z" fill="#222831"/>
+<line x1="92" y1="124" x2="92" y2="36" stroke="#222831" stroke-width="1.3"/>
+<path d="M92,28 L88,36 L96,36 Z" fill="#222831"/>
+<polyline points="92,80 93.57,78.93 95.14,77.87 96.71,76.8 98.28,75.74 99.85,74.68 101.42,73.63 102.99,72.58 104.56,71.54 106.13,70.51 107.7,69.49 109.27,68.48 110.84,67.48 112.41,66.5 113.98,65.52 115.55,64.56 117.12,63.62 118.69,62.69 120.26,61.78 121.83,60.89 123.4,60.02 124.97,59.16 126.54,58.33 128.11,57.52 129.68,56.73 131.25,55.96 132.82,55.22 134.39,54.5 135.96,53.8 137.53,53.13 139.1,52.49 140.67,51.88 142.24,51.29 143.81,50.73 145.38,50.21 146.95,49.71 148.52,49.24 150.09,48.8 151.66,48.39 153.23,48.01 154.8,47.66 156.37,47.35 157.94,47.07 159.51,46.82 161.08,46.6 162.65,46.42 164.22,46.27 165.79,46.15 167.36,46.07 168.93,46.02 170.5,46 172.07,46.02 173.64,46.07 175.21,46.15 176.78,46.27 178.35,46.42 179.92,46.6 181.49,46.82 183.06,47.07 184.63,47.35 186.2,47.66 187.77,48.01 189.34,48.39 190.91,48.8 192.48,49.24 194.05,49.71 195.62,50.21 197.19,50.73 198.76,51.29 200.33,51.88 201.9,52.49 203.47,53.13 205.04,53.8 206.61,54.5 208.18,55.22 209.75,55.96 211.32,56.73 212.89,57.52 214.46,58.33 216.03,59.16 217.6,60.02 219.17,60.89 220.74,61.78 222.31,62.69 223.88,63.62 225.45,64.56 227.02,65.52 228.59,66.5 230.16,67.48 231.73,68.48 233.3,69.49 234.87,70.51 236.44,71.54 238.01,72.58 239.58,73.63 241.15,74.68 242.72,75.74 244.29,76.8 245.86,77.87 247.43,78.93 249,80 250.57,81.07 252.14,82.13 253.71,83.2 255.28,84.26 256.85,85.32 258.42,86.37 259.99,87.42 261.56,88.46 263.13,89.49 264.7,90.51 266.27,91.52 267.84,92.52 269.41,93.5 270.98,94.48 272.55,95.44 274.12,96.38 275.69,97.31 277.26,98.22 278.83,99.11 280.4,99.98 281.97,100.84 283.54,101.67 285.11,102.48 286.68,103.27 288.25,104.04 289.82,104.78 291.39,105.5 292.96,106.2 294.53,106.87 296.1,107.51 297.67,108.12 299.24,108.71 300.81,109.27 302.38,109.79 303.95,110.29 305.52,110.76 307.09,111.2 308.66,111.61 310.23,111.99 311.8,112.34 313.37,112.65 314.94,112.93 316.51,113.18 318.08,113.4 319.65,113.58 321.22,113.73 322.79,113.85 324.36,113.93 325.93,113.98 327.5,114 329.07,113.98 330.64,113.93 332.21,113.85 333.78,113.73 335.35,113.58 336.92,113.4 338.49,113.18 340.06,112.93 341.63,112.65 343.2,112.34 344.77,111.99 346.34,111.61 347.91,111.2 349.48,110.76 351.05,110.29 352.62,109.79 354.19,109.27 355.76,108.71 357.33,108.12 358.9,107.51 360.47,106.87 362.04,106.2 363.61,105.5 365.18,104.78 366.75,104.04 368.32,103.27 369.89,102.48 371.46,101.67 373.03,100.84 374.6,99.98 376.17,99.11 377.74,98.22 379.31,97.31 380.88,96.38 382.45,95.44 384.02,94.48 385.59,93.5 387.16,92.52 388.73,91.52 390.3,90.51 391.87,89.49 393.44,88.46 395.01,87.42 396.58,86.37 398.15,85.32 399.72,84.26 401.29,83.2 402.86,82.13 404.43,81.07 406,80 407.57,78.93 409.14,77.87 410.71,76.8 412.28,75.74 413.85,74.68 415.42,73.63 416.99,72.58 418.56,71.54 420.13,70.51 421.7,69.49 423.27,68.48 424.84,67.48 426.41,66.5 427.98,65.52 429.55,64.56 431.12,63.62 432.69,62.69 434.26,61.78 435.83,60.89 437.4,60.02 438.97,59.16 440.54,58.33 442.11,57.52 443.68,56.73 445.25,55.96 446.82,55.22 448.39,54.5 449.96,53.8 451.53,53.13 453.1,52.49 454.67,51.88 456.24,51.29 457.81,50.73 459.38,50.21 460.95,49.71 462.52,49.24 464.09,48.8 465.66,48.39 467.23,48.01 468.8,47.66 470.37,47.35 471.94,47.07 473.51,46.82 475.08,46.6 476.65,46.42 478.22,46.27 479.79,46.15 481.36,46.07 482.93,46.02 484.5,46 486.07,46.02 487.64,46.07 489.21,46.15 490.78,46.27 492.35,46.42 493.92,46.6 495.49,46.82 497.06,47.07 498.63,47.35 500.2,47.66 501.77,48.01 503.34,48.39 504.91,48.8 506.48,49.24 508.05,49.71 509.62,50.21 511.19,50.73 512.76,51.29 514.33,51.88 515.9,52.49 517.47,53.13 519.04,53.8 520.61,54.5 522.18,55.22 523.75,55.96 525.32,56.73 526.89,57.52 528.46,58.33 530.03,59.16 531.6,60.02 533.17,60.89 534.74,61.78 536.31,62.69 537.88,63.62 539.45,64.56 541.02,65.52 542.59,66.5 544.16,67.48 545.73,68.48 547.3,69.49 548.87,70.51 550.44,71.54 552.01,72.58 553.58,73.63 555.15,74.68 556.72,75.74 558.29,76.8 559.86,77.87 561.43,78.93 563,80 564.57,81.07 566.14,82.13 567.71,83.2 569.28,84.26 570.85,85.32 572.42,86.37 573.99,87.42 575.56,88.46 577.13,89.49 578.7,90.51 580.27,91.52 581.84,92.52 583.41,93.5 584.98,94.48 586.55,95.44 588.12,96.38 589.69,97.31 591.26,98.22 592.83,99.11 594.4,99.98 595.97,100.84 597.54,101.67 599.11,102.48 600.68,103.27 602.25,104.04 603.82,104.78 605.39,105.5 606.96,106.2 608.53,106.87 610.1,107.51 611.67,108.12 613.24,108.71 614.81,109.27 616.38,109.79 617.95,110.29 619.52,110.76 621.09,111.2 622.66,111.61 624.23,111.99 625.8,112.34 627.37,112.65 628.94,112.93 630.51,113.18 632.08,113.4 633.65,113.58 635.22,113.73 636.79,113.85 638.36,113.93 639.93,113.98 641.5,114 643.07,113.98 644.64,113.93 646.21,113.85 647.78,113.73 649.35,113.58 650.92,113.4 652.49,113.18 654.06,112.93 655.63,112.65 657.2,112.34 658.77,111.99 660.34,111.61 661.91,111.2 663.48,110.76 665.05,110.29 666.62,109.79 668.19,109.27 669.76,108.71 671.33,108.12 672.9,107.51 674.47,106.87 676.04,106.2 677.61,105.5 679.18,104.78 680.75,104.04 682.32,103.27 683.89,102.48 685.46,101.67 687.03,100.84 688.6,99.98 690.17,99.11 691.74,98.22 693.31,97.31 694.88,96.38 696.45,95.44 698.02,94.48 699.59,93.5 701.16,92.52 702.73,91.52 704.3,90.51 705.87,89.49 707.44,88.46 709.01,87.42 710.58,86.37 712.15,85.32 713.72,84.26 715.29,83.2 716.86,82.13 718.43,81.07 720,80" fill="none" stroke="#1d4e89" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="98" y="36" text-anchor="start" font-family="PingFang SC,Microsoft YaHei,system-ui,sans-serif" font-size="15" font-weight="700" fill="#1d4e89">正常输出 u_o</text>
+<line x1="92" y1="158" x2="720" y2="158" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="2 5"/>
+<line x1="92" y1="226" x2="720" y2="226" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="2 5"/>
+<line x1="92" y1="192" x2="730" y2="192" stroke="#222831" stroke-width="1.3"/>
+<path d="M738,192 L730,188 L730,196 Z" fill="#222831"/>
+<polyline points="92,192 93.57,190.93 95.14,189.87 96.71,188.8 98.28,187.74 99.85,186.68 101.42,185.63 102.99,184.58 104.56,183.54 106.13,182.51 107.7,181.49 109.27,180.48 110.84,179.48 112.41,178.5 113.98,177.52 115.55,176.56 117.12,175.62 118.69,175 120.26,175 121.83,175 123.4,175 124.97,175 126.54,175 128.11,175 129.68,175 131.25,175 132.82,175 134.39,175 135.96,175 137.53,175 139.1,175 140.67,175 142.24,175 143.81,175 145.38,175 146.95,175 148.52,175 150.09,175 151.66,175 153.23,175 154.8,175 156.37,175 157.94,175 159.51,175 161.08,175 162.65,175 164.22,175 165.79,175 167.36,175 168.93,175 170.5,175 172.07,175 173.64,175 175.21,175 176.78,175 178.35,175 179.92,175 181.49,175 183.06,175 184.63,175 186.2,175 187.77,175 189.34,175 190.91,175 192.48,175 194.05,175 195.62,175 197.19,175 198.76,175 200.33,175 201.9,175 203.47,175 205.04,175 206.61,175 208.18,175 209.75,175 211.32,175 212.89,175 214.46,175 216.03,175 217.6,175 219.17,175 220.74,175 222.31,175 223.88,175.62 225.45,176.56 227.02,177.52 228.59,178.5 230.16,179.48 231.73,180.48 233.3,181.49 234.87,182.51 236.44,183.54 238.01,184.58 239.58,185.63 241.15,186.68 242.72,187.74 244.29,188.8 245.86,189.87 247.43,190.93 249,192 250.57,193.07 252.14,194.13 253.71,195.2 255.28,196.26 256.85,197.32 258.42,198.37 259.99,199.42 261.56,200.46 263.13,201.49 264.7,202.51 266.27,203.52 267.84,204.52 269.41,205.5 270.98,206.48 272.55,207.44 274.12,208.38 275.69,209.31 277.26,210.22 278.83,211.11 280.4,211.98 281.97,212.84 283.54,213.67 285.11,214.48 286.68,215.27 288.25,216.04 289.82,216.78 291.39,217.5 292.96,218.2 294.53,218.87 296.1,219.51 297.67,220.12 299.24,220.71 300.81,221.27 302.38,221.79 303.95,222.29 305.52,222.76 307.09,223.2 308.66,223.61 310.23,223.99 311.8,224.34 313.37,224.65 314.94,224.93 316.51,225.18 318.08,225.4 319.65,225.58 321.22,225.73 322.79,225.85 324.36,225.93 325.93,225.98 327.5,226 329.07,225.98 330.64,225.93 332.21,225.85 333.78,225.73 335.35,225.58 336.92,225.4 338.49,225.18 340.06,224.93 341.63,224.65 343.2,224.34 344.77,223.99 346.34,223.61 347.91,223.2 349.48,222.76 351.05,222.29 352.62,221.79 354.19,221.27 355.76,220.71 357.33,220.12 358.9,219.51 360.47,218.87 362.04,218.2 363.61,217.5 365.18,216.78 366.75,216.04 368.32,215.27 369.89,214.48 371.46,213.67 373.03,212.84 374.6,211.98 376.17,211.11 377.74,210.22 379.31,209.31 380.88,208.38 382.45,207.44 384.02,206.48 385.59,205.5 387.16,204.52 388.73,203.52 390.3,202.51 391.87,201.49 393.44,200.46 395.01,199.42 396.58,198.37 398.15,197.32 399.72,196.26 401.29,195.2 402.86,194.13 404.43,193.07 406,192 407.57,190.93 409.14,189.87 410.71,188.8 412.28,187.74 413.85,186.68 415.42,185.63 416.99,184.58 418.56,183.54 420.13,182.51 421.7,181.49 423.27,180.48 424.84,179.48 426.41,178.5 427.98,177.52 429.55,176.56 431.12,175.62 432.69,175 434.26,175 435.83,175 437.4,175 438.97,175 440.54,175 442.11,175 443.68,175 445.25,175 446.82,175 448.39,175 449.96,175 451.53,175 453.1,175 454.67,175 456.24,175 457.81,175 459.38,175 460.95,175 462.52,175 464.09,175 465.66,175 467.23,175 468.8,175 470.37,175 471.94,175 473.51,175 475.08,175 476.65,175 478.22,175 479.79,175 481.36,175 482.93,175 484.5,175 486.07,175 487.64,175 489.21,175 490.78,175 492.35,175 493.92,175 495.49,175 497.06,175 498.63,175 500.2,175 501.77,175 503.34,175 504.91,175 506.48,175 508.05,175 509.62,175 511.19,175 512.76,175 514.33,175 515.9,175 517.47,175 519.04,175 520.61,175 522.18,175 523.75,175 525.32,175 526.89,175 528.46,175 530.03,175 531.6,175 533.17,175 534.74,175 536.31,175 537.88,175.62 539.45,176.56 541.02,177.52 542.59,178.5 544.16,179.48 545.73,180.48 547.3,181.49 548.87,182.51 550.44,183.54 552.01,184.58 553.58,185.63 555.15,186.68 556.72,187.74 558.29,188.8 559.86,189.87 561.43,190.93 563,192 564.57,193.07 566.14,194.13 567.71,195.2 569.28,196.26 570.85,197.32 572.42,198.37 573.99,199.42 575.56,200.46 577.13,201.49 578.7,202.51 580.27,203.52 581.84,204.52 583.41,205.5 584.98,206.48 586.55,207.44 588.12,208.38 589.69,209.31 591.26,210.22 592.83,211.11 594.4,211.98 595.97,212.84 597.54,213.67 599.11,214.48 600.68,215.27 602.25,216.04 603.82,216.78 605.39,217.5 606.96,218.2 608.53,218.87 610.1,219.51 611.67,220.12 613.24,220.71 614.81,221.27 616.38,221.79 617.95,222.29 619.52,222.76 621.09,223.2 622.66,223.61 624.23,223.99 625.8,224.34 627.37,224.65 628.94,224.93 630.51,225.18 632.08,225.4 633.65,225.58 635.22,225.73 636.79,225.85 638.36,225.93 639.93,225.98 641.5,226 643.07,225.98 644.64,225.93 646.21,225.85 647.78,225.73 649.35,225.58 650.92,225.4 652.49,225.18 654.06,224.93 655.63,224.65 657.2,224.34 658.77,223.99 660.34,223.61 661.91,223.2 663.48,222.76 665.05,222.29 666.62,221.79 668.19,221.27 669.76,220.71 671.33,220.12 672.9,219.51 674.47,218.87 676.04,218.2 677.61,217.5 679.18,216.78 680.75,216.04 682.32,215.27 683.89,214.48 685.46,213.67 687.03,212.84 688.6,211.98 690.17,211.11 691.74,210.22 693.31,209.31 694.88,208.38 696.45,207.44 698.02,206.48 699.59,205.5 701.16,204.52 702.73,203.52 704.3,202.51 705.87,201.49 707.44,200.46 709.01,199.42 710.58,198.37 712.15,197.32 713.72,196.26 715.29,195.2 716.86,194.13 718.43,193.07 720,192" fill="none" stroke="#a93226" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="98" y="148" text-anchor="start" font-family="PingFang SC,Microsoft YaHei,system-ui,sans-serif" font-size="15" font-weight="700" fill="#a93226">截止失真（顶部削平）</text>
+<line x1="92" y1="270" x2="720" y2="270" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="2 5"/>
+<line x1="92" y1="338" x2="720" y2="338" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="2 5"/>
+<line x1="92" y1="304" x2="730" y2="304" stroke="#222831" stroke-width="1.3"/>
+<path d="M738,304 L730,300 L730,308 Z" fill="#222831"/>
+<polyline points="92,304 93.57,302.93 95.14,301.87 96.71,300.8 98.28,299.74 99.85,298.68 101.42,297.63 102.99,296.58 104.56,295.54 106.13,294.51 107.7,293.49 109.27,292.48 110.84,291.48 112.41,290.5 113.98,289.52 115.55,288.56 117.12,287.62 118.69,286.69 120.26,285.78 121.83,284.89 123.4,284.02 124.97,283.16 126.54,282.33 128.11,281.52 129.68,280.73 131.25,279.96 132.82,279.22 134.39,278.5 135.96,277.8 137.53,277.13 139.1,276.49 140.67,275.88 142.24,275.29 143.81,274.73 145.38,274.21 146.95,273.71 148.52,273.24 150.09,272.8 151.66,272.39 153.23,272.01 154.8,271.66 156.37,271.35 157.94,271.07 159.51,270.82 161.08,270.6 162.65,270.42 164.22,270.27 165.79,270.15 167.36,270.07 168.93,270.02 170.5,270 172.07,270.02 173.64,270.07 175.21,270.15 176.78,270.27 178.35,270.42 179.92,270.6 181.49,270.82 183.06,271.07 184.63,271.35 186.2,271.66 187.77,272.01 189.34,272.39 190.91,272.8 192.48,273.24 194.05,273.71 195.62,274.21 197.19,274.73 198.76,275.29 200.33,275.88 201.9,276.49 203.47,277.13 205.04,277.8 206.61,278.5 208.18,279.22 209.75,279.96 211.32,280.73 212.89,281.52 214.46,282.33 216.03,283.16 217.6,284.02 219.17,284.89 220.74,285.78 222.31,286.69 223.88,287.62 225.45,288.56 227.02,289.52 228.59,290.5 230.16,291.48 231.73,292.48 233.3,293.49 234.87,294.51 236.44,295.54 238.01,296.58 239.58,297.63 241.15,298.68 242.72,299.74 244.29,300.8 245.86,301.87 247.43,302.93 249,304 250.57,305.07 252.14,306.13 253.71,307.2 255.28,308.26 256.85,309.32 258.42,310.37 259.99,311.42 261.56,312.46 263.13,313.49 264.7,314.51 266.27,315.52 267.84,316.52 269.41,317.5 270.98,318.48 272.55,319.44 274.12,320.38 275.69,321 277.26,321 278.83,321 280.4,321 281.97,321 283.54,321 285.11,321 286.68,321 288.25,321 289.82,321 291.39,321 292.96,321 294.53,321 296.1,321 297.67,321 299.24,321 300.81,321 302.38,321 303.95,321 305.52,321 307.09,321 308.66,321 310.23,321 311.8,321 313.37,321 314.94,321 316.51,321 318.08,321 319.65,321 321.22,321 322.79,321 324.36,321 325.93,321 327.5,321 329.07,321 330.64,321 332.21,321 333.78,321 335.35,321 336.92,321 338.49,321 340.06,321 341.63,321 343.2,321 344.77,321 346.34,321 347.91,321 349.48,321 351.05,321 352.62,321 354.19,321 355.76,321 357.33,321 358.9,321 360.47,321 362.04,321 363.61,321 365.18,321 366.75,321 368.32,321 369.89,321 371.46,321 373.03,321 374.6,321 376.17,321 377.74,321 379.31,321 380.88,320.38 382.45,319.44 384.02,318.48 385.59,317.5 387.16,316.52 388.73,315.52 390.3,314.51 391.87,313.49 393.44,312.46 395.01,311.42 396.58,310.37 398.15,309.32 399.72,308.26 401.29,307.2 402.86,306.13 404.43,305.07 406,304 407.57,302.93 409.14,301.87 410.71,300.8 412.28,299.74 413.85,298.68 415.42,297.63 416.99,296.58 418.56,295.54 420.13,294.51 421.7,293.49 423.27,292.48 424.84,291.48 426.41,290.5 427.98,289.52 429.55,288.56 431.12,287.62 432.69,286.69 434.26,285.78 435.83,284.89 437.4,284.02 438.97,283.16 440.54,282.33 442.11,281.52 443.68,280.73 445.25,279.96 446.82,279.22 448.39,278.5 449.96,277.8 451.53,277.13 453.1,276.49 454.67,275.88 456.24,275.29 457.81,274.73 459.38,274.21 460.95,273.71 462.52,273.24 464.09,272.8 465.66,272.39 467.23,272.01 468.8,271.66 470.37,271.35 471.94,271.07 473.51,270.82 475.08,270.6 476.65,270.42 478.22,270.27 479.79,270.15 481.36,270.07 482.93,270.02 484.5,270 486.07,270.02 487.64,270.07 489.21,270.15 490.78,270.27 492.35,270.42 493.92,270.6 495.49,270.82 497.06,271.07 498.63,271.35 500.2,271.66 501.77,272.01 503.34,272.39 504.91,272.8 506.48,273.24 508.05,273.71 509.62,274.21 511.19,274.73 512.76,275.29 514.33,275.88 515.9,276.49 517.47,277.13 519.04,277.8 520.61,278.5 522.18,279.22 523.75,279.96 525.32,280.73 526.89,281.52 528.46,282.33 530.03,283.16 531.6,284.02 533.17,284.89 534.74,285.78 536.31,286.69 537.88,287.62 539.45,288.56 541.02,289.52 542.59,290.5 544.16,291.48 545.73,292.48 547.3,293.49 548.87,294.51 550.44,295.54 552.01,296.58 553.58,297.63 555.15,298.68 556.72,299.74 558.29,300.8 559.86,301.87 561.43,302.93 563,304 564.57,305.07 566.14,306.13 567.71,307.2 569.28,308.26 570.85,309.32 572.42,310.37 573.99,311.42 575.56,312.46 577.13,313.49 578.7,314.51 580.27,315.52 581.84,316.52 583.41,317.5 584.98,318.48 586.55,319.44 588.12,320.38 589.69,321 591.26,321 592.83,321 594.4,321 595.97,321 597.54,321 599.11,321 600.68,321 602.25,321 603.82,321 605.39,321 606.96,321 608.53,321 610.1,321 611.67,321 613.24,321 614.81,321 616.38,321 617.95,321 619.52,321 621.09,321 622.66,321 624.23,321 625.8,321 627.37,321 628.94,321 630.51,321 632.08,321 633.65,321 635.22,321 636.79,321 638.36,321 639.93,321 641.5,321 643.07,321 644.64,321 646.21,321 647.78,321 649.35,321 650.92,321 652.49,321 654.06,321 655.63,321 657.2,321 658.77,321 660.34,321 661.91,321 663.48,321 665.05,321 666.62,321 668.19,321 669.76,321 671.33,321 672.9,321 674.47,321 676.04,321 677.61,321 679.18,321 680.75,321 682.32,321 683.89,321 685.46,321 687.03,321 688.6,321 690.17,321 691.74,321 693.31,321 694.88,320.38 696.45,319.44 698.02,318.48 699.59,317.5 701.16,316.52 702.73,315.52 704.3,314.51 705.87,313.49 707.44,312.46 709.01,311.42 710.58,310.37 712.15,309.32 713.72,308.26 715.29,307.2 716.86,306.13 718.43,305.07 720,304" fill="none" stroke="#2d6a4f" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="98" y="260" text-anchor="start" font-family="PingFang SC,Microsoft YaHei,system-ui,sans-serif" font-size="15" font-weight="700" fill="#2d6a4f">饱和失真（底部削平）</text>
+<text x="92" y="368" text-anchor="middle" font-family="PingFang SC,Microsoft YaHei,system-ui,sans-serif" font-size="13" fill="#222831">0</text>
+<text x="249" y="368" text-anchor="middle" font-family="PingFang SC,Microsoft YaHei,system-ui,sans-serif" font-size="13" fill="#222831">π</text>
+<text x="406" y="368" text-anchor="middle" font-family="PingFang SC,Microsoft YaHei,system-ui,sans-serif" font-size="13" fill="#222831">2π</text>
+<text x="563" y="368" text-anchor="middle" font-family="PingFang SC,Microsoft YaHei,system-ui,sans-serif" font-size="13" fill="#222831">3π</text>
+<text x="720" y="368" text-anchor="middle" font-family="PingFang SC,Microsoft YaHei,system-ui,sans-serif" font-size="13" fill="#222831">4π</text>
+<text x="734" y="368" font-family="PingFang SC,Microsoft YaHei,system-ui,sans-serif" font-size="14" font-style="italic" fill="#222831">ωt</text>
+</svg></div>
+      <figcaption><b>图 H7</b>　共射放大电路输出波形的三种情形：正常放大、截止失真（顶部削平）、饱和失真（底部削平）。共射电路输出与输入反相，“顶部/底部”一律对输出电压 \(u_o\) 而言。</figcaption>
+    </figure>
+
+    <div class="ans">
+      <div class="at">考点</div>
+      <p>由静态 \(U_{CEQ}\) 反推 Q 点位置；由削波位置判断截止失真或饱和失真。记住两条对应关系：</p>
+      <table>
+        <thead><tr><th>削波位置（输出 \(u_o\)）</th><th>失真类型</th><th>Q 点问题</th><th>调整方向</th></tr></thead>
+        <tbody>
+          <tr><td>顶部被削平</td><td>截止失真</td><td>Q 点过低，\(I_{BQ}、I_{CQ}\) 偏小</td><td>减小 \(R_b\)（或减小输入信号）</td></tr>
+          <tr><td>底部被削平</td><td>饱和失真</td><td>Q 点过高，\(I_{BQ}、I_{CQ}\) 偏大</td><td>增大 \(R_b\)（或减小 \(R_c\)、减小输入信号）</td></tr>
+        </tbody>
+      </table>
+
+      <div class="at">详解</div>
+      <ol class="steps">
+        <li><strong>(1) \(U_{CEQ}=12\,\mathrm V\)、输出为 \(0\)：</strong>\(U_{CEQ}=V_{CC}\) 意味着 \(R_c\) 上没有压降，\(I_C=0\)；管子处于<strong>截止状态</strong>，没有放大作用，所以输出为 \(0\)。常见故障：基极偏置回路断路——\(R_b\) 开路/虚焊、基极引脚或发射极接地断开、三极管 \(b、e\) 极间开路（管子损坏）。它和“\(R_b\) 调得过大”的本质相同，都是 \(I_B=0\)。</li>
+        <li><strong>(2) \(U_{CEQ}\approx0.3\,\mathrm V\)、输出几乎为 \(0\)：</strong>\(0.3\,\mathrm V\) 是饱和压降，管子处于<strong>深度饱和</strong>，失去放大能力，输出被“钉”在低电平附近。常见故障：\(R_b\) 阻值过小或短路、\(R_b\) 错焊成小电阻、三极管 \(c、e\) 极间击穿短路（此时 \(U_{CE}\) 直接≈0）。</li>
+        <li><strong>(3) 顶部削平：</strong>共射电路 \(u_o\) 与 \(u_i\) 反相。当输入正半周（经反相后对应输出下降方向）使管子进入截止区时，\(i_C\) 被切断为 \(0\)，\(u_{CE}=V_{CC}-i_CR_c\) 升到最高后<strong>不能再高</strong>，于是输出正半周（顶部）被削掉，属于<strong>截止失真</strong>。原因是 Q 点过低（\(R_b\) 偏大、\(I_{CQ}\) 太小）或输入信号过大。</li>
+        <li><strong>(4) 底部削平：</strong>输出下降方向对应管子电流增大，若 Q 点过高，管子在大信号下进入饱和区，\(u_{CE}\) 降到 \(U_{CE(sat)}\) 后<strong>不能再低</strong>，输出负半周（底部）被削掉，属于<strong>饱和失真</strong>。原因是 Q 点过高（\(R_b\) 偏小、\(I_{BQ}、I_{CQ}\) 过大、\(R_c\) 偏大）或输入信号过大。</li>
+      </ol>
+
+      <div class="at">答案</div>
+      <p>(1) 管子截止（\(R_b\) 开路、基极/发射极回路断开或管子 \(b、e\) 开路）；<br>
+      (2) 管子深度饱和（\(R_b\) 短路或过小、三极管 \(c、e\) 击穿短路）；<br>
+      (3) 截止失真，Q 点过低（\(R_b\) 偏大，\(I_{BQ}、I_{CQ}\) 偏小）；<br>
+      (4) 饱和失真，Q 点过高（\(R_b\) 偏小，\(I_{BQ}、I_{CQ}\) 偏大，或 \(R_c\) 偏大）。</p>
+
+      <div class="at">易错提醒</div>
+      <p>① 很多同学把“顶部削平”记成饱和失真——那是<strong>射极输出器（同相）</strong>的结论；共射电路反相，输出顶部对应截止、底部对应饱和。② 削波只说明“Q 点偏了或信号太大”，若同时说“输出为 0”才是故障（\(R_b\) 开路等）。③ 调整时先判断是 Rb 问题还是输入信号过大：减小输入仍削波，才是 Q 点设置不当。</p>
+    </div>
+  </div>
+</div>
+
+<h3 class="sec" id="s-opamp">四、二极管波形与集成运放（第 8 题～第 11 题）</h3>
+
+<div class="example" id="q08">
+  <div class="hd">第 8 题　二极管限幅电路：画输出波形（\(u_i=30\sin\omega t\,\mathrm V\)）</div>
+  <div class="bd">
+    <p class="q"><strong>题目：</strong>电路 (a)、(b) 的输入电压均为 \(u_i=30\sin\omega t\,\mathrm V\)，二极管视为理想二极管（正向压降为 \(0\)、反向开路）。试分析二极管的工作状态，并画出各自的输出电压 \(u_o\) 的波形。</p>
+
+    <figure class="fig">
+      <div id="fig-hw-8a" class="ckt" data-static="1"><svg viewBox="0 0 560 240" width="560" height="240" preserveAspectRatio="xMidYMid meet" role="img" aria-label="电路图" data-fig="fig-hw-8a"><defs><marker id="cktArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#222831"/></marker></defs><path d="M60,100 L172,100" class="wire " /><path d="M228,100 L470,100" class="wire " /><path d="M400,100 L400,122" class="wire " /><path d="M400,178 L400,190" class="wire " /><path d="M60,190 L470,190" class="wire " /><g transform="translate(200,100) rotate(0)"><line x1="-28" y1="0" x2="-12" y2="0" class="wire"/><path d="M-12,-9 L-12,9 L6,0 Z" class="shape"/><line x1="9" y1="-10" x2="9" y2="10" class="shape" style="fill:none"/><line x1="9" y1="0" x2="28" y2="0" class="wire"/></g><text x="198" y="84" text-anchor="middle" class="wlabel">D</text><g transform="translate(400,150) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="421" y="155" text-anchor="start" class="wlabel">R</text><circle cx="400" cy="100" r="3.4" class="dot"/><circle cx="400" cy="190" r="3.4" class="dot"/><circle cx="60" cy="100" r="3.4" class="dot"/><circle cx="60" cy="190" r="3.4" class="dot"/><circle cx="470" cy="100" r="3.4" class="dot"/><circle cx="470" cy="190" r="3.4" class="dot"/><text x="24" y="150" text-anchor="start" class="wlabel" style="">u<tspan baseline-shift="sub" font-size="0.76em">i</tspan></text><text x="66" y="90" text-anchor="start" class="plabel" style="">+</text><text x="66" y="208" text-anchor="start" class="plabel" style="">−</text><text x="496" y="150" text-anchor="start" class="wlabel" style="">u<tspan baseline-shift="sub" font-size="0.76em">o</tspan></text><text x="478" y="90" text-anchor="start" class="plabel" style="">+</text><text x="478" y="208" text-anchor="start" class="plabel" style="">−</text></svg></div>
+      <figcaption><b>图 H8(a)</b>　串联型半波整流电路：二极管 \(D\) 与负载电阻 \(R\) 串联，输出 \(u_o\) 取自电阻 \(R\) 两端。</figcaption>
+    </figure>
+    
+
+    <figure class="fig">
+      <div id="fig-hw-8b" class="ckt" data-static="1"><svg viewBox="0 0 560 230" width="560" height="230" preserveAspectRatio="xMidYMid meet" role="img" aria-label="电路图" data-fig="fig-hw-8b"><defs><marker id="cktArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#222831"/></marker></defs><path d="M60,100 L172,100" class="wire " /><path d="M228,100 L360,100" class="wire " /><path d="M360,100 L470,100" class="wire " /><path d="M360,100 L360,130" class="wire " /><path d="M60,186 L470,186" class="wire " /><g transform="translate(200,100) rotate(0)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="200" y="85" text-anchor="middle" class="wlabel">R</text><g transform="translate(360,158) rotate(90)"><line x1="-28" y1="0" x2="-12" y2="0" class="wire"/><path d="M-12,-9 L-12,9 L6,0 Z" class="shape"/><line x1="9" y1="-10" x2="9" y2="10" class="shape" style="fill:none"/><line x1="9" y1="0" x2="28" y2="0" class="wire"/></g><text x="381" y="163" text-anchor="start" class="wlabel">D</text><circle cx="360" cy="100" r="3.4" class="dot"/><circle cx="360" cy="186" r="3.4" class="dot"/><circle cx="60" cy="100" r="3.4" class="dot"/><circle cx="60" cy="186" r="3.4" class="dot"/><circle cx="470" cy="100" r="3.4" class="dot"/><circle cx="470" cy="186" r="3.4" class="dot"/><text x="24" y="146" text-anchor="start" class="wlabel" style="">u<tspan baseline-shift="sub" font-size="0.76em">i</tspan></text><text x="66" y="90" text-anchor="start" class="plabel" style="">+</text><text x="66" y="204" text-anchor="start" class="plabel" style="">−</text><text x="496" y="146" text-anchor="start" class="wlabel" style="">u<tspan baseline-shift="sub" font-size="0.76em">o</tspan></text><text x="478" y="90" text-anchor="start" class="plabel" style="">+</text><text x="478" y="204" text-anchor="start" class="plabel" style="">−</text></svg></div>
+      <figcaption><b>图 H8(b)</b>　并联型限幅电路：电阻 \(R\) 与二极管 \(D\) 并联，输出 \(u_o\) 取自二极管两端（阳极接上端、阴极接下端）。</figcaption>
+    </figure>
+    
+
+    <figure class="fig">
+<div class="ckt"><svg viewBox="0 0 760 418" width="760" height="418" role="img" aria-label="模拟波形" xmlns="http://www.w3.org/2000/svg">
+<line x1="170.5" y1="34" x2="170.5" y2="350" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="249" y1="34" x2="249" y2="350" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="327.5" y1="34" x2="327.5" y2="350" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="406" y1="34" x2="406" y2="350" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="484.5" y1="34" x2="484.5" y2="350" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="563" y1="34" x2="563" y2="350" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="641.5" y1="34" x2="641.5" y2="350" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="720" y1="34" x2="720" y2="350" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="92" y1="46" x2="720" y2="46" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="2 5"/>
+<line x1="92" y1="106" x2="720" y2="106" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="2 5"/>
+<line x1="92" y1="76" x2="730" y2="76" stroke="#222831" stroke-width="1.3"/>
+<path d="M738,76 L730,72 L730,80 Z" fill="#222831"/>
+<line x1="92" y1="116" x2="92" y2="36" stroke="#222831" stroke-width="1.3"/>
+<path d="M92,28 L88,36 L96,36 Z" fill="#222831"/>
+<polyline points="92,76 93.57,75.06 95.14,74.12 96.71,73.18 98.28,72.24 99.85,71.31 101.42,70.38 102.99,69.46 104.56,68.54 106.13,67.63 107.7,66.73 109.27,65.84 110.84,64.96 112.41,64.09 113.98,63.23 115.55,62.38 117.12,61.55 118.69,60.73 120.26,59.93 121.83,59.14 123.4,58.37 124.97,57.61 126.54,56.88 128.11,56.16 129.68,55.46 131.25,54.79 132.82,54.13 134.39,53.5 135.96,52.88 137.53,52.3 139.1,51.73 140.67,51.19 142.24,50.67 143.81,50.18 145.38,49.71 146.95,49.27 148.52,48.86 150.09,48.47 151.66,48.11 153.23,47.77 154.8,47.47 156.37,47.19 157.94,46.94 159.51,46.72 161.08,46.53 162.65,46.37 164.22,46.24 165.79,46.13 167.36,46.06 168.93,46.01 170.5,46 172.07,46.01 173.64,46.06 175.21,46.13 176.78,46.24 178.35,46.37 179.92,46.53 181.49,46.72 183.06,46.94 184.63,47.19 186.2,47.47 187.77,47.77 189.34,48.11 190.91,48.47 192.48,48.86 194.05,49.27 195.62,49.71 197.19,50.18 198.76,50.67 200.33,51.19 201.9,51.73 203.47,52.3 205.04,52.88 206.61,53.5 208.18,54.13 209.75,54.79 211.32,55.46 212.89,56.16 214.46,56.88 216.03,57.61 217.6,58.37 219.17,59.14 220.74,59.93 222.31,60.73 223.88,61.55 225.45,62.38 227.02,63.23 228.59,64.09 230.16,64.96 231.73,65.84 233.3,66.73 234.87,67.63 236.44,68.54 238.01,69.46 239.58,70.38 241.15,71.31 242.72,72.24 244.29,73.18 245.86,74.12 247.43,75.06 249,76 250.57,76.94 252.14,77.88 253.71,78.82 255.28,79.76 256.85,80.69 258.42,81.62 259.99,82.54 261.56,83.46 263.13,84.37 264.7,85.27 266.27,86.16 267.84,87.04 269.41,87.91 270.98,88.77 272.55,89.62 274.12,90.45 275.69,91.27 277.26,92.07 278.83,92.86 280.4,93.63 281.97,94.39 283.54,95.12 285.11,95.84 286.68,96.54 288.25,97.21 289.82,97.87 291.39,98.5 292.96,99.12 294.53,99.7 296.1,100.27 297.67,100.81 299.24,101.33 300.81,101.82 302.38,102.29 303.95,102.73 305.52,103.14 307.09,103.53 308.66,103.89 310.23,104.23 311.8,104.53 313.37,104.81 314.94,105.06 316.51,105.28 318.08,105.47 319.65,105.63 321.22,105.76 322.79,105.87 324.36,105.94 325.93,105.99 327.5,106 329.07,105.99 330.64,105.94 332.21,105.87 333.78,105.76 335.35,105.63 336.92,105.47 338.49,105.28 340.06,105.06 341.63,104.81 343.2,104.53 344.77,104.23 346.34,103.89 347.91,103.53 349.48,103.14 351.05,102.73 352.62,102.29 354.19,101.82 355.76,101.33 357.33,100.81 358.9,100.27 360.47,99.7 362.04,99.12 363.61,98.5 365.18,97.87 366.75,97.21 368.32,96.54 369.89,95.84 371.46,95.12 373.03,94.39 374.6,93.63 376.17,92.86 377.74,92.07 379.31,91.27 380.88,90.45 382.45,89.62 384.02,88.77 385.59,87.91 387.16,87.04 388.73,86.16 390.3,85.27 391.87,84.37 393.44,83.46 395.01,82.54 396.58,81.62 398.15,80.69 399.72,79.76 401.29,78.82 402.86,77.88 404.43,76.94 406,76 407.57,75.06 409.14,74.12 410.71,73.18 412.28,72.24 413.85,71.31 415.42,70.38 416.99,69.46 418.56,68.54 420.13,67.63 421.7,66.73 423.27,65.84 424.84,64.96 426.41,64.09 427.98,63.23 429.55,62.38 431.12,61.55 432.69,60.73 434.26,59.93 435.83,59.14 437.4,58.37 438.97,57.61 440.54,56.88 442.11,56.16 443.68,55.46 445.25,54.79 446.82,54.13 448.39,53.5 449.96,52.88 451.53,52.3 453.1,51.73 454.67,51.19 456.24,50.67 457.81,50.18 459.38,49.71 460.95,49.27 462.52,48.86 464.09,48.47 465.66,48.11 467.23,47.77 468.8,47.47 470.37,47.19 471.94,46.94 473.51,46.72 475.08,46.53 476.65,46.37 478.22,46.24 479.79,46.13 481.36,46.06 482.93,46.01 484.5,46 486.07,46.01 487.64,46.06 489.21,46.13 490.78,46.24 492.35,46.37 493.92,46.53 495.49,46.72 497.06,46.94 498.63,47.19 500.2,47.47 501.77,47.77 503.34,48.11 504.91,48.47 506.48,48.86 508.05,49.27 509.62,49.71 511.19,50.18 512.76,50.67 514.33,51.19 515.9,51.73 517.47,52.3 519.04,52.88 520.61,53.5 522.18,54.13 523.75,54.79 525.32,55.46 526.89,56.16 528.46,56.88 530.03,57.61 531.6,58.37 533.17,59.14 534.74,59.93 536.31,60.73 537.88,61.55 539.45,62.38 541.02,63.23 542.59,64.09 544.16,64.96 545.73,65.84 547.3,66.73 548.87,67.63 550.44,68.54 552.01,69.46 553.58,70.38 555.15,71.31 556.72,72.24 558.29,73.18 559.86,74.12 561.43,75.06 563,76 564.57,76.94 566.14,77.88 567.71,78.82 569.28,79.76 570.85,80.69 572.42,81.62 573.99,82.54 575.56,83.46 577.13,84.37 578.7,85.27 580.27,86.16 581.84,87.04 583.41,87.91 584.98,88.77 586.55,89.62 588.12,90.45 589.69,91.27 591.26,92.07 592.83,92.86 594.4,93.63 595.97,94.39 597.54,95.12 599.11,95.84 600.68,96.54 602.25,97.21 603.82,97.87 605.39,98.5 606.96,99.12 608.53,99.7 610.1,100.27 611.67,100.81 613.24,101.33 614.81,101.82 616.38,102.29 617.95,102.73 619.52,103.14 621.09,103.53 622.66,103.89 624.23,104.23 625.8,104.53 627.37,104.81 628.94,105.06 630.51,105.28 632.08,105.47 633.65,105.63 635.22,105.76 636.79,105.87 638.36,105.94 639.93,105.99 641.5,106 643.07,105.99 644.64,105.94 646.21,105.87 647.78,105.76 649.35,105.63 650.92,105.47 652.49,105.28 654.06,105.06 655.63,104.81 657.2,104.53 658.77,104.23 660.34,103.89 661.91,103.53 663.48,103.14 665.05,102.73 666.62,102.29 668.19,101.82 669.76,101.33 671.33,100.81 672.9,100.27 674.47,99.7 676.04,99.12 677.61,98.5 679.18,97.87 680.75,97.21 682.32,96.54 683.89,95.84 685.46,95.12 687.03,94.39 688.6,93.63 690.17,92.86 691.74,92.07 693.31,91.27 694.88,90.45 696.45,89.62 698.02,88.77 699.59,87.91 701.16,87.04 702.73,86.16 704.3,85.27 705.87,84.37 707.44,83.46 709.01,82.54 710.58,81.62 712.15,80.69 713.72,79.76 715.29,78.82 716.86,77.88 718.43,76.94 720,76" fill="none" stroke="#222831" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="98" y="36" text-anchor="start" font-family="PingFang SC,Microsoft YaHei,system-ui,sans-serif" font-size="15" font-weight="700" fill="#222831">u_i</text>
+<text x="86" y="51" text-anchor="end" font-family="PingFang SC,Microsoft YaHei,system-ui,sans-serif" font-size="12" fill="#222831">+30</text>
+<text x="86" y="111" text-anchor="end" font-family="PingFang SC,Microsoft YaHei,system-ui,sans-serif" font-size="12" fill="#222831">−30</text>
+<text x="86" y="81" text-anchor="end" font-family="PingFang SC,Microsoft YaHei,system-ui,sans-serif" font-size="12" fill="#222831">0</text>
+<line x1="92" y1="158" x2="720" y2="158" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="2 5"/>
+<line x1="92" y1="218" x2="720" y2="218" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="2 5"/>
+<line x1="92" y1="188" x2="730" y2="188" stroke="#222831" stroke-width="1.3"/>
+<path d="M738,188 L730,184 L730,192 Z" fill="#222831"/>
+<polyline points="92,188 93.57,187.06 95.14,186.12 96.71,185.18 98.28,184.24 99.85,183.31 101.42,182.38 102.99,181.46 104.56,180.54 106.13,179.63 107.7,178.73 109.27,177.84 110.84,176.96 112.41,176.09 113.98,175.23 115.55,174.38 117.12,173.55 118.69,172.73 120.26,171.93 121.83,171.14 123.4,170.37 124.97,169.61 126.54,168.88 128.11,168.16 129.68,167.46 131.25,166.79 132.82,166.13 134.39,165.5 135.96,164.88 137.53,164.3 139.1,163.73 140.67,163.19 142.24,162.67 143.81,162.18 145.38,161.71 146.95,161.27 148.52,160.86 150.09,160.47 151.66,160.11 153.23,159.77 154.8,159.47 156.37,159.19 157.94,158.94 159.51,158.72 161.08,158.53 162.65,158.37 164.22,158.24 165.79,158.13 167.36,158.06 168.93,158.01 170.5,158 172.07,158.01 173.64,158.06 175.21,158.13 176.78,158.24 178.35,158.37 179.92,158.53 181.49,158.72 183.06,158.94 184.63,159.19 186.2,159.47 187.77,159.77 189.34,160.11 190.91,160.47 192.48,160.86 194.05,161.27 195.62,161.71 197.19,162.18 198.76,162.67 200.33,163.19 201.9,163.73 203.47,164.3 205.04,164.88 206.61,165.5 208.18,166.13 209.75,166.79 211.32,167.46 212.89,168.16 214.46,168.88 216.03,169.61 217.6,170.37 219.17,171.14 220.74,171.93 222.31,172.73 223.88,173.55 225.45,174.38 227.02,175.23 228.59,176.09 230.16,176.96 231.73,177.84 233.3,178.73 234.87,179.63 236.44,180.54 238.01,181.46 239.58,182.38 241.15,183.31 242.72,184.24 244.29,185.18 245.86,186.12 247.43,187.06 249,188 250.57,188 252.14,188 253.71,188 255.28,188 256.85,188 258.42,188 259.99,188 261.56,188 263.13,188 264.7,188 266.27,188 267.84,188 269.41,188 270.98,188 272.55,188 274.12,188 275.69,188 277.26,188 278.83,188 280.4,188 281.97,188 283.54,188 285.11,188 286.68,188 288.25,188 289.82,188 291.39,188 292.96,188 294.53,188 296.1,188 297.67,188 299.24,188 300.81,188 302.38,188 303.95,188 305.52,188 307.09,188 308.66,188 310.23,188 311.8,188 313.37,188 314.94,188 316.51,188 318.08,188 319.65,188 321.22,188 322.79,188 324.36,188 325.93,188 327.5,188 329.07,188 330.64,188 332.21,188 333.78,188 335.35,188 336.92,188 338.49,188 340.06,188 341.63,188 343.2,188 344.77,188 346.34,188 347.91,188 349.48,188 351.05,188 352.62,188 354.19,188 355.76,188 357.33,188 358.9,188 360.47,188 362.04,188 363.61,188 365.18,188 366.75,188 368.32,188 369.89,188 371.46,188 373.03,188 374.6,188 376.17,188 377.74,188 379.31,188 380.88,188 382.45,188 384.02,188 385.59,188 387.16,188 388.73,188 390.3,188 391.87,188 393.44,188 395.01,188 396.58,188 398.15,188 399.72,188 401.29,188 402.86,188 404.43,188 406,188 407.57,187.06 409.14,186.12 410.71,185.18 412.28,184.24 413.85,183.31 415.42,182.38 416.99,181.46 418.56,180.54 420.13,179.63 421.7,178.73 423.27,177.84 424.84,176.96 426.41,176.09 427.98,175.23 429.55,174.38 431.12,173.55 432.69,172.73 434.26,171.93 435.83,171.14 437.4,170.37 438.97,169.61 440.54,168.88 442.11,168.16 443.68,167.46 445.25,166.79 446.82,166.13 448.39,165.5 449.96,164.88 451.53,164.3 453.1,163.73 454.67,163.19 456.24,162.67 457.81,162.18 459.38,161.71 460.95,161.27 462.52,160.86 464.09,160.47 465.66,160.11 467.23,159.77 468.8,159.47 470.37,159.19 471.94,158.94 473.51,158.72 475.08,158.53 476.65,158.37 478.22,158.24 479.79,158.13 481.36,158.06 482.93,158.01 484.5,158 486.07,158.01 487.64,158.06 489.21,158.13 490.78,158.24 492.35,158.37 493.92,158.53 495.49,158.72 497.06,158.94 498.63,159.19 500.2,159.47 501.77,159.77 503.34,160.11 504.91,160.47 506.48,160.86 508.05,161.27 509.62,161.71 511.19,162.18 512.76,162.67 514.33,163.19 515.9,163.73 517.47,164.3 519.04,164.88 520.61,165.5 522.18,166.13 523.75,166.79 525.32,167.46 526.89,168.16 528.46,168.88 530.03,169.61 531.6,170.37 533.17,171.14 534.74,171.93 536.31,172.73 537.88,173.55 539.45,174.38 541.02,175.23 542.59,176.09 544.16,176.96 545.73,177.84 547.3,178.73 548.87,179.63 550.44,180.54 552.01,181.46 553.58,182.38 555.15,183.31 556.72,184.24 558.29,185.18 559.86,186.12 561.43,187.06 563,188 564.57,188 566.14,188 567.71,188 569.28,188 570.85,188 572.42,188 573.99,188 575.56,188 577.13,188 578.7,188 580.27,188 581.84,188 583.41,188 584.98,188 586.55,188 588.12,188 589.69,188 591.26,188 592.83,188 594.4,188 595.97,188 597.54,188 599.11,188 600.68,188 602.25,188 603.82,188 605.39,188 606.96,188 608.53,188 610.1,188 611.67,188 613.24,188 614.81,188 616.38,188 617.95,188 619.52,188 621.09,188 622.66,188 624.23,188 625.8,188 627.37,188 628.94,188 630.51,188 632.08,188 633.65,188 635.22,188 636.79,188 638.36,188 639.93,188 641.5,188 643.07,188 644.64,188 646.21,188 647.78,188 649.35,188 650.92,188 652.49,188 654.06,188 655.63,188 657.2,188 658.77,188 660.34,188 661.91,188 663.48,188 665.05,188 666.62,188 668.19,188 669.76,188 671.33,188 672.9,188 674.47,188 676.04,188 677.61,188 679.18,188 680.75,188 682.32,188 683.89,188 685.46,188 687.03,188 688.6,188 690.17,188 691.74,188 693.31,188 694.88,188 696.45,188 698.02,188 699.59,188 701.16,188 702.73,188 704.3,188 705.87,188 707.44,188 709.01,188 710.58,188 712.15,188 713.72,188 715.29,188 716.86,188 718.43,188 720,188" fill="none" stroke="#1d4e89" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="98" y="148" text-anchor="start" font-family="PingFang SC,Microsoft YaHei,system-ui,sans-serif" font-size="15" font-weight="700" fill="#1d4e89">u_o（图 a）</text>
+<line x1="92" y1="270" x2="720" y2="270" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="2 5"/>
+<line x1="92" y1="330" x2="720" y2="330" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="2 5"/>
+<line x1="92" y1="300" x2="730" y2="300" stroke="#222831" stroke-width="1.3"/>
+<path d="M738,300 L730,296 L730,304 Z" fill="#222831"/>
+<polyline points="92,300 93.57,300 95.14,300 96.71,300 98.28,300 99.85,300 101.42,300 102.99,300 104.56,300 106.13,300 107.7,300 109.27,300 110.84,300 112.41,300 113.98,300 115.55,300 117.12,300 118.69,300 120.26,300 121.83,300 123.4,300 124.97,300 126.54,300 128.11,300 129.68,300 131.25,300 132.82,300 134.39,300 135.96,300 137.53,300 139.1,300 140.67,300 142.24,300 143.81,300 145.38,300 146.95,300 148.52,300 150.09,300 151.66,300 153.23,300 154.8,300 156.37,300 157.94,300 159.51,300 161.08,300 162.65,300 164.22,300 165.79,300 167.36,300 168.93,300 170.5,300 172.07,300 173.64,300 175.21,300 176.78,300 178.35,300 179.92,300 181.49,300 183.06,300 184.63,300 186.2,300 187.77,300 189.34,300 190.91,300 192.48,300 194.05,300 195.62,300 197.19,300 198.76,300 200.33,300 201.9,300 203.47,300 205.04,300 206.61,300 208.18,300 209.75,300 211.32,300 212.89,300 214.46,300 216.03,300 217.6,300 219.17,300 220.74,300 222.31,300 223.88,300 225.45,300 227.02,300 228.59,300 230.16,300 231.73,300 233.3,300 234.87,300 236.44,300 238.01,300 239.58,300 241.15,300 242.72,300 244.29,300 245.86,300 247.43,300 249,300 250.57,300.94 252.14,301.88 253.71,302.82 255.28,303.76 256.85,304.69 258.42,305.62 259.99,306.54 261.56,307.46 263.13,308.37 264.7,309.27 266.27,310.16 267.84,311.04 269.41,311.91 270.98,312.77 272.55,313.62 274.12,314.45 275.69,315.27 277.26,316.07 278.83,316.86 280.4,317.63 281.97,318.39 283.54,319.12 285.11,319.84 286.68,320.54 288.25,321.21 289.82,321.87 291.39,322.5 292.96,323.12 294.53,323.7 296.1,324.27 297.67,324.81 299.24,325.33 300.81,325.82 302.38,326.29 303.95,326.73 305.52,327.14 307.09,327.53 308.66,327.89 310.23,328.23 311.8,328.53 313.37,328.81 314.94,329.06 316.51,329.28 318.08,329.47 319.65,329.63 321.22,329.76 322.79,329.87 324.36,329.94 325.93,329.99 327.5,330 329.07,329.99 330.64,329.94 332.21,329.87 333.78,329.76 335.35,329.63 336.92,329.47 338.49,329.28 340.06,329.06 341.63,328.81 343.2,328.53 344.77,328.23 346.34,327.89 347.91,327.53 349.48,327.14 351.05,326.73 352.62,326.29 354.19,325.82 355.76,325.33 357.33,324.81 358.9,324.27 360.47,323.7 362.04,323.12 363.61,322.5 365.18,321.87 366.75,321.21 368.32,320.54 369.89,319.84 371.46,319.12 373.03,318.39 374.6,317.63 376.17,316.86 377.74,316.07 379.31,315.27 380.88,314.45 382.45,313.62 384.02,312.77 385.59,311.91 387.16,311.04 388.73,310.16 390.3,309.27 391.87,308.37 393.44,307.46 395.01,306.54 396.58,305.62 398.15,304.69 399.72,303.76 401.29,302.82 402.86,301.88 404.43,300.94 406,300 407.57,300 409.14,300 410.71,300 412.28,300 413.85,300 415.42,300 416.99,300 418.56,300 420.13,300 421.7,300 423.27,300 424.84,300 426.41,300 427.98,300 429.55,300 431.12,300 432.69,300 434.26,300 435.83,300 437.4,300 438.97,300 440.54,300 442.11,300 443.68,300 445.25,300 446.82,300 448.39,300 449.96,300 451.53,300 453.1,300 454.67,300 456.24,300 457.81,300 459.38,300 460.95,300 462.52,300 464.09,300 465.66,300 467.23,300 468.8,300 470.37,300 471.94,300 473.51,300 475.08,300 476.65,300 478.22,300 479.79,300 481.36,300 482.93,300 484.5,300 486.07,300 487.64,300 489.21,300 490.78,300 492.35,300 493.92,300 495.49,300 497.06,300 498.63,300 500.2,300 501.77,300 503.34,300 504.91,300 506.48,300 508.05,300 509.62,300 511.19,300 512.76,300 514.33,300 515.9,300 517.47,300 519.04,300 520.61,300 522.18,300 523.75,300 525.32,300 526.89,300 528.46,300 530.03,300 531.6,300 533.17,300 534.74,300 536.31,300 537.88,300 539.45,300 541.02,300 542.59,300 544.16,300 545.73,300 547.3,300 548.87,300 550.44,300 552.01,300 553.58,300 555.15,300 556.72,300 558.29,300 559.86,300 561.43,300 563,300 564.57,300.94 566.14,301.88 567.71,302.82 569.28,303.76 570.85,304.69 572.42,305.62 573.99,306.54 575.56,307.46 577.13,308.37 578.7,309.27 580.27,310.16 581.84,311.04 583.41,311.91 584.98,312.77 586.55,313.62 588.12,314.45 589.69,315.27 591.26,316.07 592.83,316.86 594.4,317.63 595.97,318.39 597.54,319.12 599.11,319.84 600.68,320.54 602.25,321.21 603.82,321.87 605.39,322.5 606.96,323.12 608.53,323.7 610.1,324.27 611.67,324.81 613.24,325.33 614.81,325.82 616.38,326.29 617.95,326.73 619.52,327.14 621.09,327.53 622.66,327.89 624.23,328.23 625.8,328.53 627.37,328.81 628.94,329.06 630.51,329.28 632.08,329.47 633.65,329.63 635.22,329.76 636.79,329.87 638.36,329.94 639.93,329.99 641.5,330 643.07,329.99 644.64,329.94 646.21,329.87 647.78,329.76 649.35,329.63 650.92,329.47 652.49,329.28 654.06,329.06 655.63,328.81 657.2,328.53 658.77,328.23 660.34,327.89 661.91,327.53 663.48,327.14 665.05,326.73 666.62,326.29 668.19,325.82 669.76,325.33 671.33,324.81 672.9,324.27 674.47,323.7 676.04,323.12 677.61,322.5 679.18,321.87 680.75,321.21 682.32,320.54 683.89,319.84 685.46,319.12 687.03,318.39 688.6,317.63 690.17,316.86 691.74,316.07 693.31,315.27 694.88,314.45 696.45,313.62 698.02,312.77 699.59,311.91 701.16,311.04 702.73,310.16 704.3,309.27 705.87,308.37 707.44,307.46 709.01,306.54 710.58,305.62 712.15,304.69 713.72,303.76 715.29,302.82 716.86,301.88 718.43,300.94 720,300" fill="none" stroke="#2d6a4f" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="98" y="260" text-anchor="start" font-family="PingFang SC,Microsoft YaHei,system-ui,sans-serif" font-size="15" font-weight="700" fill="#2d6a4f">u_o（图 b）</text>
+<text x="92" y="368" text-anchor="middle" font-family="PingFang SC,Microsoft YaHei,system-ui,sans-serif" font-size="13" fill="#222831">0</text>
+<text x="249" y="368" text-anchor="middle" font-family="PingFang SC,Microsoft YaHei,system-ui,sans-serif" font-size="13" fill="#222831">π</text>
+<text x="406" y="368" text-anchor="middle" font-family="PingFang SC,Microsoft YaHei,system-ui,sans-serif" font-size="13" fill="#222831">2π</text>
+<text x="563" y="368" text-anchor="middle" font-family="PingFang SC,Microsoft YaHei,system-ui,sans-serif" font-size="13" fill="#222831">3π</text>
+<text x="720" y="368" text-anchor="middle" font-family="PingFang SC,Microsoft YaHei,system-ui,sans-serif" font-size="13" fill="#222831">4π</text>
+<text x="734" y="368" font-family="PingFang SC,Microsoft YaHei,system-ui,sans-serif" font-size="14" font-style="italic" fill="#222831">ωt</text>
+</svg></div>
+      <figcaption><b>图 H8(c)</b>　输入电压 \(u_i=30\sin\omega t\) 与两种电路的输出波形：上为 \(u_i\)，中为 (a) 的输出（正半波，幅值 \(30\,\mathrm V\)），下为 (b) 的输出（负半波，幅值 \(30\,\mathrm V\)）。</figcaption>
+    </figure>
+
+    <div class="ans">
+      <div class="at">考点</div>
+      <p>利用二极管的单向导电性分析波形：<strong>先判断二极管阳极、阴极电位，再决定导通/截止</strong>；理想管导通 = 短路，截止 = 开路。对应教材第 1 章“二极管应用：整流与限幅”。</p>
+
+      <div class="at">解 (a) 串联型（图 H8(a)）</div>
+      <ol class="steps">
+        <li><strong>正半周</strong>（\(u_i&gt;0\)）：\(u_i\) 上正下负，二极管阳极接高电位、阴极经 \(R\) 接低电位，\(D\) 正向偏置<strong>导通</strong>，理想管相当于短路。电流经 \(D、R\) 流通，\(u_o=u_i\)，输出的是正半波，最大值 \(30\,\mathrm V\)。</li>
+        <li><strong>负半周</strong>（\(u_i&lt;0\)）：\(u_i\) 上负下正，二极管阳极低、阴极高，\(D\) 反向偏置<strong>截止</strong>，理想管相当于开路。回路无电流，\(i_R=0\)，\(R\) 上电压 \(u_o=i_RR=0\)。</li>
+        <li>波形：正半波幅值 \(30\,\mathrm V\)，负半周为 \(0\)。解析式
+          \[u_o=\begin{cases}30\sin\omega t, & \sin\omega t\ge 0\\[2pt] 0, & \sin\omega t&lt;0\end{cases}\]
+          输出电压平均值 \(U_{o(AV)}=\dfrac{1}{\pi}\displaystyle\int_0^\pi 30\sin\theta\,\mathrm d\theta=\dfrac{30}{\pi}\approx9.55\,\mathrm V\)。</li>
+      </ol>
+
+      <div class="at">解 (b) 并联型限幅（图 H8(b)）</div>
+      <ol class="steps">
+        <li><strong>正半周</strong>（\(u_i&gt;0\)）：输出节点（\(D\) 阳极）电位试图为正，而 \(D\) 阴极接地为 \(0\)，二极管正偏<strong>导通</strong>，理想管把输出节点电位钳在 \(0\,\mathrm V\)，所以 \(u_o=0\)。此时电流经 \(R、D\) 到地，\(R\) 上承受全部 \(u_i\)。</li>
+        <li><strong>负半周</strong>（\(u_i&lt;0\)）：输出节点为负，\(D\) 阳极低、阴极 \(0\,\mathrm V\) 高，\(D\) 反偏<strong>截止</strong>，相当于开路。输出端开路无负载电流，\(R\) 中电流为 \(0\)，\(R\) 上压降为 \(0\)，因此 \(u_o=u_i\)，输出负半波，最小值 \(-30\,\mathrm V\)。</li>
+        <li>波形：正半周为 \(0\)，负半波幅值 \(30\,\mathrm V\)。
+          \[u_o=\begin{cases}0, & \sin\omega t\ge 0\\[2pt] 30\sin\omega t, & \sin\omega t&lt;0\end{cases}\]
+          平均值 \(U_{o(AV)}=-\dfrac{30}{\pi}\approx-9.55\,\mathrm V\)。</li>
+      </ol>
+
+      <div class="at">答案</div>
+      <p>(a) 正半周 \(D\) 导通，输出<strong>正半波</strong>（\(0\sim+30\,\mathrm V\)，负半周为 \(0\)）；<br>
+      (b) 正半周 \(D\) 导通把输出<strong>钳位在 \(0\,\mathrm V\)</strong>，负半周 \(D\) 截止，输出<strong>负半波</strong>（\(0\sim-30\,\mathrm V\)）。波形见图 H8(c)。</p>
+
+      <div class="at">易错提醒</div>
+      <p>① (a) 中输出取自电阻两端，\(R\) 与 \(D\) 串联分压；截止时电阻无电流，所以输出为 \(0\)，不要把负半周画成反相。② (b) 中输出取自二极管两端，被“钳”住的是正半周：导通时输出为 \(0\)，截止时输出跟随输入，所以输出是负半波——和 (a) 正好互补。③ 若题目改为硅管（\(0.7\,\mathrm V\)），(a) 正半周输出约 \(u_i-0.7\)，(b) 正半周被钳在 \(+0.7\,\mathrm V\)，但波形形状不变。④ 输入幅值是 \(30\,\mathrm V\)，纵轴刻度别写成 \(10\) 或 \(15\)。</p>
+    </div>
+  </div>
+</div>
+
+<div class="example" id="q09">
+  <div class="hd">第 9 题　两级运放级联：求 \(U_o\)，并判断 \(R_f\) 引入的反馈类型</div>
+  <div class="bd">
+    <p class="q"><strong>题目：</strong>图示电路中，\(A_1、A_2\) 为理想运算放大器。输入电压 \(U_i=10\,\mathrm{mV}\)，第一级输出端标有 \(U_{o1}\)（数值等于 \(10\,\mathrm{mV}\)）；第二级反相比例电路的输入电阻为 \(R_1\)、反馈电阻为 \(R_f=10R_1\)，同相输入端经平衡电阻 \(R_2\) 接地。求：(1) \(U_{o1}\) 与输出电压 \(U_o\)；(2) \(R_f\) 所引入的反馈属于何种类型，对电路性能有何影响。</p>
+
+    <figure class="fig">
+      <div id="fig-hw-9" class="ckt" data-static="1"><svg viewBox="0 0 780 310" width="780" height="310" preserveAspectRatio="xMidYMid meet" role="img" aria-label="电路图" data-fig="fig-hw-9"><defs><marker id="cktArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#222831"/></marker></defs><path d="M212,160 L212,80 L130,80 L130,149 L148,149" class="wire " /><path d="M88,171 L148,171" class="wire " /><path d="M212,160 L302,160" class="wire " /><path d="M358,160 L378,160 L378,149 L418,149" class="wire " /><path d="M610,160 L610,74 L528,74" class="wire " /><path d="M472,74 L378,74 L378,149" class="wire " /><path d="M482,160 L700,160" class="wire " /><path d="M418,171 L360,171 L360,228" class="wire " /><path d="M360,286 L360,304" class="wire " /><g transform="translate(180,160) rotate(0)"><path d="M-20,-24 L-20,24 L22,0 Z" class="shape"/><line x1="-32" y1="-11" x2="-20" y2="-11" class="wire"/><line x1="-32" y1="11" x2="-20" y2="11" class="wire"/><line x1="22" y1="0" x2="32" y2="0" class="wire"/><text x="-15" y="-7" class="wlabel" style="font-size:14px">−</text><text x="-15" y="16" class="wlabel" style="font-size:14px">+</text></g><text x="182" y="165" text-anchor="middle" class="vlabel">A1</text><g transform="translate(450,160) rotate(0)"><path d="M-20,-24 L-20,24 L22,0 Z" class="shape"/><line x1="-32" y1="-11" x2="-20" y2="-11" class="wire"/><line x1="-32" y1="11" x2="-20" y2="11" class="wire"/><line x1="22" y1="0" x2="32" y2="0" class="wire"/><text x="-15" y="-7" class="wlabel" style="font-size:14px">−</text><text x="-15" y="16" class="wlabel" style="font-size:14px">+</text></g><text x="452" y="165" text-anchor="middle" class="vlabel">A2</text><g transform="translate(330,160) rotate(0)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="330" y="145" text-anchor="middle" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">1</tspan></text><g transform="translate(500,74) rotate(0)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><g transform="translate(360,258) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="381" y="263" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">2</tspan></text><g transform="translate(360,304) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><circle cx="378" cy="149" r="3.4" class="dot"/><circle cx="610" cy="160" r="3.4" class="dot"/><text x="80" y="166" text-anchor="end" class="wlabel" style="">U<tspan baseline-shift="sub" font-size="0.76em">i</tspan></text><text x="256" y="146" text-anchor="middle" class="wlabel" style="">U<tspan baseline-shift="sub" font-size="0.76em">o1</tspan></text><text x="500" y="56" text-anchor="middle" class="wlabel" style="">R<tspan baseline-shift="sub" font-size="0.76em">f</tspan>=10R<tspan baseline-shift="sub" font-size="0.76em">1</tspan></text><text x="712" y="166" text-anchor="start" class="wlabel" style="">U<tspan baseline-shift="sub" font-size="0.76em">o</tspan></text><text x="180" y="214" text-anchor="middle" class="vlabel" style="font-size:12px">电压跟随</text><text x="450" y="214" text-anchor="middle" class="vlabel" style="font-size:12px">反相比例</text></svg></div>
+      <figcaption><b>图 H9</b>　第 9 题电路：\(A_1\) 接成电压跟随器（输出 \(U_{o1}=U_i=10\,\mathrm{mV}\)）；\(A_2\) 接成反相比例运算电路，\(R_f=10R_1\)，\(R_2\) 为同相端平衡电阻。</figcaption>
+    </figure>
+    
+
+    <div class="ans">
+      <div class="at">考点</div>
+      <p>理想运放的“虚短、虚断”；电压跟随器与反相比例电路的级联；电压并联负反馈的判断与作用。对应教材第 3、4 章。</p>
+
+      <div class="at">解 (1) 两级分别计算</div>
+      <ol class="steps">
+        <li><strong>第一级 \(A_1\)：电压跟随器。</strong>同相端接输入 \(U_i\)，反相端直接连到输出端，构成全反馈。由“虚短” \(U_-=U_+\)，而 \(U_-=U_{o1}\)、\(U_+=U_i\)，所以
+          \[U_{o1}=U_i=10\,\mathrm{mV}\]</li>
+        <li><strong>第二级 \(A_2\)：反相比例运算电路。</strong>反相端为“虚地” \(U_-\approx U_+=0\)（同相端经 \(R_2\) 接地，理想运放输入电流为零，\(R_2\) 上无压降）。
+          由“虚断”，流过 \(R_1\) 的电流全部流过 \(R_f\)：
+          \[\frac{U_{o1}-0}{R_1}=\frac{0-U_o}{R_f}\]
+          即
+          \[U_o=-\frac{R_f}{R_1}U_{o1}=-\frac{R_f}{R_1}\cdot U_{o1}\]</li>
+        <li>代入 \(R_f=10R_1\)：
+          \[U_o=-10\times10\,\mathrm{mV}=-100\,\mathrm{mV}=-0.1\,\mathrm V\]</li>
+        <li>级联总电压放大倍数：
+          \[A_{uf}=\frac{U_o}{U_i}=\frac{-0.1\,\mathrm V}{10\,\mathrm{mV}}=-10\]
+          负号表示输出与输入反相，幅值放大 10 倍。</li>
+      </ol>
+
+      <div class="at">解 (2) \(R_f\) 的反馈类型与作用</div>
+      <ol class="steps">
+        <li><strong>反馈通路：</strong>\(R_f\) 跨接在 \(A_2\) 的输出端与反相输入端之间，把输出信号引回到输入回路 → 存在反馈。</li>
+        <li><strong>正/负反馈（瞬时极性法）：</strong>设 \(U_{o1}\) 瞬时升高 \(\oplus\) → \(A_2\) 反相端电位升高 → 输出 \(U_o\) 向负方向变化 \(\ominus\) → 经 \(R_f\) 引回反相端使反相端电位降低，削弱了原来的输入变化 → <strong>负反馈</strong>。</li>
+        <li><strong>电压反馈还是电流反馈（输出端短路法）：</strong>令输出电压 \(U_o=0\)（将输出端对地短路），反馈信号随之消失，说明反馈量取自输出电压 → <strong>电压反馈</strong>。</li>
+        <li><strong>串联还是并联（输入端的比较方式）：</strong>输入信号 \(U_{o1}\) 经 \(R_1\) 接到反相端，反馈信号经 \(R_f\) 也接到同一个节点（反相端），以电流形式求和 → <strong>并联反馈</strong>。</li>
+        <li>结论：\(R_f\) 引入的是<strong>电压并联负反馈</strong>（对 \(A_2\) 而言）。作用：稳定输出电压（\(U_o\approx-\dfrac{R_f}{R_1}U_{o1}\) 只由电阻比值决定），减小输出电阻 \(R_{of}\to0\)，同时使输入电阻 \(R_{if}\approx R_1\) 减小（并联反馈使输入电阻减小）；深度负反馈时 \(A_{uf}\approx-\dfrac{R_f}{R_1}=-10\)。</li>
+        <li>说明：\(R_2\) 是<strong>平衡电阻</strong>，应取 \(R_2=R_1\parallel R_f\)，使运放两个输入端对地的直流电阻相等，减小输入偏置电流引起的失调电压；它不参与信号放大。</li>
+      </ol>
+
+      <div class="at">答案</div>
+      <p>(1) \(U_{o1}=10\,\mathrm{mV}\)，\(\boxed{U_o=-0.1\,\mathrm V}\)（\(A_{uf}=-10\)）；<br>
+      (2) \(R_f\) 引入<strong>电压并联负反馈</strong>（也称电压控制电压源类），作用是稳定输出电压、降低输出电阻、减小输入电阻。</p>
+
+      <div class="at">易错提醒</div>
+      <p>① 第一级别看成反相比例：它的反相端直接连输出（不是经电阻到地），是电压跟随器，\(U_{o1}=U_i\)，不放大也不反相。② 反相比例公式里的负号不能丢；\(10\,\mathrm{mV}\times10=100\,\mathrm{mV}=0.1\,\mathrm V\)，注意单位换算。③ 判断反馈类型要按“输出端短路看电压/电流、输入端看串联/并联、极性看正/负”的顺序答题，不要只写一个名字。</p>
+    </div>
+  </div>
+</div>
+
+<div class="box tip">
+  <p class="bt">反馈类型四步判断法（第 10、11 题通用）</p>
+  <ol class="steps">
+    <li><strong>找反馈通路：</strong>从输出端（或负载电流流过的元件）沿电阻回到输入端，看它接到哪个输入端。</li>
+    <li><strong>电压还是电流：</strong>令输出电压 \(u_o=0\)（输出端对地短路），反馈消失 → <strong>电压反馈</strong>；若反馈取自与负载串联的电阻上的电流（压降在 \(u_o=0\) 时仍存在，而负载断开、电流为 0 时反馈才消失）→ <strong>电流反馈</strong>。</li>
+    <li><strong>串联还是并联：</strong>反馈信号与输入信号接在运放的<strong>不同</strong>输入端（一正一负，电压相减）→ <strong>串联反馈</strong>；接在<strong>同一</strong>节点（电流求和）→ <strong>并联反馈</strong>。</li>
+    <li><strong>正还是负（瞬时极性法）：</strong>设 \(u_i\) 瞬时为 \(\oplus\)，沿放大通路推一遍，再把反馈信号引回输入端：使净输入<strong>减小</strong>为负反馈，增大为正反馈。</li>
+  </ol>
+</div>
+
+<div class="example" id="q10">
+  <div class="hd">第 10 题　两级运放电路：\(A_2\) 输出到 \(A_1\) 输入引入的反馈类型</div>
+  <div class="bd">
+    <p class="q"><strong>题目：</strong>图示电路中，\(A_1、A_2\) 为理想运算放大器。输入信号 \(u_i\) 经电阻加到 \(A_1\) 的反相输入端，\(A_1\) 的输出 \(U_{o1}\) 经电阻加到 \(A_2\) 的反相输入端；\(A_2\) 的输出 \(U_o\) 一路经 \(R_f\) 反馈到 \(A_2\) 的反相端，另一路经电阻 \(R\) 及 \(A_1\) 同相端的接地电阻，反馈到 \(A_1\) 的同相输入端；\(A_2\) 同相端接地，输出端接负载 \(R_L\)。试判断从 \(A_2\) 输出到 \(A_1\) 输入所引入的反馈属于何种反馈。</p>
+
+    <figure class="fig">
+      <div id="fig-hw-10" class="ckt" data-static="1"><svg viewBox="0 0 820 330" width="820" height="330" preserveAspectRatio="xMidYMid meet" role="img" aria-label="电路图" data-fig="fig-hw-10"><defs><marker id="cktArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#222831"/></marker></defs><path d="M60,159 L82,159" class="wire " /><path d="M138,159 L168,159 L198,159" class="wire " /><path d="M262,170 L262,80 L243,80" class="wire " /><path d="M187,80 L168,80 L168,159" class="wire " /><path d="M198,181 L190,181 L190,250" class="wire " /><path d="M100,250 L112,250" class="wire " /><path d="M168,250 L190,250" class="wire " /><path d="M190,250 L272,250" class="wire " /><path d="M328,250 L640,250 L640,170" class="wire " /><path d="M262,170 L292,170" class="wire " /><path d="M348,170 L380,170 L380,159 L488,159" class="wire " /><path d="M462,80 L430,80 L430,159" class="wire " /><path d="M600,170 L600,80 L518,80" class="wire " /><path d="M488,181 L470,181 L470,205" class="wire " /><path d="M552,170 L680,170 L680,192" class="wire " /><path d="M680,248 L680,270" class="wire " /><g transform="translate(230,170) rotate(0)"><path d="M-20,-24 L-20,24 L22,0 Z" class="shape"/><line x1="-32" y1="-11" x2="-20" y2="-11" class="wire"/><line x1="-32" y1="11" x2="-20" y2="11" class="wire"/><line x1="22" y1="0" x2="32" y2="0" class="wire"/><text x="-15" y="-7" class="wlabel" style="font-size:14px">−</text><text x="-15" y="16" class="wlabel" style="font-size:14px">+</text></g><text x="232" y="175" text-anchor="middle" class="vlabel">A1</text><g transform="translate(520,170) rotate(0)"><path d="M-20,-24 L-20,24 L22,0 Z" class="shape"/><line x1="-32" y1="-11" x2="-20" y2="-11" class="wire"/><line x1="-32" y1="11" x2="-20" y2="11" class="wire"/><line x1="22" y1="0" x2="32" y2="0" class="wire"/><text x="-15" y="-7" class="wlabel" style="font-size:14px">−</text><text x="-15" y="16" class="wlabel" style="font-size:14px">+</text></g><text x="522" y="175" text-anchor="middle" class="vlabel">A2</text><g transform="translate(110,159) rotate(0)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="110" y="144" text-anchor="middle" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">1</tspan></text><g transform="translate(215,80) rotate(0)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="215" y="65" text-anchor="middle" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">f1</tspan></text><g transform="translate(140,250) rotate(0)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="140" y="235" text-anchor="middle" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">2</tspan></text><g transform="translate(300,250) rotate(0)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="300" y="235" text-anchor="middle" class="wlabel">R</text><g transform="translate(320,170) rotate(0)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="320" y="155" text-anchor="middle" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">3</tspan></text><g transform="translate(490,80) rotate(0)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="490" y="65" text-anchor="middle" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">f2</tspan></text><g transform="translate(680,220) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="701" y="225" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">L</tspan></text><g transform="translate(100,268) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><g transform="translate(470,223) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><g transform="translate(680,288) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><circle cx="168" cy="159" r="3.4" class="dot"/><circle cx="262" cy="170" r="3.4" class="dot"/><circle cx="190" cy="250" r="3.4" class="dot"/><circle cx="430" cy="159" r="3.4" class="dot"/><circle cx="600" cy="170" r="3.4" class="dot"/><circle cx="640" cy="170" r="3.4" class="dot"/><text x="48" y="164" text-anchor="end" class="wlabel" style="">u<tspan baseline-shift="sub" font-size="0.76em">i</tspan></text><text x="300" y="206" text-anchor="middle" class="wlabel" style="">U<tspan baseline-shift="sub" font-size="0.76em">o1</tspan></text><text x="706" y="166" text-anchor="start" class="wlabel" style="">U<tspan baseline-shift="sub" font-size="0.76em">o</tspan></text></svg></div>
+      <figcaption><b>图 H10</b>　第 10 题电路：\(A_1、A_2\) 各自都有局部电压并联负反馈（\(R_{f1}、R_{f2}\)）；输出电压 \(U_o\) 又经 \(R\) 和接地电阻分压后引回到 \(A_1\) 的同相输入端，形成跨级反馈。</figcaption>
+    </figure>
+    
+
+    <div class="ans">
+      <div class="at">考点</div>
+      <p>多级放大电路中的<strong>级间反馈</strong>判别：电压/电流、串联/并联、正/负。对应教材第 4 章“反馈的分类与判别”。</p>
+
+      <div class="at">详解（按四步走）</div>
+      <ol class="steps">
+        <li><strong>反馈通路：</strong>从 \(A_2\) 输出端 \(U_o\) 出发，经电阻 \(R\) 回到 \(A_1\) 的同相输入端（该端又经 \(R_2\) 接地，构成分压）；反馈信号是 \(R_2\) 上的电压 \(u_f=\dfrac{R_2}{R+R_2}U_o\)（理想运放同相端不取电流）。因此存在跨级反馈。</li>
+        <li><strong>电压反馈：</strong>反馈信号取自输出电压端，与负载 \(R_L\) 并联；若令 \(U_o=0\)（输出端对地短路），则 \(u_f=0\)，反馈消失 → <strong>电压反馈</strong>。</li>
+        <li><strong>串联反馈：</strong>输入信号 \(u_i\) 经 \(R_1\) 加在 \(A_1\) 的<strong>反相端（−）</strong>，反馈信号 \(u_f\) 加在 \(A_1\) 的<strong>同相端（+）</strong>，两者接在不同的输入端，净输入差模电压 \(u_{id}=u_+-u_-\) 是二者的差值 → <strong>串联反馈</strong>。</li>
+        <li><strong>负反馈（瞬时极性法）：</strong>设 \(u_i\) 瞬时升高 \(\oplus\) → \(A_1\) 反相端电位升高 → 净输入减小 → \(U_{o1}\) 向负方向变化 \(\ominus\) → 经 \(A_2\) 反相放大 → \(U_o\) 升高 \(\oplus\) → 经 \(R、R_2\) 分压后 \(A_1\) 同相端电位也升高 \(\oplus\) → 使 \(u_{id}=u_+-u_-\) 回升，<strong>削弱</strong>了 \(u_i\) 引起的净输入变化 → <strong>负反馈</strong>。</li>
+        <li><strong>结论：</strong>该级间反馈为<strong>电压串联负反馈</strong>。作用：稳定输出电压、提高输入电阻、降低输出电阻，使电路更接近“电压放大倍数由电阻比值决定”的压控电压源。</li>
+      </ol>
+
+      <div class="at">答案</div>
+      <p>\(\boxed{\text{电压串联负反馈}}\)。</p>
+
+      <div class="at">易错提醒</div>
+      <p>① \(A_1\) 自己的 \(R_{f1}\) 是<strong>局部</strong>电压并联负反馈，\(A_2\) 的 \(R_{f2}\) 也是局部电压并联负反馈；题目问的是 \(A_2\) 输出经 \(R\) 回到 \(A_1\) 的<strong>级间</strong>反馈，不要把两者混在一起答。② 串联/并联看的是输入信号和反馈信号是否加在同一个节点：本题一在 −、一在 +，是串联。③ 瞬时极性链一定要写出来，否则“正/负”容易猜错。</p>
+    </div>
+  </div>
+</div>
+
+<div class="example" id="q11">
+  <div class="hd">第 11 题　两级运放电路：带电流采样的反馈类型判断</div>
+  <div class="bd">
+    <p class="q"><strong>题目：</strong>图示电路中，\(A_1、A_2\) 为理想运算放大器。\(A_1\) 的反相输入端经电阻接地、并经 \(R_{f1}\) 接 \(A_1\) 输出端；\(u_i\) 经电阻接到 \(A_1\) 同相输入端，\(A_1\) 输出 \(U_{o1}\) 经电阻接 \(A_2\) 反相输入端（\(A_2\) 另有 \(R_{f2}\) 接到 \(A_2\) 输出端，同相端接地）；\(A_2\) 输出端 \(U_o\) 经负载电阻 \(R_L\) 和采样电阻 \(R_0\) 接地；\(R_L\) 与 \(R_0\) 的连接节点经电阻 \(R\) 反馈到 \(A_1\) 的同相输入端。试判断 A₂ 输出到 A₁ 输入所引入的反馈类型。</p>
+
+    <figure class="fig">
+      <div id="fig-hw-11" class="ckt" data-static="1"><svg viewBox="0 0 820 400" width="820" height="400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="电路图" data-fig="fig-hw-11"><defs><marker id="cktArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#222831"/></marker></defs><path d="M148,159 L168,159 L198,159" class="wire " /><path d="M92,159 L80,159 L80,185" class="wire " /><path d="M262,170 L262,80 L243,80" class="wire " /><path d="M187,80 L168,80 L168,159" class="wire " /><path d="M198,181 L176,181 L176,270" class="wire " /><path d="M60,270 L92,270" class="wire " /><path d="M148,270 L176,270" class="wire " /><path d="M176,270 L272,270" class="wire " /><path d="M328,270 L680,270" class="wire " /><path d="M262,170 L292,170" class="wire " /><path d="M348,170 L380,170 L380,159 L488,159" class="wire " /><path d="M462,80 L430,80 L430,159" class="wire " /><path d="M600,170 L600,80 L518,80" class="wire " /><path d="M488,181 L470,181 L470,205" class="wire " /><path d="M552,170 L680,170 L680,192" class="wire " /><path d="M680,248 L680,272" class="wire " /><path d="M680,328 L680,350" class="wire " /><g transform="translate(230,170) rotate(0)"><path d="M-20,-24 L-20,24 L22,0 Z" class="shape"/><line x1="-32" y1="-11" x2="-20" y2="-11" class="wire"/><line x1="-32" y1="11" x2="-20" y2="11" class="wire"/><line x1="22" y1="0" x2="32" y2="0" class="wire"/><text x="-15" y="-7" class="wlabel" style="font-size:14px">−</text><text x="-15" y="16" class="wlabel" style="font-size:14px">+</text></g><text x="232" y="175" text-anchor="middle" class="vlabel">A1</text><g transform="translate(520,170) rotate(0)"><path d="M-20,-24 L-20,24 L22,0 Z" class="shape"/><line x1="-32" y1="-11" x2="-20" y2="-11" class="wire"/><line x1="-32" y1="11" x2="-20" y2="11" class="wire"/><line x1="22" y1="0" x2="32" y2="0" class="wire"/><text x="-15" y="-7" class="wlabel" style="font-size:14px">−</text><text x="-15" y="16" class="wlabel" style="font-size:14px">+</text></g><text x="522" y="175" text-anchor="middle" class="vlabel">A2</text><g transform="translate(120,159) rotate(0)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="120" y="144" text-anchor="middle" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">1</tspan></text><g transform="translate(215,80) rotate(0)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="215" y="65" text-anchor="middle" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">f1</tspan></text><g transform="translate(120,270) rotate(0)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="120" y="255" text-anchor="middle" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">2</tspan></text><g transform="translate(300,270) rotate(0)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="300" y="255" text-anchor="middle" class="wlabel">R</text><g transform="translate(320,170) rotate(0)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="320" y="155" text-anchor="middle" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">3</tspan></text><g transform="translate(490,80) rotate(0)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="490" y="65" text-anchor="middle" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">f2</tspan></text><g transform="translate(680,220) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="701" y="225" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">L</tspan></text><g transform="translate(680,300) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="701" y="305" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">0</tspan></text><g transform="translate(80,203) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><g transform="translate(470,223) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><g transform="translate(680,368) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><circle cx="168" cy="159" r="3.4" class="dot"/><circle cx="262" cy="170" r="3.4" class="dot"/><circle cx="176" cy="270" r="3.4" class="dot"/><circle cx="430" cy="159" r="3.4" class="dot"/><circle cx="600" cy="170" r="3.4" class="dot"/><circle cx="640" cy="170" r="3.4" class="dot"/><circle cx="680" cy="270" r="3.4" class="dot"/><text x="48" y="275" text-anchor="end" class="wlabel" style="">u<tspan baseline-shift="sub" font-size="0.76em">i</tspan></text><text x="300" y="206" text-anchor="middle" class="wlabel" style="">U<tspan baseline-shift="sub" font-size="0.76em">o1</tspan></text><text x="706" y="166" text-anchor="start" class="wlabel" style="">U<tspan baseline-shift="sub" font-size="0.76em">o</tspan></text></svg></div>
+      <figcaption><b>图 H11</b>　第 11 题电路：负载 \(R_L\) 与采样电阻 \(R_0\) 串联，反馈电压取自 \(R_0\) 上（正比于负载电流 \(i_L\)），再经 \(R\) 引回到 \(A_1\) 的同相输入端。</figcaption>
+    </figure>
+    
+
+    <div class="ans">
+      <div class="at">考点</div>
+      <p>电流反馈的识别：“反馈量取自与负载<strong>串联</strong>的采样电阻上的电压”，反馈网络与输出回路串联；以及并联反馈的判别。</p>
+
+      <div class="at">详解（按四步走）</div>
+      <ol class="steps">
+        <li><strong>反馈通路：</strong>输出电流 \(i_L\) 从 \(A_2\) 输出端流出，依次流过 \(R_L\) 和 \(R_0\) 到地；\(R_L\) 与 \(R_0\) 之间的节点电位 \(u_f'=i_LR_0\)，再经电阻 \(R\) 送到 \(A_1\) 的同相输入端（同相端输入电流为零，\(R\) 上无电流，故 \(A_1\) 同相端电位就是 \(i_LR_0\)）。所以反馈量 \(u_f=i_LR_0\) 正比于负载电流 → <strong>电流反馈</strong>。</li>
+        <li><strong>输出短路检验：</strong>若令 \(U_o=0\)（\(R_L\) 两端短路），负载支路仍然通过 \(R_0\) 到地，仍有电流 \(i_L\ne0\)，反馈仍然存在 → 不是电压反馈；若令 \(i_L=0\)（负载支路断开），\(R_0\) 上压降为零，反馈消失 → 确认为<strong>电流反馈</strong>。</li>
+        <li><strong>并联反馈：</strong>反馈信号（反馈电流 \(i_f\approx u_f/R\)）与输入信号（\(i_i\approx u_i/R_2\)）都接到 \(A_1\) 的同相输入端<strong>同一个节点</strong>，在节点上以电流形式求和（因 \(A_1\) 虚短，反相端经 \(R_1\) 接地使 \(u_+\approx u_-\approx0\)，该节点为“虚地”）：\(\dfrac{u_i}{R_2}+\dfrac{u_f}{R}\approx0\) → <strong>并联反馈</strong>。</li>
+        <li><strong>负反馈（瞬时极性法）：</strong>设 \(u_i\) 瞬时升高 \(\oplus\) → \(A_1\) 同相端电位升高 → \(U_{o1}\) 升高 \(\oplus\) → 经 \(A_2\) 反相放大 → \(U_o\) 降低 \(\ominus\) → 流过 \(R_L、R_0\) 的电流 \(i_L\) 减小 → 反馈电压 \(u_f=i_LR_0\) 减小 → 经 \(R\) 使 \(A_1\) 同相端电位回落，<strong>削弱</strong>了输入信号引起的电流增量 → <strong>负反馈</strong>。</li>
+        <li><strong>结论：</strong>该反馈为<strong>电流并联负反馈</strong>。作用：稳定输出电流（使负载电流 \(i_L\) 只由 \(u_i\) 和电阻比值决定，近似为恒流源），提高输出电阻，同时减小输入电阻。</li>
+      </ol>
+
+      <div class="at">答案</div>
+      <p>\(\boxed{\text{电流并联负反馈}}\)。</p>
+
+      <div class="at">易错提醒</div>
+      <p>① 看到“反馈电阻 \(R\) 接在输出附近”就写电压反馈是错的——关键看采样元件是否与负载<strong>串联</strong>：本题反馈取自 \(R_0\) 上的电流压降，是电流反馈。② 并联的判断看输入节点：反馈与输入都汇到 \(A_1\) 的<strong>同相端</strong>（同一节点），所以是并联而不是串联。③ 注意 \(R_L\) 在上、\(R_0\) 在下：负载电流先过 \(R_L\) 再过 \(R_0\)，\(R_0\) 是采样电阻，不是负载的一部分。</p>
+    </div>
+  </div>
+</div>
+
+<h3 class="sec" id="s-logic">五、组合逻辑电路：公式化简与波形（第 12 题～第 14 题）</h3>
+<div class="box tip">
+  <p class="bt">组合逻辑做题顺序</p>
+  <ol class="steps">
+    <li><strong>看图写式：</strong>从输入往输出逐级写中间变量（与门 \(AB\)、与非门 \(\overline{AB}\)、或非门 \(\overline{A+B}\)），最后写出输出表达式。</li>
+    <li><strong>化简：</strong>用反演律（摩根定律）\(\overline{A+B}=\overline A\cdot\overline B\)、\(\overline{AB}=\overline A+\overline B\)，以及吸收律、合并律化成最简与或式。</li>
+    <li><strong>画波形：</strong>按化简后的式子找出“输出为 1 的条件”，在输入波形的每个跳变区间内读数、涂电平，最后连成阶梯波。也可先列真值表再对波形。</li>
+  </ol>
+</div>
+
+<div class="example" id="q12">
+  <div class="hd">第 12 题　与-或非组合电路：写表达式、化简并画输出波形</div>
+  <div class="bd">
+    <p class="q"><strong>题目：</strong>图示逻辑电路中，\(G_1\) 为二输入与门（输入 \(A、C\)），\(G_2\) 为二输入与门（输入 \(C、B\)），两个与门的输出接到或非门 \(G_3\)（符号“\(\ge 1\)”并带输出小圆圈），输出为 \(Y\)。<br>(1) 写出 \(Y\) 的逻辑表达式并化简；<br>(2) 已知输入 \(A、B、C\) 的波形如图 (b)，画出输出 \(Y\) 的波形。</p>
+
+    <figure class="fig">
+      <div id="fig-hw-12" class="ckt" data-static="1"><svg viewBox="0 0 640 270" width="640" height="270" preserveAspectRatio="xMidYMid meet" role="img" aria-label="电路图" data-fig="fig-hw-12"><defs><marker id="cktArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#222831"/></marker></defs><path d="M62,66 L218,66" class="wire " /><path d="M62,94 L178,94 L218,94" class="wire " /><path d="M178,94 L178,176 L218,176" class="wire " /><path d="M62,204 L218,204" class="wire " /><path d="M282,80 L335,80 L335,121 L388,121" class="wire " /><path d="M282,190 L335,190 L335,149 L388,149" class="wire " /><path d="M452,135 L540,135" class="wire " /><g transform="translate(250,80) rotate(0)"><rect x="-22" y="-23" width="44" height="46" class="shape fill-soft"/><line x1="-32" y1="-14" x2="-22" y2="-14" class="wire"/><line x1="-32" y1="14" x2="-22" y2="14" class="wire"/><text x="0" y="5" text-anchor="middle" class="wlabel" style="font-size:15px">&</text><line x1="22" y1="0" x2="32" y2="0" class="wire"/></g><text x="250" y="50" text-anchor="middle" class="wlabel">G<tspan baseline-shift="sub" font-size="0.76em">1</tspan></text><g transform="translate(250,190) rotate(0)"><rect x="-22" y="-23" width="44" height="46" class="shape fill-soft"/><line x1="-32" y1="-14" x2="-22" y2="-14" class="wire"/><line x1="-32" y1="14" x2="-22" y2="14" class="wire"/><text x="0" y="5" text-anchor="middle" class="wlabel" style="font-size:15px">&</text><line x1="22" y1="0" x2="32" y2="0" class="wire"/></g><text x="250" y="160" text-anchor="middle" class="wlabel">G<tspan baseline-shift="sub" font-size="0.76em">2</tspan></text><g transform="translate(420,135) rotate(0)"><rect x="-22" y="-23" width="44" height="46" class="shape fill-soft"/><line x1="-32" y1="-14" x2="-22" y2="-14" class="wire"/><line x1="-32" y1="14" x2="-22" y2="14" class="wire"/><text x="0" y="5" text-anchor="middle" class="wlabel" style="font-size:15px">≥1</text><circle cx="25" cy="0" r="4" class="shape"/><line x1="29" y1="0" x2="32" y2="0" class="wire"/></g><text x="420" y="105" text-anchor="middle" class="wlabel">G<tspan baseline-shift="sub" font-size="0.76em">3</tspan></text><circle cx="178" cy="94" r="3.4" class="dot"/><text x="54" y="71" text-anchor="end" class="wlabel" style="">A</text><text x="54" y="99" text-anchor="end" class="wlabel" style="">C</text><text x="54" y="209" text-anchor="end" class="wlabel" style="">B</text><text x="550" y="140" text-anchor="start" class="wlabel" style="">Y</text><text x="250" y="126" text-anchor="middle" class="vlabel" style="font-size:12px">X<tspan baseline-shift="sub" font-size="0.76em">1</tspan>=AC</text><text x="250" y="236" text-anchor="middle" class="vlabel" style="font-size:12px">X<tspan baseline-shift="sub" font-size="0.76em">2</tspan>=BC</text><text x="420" y="182" text-anchor="middle" class="vlabel" style="font-size:12px">Y=(X<tspan baseline-shift="sub" font-size="0.76em">1</tspan>+X<tspan baseline-shift="sub" font-size="0.76em">2</tspan>)′</text></svg></div>
+      <figcaption><b>图 H12(a)</b>　第 12 题逻辑图：\(G_1\) 输出 \(X_1=AC\)，\(G_2\) 输出 \(X_2=BC\)，经或非门 \(G_3\) 输出 \(Y=\overline{X_1+X_2}\)。</figcaption>
+    </figure>
+    
+
+    <figure class="fig">
+<div class="ckt"><svg viewBox="0 0 780 328" width="780" height="328" role="img" aria-label="数字时序波形" xmlns="http://www.w3.org/2000/svg">
+<line x1="163.2" y1="16" x2="163.2" y2="276" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="224.1" y1="16" x2="224.1" y2="276" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="285" y1="16" x2="285" y2="276" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="343.8" y1="16" x2="343.8" y2="276" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="402.6" y1="16" x2="402.6" y2="276" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="461.4" y1="16" x2="461.4" y2="276" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="522.3" y1="16" x2="522.3" y2="276" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="581.1" y1="16" x2="581.1" y2="276" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="639.9" y1="16" x2="639.9" y2="276" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="698.7" y1="16" x2="698.7" y2="276" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="54" y1="37" x2="726" y2="37" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="2 5"/>
+<line x1="54" y1="67" x2="726" y2="67" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="2 5"/>
+<polyline points="54,67 163.2,67 163.2,37 224.1,37 224.1,67 285,67 285,37 343.8,37 343.8,67 402.6,67 402.6,37 461.4,37 461.4,67 522.3,67 522.3,37 581.1,37 581.1,67 639.9,67 639.9,37 698.7,37 698.7,67 726,67" fill="none" stroke="#222831" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="40" y="57" text-anchor="end" font-family="PingFang SC,Microsoft YaHei,system-ui,sans-serif" font-size="16" font-weight="700" font-style="italic" fill="#222831">A</text>
+<line x1="54" y1="105" x2="726" y2="105" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="2 5"/>
+<line x1="54" y1="135" x2="726" y2="135" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="2 5"/>
+<polyline points="54,135 219.9,135 219.9,105 341.7,105 341.7,135 459.3,135 459.3,105 581.1,105 581.1,135 702.9,135 702.9,105 726,105" fill="none" stroke="#222831" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="40" y="125" text-anchor="end" font-family="PingFang SC,Microsoft YaHei,system-ui,sans-serif" font-size="16" font-weight="700" font-style="italic" fill="#222831">B</text>
+<line x1="54" y1="173" x2="726" y2="173" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="2 5"/>
+<line x1="54" y1="203" x2="726" y2="203" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="2 5"/>
+<polyline points="54,173 163.2,173 163.2,203 222,203 222,173 463.5,173 463.5,203 522.3,203 522.3,173 726,173" fill="none" stroke="#222831" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="40" y="193" text-anchor="end" font-family="PingFang SC,Microsoft YaHei,system-ui,sans-serif" font-size="16" font-weight="700" font-style="italic" fill="#222831">C</text>
+<line x1="54" y1="241" x2="726" y2="241" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="2 5"/>
+<line x1="54" y1="271" x2="726" y2="271" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="2 5"/>
+<polyline points="54,241 222,241 222,271 343.8,271 343.8,241 402.6,241 402.6,271 463.5,271 463.5,241 522.3,241 522.3,271 581.1,271 581.1,241 639.9,241 639.9,271 698.7,271 698.7,241 702.9,241 702.9,271 726,271" fill="none" stroke="#a93226" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="40" y="261" text-anchor="end" font-family="PingFang SC,Microsoft YaHei,system-ui,sans-serif" font-size="16" font-weight="700" font-style="italic" fill="#a93226">Y</text>
+<line x1="54" y1="280" x2="740" y2="280" stroke="#222831" stroke-width="1.3"/>
+<path d="M748,280 L740,276 L740,284 Z" fill="#222831"/>
+<text x="754" y="285" font-family="PingFang SC,Microsoft YaHei,system-ui,sans-serif" font-size="14" font-style="italic" fill="#222831">t</text>
+</svg></div>
+      <figcaption><b>图 H12(b)</b>　第 12 题输入、输出波形（同一时间轴）：由上到下依次为 \(A、B、C\) 和按 \(Y=\overline{C(A+B)}\) 逐段推出的输出 \(Y\)。浅色竖线是 \(A\) 的跳变沿，便于对齐读数。</figcaption>
+    </figure>
+
+    <div class="ans">
+      <div class="at">考点</div>
+      <p>由逻辑图写表达式、反演律化简、由输入波形画输出波形（组合逻辑“逐段读电平”）。对应教材第 7 章“组合逻辑电路的分析”。</p>
+
+      <div class="at">解 (1) 写表达式并化简</div>
+      <ol class="steps">
+        <li>两级门分别写中间变量：
+          \[X_1=A\cdot C,\qquad X_2=B\cdot C\]</li>
+        <li>或非门输出：
+          \[Y=\overline{X_1+X_2}=\overline{AC+BC}\]</li>
+        <li>提出公因子 \(C\)：
+          \[Y=\overline{C(A+B)}\]</li>
+        <li>用反演律（摩根定律）：
+          \[Y=\overline C+\overline{A+B}=\overline C+\overline A\,\overline B\]</li>
+        <li>物理意义：<strong>只要 \(C=0\)，或者 \(A、B\) 同时为 \(0\)，输出 \(Y=1\)</strong>；其余情况 \(Y=0\)。也可以理解为“\(C=1\) 时，\(Y\) 是 \(A、B\) 的或非”。</li>
+      </ol>
+
+      <div class="at">解 (2) 画 \(Y\) 的波形</div>
+      <p>把 \(A\) 的每个跳变时刻记为 \(t_1,t_2,\dots,t_{10}\)（依次为 \(A\) 的升、降、升、降……），在每个区间内读出 \(A、B、C\) 的电平，代入 \(Y=\overline{C(A+B)}\)：</p>
+      <table>
+        <thead><tr><th>区间</th><th>\(A\)</th><th>\(B\)</th><th>\(C\)</th><th>\(C(A+B)\)</th><th>\(Y\)</th></tr></thead>
+        <tbody>
+          <tr><td>初始～\(t_1\)</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+          <tr><td>\(t_1\)～\(t_2\)</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+          <tr><td>\(t_2\)～\(t_3\)</td><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td></tr>
+          <tr><td>\(t_3\)～\(t_4\)</td><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td></tr>
+          <tr><td>\(t_4\)～\(t_5\)</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+          <tr><td>\(t_5\)～\(t_6\)</td><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+          <tr><td>\(t_6\)～\(t_7\)</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+          <tr><td>\(t_7\)～\(t_8\)</td><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td></tr>
+          <tr><td>\(t_8\)～\(t_9\)</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+          <tr><td>\(t_9\)～\(t_{10}\)</td><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+          <tr><td>\(t_{10}\) 以后</td><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td></tr>
+        </tbody>
+      </table>
+      <p>（说明：\(t_{10}\) 是 \(A\) 的下降沿，\(A\) 先变 0，而 \(B\) 要到 \(t_{10}\) 稍后才升为 1；在这极短的 \(A=B=0\) 间隙里 \(Y\) 会短暂回到 1，随后 \(B=1\) 又把它拉回 0，因此在波形末尾能看见一个很窄的小尖峰。）</p>
+      <p>因此 \(Y\) 的波形为：</p>
+      <ul>
+        <li>从起始到 \(t_2\) 一直为 <strong>1</strong>（跨过 \(t_1\) 不变，因为 \(t_1\) 后 \(C\) 变为 0）；</li>
+        <li>\(t_2\)～\(t_4\) 为 <strong>0</strong>；</li>
+        <li>\(t_4\)～\(t_5\) 为一个窄 <strong>高脉冲 1</strong>，\(t_5\)～\(t_6\) 为 <strong>0</strong>；</li>
+        <li>\(t_6\)～\(t_7\) 为 <strong>1</strong>（此时 \(C=0\) 把它“放开”），\(t_7\)～\(t_8\) 为 <strong>0</strong>；</li>
+        <li>\(t_8\)～\(t_9\) 为 <strong>1</strong>，\(t_9\)～\(t_{10}\) 为 <strong>0</strong>，\(t_{10}\) 后先出现一个极窄的 <strong>1</strong>，再稳定为 <strong>0</strong>。</li>
+      </ul>
+      <p>完整波形见图 H12(b) 最下面一行。</p>
+
+      <div class="at">答案</div>
+      <p>(1) \(\boxed{Y=\overline{AC+BC}=\overline{C(A+B)}=\overline C+\overline A\,\overline B}\)；<br>
+      (2) \(Y\) 依次为：宽高电平（至 \(t_2\)）→ 0（至 \(t_4\)）→ 窄高脉冲（\(t_4\sim t_5\)）→ 0 → 高电平（\(t_6\sim t_7\)）→ 0 → 高电平（\(t_8\sim t_9\)）→ 0 → \(t_{10}\) 后一个极窄尖峰 → 0，见图 H12(b)。</p>
+
+      <div class="at">易错提醒</div>
+      <p>① 或非门是“先或再非”，不要漏掉输出的小圆圈写成 \(AC+BC\)。② 化简时 \(\overline{C(A+B)}\neq\overline C\cdot(\overline A+\overline B)\)，反演律口诀是“加变乘、乘变加”：\(\overline{C(A+B)}=\overline C+\overline{A+B}\)。③ 画波形必须<strong>同时看三个输入</strong>：\(C=0\) 的区间 \(Y\) 恒为 1，与 \(A、B\) 无关，这是本题最省力的突破口。④ \(t_6\) 时刻 \(C\) 降为 0，输出 \(Y\) 在 \(t_6\) 立即升为 1，不要漏掉这第一个窄脉冲。</p>
+    </div>
+  </div>
+</div>
+
+<div class="example" id="q13">
+  <div class="hd">第 13 题　与门、或门的输出波形（\(Y_1=A\cdot B\)，\(Y_2=A+B\)）</div>
+  <div class="bd">
+    <p class="q"><strong>题目：</strong>图示门电路中，\(G_1\) 为二输入与门，\(G_2\) 为二输入或门，输入均为 \(A、B\)，输出分别为 \(Y_1、Y_2\)。已知输入波形如图：\(A\) 为连续方波，\(B\) 的频率为 \(A\) 的一半（\(B\) 的周期是 \(A\) 的两倍，且 \(B\) 在 \(A\) 的每个上升沿翻转一次）。试画出 \(Y_1、Y_2\) 的波形。</p>
+
+    <figure class="fig">
+<div class="ckt"><svg viewBox="0 0 780 328" width="780" height="328" role="img" aria-label="数字时序波形" xmlns="http://www.w3.org/2000/svg">
+<line x1="178.14" y1="16" x2="178.14" y2="276" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="235.81" y1="16" x2="235.81" y2="276" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="288.68" y1="16" x2="288.68" y2="276" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="343.94" y1="16" x2="343.94" y2="276" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="399.21" y1="16" x2="399.21" y2="276" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="454.47" y1="16" x2="454.47" y2="276" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="509.74" y1="16" x2="509.74" y2="276" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="565.01" y1="16" x2="565.01" y2="276" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="620.27" y1="16" x2="620.27" y2="276" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="673.14" y1="16" x2="673.14" y2="276" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="4 4"/>
+<line x1="58" y1="37" x2="726" y2="37" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="2 5"/>
+<line x1="58" y1="67" x2="726" y2="67" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="2 5"/>
+<polyline points="58,67 178.14,67 178.14,37 235.81,37 235.81,67 288.68,67 288.68,37 343.94,37 343.94,67 399.21,67 399.21,37 454.47,37 454.47,67 509.74,67 509.74,37 565.01,37 565.01,67 620.27,67 620.27,37 673.14,37 673.14,67 726,67" fill="none" stroke="#222831" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="44" y="57" text-anchor="end" font-family="PingFang SC,Microsoft YaHei,system-ui,sans-serif" font-size="16" font-weight="700" font-style="italic" fill="#222831">A</text>
+<line x1="58" y1="105" x2="726" y2="105" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="2 5"/>
+<line x1="58" y1="135" x2="726" y2="135" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="2 5"/>
+<polyline points="58,135 178.14,135 178.14,105 288.68,105 288.68,135 399.21,135 399.21,105 509.74,105 509.74,135 620.27,135 620.27,105 726,105" fill="none" stroke="#222831" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="44" y="125" text-anchor="end" font-family="PingFang SC,Microsoft YaHei,system-ui,sans-serif" font-size="16" font-weight="700" font-style="italic" fill="#222831">B</text>
+<line x1="58" y1="173" x2="726" y2="173" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="2 5"/>
+<line x1="58" y1="203" x2="726" y2="203" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="2 5"/>
+<polyline points="58,203 178.14,203 178.14,173 235.81,173 235.81,203 399.21,203 399.21,173 454.47,173 454.47,203 620.27,203 620.27,173 673.14,173 673.14,203 726,203" fill="none" stroke="#1d4e89" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="44" y="193" text-anchor="end" font-family="PingFang SC,Microsoft YaHei,system-ui,sans-serif" font-size="16" font-weight="700" font-style="italic" fill="#1d4e89">Y₁</text>
+<line x1="58" y1="241" x2="726" y2="241" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="2 5"/>
+<line x1="58" y1="271" x2="726" y2="271" stroke="#d8d0bf" stroke-width="1" stroke-dasharray="2 5"/>
+<polyline points="58,271 178.14,271 178.14,241 343.94,241 343.94,271 399.21,271 399.21,241 565.01,241 565.01,271 620.27,271 620.27,241 726,241" fill="none" stroke="#2d6a4f" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="44" y="261" text-anchor="end" font-family="PingFang SC,Microsoft YaHei,system-ui,sans-serif" font-size="16" font-weight="700" font-style="italic" fill="#2d6a4f">Y₂</text>
+<line x1="58" y1="280" x2="740" y2="280" stroke="#222831" stroke-width="1.3"/>
+<path d="M748,280 L740,276 L740,284 Z" fill="#222831"/>
+<text x="754" y="285" font-family="PingFang SC,Microsoft YaHei,system-ui,sans-serif" font-size="14" font-style="italic" fill="#222831">t</text>
+</svg></div>
+      <figcaption><b>图 H13</b>　第 13 题波形（同一时间轴）：上面两行为输入 \(A、B\)，下面两行为输出 \(Y_1=A\cdot B\) 与 \(Y_2=A+B\)。浅色竖线为 \(A\) 的跳变沿。</figcaption>
+    </figure>
+
+    <div class="ans">
+      <div class="at">考点</div>
+      <p>与门“全 1 才为 1”、或门“有 1 就为 1”；由波形读取周期与边沿关系。对应教材第 7 章“基本门电路”。</p>
+
+      <div class="at">思路</div>
+      <ol class="steps">
+        <li>从波形读出：\(A\) 每 \(\tfrac12\) 个周期翻转一次；\(B\) 每经过 \(A\) 的一个完整周期翻转一次，所以 \(B\) 的高、低电平各占 \(A\) 的一个周期。</li>
+        <li>按 \(A\) 的跳变沿把时间分成 11 个区间，逐段比较 \(A、B\)：
+          \[Y_1=AB \text{（两路都为 1 才输出 1）},\qquad Y_2=A+B \text{（只要有一路为 1 就输出 1）}\]</li>
+      </ol>
+
+      <div class="at">分段读数表</div>
+      <table>
+        <thead><tr><th>区间（按 \(A\) 的边沿）</th><th>\(A\)</th><th>\(B\)</th><th>\(Y_1=AB\)</th><th>\(Y_2=A+B\)</th></tr></thead>
+        <tbody>
+          <tr><td>起始～第 1 个上升沿</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+          <tr><td>第 1 个高电平</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+          <tr><td>第 1 个低电平</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+          <tr><td>第 2 个高电平</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+          <tr><td>第 2 个低电平</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+          <tr><td>第 3 个高电平</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+          <tr><td>第 3 个低电平</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+          <tr><td>第 4 个高电平</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+          <tr><td>第 4 个低电平</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+          <tr><td>第 5 个高电平</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+          <tr><td>第 5 个低电平（波形末尾）</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+        </tbody>
+      </table>
+
+      <div class="at">结论</div>
+      <ul>
+        <li>\(Y_1\) 只在 \(A、B\) <strong>同时为 1</strong> 时为 1：对应 \(A\) 的第 1、3、5 个高电平脉冲（此时 \(B=1\)），其余全为 0。波形是 3 个与 \(A\) 同宽的窄脉冲。</li>
+        <li>\(Y_2\) 在 \(A、B\) <strong>同时为 0</strong> 时才为 0：只在起始段和第 2、4 个低电平区间为 0（这些区间里 \(A=0\) 且 \(B=0\)），其余全为 1。波形为 3 段低电平，位置恰好是“第 2、4 个脉冲之后的低电平”。</li>
+      </ul>
+
+      <div class="at">答案</div>
+      <p>波形见图 H13 的下两行：\(\boxed{Y_1=AB}\) 输出 3 个窄脉冲；\(\boxed{Y_2=A+B}\) 在起始段及第 2、4 个低电平处为 0，其余为 1。</p>
+
+      <div class="at">易错提醒</div>
+      <p>① 先对齐边沿再读数：\(B\) 的跳变与 \(A\) 的上升沿重合，画 \(Y_1、Y_2\) 的跳变也应与输入边沿对齐，不能凭空平移。② 或门 \(Y_2\) 不是“\(A\) 和 \(B\) 相加”的算术和，也不会在 \(A、B\) 都是高电平时变成 2，输出只有 0 和 1。③ 注意波形末尾 \(B\) 仍为 1（最后一个区间 \(A=0、B=1\)），所以 \(Y_2\) 以高电平结束。</p>
+    </div>
+  </div>
+</div>
+
+<div class="example" id="q14">
+  <div class="hd">第 14 题　全与非门组合电路：分析 \(Y\) 的逻辑功能</div>
+  <div class="bd">
+    <p class="q"><strong>题目：</strong>图示逻辑电路中，\(G_1、G_4、G_5\) 为二输入与非门，\(G_2、G_3\) 为非门（图中均以“与”/“1”矩形符号加输出小圆圈表示）。输入为 \(A、B\)，输出为 \(Y\)：\(G_1\) 输入 \(A、B\)，输出 \(X\)；\(G_2\) 输入 \(A\)；\(G_3\) 输入 \(B\)；\(G_4\) 的输入为 \(G_2、G_3\) 的输出，输出为 \(Z\)；\(G_5\) 的输入为 \(X、Z\)，输出为 \(Y\)。分析该电路的逻辑功能。</p>
+
+    <figure class="fig">
+      <div id="fig-hw-14" class="ckt" data-static="1"><svg viewBox="0 0 640 290" width="640" height="290" preserveAspectRatio="xMidYMid meet" role="img" aria-label="电路图" data-fig="fig-hw-14"><defs><marker id="cktArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#222831"/></marker></defs><path d="M100,56 L198,56" class="wire " /><path d="M100,56 L100,150 L198,150" class="wire " /><path d="M102,84 L150,84 L198,84" class="wire " /><path d="M150,84 L150,235 L198,235" class="wire " /><path d="M262,150 L338,150" class="wire " /><path d="M262,235 L300,235 L300,178 L338,178" class="wire " /><path d="M402,164 L430,164 L430,129 L468,129" class="wire " /><path d="M262,70 L450,70 L450,101 L468,101" class="wire " /><path d="M532,115 L580,115" class="wire " /><g transform="translate(230,70) rotate(0)"><rect x="-22" y="-23" width="44" height="46" class="shape fill-soft"/><line x1="-32" y1="-14" x2="-22" y2="-14" class="wire"/><line x1="-32" y1="14" x2="-22" y2="14" class="wire"/><text x="0" y="5" text-anchor="middle" class="wlabel" style="font-size:15px">&</text><circle cx="25" cy="0" r="4" class="shape"/><line x1="29" y1="0" x2="32" y2="0" class="wire"/></g><text x="230" y="40" text-anchor="middle" class="wlabel">G<tspan baseline-shift="sub" font-size="0.76em">1</tspan></text><g transform="translate(230,150) rotate(0)"><rect x="-22" y="-17" width="44" height="34" class="shape fill-soft"/><line x1="-32" y1="0" x2="-22" y2="0" class="wire"/><text x="0" y="5" text-anchor="middle" class="wlabel" style="font-size:15px">1</text><circle cx="25" cy="0" r="4" class="shape"/><line x1="29" y1="0" x2="32" y2="0" class="wire"/></g><text x="230" y="126" text-anchor="middle" class="wlabel">G<tspan baseline-shift="sub" font-size="0.76em">2</tspan></text><g transform="translate(230,235) rotate(0)"><rect x="-22" y="-17" width="44" height="34" class="shape fill-soft"/><line x1="-32" y1="0" x2="-22" y2="0" class="wire"/><text x="0" y="5" text-anchor="middle" class="wlabel" style="font-size:15px">1</text><circle cx="25" cy="0" r="4" class="shape"/><line x1="29" y1="0" x2="32" y2="0" class="wire"/></g><text x="230" y="211" text-anchor="middle" class="wlabel">G<tspan baseline-shift="sub" font-size="0.76em">3</tspan></text><g transform="translate(370,164) rotate(0)"><rect x="-22" y="-23" width="44" height="46" class="shape fill-soft"/><line x1="-32" y1="-14" x2="-22" y2="-14" class="wire"/><line x1="-32" y1="14" x2="-22" y2="14" class="wire"/><text x="0" y="5" text-anchor="middle" class="wlabel" style="font-size:15px">&</text><circle cx="25" cy="0" r="4" class="shape"/><line x1="29" y1="0" x2="32" y2="0" class="wire"/></g><text x="370" y="134" text-anchor="middle" class="wlabel">G<tspan baseline-shift="sub" font-size="0.76em">4</tspan></text><g transform="translate(500,115) rotate(0)"><rect x="-22" y="-23" width="44" height="46" class="shape fill-soft"/><line x1="-32" y1="-14" x2="-22" y2="-14" class="wire"/><line x1="-32" y1="14" x2="-22" y2="14" class="wire"/><text x="0" y="5" text-anchor="middle" class="wlabel" style="font-size:15px">&</text><circle cx="25" cy="0" r="4" class="shape"/><line x1="29" y1="0" x2="32" y2="0" class="wire"/></g><text x="500" y="85" text-anchor="middle" class="wlabel">G<tspan baseline-shift="sub" font-size="0.76em">5</tspan></text><circle cx="150" cy="84" r="3.4" class="dot"/><circle cx="100" cy="56" r="3.4" class="dot"/><text x="92" y="61" text-anchor="end" class="wlabel" style="">A</text><text x="94" y="89" text-anchor="end" class="wlabel" style="">B</text><text x="594" y="120" text-anchor="start" class="wlabel" style="">Y</text></svg></div>
+      <figcaption><b>图 H14</b>　第 14 题逻辑图：\(G_1\) 实现 \(X=\overline{AB}\)，\(G_2、G_3\) 分别反相得 \(\overline A、\overline B\)，\(G_4\) 实现 \(Z=\overline{\overline A\,\overline B}\)，\(G_5\) 实现 \(Y=\overline{XZ}\)。</figcaption>
+    </figure>
+    
+
+    <div class="ans">
+      <div class="at">考点</div>
+      <p>全与非门的逻辑功能分析：逐级写表达式 → 用反演律展开 → 化成最简式 → 说出功能（同或门 / 判等电路）。</p>
+
+      <div class="at">详解</div>
+      <ol class="steps">
+        <li>逐级写中间变量：
+          \[X=\overline{AB},\qquad G_2:\overline A,\qquad G_3:\overline B,\qquad Z=\overline{\overline A\cdot\overline B}\]</li>
+        <li>把 \(Z\) 化简（反演律 \(\overline{\overline A\,\overline B}=A+B\)）：
+          \[Z=A+B\]</li>
+        <li>写输出 \(Y\) 并代入：
+          \[Y=\overline{X\cdot Z}=\overline{\overline{AB}\cdot(A+B)}\]</li>
+        <li>先算乘积（用反演律 \(\overline{AB}=\overline A+\overline B\)）：
+          \[\overline{AB}\cdot(A+B)=(\overline A+\overline B)(A+B)=\overline AA+\overline AB+\overline BA+\overline BB=0+\overline AB+A\overline B+0=\overline AB+A\overline B=A\oplus B\]</li>
+        <li>再取反：
+          \[Y=\overline{A\oplus B}=AB+\overline A\,\overline B=A\odot B\]</li>
+        <li>列真值表验证：
+          <table>
+            <thead><tr><th>\(A\)</th><th>\(B\)</th><th>\(X=\overline{AB}\)</th><th>\(Z=A+B\)</th><th>\(Y=\overline{XZ}\)</th></tr></thead>
+            <tbody>
+              <tr><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+              <tr><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td></tr>
+              <tr><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+              <tr><td>1</td><td>1</td><td>0</td><td>1</td><td>1</td></tr>
+            </tbody>
+          </table>
+        </li>
+        <li>功能：输入相同时 \(Y=1\)，输入不同时 \(Y=0\)，是<strong>同或门（判等电路 / 异或非）</strong>。</li>
+      </ol>
+
+      <div class="at">答案</div>
+      <p>\(\boxed{Y=\overline{A\oplus B}=AB+\overline A\,\overline B=A\odot B}\)，即<strong>同或逻辑</strong>（两输入相同输出为 1，不同为 0）。</p>
+
+      <div class="at">易错提醒</div>
+      <p>① 第 4 步展开时 \((\overline A+\overline B)(A+B)\) 中 \(A\overline A=0、B\overline B=0\)，只剩交叉项 \(\overline AB+A\overline B\)，这就是异或的标准式。② \(Z=A+B\) 是“或”，不要写成 \(\overline{A+B}\)。③ 用“全与非门实现同或”时，\(G_4、G_5\) 的形式恰好和异或输出差一级反相：若把最后一级 \(G_5\) 改成与门，输出就是异或。</p>
+    </div>
+  </div>
+</div>
+
+<h3 class="sec" id="s-design">六、组合逻辑电路：设计与综合（第 15 题～第 18 题）</h3>
+<div class="box tip">
+  <p class="bt">组合逻辑设计题四步走</p>
+  <ol class="steps">
+    <li><strong>设定变量：</strong>明确输入、输出各代表什么，规定“1”的含义（如“开工为 1”“开门为 1”）。</li>
+    <li><strong>列真值表：</strong>把文字条件逐条翻译成输入组合，填出输出。</li>
+    <li><strong>化简：</strong>卡诺图或代数法，化为最简与或式；若要求“用与非门实现”，再两次取反变成与非-与非式：\(F=\overline{\overline{F}}\)。</li>
+    <li><strong>画逻辑图并校验：</strong>检查门数是否最少，代几组数据验证。</li>
+  </ol>
+</div>
+
+<div class="example" id="q15">
+  <div class="hd">第 15 题　设计“4 位二进制数 ≥ 10”检测电路（用最少的与非门）</div>
+  <div class="bd">
+    <p class="q"><strong>题目：</strong>设计一个组合逻辑电路，输入为 4 位二进制数 \(A_3A_2A_1A_0\)（\(A_3\) 为最高位），输出为 \(B\)。要求：当输入的 4 位二进制数大于或等于 10、且小于或等于 15 时，输出 \(B=1\)；其余情况 \(B=0\)。请用<strong>最少的与非门</strong>实现该电路。</p>
+
+    <figure class="fig">
+      <div id="fig-hw-15" class="ckt" data-static="1"><svg viewBox="0 0 600 290" width="600" height="290" preserveAspectRatio="xMidYMid meet" role="img" aria-label="电路图" data-fig="fig-hw-15"><defs><marker id="cktArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#222831"/></marker></defs><path d="M68,66 L218,66" class="wire " /><path d="M68,66 L68,186 L218,186" class="wire " /><path d="M80,94 L218,94" class="wire " /><path d="M80,214 L218,214" class="wire " /><path d="M80,259 L150,259" class="wire " /><path d="M282,80 L335,80 L335,126 L388,126" class="wire " /><path d="M282,200 L335,200 L335,154 L388,154" class="wire " /><path d="M452,140 L520,140" class="wire " /><g transform="translate(250,80) rotate(0)"><rect x="-22" y="-23" width="44" height="46" class="shape fill-soft"/><line x1="-32" y1="-14" x2="-22" y2="-14" class="wire"/><line x1="-32" y1="14" x2="-22" y2="14" class="wire"/><text x="0" y="5" text-anchor="middle" class="wlabel" style="font-size:15px">&</text><circle cx="25" cy="0" r="4" class="shape"/><line x1="29" y1="0" x2="32" y2="0" class="wire"/></g><text x="250" y="50" text-anchor="middle" class="wlabel">G<tspan baseline-shift="sub" font-size="0.76em">1</tspan></text><g transform="translate(250,200) rotate(0)"><rect x="-22" y="-23" width="44" height="46" class="shape fill-soft"/><line x1="-32" y1="-14" x2="-22" y2="-14" class="wire"/><line x1="-32" y1="14" x2="-22" y2="14" class="wire"/><text x="0" y="5" text-anchor="middle" class="wlabel" style="font-size:15px">&</text><circle cx="25" cy="0" r="4" class="shape"/><line x1="29" y1="0" x2="32" y2="0" class="wire"/></g><text x="250" y="170" text-anchor="middle" class="wlabel">G<tspan baseline-shift="sub" font-size="0.76em">2</tspan></text><g transform="translate(420,140) rotate(0)"><rect x="-22" y="-23" width="44" height="46" class="shape fill-soft"/><line x1="-32" y1="-14" x2="-22" y2="-14" class="wire"/><line x1="-32" y1="14" x2="-22" y2="14" class="wire"/><text x="0" y="5" text-anchor="middle" class="wlabel" style="font-size:15px">&</text><circle cx="25" cy="0" r="4" class="shape"/><line x1="29" y1="0" x2="32" y2="0" class="wire"/></g><text x="420" y="110" text-anchor="middle" class="wlabel">G<tspan baseline-shift="sub" font-size="0.76em">3</tspan></text><circle cx="68" cy="66" r="3.4" class="dot"/><text x="58" y="71" text-anchor="end" class="wlabel" style="">A<tspan baseline-shift="sub" font-size="0.76em">3</tspan></text><text x="72" y="99" text-anchor="end" class="wlabel" style="">A<tspan baseline-shift="sub" font-size="0.76em">2</tspan></text><text x="72" y="219" text-anchor="end" class="wlabel" style="">A<tspan baseline-shift="sub" font-size="0.76em">1</tspan></text><text x="72" y="264" text-anchor="end" class="wlabel" style="">A<tspan baseline-shift="sub" font-size="0.76em">0</tspan></text><text x="156" y="263" text-anchor="start" class="vlabel" style="font-size:11px">（不用：A<tspan baseline-shift="sub" font-size="0.76em">0</tspan> 取 0 或 1 结果相同）</text><text x="534" y="145" text-anchor="start" class="wlabel" style="">B</text><text x="250" y="122" text-anchor="middle" class="vlabel" style="font-size:12px">X=(A<tspan baseline-shift="sub" font-size="0.76em">3A</tspan><tspan baseline-shift="sub" font-size="0.76em">2</tspan>)′</text><text x="250" y="242" text-anchor="middle" class="vlabel" style="font-size:12px">Y=(A<tspan baseline-shift="sub" font-size="0.76em">3A</tspan><tspan baseline-shift="sub" font-size="0.76em">1</tspan>)′</text><text x="420" y="182" text-anchor="middle" class="vlabel" style="font-size:12px">B=(XY)′</text></svg></div>
+      <figcaption><b>图 H15</b>　第 15 题设计结果：\(G_1\) 输出 \(X=\overline{A_3A_2}\)，\(G_2\) 输出 \(Y=\overline{A_3A_1}\)，\(G_3\) 输出 \(B=\overline{XY}=\overline{\overline{A_3A_2}\cdot\overline{A_3A_1}}=A_3A_2+A_3A_1\)。共用 3 个二输入与非门，\(A_0\) 不参与逻辑。</figcaption>
+    </figure>
+    
+
+    <div class="ans">
+      <div class="at">考点</div>
+      <p>由文字条件列真值表 → 卡诺图化简 → 与非-与非式转换 → 最少门数实现。对应教材第 7 章“组合逻辑电路的设计”。</p>
+
+      <div class="at">解 1　列出输出为 1 的输入组合</div>
+      <p>4 位二进制数范围 \(0\sim15\)。大于等于 10 的数为 \(10\sim15\)，对应二进制码：</p>
+      <table>
+        <thead><tr><th>十进制</th><th>\(A_3\)</th><th>\(A_2\)</th><th>\(A_1\)</th><th>\(A_0\)</th><th>\(B\)</th></tr></thead>
+        <tbody>
+          <tr><td>10</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+          <tr><td>11</td><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+          <tr><td>12</td><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+          <tr><td>13</td><td>1</td><td>1</td><td>0</td><td>1</td><td>1</td></tr>
+          <tr><td>14</td><td>1</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+          <tr><td>15</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+        </tbody>
+      </table>
+      <p>其余 \(0\sim9\) 共 10 个最小项 \(B=0\)。</p>
+
+      <div class="at">解 2　卡诺图化简</div>
+      <table>
+        <thead><tr><th>\(A_3A_2 \backslash A_1A_0\)</th><th>00</th><th>01</th><th>11</th><th>10</th></tr></thead>
+        <tbody>
+          <tr><td>00</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+          <tr><td>01</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+          <tr><td><strong>11</strong></td><td><strong>1</strong></td><td><strong>1</strong></td><td><strong>1</strong></td><td><strong>1</strong></td></tr>
+          <tr><td><strong>10</strong></td><td>0</td><td>0</td><td><strong>1</strong></td><td><strong>1</strong></td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>第 3 行（\(A_3A_2=11\)）四个 1 合并成一项：\(A_3A_2\)（覆盖 12、13、14、15）。</li>
+        <li>右下角 \(2\times2\) 方块（行 11、10，列 11、10，即 \(A_3=1、A_1=1\)）合并成一项：\(A_3A_1\)（覆盖 10、11、14、15）。</li>
+        <li>六个 1 全部被覆盖，没有多余圈，因此
+          \[B=A_3A_2+A_3A_1=A_3(A_2+A_1)\]</li>
+      </ul>
+
+      <div class="at">解 3　转换成与非门实现</div>
+      <p>对 \(B\) 两次取反，再用反演律把外层的“或”变成“与非”：</p>
+      \[B=\overline{\overline{A_3A_2+A_3A_1}}=\overline{\overline{A_3A_2}\cdot\overline{A_3A_1}}\]
+      <p>令 \(X=\overline{A_3A_2}\)（与非门 \(G_1\)），\(Y=\overline{A_3A_1}\)（与非门 \(G_2\)），则 \(B=\overline{XY}\)（与非门 \(G_3\)），共 <strong>3 个二输入与非门</strong>，逻辑图见图 H15。\(A_0\) 没有出现，悬空/不接均可。</p>
+
+      <div class="at">解 4　校验</div>
+      <table>
+        <thead><tr><th>十进制 \(N\)</th><th>\(A_3A_2A_1A_0\)</th><th>\(X=\overline{A_3A_2}\)</th><th>\(Y=\overline{A_3A_1}\)</th><th>\(B=\overline{XY}\)</th><th>是否符合</th></tr></thead>
+        <tbody>
+          <tr><td>8</td><td>1000</td><td>1</td><td>1</td><td>0</td><td>✓</td></tr>
+          <tr><td>9</td><td>1001</td><td>1</td><td>1</td><td>0</td><td>✓</td></tr>
+          <tr><td>10</td><td>1010</td><td>1</td><td>0</td><td>1</td><td>✓</td></tr>
+          <tr><td>11</td><td>1011</td><td>1</td><td>0</td><td>1</td><td>✓</td></tr>
+          <tr><td>12</td><td>1100</td><td>0</td><td>1</td><td>1</td><td>✓</td></tr>
+          <tr><td>15</td><td>1111</td><td>0</td><td>0</td><td>1</td><td>✓</td></tr>
+        </tbody>
+      </table>
+
+      <div class="at">答案</div>
+      <p>\(\boxed{B=A_3A_2+A_3A_1}\)，用与非门实现为 \(\boxed{B=\overline{\overline{A_3A_2}\cdot\overline{A_3A_1}}}\)，需要 \(\boxed{3\text{ 个二输入与非门}}\)。</p>
+
+      <div class="at">易错提醒</div>
+      <p>① 条件“≥10 且 ≤15”就是“≥10”（4 位数最大为 15），不要重复处理。② 卡诺图里 \(A_3A_2\) 与 \(A_3A_1\) 两个圈共用 14、15 两个格，允许重复圈。③ 若不用卡诺图，硬把 \(A_3(A_2+A_1)\) 直接翻成与非门需要“先或再与”，要用 4 个以上与非门；先化成“积之和”再两次取反，才是 3 个门的最优方案。④ 化简结果与 \(A_0\) 无关，说明该检测器只看高三位。</p>
+    </div>
+  </div>
+</div>
+
+<div class="example" id="q16">
+  <div class="hd">第 16 题　三车间两台发电机的运行控制逻辑设计</div>
+  <div class="bd">
+    <p class="q"><strong>题目：</strong>某工厂有三个车间 \(A、B、C\)，自备电站内有两台发电机 \(G_1、G_2\)，\(G_1\) 的容量是 \(G_2\) 的两倍。规定：一个车间开工时只需 \(G_2\) 运行；两个车间同时开工时只需 \(G_1\) 运行；三个车间同时开工时 \(G_1\) 和 \(G_2\) 都需运行；没有车间开工时两台都不运行。试设计控制 \(G_1、G_2\) 运行的逻辑电路（画出逻辑图）。</p>
+
+    <figure class="fig">
+      <div id="fig-hw-16" class="ckt" data-static="1"><svg viewBox="0 0 690 410" width="690" height="410" preserveAspectRatio="xMidYMid meet" role="img" aria-label="电路图" data-fig="fig-hw-16"><defs><marker id="cktArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#222831"/></marker></defs><path d="M188,66 L198,66" class="wire " /><path d="M188,94 L198,94" class="wire " /><path d="M262,80 L350,80 L350,66 L398,66" class="wire " /><path d="M386,94 L398,94" class="wire " /><path d="M188,156 L208,156" class="wire " /><path d="M188,184 L208,184" class="wire " /><path d="M188,246 L208,246" class="wire " /><path d="M188,274 L208,274" class="wire " /><path d="M188,336 L208,336" class="wire " /><path d="M188,364 L208,364" class="wire " /><path d="M272,170 L360,170 L360,237 L448,237" class="wire " /><path d="M272,260 L448,260" class="wire " /><path d="M272,350 L360,350 L360,283 L448,283" class="wire " /><path d="M462,80 L620,80" class="wire " /><path d="M512,260 L620,260" class="wire " /><g transform="translate(230,80) rotate(0)"><rect x="-22" y="-23" width="44" height="46" class="shape fill-soft"/><line x1="-32" y1="-14" x2="-22" y2="-14" class="wire"/><line x1="-32" y1="14" x2="-22" y2="14" class="wire"/><text x="0" y="5" text-anchor="middle" class="wlabel" style="font-size:15px">=1</text><line x1="22" y1="0" x2="32" y2="0" class="wire"/></g><g transform="translate(430,80) rotate(0)"><rect x="-22" y="-23" width="44" height="46" class="shape fill-soft"/><line x1="-32" y1="-14" x2="-22" y2="-14" class="wire"/><line x1="-32" y1="14" x2="-22" y2="14" class="wire"/><text x="0" y="5" text-anchor="middle" class="wlabel" style="font-size:15px">=1</text><line x1="22" y1="0" x2="32" y2="0" class="wire"/></g><g transform="translate(240,170) rotate(0)"><rect x="-22" y="-23" width="44" height="46" class="shape fill-soft"/><line x1="-32" y1="-14" x2="-22" y2="-14" class="wire"/><line x1="-32" y1="14" x2="-22" y2="14" class="wire"/><text x="0" y="5" text-anchor="middle" class="wlabel" style="font-size:15px">&</text><line x1="22" y1="0" x2="32" y2="0" class="wire"/></g><g transform="translate(240,260) rotate(0)"><rect x="-22" y="-23" width="44" height="46" class="shape fill-soft"/><line x1="-32" y1="-14" x2="-22" y2="-14" class="wire"/><line x1="-32" y1="14" x2="-22" y2="14" class="wire"/><text x="0" y="5" text-anchor="middle" class="wlabel" style="font-size:15px">&</text><line x1="22" y1="0" x2="32" y2="0" class="wire"/></g><g transform="translate(240,350) rotate(0)"><rect x="-22" y="-23" width="44" height="46" class="shape fill-soft"/><line x1="-32" y1="-14" x2="-22" y2="-14" class="wire"/><line x1="-32" y1="14" x2="-22" y2="14" class="wire"/><text x="0" y="5" text-anchor="middle" class="wlabel" style="font-size:15px">&</text><line x1="22" y1="0" x2="32" y2="0" class="wire"/></g><g transform="translate(480,260) rotate(0)"><rect x="-22" y="-32" width="44" height="64" class="shape fill-soft"/><line x1="-32" y1="-23" x2="-22" y2="-23" class="wire"/><line x1="-32" y1="0" x2="-22" y2="0" class="wire"/><line x1="-32" y1="23" x2="-22" y2="23" class="wire"/><text x="0" y="5" text-anchor="middle" class="wlabel" style="font-size:15px">≥1</text><line x1="22" y1="0" x2="32" y2="0" class="wire"/></g><text x="180" y="71" text-anchor="end" class="wlabel" style="">A</text><text x="180" y="99" text-anchor="end" class="wlabel" style="">B</text><text x="380" y="99" text-anchor="end" class="wlabel" style="">C</text><text x="182" y="161" text-anchor="end" class="wlabel" style="">A</text><text x="182" y="189" text-anchor="end" class="wlabel" style="">B</text><text x="182" y="251" text-anchor="end" class="wlabel" style="">B</text><text x="182" y="279" text-anchor="end" class="wlabel" style="">C</text><text x="182" y="341" text-anchor="end" class="wlabel" style="">C</text><text x="182" y="369" text-anchor="end" class="wlabel" style="">A</text><text x="230" y="118" text-anchor="middle" class="vlabel" style="font-size:12px">A⊕B</text><text x="430" y="118" text-anchor="middle" class="vlabel" style="font-size:12px">G<tspan baseline-shift="sub" font-size="0.76em">2</tspan>=A⊕B⊕C</text><text x="240" y="212" text-anchor="middle" class="vlabel" style="font-size:12px">AB</text><text x="240" y="302" text-anchor="middle" class="vlabel" style="font-size:12px">BC</text><text x="240" y="392" text-anchor="middle" class="vlabel" style="font-size:12px">CA</text><text x="480" y="314" text-anchor="middle" class="vlabel" style="font-size:12px">G<tspan baseline-shift="sub" font-size="0.76em">1</tspan>=AB+BC+CA</text><text x="632" y="85" text-anchor="start" class="wlabel" style="">G<tspan baseline-shift="sub" font-size="0.76em">2</tspan></text><text x="632" y="265" text-anchor="start" class="wlabel" style="">G<tspan baseline-shift="sub" font-size="0.76em">1</tspan></text></svg></div>
+      <figcaption><b>图 H16</b>　第 16 题逻辑图：上支路用两个异或门实现 \(G_2=A\oplus B\oplus C\)（奇数个车间开工时 \(G_2\) 运行）；下支路用三个与门和一个三输入或门实现 \(G_1=AB+BC+CA\)（至少两个车间开工时 \(G_1\) 运行）。</figcaption>
+    </figure>
+    
+
+    <div class="ans">
+      <div class="at">考点</div>
+      <p>文字描述 → 真值表 → 最小项表达式 → 化简为异或/与或式 → 画逻辑图。对应教材第 7 章组合逻辑设计及“异或门”应用。</p>
+
+      <div class="at">解 1　设定变量并列真值表</div>
+      <p>设 \(A、B、C\) 为 1 表示对应车间开工，为 0 表示不开工；\(G_1、G_2\) 为 1 表示该发电机运行。按容量分配：</p>
+      <table>
+        <thead><tr><th>开工车间数</th><th>\(A\)</th><th>\(B\)</th><th>\(C\)</th><th>\(G_1\)</th><th>\(G_2\)</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>无负荷</td></tr>
+          <tr><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td>只需小机组</td></tr>
+          <tr><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>只需小机组</td></tr>
+          <tr><td>2</td><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td><td>两台小机组容量＝一台大机组，用 \(G_1\)</td></tr>
+          <tr><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>只需小机组</td></tr>
+          <tr><td>2</td><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td><td>用 \(G_1\)</td></tr>
+          <tr><td>2</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td>用 \(G_1\)</td></tr>
+          <tr><td>3</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>两台都运行，总容量 3 倍 \(G_2\)</td></tr>
+        </tbody>
+      </table>
+
+      <div class="at">解 2　写出逻辑表达式</div>
+      <ol class="steps">
+        <li><strong>\(G_2\)：</strong>在开工车间数为 1 或 3 时为 1（奇数个 1），即最小项 \(m_1+m_2+m_4+m_7\)：
+          \[G_2=\overline A\,\overline BC+\overline AB\,\overline C+A\overline B\,\overline C+ABC=A\oplus B\oplus C\]
+          即三变量异或（奇校验）：三个输入中 1 的个数为奇数时输出 1。</li>
+        <li><strong>\(G_1\)：</strong>在至少两个车间开工时为 1，即最小项 \(m_3+m_5+m_6+m_7\)：
+          \[G_1=\overline ABC+A\overline BC+AB\overline C+ABC=AB+BC+CA\]
+          （\(m_7=ABC\) 分别与三个两两乘积项合并）。</li>
+      </ol>
+
+      <div class="at">解 3　画逻辑图</div>
+      <p>见图 H16：</p>
+      <ul>
+        <li>\(G_2\) 支路：\(X_1=A\oplus B\)，再与 \(C\) 异或得 \(G_2=A\oplus B\oplus C\)，用 2 个二输入异或门。</li>
+        <li>\(G_1\) 支路：三个二输入与门分别产生 \(AB、BC、CA\)，再送三输入或门得 \(G_1=AB+BC+CA\)。</li>
+      </ul>
+
+      <div class="at">答案</div>
+      <p>\(\boxed{G_2=A\oplus B\oplus C}\)，\(\boxed{G_1=AB+BC+CA}\)，逻辑图见图 H16。</p>
+
+      <div class="at">易错提醒</div>
+      <p>① 不要按“一个车间→\(G_1\)”想当然：大机组容量是小机组的两倍，一个车间负荷小，用 \(G_2\) 更经济；题目明确规定“一个车间只需 \(G_2\)”。② \(G_2\) 在三个车间都开工时也要运行，所以 \(G_2\) 不是“只有一个车间开工”而是“奇数个车间开工”。③ \(G_1\) 是“多数表决”式：至少两个为 1，记住这个典型式 \(AB+BC+CA\)。</p>
+    </div>
+  </div>
+</div>
+
+<div class="example" id="q17">
+  <div class="hd">第 17 题　保险柜两层门报警电路：用逻辑门实现</div>
+  <div class="bd">
+    <p class="q"><strong>题目：</strong>保险柜的两层门上各装有一个开关（设 \(S_1\) 对应外门、\(S_2\) 对应内门，门打开时开关输出高电平 1，门关闭时输出低电平 0）。要求：任何一层门打开时报警灯 \(L\) 亮（\(L=1\)）；两层门都关闭时灯灭（\(L=0\)）。试用逻辑门实现该报警电路。</p>
+
+    <figure class="fig">
+      <div id="fig-hw-17" class="ckt" data-static="1"><svg viewBox="0 0 600 200" width="600" height="200" preserveAspectRatio="xMidYMid meet" role="img" aria-label="电路图" data-fig="fig-hw-17"><defs><marker id="cktArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#222831"/></marker></defs><path d="M240,106 L268,106" class="wire " /><path d="M240,134 L268,134" class="wire " /><path d="M332,120 L432,120" class="wire " /><path d="M488,120 L540,120" class="wire " /><g transform="translate(300,120) rotate(0)"><rect x="-22" y="-23" width="44" height="46" class="shape fill-soft"/><line x1="-32" y1="-14" x2="-22" y2="-14" class="wire"/><line x1="-32" y1="14" x2="-22" y2="14" class="wire"/><text x="0" y="5" text-anchor="middle" class="wlabel" style="font-size:15px">≥1</text><line x1="22" y1="0" x2="32" y2="0" class="wire"/></g><g transform="translate(460,120) rotate(0)"><line x1="-28" y1="0" x2="-13" y2="0" class="wire"/><circle cx="0" cy="0" r="13" class="shape"/><line x1="-8" y1="-8" x2="8" y2="8" class="wire"/><line x1="8" y1="-8" x2="-8" y2="8" class="wire"/><line x1="13" y1="0" x2="28" y2="0" class="wire"/></g><text x="460" y="148" text-anchor="middle" class="wlabel">L</text><g transform="translate(540,138) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><text x="234" y="111" text-anchor="end" class="wlabel" style="">S<tspan baseline-shift="sub" font-size="0.76em">1</tspan></text><text x="234" y="139" text-anchor="end" class="wlabel" style="">S<tspan baseline-shift="sub" font-size="0.76em">2</tspan></text><text x="300" y="160" text-anchor="middle" class="vlabel" style="font-size:12px">L=S<tspan baseline-shift="sub" font-size="0.76em">1</tspan>+S<tspan baseline-shift="sub" font-size="0.76em">2</tspan></text><text x="460" y="172" text-anchor="middle" class="vlabel" style="font-size:11px">报警灯</text></svg></div>
+      <figcaption><b>图 H17</b>　第 17 题逻辑图：两个门开关信号 \(S_1、S_2\) 接二输入或门，输出经报警灯 \(L\) 接地；任一层门打开（\(S_1\) 或 \(S_2\) 为 1）灯亮。</figcaption>
+    </figure>
+    
+
+    <div class="ans">
+      <div class="at">考点</div>
+      <p>把“或”的文字条件翻译成或逻辑；或门 / 与非门实现。送分题，注意变量定义与真值表完整性。</p>
+
+      <div class="at">解 1　设变量列真值表</div>
+      <p>令 \(S_1=1\) 表示外门打开，\(S_2=1\) 表示内门打开；\(L=1\) 表示报警灯亮。</p>
+      <table>
+        <thead><tr><th>\(S_1\)（外门）</th><th>\(S_2\)（内门）</th><th>\(L\)</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>0（关）</td><td>0（关）</td><td>0</td><td>两层都关闭，不报警</td></tr>
+          <tr><td>0（关）</td><td>1（开）</td><td>1</td><td>内门开，报警</td></tr>
+          <tr><td>1（开）</td><td>0（关）</td><td>1</td><td>外门开，报警</td></tr>
+          <tr><td>1（开）</td><td>1（开）</td><td>1</td><td>两层都开，报警</td></tr>
+        </tbody>
+      </table>
+
+      <div class="at">解 2　写表达式并选门</div>
+      \[L=\overline{S_1}\,\overline{S_2}\cdot0+\overline{S_1}S_2+S_1\overline{S_2}+S_1S_2=S_1+S_2\]
+      <p>只有一个<strong>二输入或门</strong>即可，逻辑图见图 H17。</p>
+      <p>若手头只有与非门，可两次取反并用反演律：\(L=S_1+S_2=\overline{\overline{S_1}\cdot\overline{S_2}}\)，即两个输入端各加一个非门（也可用与非门把输入端并接作非门），再送一个与非门，共 3 个与非门。</p>
+
+      <div class="at">答案</div>
+      <p>\(\boxed{L=S_1+S_2}\)，用一个二输入或门实现（逻辑图见图 H17）。</p>
+
+      <div class="at">易错提醒</div>
+      <p>① 若题目约定“门关时开关闭合输出 1、门开时断开输出 0”，则表达式变为 \(L=\overline{S_1}+\overline{S_2}=\overline{S_1S_2}\)（与非），所以<strong>必须先写清变量 1 的含义</strong>。② “任何一层门打开就报警”是“或”关系，不是“与”；两层都开也报警，真值表最后一行不能漏。</p>
+    </div>
+  </div>
+</div>
+
+<div class="example" id="q18">
+  <div class="hd">第 18 题　与非门组合电路：化简并说明其功能（二选一数据选择器）</div>
+  <div class="bd">
+    <p class="q"><strong>题目：</strong>图示逻辑电路中，\(G_1、G_3、G_4\) 为二输入与非门，\(G_2\) 为非门。\(G_1\) 的输入为 \(A、C\)，输出为 \(X\)；\(G_2\) 的输入为 \(C\)，输出为 \(\overline C\)；\(G_3\) 的输入为 \(\overline C、B\)，输出为 \(Z\)；\(G_4\) 的输入为 \(X、Z\)，输出为 \(Y\)。试写出 \(Y\) 的表达式并化简，说明该电路实现的逻辑功能（图中红色小方波为批注，不是输入信号）。</p>
+
+    <figure class="fig">
+      <div id="fig-hw-18" class="ckt" data-static="1"><svg viewBox="0 0 700 310" width="700" height="310" preserveAspectRatio="xMidYMid meet" role="img" aria-label="电路图" data-fig="fig-hw-18"><defs><marker id="cktArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#222831"/></marker></defs><path d="M244,86 L268,86" class="wire " /><path d="M244,114 L268,114 L268,114" class="wire " /><path d="M258,114 L258,190 L268,190" class="wire " /><path d="M244,285 L370,285 L370,254 L388,254" class="wire " /><path d="M332,190 L360,190 L360,226 L388,226" class="wire " /><path d="M332,100 L490,100 L490,146 L528,146" class="wire " /><path d="M452,240 L490,240 L490,174 L528,174" class="wire " /><path d="M592,160 L640,160" class="wire " /><g transform="translate(300,100) rotate(0)"><rect x="-22" y="-23" width="44" height="46" class="shape fill-soft"/><line x1="-32" y1="-14" x2="-22" y2="-14" class="wire"/><line x1="-32" y1="14" x2="-22" y2="14" class="wire"/><text x="0" y="5" text-anchor="middle" class="wlabel" style="font-size:15px">&</text><circle cx="25" cy="0" r="4" class="shape"/><line x1="29" y1="0" x2="32" y2="0" class="wire"/></g><text x="300" y="70" text-anchor="middle" class="wlabel">G<tspan baseline-shift="sub" font-size="0.76em">1</tspan></text><g transform="translate(300,190) rotate(0)"><rect x="-22" y="-17" width="44" height="34" class="shape fill-soft"/><line x1="-32" y1="0" x2="-22" y2="0" class="wire"/><text x="0" y="5" text-anchor="middle" class="wlabel" style="font-size:15px">1</text><circle cx="25" cy="0" r="4" class="shape"/><line x1="29" y1="0" x2="32" y2="0" class="wire"/></g><text x="300" y="166" text-anchor="middle" class="wlabel">G<tspan baseline-shift="sub" font-size="0.76em">2</tspan></text><g transform="translate(420,240) rotate(0)"><rect x="-22" y="-23" width="44" height="46" class="shape fill-soft"/><line x1="-32" y1="-14" x2="-22" y2="-14" class="wire"/><line x1="-32" y1="14" x2="-22" y2="14" class="wire"/><text x="0" y="5" text-anchor="middle" class="wlabel" style="font-size:15px">&</text><circle cx="25" cy="0" r="4" class="shape"/><line x1="29" y1="0" x2="32" y2="0" class="wire"/></g><text x="420" y="210" text-anchor="middle" class="wlabel">G<tspan baseline-shift="sub" font-size="0.76em">3</tspan></text><g transform="translate(560,160) rotate(0)"><rect x="-22" y="-23" width="44" height="46" class="shape fill-soft"/><line x1="-32" y1="-14" x2="-22" y2="-14" class="wire"/><line x1="-32" y1="14" x2="-22" y2="14" class="wire"/><text x="0" y="5" text-anchor="middle" class="wlabel" style="font-size:15px">&</text><circle cx="25" cy="0" r="4" class="shape"/><line x1="29" y1="0" x2="32" y2="0" class="wire"/></g><text x="560" y="130" text-anchor="middle" class="wlabel">G<tspan baseline-shift="sub" font-size="0.76em">4</tspan></text><circle cx="258" cy="114" r="3.4" class="dot"/><text x="236" y="91" text-anchor="end" class="wlabel" style="">A</text><text x="236" y="119" text-anchor="end" class="wlabel" style="">C</text><text x="236" y="290" text-anchor="end" class="wlabel" style="">B</text><text x="652" y="165" text-anchor="start" class="wlabel" style="">Y</text><text x="300" y="140" text-anchor="middle" class="vlabel" style="font-size:12px">X=(AC)′</text><text x="300" y="224" text-anchor="middle" class="vlabel" style="font-size:12px">C′</text><text x="420" y="280" text-anchor="middle" class="vlabel" style="font-size:12px">Z=(C′B)′</text><text x="560" y="200" text-anchor="middle" class="vlabel" style="font-size:12px">Y=(XZ)′</text></svg></div>
+      <figcaption><b>图 H18</b>　第 18 题逻辑图：\(G_1\) 输出 \(X=\overline{AC}\)，\(G_2\) 输出 \(\overline C\)，\(G_3\) 输出 \(Z=\overline{\overline C\,B}\)，\(G_4\) 输出 \(Y=\overline{XZ}\)。</figcaption>
+    </figure>
+    
+
+    <div class="ans">
+      <div class="at">考点</div>
+      <p>用反演律把“与非-与非”结构还原成“与-或”结构；识别二选一数据选择器（MUX）的门级实现。对应教材第 7 章“组合逻辑分析”与“数据选择器”。</p>
+
+      <div class="at">详解</div>
+      <ol class="steps">
+        <li>逐级写表达式：
+          \[X=\overline{AC},\qquad G_2:\overline C,\qquad Z=\overline{\overline C\cdot B},\qquad Y=\overline{X\cdot Z}\]</li>
+        <li>把 \(X、Z\) 代入 \(Y\)：
+          \[Y=\overline{\overline{AC}\cdot\overline{\overline C\,B}}\]</li>
+        <li>用反演律 \(\overline{\overline{U}\cdot\overline{V}}=U+V\)（这里 \(U=AC,\ V=\overline C\,B\)）：
+          \[Y=AC+\overline C\,B\]</li>
+        <li>验证每一步：\(\overline{\overline C\,B}=\overline{\overline C}+\overline B=C+\overline B\)，所以 \(Y=AC+\overline C\,B\) 展开前也可写成 \(Y=AC+\overline C B\)，两形式一致。</li>
+        <li>列真值表看功能（把 \(C\) 视为控制端，\(A、B\) 视为两路数据）：
+          <table>
+            <thead><tr><th>\(C\)</th><th>\(A\)</th><th>\(B\)</th><th>\(Y=AC+\overline C B\)</th></tr></thead>
+            <tbody>
+              <tr><td>0</td><td>0</td><td>0</td><td>0（\(=B\)）</td></tr>
+              <tr><td>0</td><td>0</td><td>1</td><td>1（\(=B\)）</td></tr>
+              <tr><td>0</td><td>1</td><td>0</td><td>0（\(=B\)）</td></tr>
+              <tr><td>0</td><td>1</td><td>1</td><td>1（\(=B\)）</td></tr>
+              <tr><td>1</td><td>0</td><td>0</td><td>0（\(=A\)）</td></tr>
+              <tr><td>1</td><td>0</td><td>1</td><td>0（\(=A\)）</td></tr>
+              <tr><td>1</td><td>1</td><td>0</td><td>1（\(=A\)）</td></tr>
+              <tr><td>1</td><td>1</td><td>1</td><td>1（\(=A\)）</td></tr>
+            </tbody>
+          </table>
+        </li>
+        <li>结论：\(C=1\) 时 \(Y=AC+\overline C B=A\)；\(C=0\) 时 \(Y=AC+\overline C B=B\)。即输出随控制端 \(C\) 在 \(A、B\) 之间切换：
+          \[Y=\begin{cases}A, & C=1\\ B, & C=0\end{cases}\]
+          这正是<strong>二选一数据选择器（2-to-1 MUX）</strong>：\(C\) 为地址选择端，\(A、B\) 为两个数据输入端；当 \(C=1\) 时选通 \(A\)，当 \(C=0\) 时选通 \(B\)。</li>
+      </ol>
+
+      <div class="at">答案</div>
+      <p>\(\boxed{Y=AC+\overline C\,B}\)，该电路是<strong>二选一数据选择器</strong>：\(C=1\) 时 \(Y=A\)，\(C=0\) 时 \(Y=B\)。</p>
+
+      <div class="at">易错提醒</div>
+      <p>① \(G_2\) 只对 \(C\) 取反，不要误把 \(A\) 也取反；\(G_3\) 的两个输入是 \(\overline C\) 和 \(B\)。② 式子 \(Y=AC+\overline CB\) 已经是与-或式，不要再“化简”成 \(AC+B\)（吸收律 \(AC+\overline CB\) 不能消去 \(\overline C\)）。③ 若把选择端定义反过来（\(C=0\) 选 \(A\)），表达式会变成 \(\overline C A+CB\)；本题按图中连线：\(C\) 直接进 \(G_1\)（与 \(A\) 相乘），\(\overline C\) 进 \(G_3\)（与 \(B\) 相乘），所以是 \(C=1\) 选 \(A\)。</p>
+    </div>
+  </div>
+</div>
+
+<h3 class="sec" id="s-cheatsheet">七、考前速记：18 题涉及的公式与口诀</h3>
+<div class="box key">
+  <p class="bt">1. 二极管与稳压</p>
+  <ul>
+    <li>共阴极看<strong>最高</strong>阳极、共阳极看<strong>最低</strong>阴极；先导通管把公共节点钳位（硅管 \(0.7\,\mathrm V\)，理想管 \(0\,\mathrm V\)）。</li>
+    <li>串联二极管：正半周通、负半周断 → 半波；并联二极管（阳极接输出、阴极接地）：正半周钳零、负半周跟随 → 负半波。</li>
+  </ul>
+  <p class="bt">2. 三极管放大电路（第 2 章）</p>
+  <ul>
+    <li>分压偏置：\(V_B\approx\dfrac{R_{B2}}{R_{B1}+R_{B2}}U_{CC}\)，\(I_E=\dfrac{V_B-U_{BE}}{R_E}\)，\(I_B=\dfrac{I_E}{1+\beta}\)，\(U_{CE}=U_{CC}-I_CR_C-I_ER_E\)。</li>
+    <li>动态：\(r_{be}=300+(1+\beta)\dfrac{26}{I_E(\mathrm{mA})}\)，\(A_u=-\dfrac{\beta(R_C\parallel R_L)}{r_{be}}\)，\(R_i=R_{B1}\parallel R_{B2}\parallel r_{be}\)，\(R_o\approx R_C\)。</li>
+    <li>共射反相：<strong>顶部削平＝截止失真（Q 点低，\(R_b\) 大）；底部削平＝饱和失真（Q 点高，\(R_b\) 小）</strong>。</li>
+    <li>\(U_{CE}\approx U_{CC}\) → 截止；\(U_{CE}\approx0.3\,\mathrm V\) → 饱和。</li>
+  </ul>
+  <p class="bt">3. 运放与反馈（第 3、4 章）</p>
+  <ul>
+    <li>虚短 \(u_+\approx u_-\)，虚断 \(i_+\approx i_-\approx0\)；跟随器 \(U_o=U_i\)；反相比例 \(U_o=-\dfrac{R_f}{R_1}U_i\)。</li>
+    <li>反馈四步：找通路 → 输出短路（电压/电流）→ 输入端同节点（并联）/不同端（串联）→ 瞬时极性（负/正）。</li>
+    <li>电压负反馈稳电压、降输出电阻；电流负反馈稳电流、升输出电阻；并联降输入电阻，串联升输入电阻。</li>
+  </ul>
+  <p class="bt">4. 组合逻辑（第 7 章）</p>
+  <ul>
+    <li>反演律：\(\overline{A+B}=\overline A\,\overline B\)，\(\overline{AB}=\overline A+\overline B\)；同或 \(A\odot B=AB+\overline A\,\overline B\)，异或 \(A\oplus B=\overline AB+A\overline B\)。</li>
+    <li>与非门实现与-或式：两次取反，\(F=\overline{\overline{F}}\)；例 \(A_3A_2+A_3A_1=\overline{\overline{A_3A_2}\cdot\overline{A_3A_1}}\)（3 个门）。</li>
+    <li>典型功能块：\(AB+BC+CA\) 多数表决（至少两个 1）；\(A\oplus B\oplus C\) 奇校验；\(AC+\overline CB\) 二选一选择器。</li>
+  </ul>
+</div>
+
+<div class="box tip">
+  <p class="bt">📁 本页可维护说明</p>
+  <ul>
+    <li>本页由 <code>tools/templates/homework/</code> 下的分块模板拼装，运行 <code>python tools/make_homework.py</code> 生成 <code>content/homework.html</code>（其中 4 张波形图由 <code>tools/wave.py</code> 实时生成内联 SVG），再运行 <code>python tools/build.py</code> 发布为根目录的 <code>homework.html</code>。</li>
+    <li>要改某题的图：电路图改分块模板里的 <code>CKT.draw("fig-hw-x", …)</code> 坐标/元件；波形图改 <code>tools/make_homework.py</code> 里 <code>WAVES["q12"]</code> 之类的 <code>edges</code> 数据。</li>
+    <li>公式体检：<code>node tools/check_math.js</code>；图检：<code>python tools/build.py</code> 输出的“图检警告”应为 0。</li>
+  </ul>
+</div>
+
+
+<div class="pager"><a href="index.html">← 返回首页</a><a href="gallery.html">查看全站图册 →</a></div>
+    </main>
+  </div>
+</div>
+<button class="totop" id="totop" title="回到顶部">↑</button>
+<footer>
+  本资料为依据第八版知识体系自编的学习辅助内容，非教材原文；电路图为程序绘制的示意图。<br>
+  教材原题请在正版教材上完成，遇到不会的题可按“题号+已知条件”单发获取逐题解析。
+</footer>
+</body>
+</html>

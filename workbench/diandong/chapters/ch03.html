@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第3章 集成运算放大电路 · 电工学下册复习</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<script defer src="../vendor/katex/katex.min.js"></script>
+<script defer src="../vendor/katex/contrib/auto-render.min.js"></script>
+<script src="../assets/circuit.js"></script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="../index.html">电工学·下册复习<small>第八版知识体系</small></a>
+    <nav class="topnav">
+      <a href="../index.html" class="">首页</a>
+      <a href="../chapters/ch01.html" class="">1</a><a href="../chapters/ch02.html" class="">2</a><a href="../chapters/ch03.html" class="cur">3</a><a href="../chapters/ch04.html" class="">4</a><a href="../chapters/ch05.html" class="">5</a><a href="../chapters/ch06.html" class="">6</a><a href="../chapters/ch07.html" class="">7</a><a href="../chapters/ch08.html" class="">8</a><a href="../chapters/ch09.html" class="">9</a><a href="../chapters/ch10.html" class="">10</a><a href="../chapters/ch11.html" class="">11</a>
+      <span class="sep"></span>
+      <a href="../papers/paper1.html" class="">模拟卷一</a>
+      <a href="../papers/paper2.html" class="">模拟卷二</a>
+      <a href="../homework.html" class="">分组18题</a>
+      <a href="../legacy/old-notes.html">旧版笔记</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+  <div class="layout">
+    
+<aside class="sidenav">
+  <h4>章节</h4>
+  <a href="../chapters/ch01.html" class="">1. 半导体器件</a><a href="../chapters/ch02.html" class="">2. 基本放大电路</a><a href="../chapters/ch03.html" class="active">3. 集成运算放大电路</a><a href="../chapters/ch04.html" class="">4. 电子电路中的反馈</a><a href="../chapters/ch05.html" class="">5. 直流稳压电源</a><a href="../chapters/ch06.html" class="">6. 电力电子技术</a><a href="../chapters/ch07.html" class="">7. 门电路和组合逻辑电路</a><a href="../chapters/ch08.html" class="">8. 触发器和时序逻辑电路</a><a href="../chapters/ch09.html" class="">9. 信号发生电路</a><a href="../chapters/ch10.html" class="">10. 存储器和可编程逻辑器件</a><a href="../chapters/ch11.html" class="">11. 模拟量和数字量的转换</a>
+  <h4 style="margin-top:14px">模拟卷</h4>
+  <a href="../papers/paper1.html" class="">模拟试卷（一）</a><a href="../papers/paper2.html" class="">模拟试卷（二）</a>
+  <a href="../homework.html" class="">分组任务 18 题</a>
+  <h4 style="margin-top:14px">工具</h4>
+  <span style="display:block;padding:4px 10px;color:var(--muted);font-size:12px;font-family:var(--mono)">python tools/serve.py</span>
+  <a href="../README.md">使用说明 README</a>
+</aside>
+    <main>
+      <div class="crumb"><a href="../index.html">首页</a> / 第3章</div>
+      <div class="chapter-head">
+        <h1>第3章　集成运算放大电路</h1>
+        <p class="lead">虚短虚断、比例/加减/积分微分、比较器</p>
+      </div>
+<!-- ============ 第3章 集成运算放大电路 ============ -->
+
+<h3 class="sec" id="s1">一、总钥匙：虚短与虚断</h3>
+<div class="box key">
+  <p>理想运放工作在<strong>线性区（有深度负反馈）</strong>时：</p>
+  <ul>
+    <li><strong>虚短</strong>：\(u_+=u_-\)（两输入端电位近似相等，但并非真正短路）。</li>
+    <li><strong>虚断</strong>：\(i_+=i_-\approx0\)（输入电流近似为 0，但并非真正断路）。</li>
+  </ul>
+  <p>所有运算电路都用这两条，配合 KCL（反相端电流和为 0）推导。</p>
+  <p class="cap" style="font-size:13px;color:var(--muted)">对应第八版第 3 章：理想运放、比例/加/减/积分微分、电压比较器、使用注意。</p>
+</div>
+<div class="box warn">
+  <p class="bt">⚠ 虚短不是永远成立</p>
+  <p>开环比较器、输出已饱和（限幅）时不满足线性负反馈条件，此时 \(u_+\ne u_-\)，输出只有高/低电平两种状态。</p>
+</div>
+
+<h3 class="sec" id="s2">二、反相比例运算</h3>
+<figure class="fig">
+  <div id="fig-3-1" class="ckt" data-static="1"><svg viewBox="0 0 520 320" width="520" height="320" preserveAspectRatio="xMidYMid meet" role="img" aria-label="电路图" data-fig="fig-3-1"><defs><marker id="cktArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#222831"/></marker></defs><path d="M70,184 L122,184" class="wire " /><path d="M178,184 L268,184" class="wire " /><path d="M268,184 L268,184" class="wire " /><path d="M215,184 L215,96" class="wire " /><path d="M215,96 L272,96" class="wire " /><path d="M328,96 L402,96" class="wire " /><path d="M402,96 L402,195" class="wire " /><path d="M402,195 L332,195" class="wire " /><path d="M402,195 L455,195" class="wire " /><path d="M268,206 L232,206" class="wire " /><path d="M232,206 L232,220" class="wire " /><path d="M232,220 L232,220" class="wire " /><path d="M232,276 L232,278" class="wire " /><g transform="translate(300,195) rotate(0)"><path d="M-20,-24 L-20,24 L22,0 Z" class="shape"/><line x1="-32" y1="-11" x2="-20" y2="-11" class="wire"/><line x1="-32" y1="11" x2="-20" y2="11" class="wire"/><line x1="22" y1="0" x2="32" y2="0" class="wire"/><text x="-15" y="-7" class="wlabel" style="font-size:14px">−</text><text x="-15" y="16" class="wlabel" style="font-size:14px">+</text></g><text x="302" y="200" text-anchor="middle" class="vlabel">A</text><g transform="translate(150,184) rotate(0)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="150" y="169" text-anchor="middle" class="wlabel">R1</text><text x="150" y="209" text-anchor="middle" class="vlabel">10 kΩ</text><g transform="translate(300,96) rotate(0)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="300" y="81" text-anchor="middle" class="wlabel">Rf</text><text x="300" y="121" text-anchor="middle" class="vlabel">100 kΩ</text><g transform="translate(232,248) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="253" y="253" text-anchor="start" class="wlabel">R2</text><g transform="translate(232,296) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><circle cx="215" cy="184" r="3.4" class="dot"/><circle cx="402" cy="195" r="3.4" class="dot"/><text x="52" y="180" text-anchor="middle" class="netlabel" style="">u<tspan baseline-shift="sub" font-size="0.76em">i</tspan></text><text x="470" y="190" text-anchor="middle" class="netlabel" style="">u<tspan baseline-shift="sub" font-size="0.76em">o</tspan></text></svg></div>
+  <figcaption><b>图 3-1</b>　反相比例放大器。同相端平衡电阻 \(R_2=R_1\parallel R_f\)（用于补偿输入偏置电流）。</figcaption>
+</figure>
+
+<p>由虚短（同相端接地）得 \(u_-=u_+=0\)，称为<strong>虚地</strong>；由虚断，流过 \(R_1\) 的电流全部流过 \(R_f\)：</p>
+<div class="formula">
+  $$ \frac{u_i-0}{R_1}=\frac{0-u_o}{R_f}
+     \quad\Rightarrow\quad
+     A_u=\frac{u_o}{u_i}=-\frac{R_f}{R_1} $$
+  <span class="cap">式（3-1）　反相比例增益；负号表示反相，输入电阻约为 \(R_1\)。</span>
+</div>
+
+<h3 class="sec" id="s3">三、同相比例与电压跟随器</h3>
+<figure class="fig">
+  <div id="fig-3-2" class="ckt" data-static="1"><svg viewBox="0 0 520 320" width="520" height="320" preserveAspectRatio="xMidYMid meet" role="img" aria-label="电路图" data-fig="fig-3-2"><defs><marker id="cktArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#222831"/></marker></defs><path d="M70,206 L268,206" class="wire " /><path d="M268,206 L268,206" class="wire " /><path d="M268,184 L268,184" class="wire " /><path d="M210,184 L268,184" class="wire " /><path d="M210,184 L210,222" class="wire " /><path d="M210,222 L210,222" class="wire " /><path d="M210,278 L210,280" class="wire " /><path d="M210,184 L210,96" class="wire " /><path d="M210,96 L272,96" class="wire " /><path d="M328,96 L402,96" class="wire " /><path d="M402,96 L402,195" class="wire " /><path d="M402,195 L332,195" class="wire " /><path d="M402,195 L455,195" class="wire " /><g transform="translate(300,195) rotate(0)"><path d="M-20,-24 L-20,24 L22,0 Z" class="shape"/><line x1="-32" y1="-11" x2="-20" y2="-11" class="wire"/><line x1="-32" y1="11" x2="-20" y2="11" class="wire"/><line x1="22" y1="0" x2="32" y2="0" class="wire"/><text x="-15" y="-7" class="wlabel" style="font-size:14px">−</text><text x="-15" y="16" class="wlabel" style="font-size:14px">+</text></g><text x="302" y="200" text-anchor="middle" class="vlabel">A</text><g transform="translate(210,250) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="231" y="255" text-anchor="start" class="wlabel">R1</text><g transform="translate(300,96) rotate(0)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="300" y="81" text-anchor="middle" class="wlabel">Rf</text><g transform="translate(210,298) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><circle cx="210" cy="184" r="3.4" class="dot"/><circle cx="402" cy="195" r="3.4" class="dot"/><text x="52" y="202" text-anchor="middle" class="netlabel" style="">u<tspan baseline-shift="sub" font-size="0.76em">i</tspan></text><text x="470" y="190" text-anchor="middle" class="netlabel" style="">u<tspan baseline-shift="sub" font-size="0.76em">o</tspan></text></svg></div>
+  <figcaption><b>图 3-2</b>　同相比例放大器；当 \(R_f=0\) 或 \(R_1\to\infty\) 时为电压跟随器。</figcaption>
+</figure>
+
+<div class="formula">
+  $$ u_-=u_+=u_i,\quad u_o=\left(1+\frac{R_f}{R_1}\right)u_i,\quad
+     A_u=1+\frac{R_f}{R_1} $$
+  <span class="cap">式（3-2）　同相比例；输入电阻极高、输出电阻低。\(R_f=0,R_1\to\infty\) 时 \(A_u=1\)，即电压跟随器。</span>
+</div>
+
+<h3 class="sec" id="s4">四、加法、减法与积分</h3>
+
+<h4 class="sub">4.1 反相加法器</h4>
+<figure class="fig">
+  <div id="fig-3-3" class="ckt" data-static="1"><svg viewBox="0 0 560 330" width="560" height="330" preserveAspectRatio="xMidYMid meet" role="img" aria-label="电路图" data-fig="fig-3-3"><defs><marker id="cktArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#222831"/></marker></defs><path d="M80,140 L142,140" class="wire " /><path d="M198,140 L250,140" class="wire " /><path d="M250,140 L250,189" class="wire " /><path d="M80,232 L142,232" class="wire " /><path d="M198,232 L250,232" class="wire " /><path d="M250,232 L250,189" class="wire " /><path d="M250,189 L348,189" class="wire " /><path d="M250,189 L292,189" class="wire " /><path d="M292,189 L292,96" class="wire " /><path d="M292,96 L352,96" class="wire " /><path d="M408,96 L482,96" class="wire " /><path d="M482,96 L482,200" class="wire " /><path d="M482,200 L412,200" class="wire " /><path d="M482,200 L525,200" class="wire " /><path d="M348,211 L348,211" class="wire " /><path d="M300,211 L348,211" class="wire " /><path d="M300,211 L300,234" class="wire " /><path d="M300,234 L300,234" class="wire " /><path d="M300,290 L300,288" class="wire " /><g transform="translate(380,200) rotate(0)"><path d="M-20,-24 L-20,24 L22,0 Z" class="shape"/><line x1="-32" y1="-11" x2="-20" y2="-11" class="wire"/><line x1="-32" y1="11" x2="-20" y2="11" class="wire"/><line x1="22" y1="0" x2="32" y2="0" class="wire"/><text x="-15" y="-7" class="wlabel" style="font-size:14px">−</text><text x="-15" y="16" class="wlabel" style="font-size:14px">+</text></g><text x="382" y="205" text-anchor="middle" class="vlabel">A</text><g transform="translate(170,140) rotate(0)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="170" y="125" text-anchor="middle" class="wlabel">R1</text><g transform="translate(170,232) rotate(0)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="170" y="217" text-anchor="middle" class="wlabel">R2</text><g transform="translate(380,96) rotate(0)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="380" y="81" text-anchor="middle" class="wlabel">Rf</text><g transform="translate(300,262) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="321" y="267" text-anchor="start" class="wlabel">Rb</text><g transform="translate(300,306) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><circle cx="250" cy="189" r="3.4" class="dot"/><circle cx="482" cy="200" r="3.4" class="dot"/><text x="58" y="136" text-anchor="middle" class="netlabel" style="">u<tspan baseline-shift="sub" font-size="0.76em">i1</tspan></text><text x="58" y="228" text-anchor="middle" class="netlabel" style="">u<tspan baseline-shift="sub" font-size="0.76em">i2</tspan></text><text x="538" y="196" text-anchor="middle" class="netlabel" style="">u<tspan baseline-shift="sub" font-size="0.76em">o</tspan></text></svg></div>
+  <figcaption><b>图 3-3</b>　两路反相加法器（可推广到 \(n\) 路）。</figcaption>
+</figure>
+
+<div class="formula">
+  $$ u_o=-R_f\left(\frac{u_{i1}}{R_1}+\frac{u_{i2}}{R_2}\right) $$
+  <span class="cap">式（3-3）　反相加法；若 \(R_1=R_2=R_f\)，则 \(u_o=-(u_{i1}+u_{i2})\)。</span>
+</div>
+
+<h4 class="sub">4.2 减法（差分）运算</h4>
+<p>当四个电阻满足 \(R_f/R_1=R_3/R_2\) 时：</p>
+<div class="formula">
+  $$ u_o=\frac{R_f}{R_1}(u_{i2}-u_{i1}) $$
+  <span class="cap">式（3-4）　差分比例运算，放大两个输入之差，抑制共模分量。</span>
+</div>
+
+<h4 class="sub">4.3 积分与微分</h4>
+<div class="formula">
+  $$ u_o=-\frac{1}{R_1 C_f}\int u_i\,\mathrm dt
+     \qquad\text{（反馈支路为电容 }C_f\text{）} $$
+  <span class="cap">式（3-5）　积分运算；恒定直流输入时输出随时间线性斜变，直到饱和。</span>
+</div>
+<p>把电阻与电容位置互换即构成微分电路：\(u_o=-R_f C_1\,\mathrm du_i/\mathrm dt\)。</p>
+
+
+<figure class="fig">
+  <div id="fig-3-4" class="ckt" data-static="1"><svg viewBox="0 0 520 320" width="520" height="320" preserveAspectRatio="xMidYMid meet" role="img" aria-label="电路图" data-fig="fig-3-4"><defs><marker id="cktArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#222831"/></marker></defs><path d="M70,184 L122,184" class="wire " /><path d="M178,184 L268,184" class="wire " /><path d="M268,184 L268,184" class="wire " /><path d="M215,184 L215,96" class="wire " /><path d="M215,96 L272,96" class="wire " /><path d="M328,96 L402,96" class="wire " /><path d="M402,96 L402,195" class="wire " /><path d="M402,195 L332,195" class="wire " /><path d="M402,195 L455,195" class="wire " /><path d="M268,206 L232,206" class="wire " /><path d="M232,206 L232,220" class="wire " /><path d="M232,220 L232,220" class="wire " /><path d="M232,276 L232,278" class="wire " /><g transform="translate(300,195) rotate(0)"><path d="M-20,-24 L-20,24 L22,0 Z" class="shape"/><line x1="-32" y1="-11" x2="-20" y2="-11" class="wire"/><line x1="-32" y1="11" x2="-20" y2="11" class="wire"/><line x1="22" y1="0" x2="32" y2="0" class="wire"/><text x="-15" y="-7" class="wlabel" style="font-size:14px">−</text><text x="-15" y="16" class="wlabel" style="font-size:14px">+</text></g><text x="302" y="200" text-anchor="middle" class="vlabel">A</text><g transform="translate(150,184) rotate(0)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="150" y="169" text-anchor="middle" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">1</tspan></text><g transform="translate(300,96) rotate(0)"><line x1="-28" y1="0" x2="-3" y2="0" class="wire"/><line x1="-3" y1="-11" x2="-3" y2="11" class="shape" style="fill:none"/><line x1="3" y1="-11" x2="3" y2="11" class="shape" style="fill:none"/><line x1="3" y1="0" x2="28" y2="0" class="wire"/></g><text x="300" y="80" text-anchor="middle" class="wlabel">C<tspan baseline-shift="sub" font-size="0.76em">f</tspan></text><g transform="translate(232,248) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="253" y="253" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">2</tspan></text><g transform="translate(232,296) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><circle cx="215" cy="184" r="3.4" class="dot"/><circle cx="402" cy="195" r="3.4" class="dot"/><text x="52" y="180" text-anchor="middle" class="netlabel" style="">u<tspan baseline-shift="sub" font-size="0.76em">i</tspan></text><text x="470" y="190" text-anchor="middle" class="netlabel" style="">u<tspan baseline-shift="sub" font-size="0.76em">o</tspan></text></svg></div>
+  <figcaption><b>图 3-4</b>　反相积分运算电路：反馈电阻换成 \(C_f\)。由虚断 \(i_1=i_C\)、虚地 \(u_-=0\) 得 \(u_o=-\frac{1}{R_1C_f}\int u_i\,\mathrm dt\)；输入方波时输出为三角波。</figcaption>
+</figure>
+
+
+<h3 class="sec" id="s5">五、电压比较器</h3>
+<div class="box digital">
+  <p class="bt">开环应用：输出只有两种状态</p>
+  <p>同相端电压 \(u_+\) 与反相端 \(u_-\) 比较：\(u_+&gt;u_-\) 时输出高电平（接近正电源），
+  \(u_+&lt;u_-\) 时输出低电平。若在同相端引入正反馈，则构成<strong>滞回比较器（施密特触发器）</strong>，
+  有上、下两个阈值，抗干扰能力强。</p>
+</div>
+
+<figure class="fig">
+  <div id="fig-3-5" class="ckt" data-static="1"><svg viewBox="0 0 560 320" width="560" height="320" preserveAspectRatio="xMidYMid meet" role="img" aria-label="电路图" data-fig="fig-3-5"><defs><marker id="cktArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#222831"/></marker></defs><path d="M60,159 L288,159" class="wire " /><path d="M288,181 L180,181" class="wire " /><path d="M180,181 L180,202" class="wire " /><path d="M250,181 L250,215" class="wire " /><path d="M250,215 L302,215" class="wire " /><path d="M358,215 L420,215" class="wire " /><path d="M420,215 L420,170" class="wire " /><path d="M352,170 L480,170" class="wire " /><path d="M180,258 L180,264" class="wire " /><g transform="translate(320,170) rotate(0)"><path d="M-20,-24 L-20,24 L22,0 Z" class="shape"/><line x1="-32" y1="-11" x2="-20" y2="-11" class="wire"/><line x1="-32" y1="11" x2="-20" y2="11" class="wire"/><line x1="22" y1="0" x2="32" y2="0" class="wire"/><text x="-15" y="-7" class="wlabel" style="font-size:14px">−</text><text x="-15" y="16" class="wlabel" style="font-size:14px">+</text></g><text x="322" y="175" text-anchor="middle" class="vlabel">A</text><g transform="translate(330,215) rotate(0)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="330" y="200" text-anchor="middle" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">1</tspan></text><g transform="translate(180,230) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="201" y="235" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">2</tspan></text><g transform="translate(180,282) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><circle cx="250" cy="181" r="3.4" class="dot"/><circle cx="420" cy="170" r="3.4" class="dot"/><text x="52" y="155" text-anchor="end" class="netlabel" style="">u<tspan baseline-shift="sub" font-size="0.76em">i</tspan></text><text x="494" y="174" text-anchor="start" class="netlabel" style="">u<tspan baseline-shift="sub" font-size="0.76em">o</tspan></text></svg></div>
+  <figcaption><b>图 3-5</b>　反相输入滞回比较器（施密特触发器）：\(R_1\) 把输出电压正反馈到同相端，门限电压 \(U_T=\pm\dfrac{R_2}{R_1+R_2}U_{OM}\)，回差 \(2U_T\)（图中 \(R_1\) 为反馈电阻、\(R_2\) 接地）。</figcaption>
+</figure>
+
+
+<h3 class="sec" id="s6">六、典型例题</h3>
+
+<div class="example">
+  <div class="hd">【例 3-1】反相比例计算</div>
+  <div class="bd">
+    <p class="q">图 3-1 中 \(R_1=10\,\mathrm{k\Omega}\)，\(R_f=100\,\mathrm{k\Omega}\)，
+      \(u_i=0.2\,\mathrm V\)。求 \(A_u、u_o\)，并说明 \(R_2\) 取值。</p>
+    <div class="ans">
+      <p>\[A_u=-\frac{100}{10}=-10,\qquad u_o=A_u u_i=-10\times0.2=-2\,\mathrm V\]</p>
+      <p>平衡电阻 \(R_2=R_1\parallel R_f=\frac{10\times100}{110}\approx9.1\,\mathrm{k\Omega}\)。</p>
+    </div>
+  </div>
+</div>
+
+<div class="example">
+  <div class="hd">【例 3-2】同相比例与跟随器</div>
+  <div class="bd">
+    <p class="q">图 3-2 中 \(R_1=10\,\mathrm{k\Omega}\)，\(R_f=20\,\mathrm{k\Omega}\)，求增益；
+      若把 \(R_f\) 短路、\(R_1\) 断开，电路变成什么？</p>
+    <div class="ans">
+      <p>\[A_u=1+\frac{20}{10}=3\]</p>
+      <p>\(R_f=0、R_1\to\infty\) 时 \(A_u=1\)，成为<strong>电压跟随器</strong>：\(u_o=u_i\)，
+      输入电阻高、输出电阻低，用作缓冲。</p>
+    </div>
+  </div>
+</div>
+
+<div class="example">
+  <div class="hd">【例 3-3】加法器</div>
+  <div class="bd">
+    <p class="q">图 3-3 中 \(R_f=20\,\mathrm{k\Omega}\)，\(R_1=10\,\mathrm{k\Omega}\)，
+      \(R_2=5\,\mathrm{k\Omega}\)，\(u_{i1}=0.1\,\mathrm V\)，\(u_{i2}=0.2\,\mathrm V\)，求 \(u_o\)。</p>
+    <div class="ans">
+      <p>\[u_o=-20\left(\frac{0.1}{10}+\frac{0.2}{5}\right)
+        =-20(0.01+0.04)=-1.0\,\mathrm V\]</p>
+    </div>
+  </div>
+</div>
+
+<div class="example">
+  <div class="hd">【例 3-4】差分（减法）运算电路</div>
+  <div class="bd">
+    <p class="q">差分运算电路中 \(R_1=R_2=10\,\mathrm{k\Omega}\)，\(R_f=R_3=50\,\mathrm{k\Omega}\)。
+      （1）求 \(u_o\) 与 \(u_{i1}、u_{i2}\) 的关系；（2）当 \(u_{i1}=1.5\,\mathrm V，u_{i2}=2.0\,\mathrm V\) 时求 \(u_o\)；
+      （3）当 \(u_{i1}=u_{i2}=2.0\,\mathrm V\) 时 \(u_o\) 为多少？说明电路的共模抑制能力。</p>
+    <div class="ans">
+      <div class="at">解</div>
+      <ol class="steps">
+        <li>同相端由 \(R_2、R_3\) 分压，虚断：\[u_+=\frac{R_3}{R_2+R_3}u_{i2}\]</li>
+        <li>虚短 \(u_-=u_+\)；对反相端列 KCL（虚断）：\(\dfrac{u_{i1}-u_-}{R_1}=\dfrac{u_--u_o}{R_f}\)，整理得
+          \[u_o=\left(1+\frac{R_f}{R_1}\right)\frac{R_3}{R_2+R_3}u_{i2}-\frac{R_f}{R_1}u_{i1}\]</li>
+        <li>当 \(\dfrac{R_3}{R_2}=\dfrac{R_f}{R_1}\)（本题 \(50/10=50/10\)，电阻平衡条件）时，上式化为
+          \[u_o=\frac{R_f}{R_1}\left(u_{i2}-u_{i1}\right)=5\left(u_{i2}-u_{i1}\right)\]</li>
+        <li>（2）\(u_o=5\times(2.0-1.5)=2.5\,\mathrm V\)。</li>
+        <li>（3）\(u_o=5\times(2.0-2.0)=0\,\mathrm V\)：大小相等、极性相同的共模信号被抵消，电路只放大差模信号。实际电路靠 \(R_1/R_f\) 与 \(R_2/R_3\) 严格配对保证共模抑制比。</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<div class="example">
+  <div class="hd">【例 3-5】反相积分运算电路——方波变三角波</div>
+  <div class="bd">
+    <p class="q">图 3-4 中 \(R_1=10\,\mathrm{k\Omega}\)，\(C_f=0.1\,\mu\mathrm F\)。输入幅值 \(\pm2\,\mathrm V\)、频率 \(1\,\mathrm{kHz}\)、
+      占空比 50% 的对称方波。运放最大输出电压 \(\pm12\,\mathrm V\)。求输出电压波形、峰峰值；并说明实际电路中为什么常给 \(C_f\) 并联大电阻。</p>
+    <div class="ans">
+      <div class="at">解</div>
+      <ol class="steps">
+        <li>积分时间常数 \[R_1C_f=10\times10^3\times0.1\times10^{-6}=1\times10^{-3}\,\mathrm s=1\,\mathrm{ms}\]</li>
+        <li>虚地：\(i_1=u_i/R_1\)，全部对 \(C_f\) 充电，
+          \[u_o(t)=-\frac{1}{R_1C_f}\int u_i\,\mathrm dt\]</li>
+        <li>\(u_i=+2\,\mathrm V\) 半周：斜率 \(\dfrac{\mathrm du_o}{\mathrm dt}=-\dfrac{u_i}{R_1C_f}=-\dfrac{2}{1\,\mathrm{ms}}=-2\,\mathrm{V/ms}\)；
+          \(u_i=-2\,\mathrm V\) 半周：斜率 \(+2\,\mathrm{V/ms}\)。</li>
+        <li>方波半周期 \(T/2=0.5\,\mathrm{ms}\)，每半周输出变化量
+          \[|\Delta u_o|=2\,\mathrm{V/ms}\times0.5\,\mathrm{ms}=1\,\mathrm V\]</li>
+        <li>输出是频率同为 \(1\,\mathrm{kHz}\) 的<strong>三角波</strong>，峰峰值 \(1\,\mathrm V\)（远小于 \(\pm12\,\mathrm V\)，不会饱和）。
+          若计及初始条件，三角波整体带一个直流分量；实际电路在 \(C_f\) 两端并联大电阻（如几百 \(\mathrm{k\Omega}\)）引入直流负反馈，
+          使输出以 0 为中心、在 \(\pm0.5\,\mathrm V\) 之间对称摆动。</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<div class="example">
+  <div class="hd">【例 3-6】滞回比较器的门限与输出波形</div>
+  <div class="bd">
+    <p class="q">图 3-5 中运放饱和输出电压 \(U_{OM}=\pm12\,\mathrm V\)，反馈电阻 \(R_1=20\,\mathrm{k\Omega}\)，接地电阻 \(R_2=10\,\mathrm{k\Omega}\)。
+      （1）求上门限 \(U_{T+}\)、下门限 \(U_{T-}\) 及回差 \(\Delta U_T\)；
+      （2）输入 \(u_i\) 为幅值 \(5\,\mathrm V\)（即 \(\pm5\,\mathrm V\)）的三角波，设初始输出为 \(+12\,\mathrm V\)，说明输出波形及翻转时刻。</p>
+    <div class="ans">
+      <div class="at">解</div>
+      <ol class="steps">
+        <li>正反馈使同相端电位由输出决定：
+          \[u_+=u_o\cdot\frac{R_2}{R_1+R_2}=\frac{10}{30}u_o=\frac{u_o}{3}\]</li>
+        <li>输出 \(+12\,\mathrm V\) 时，\(u_+=+4\,\mathrm V\)；输入 \(u_i\) 上升到 \(u_i&gt;u_+\) 时比较器翻转，故上门限 \(U_{T+}=+4\,\mathrm V\)。</li>
+        <li>输出 \(-12\,\mathrm V\) 时 \(u_+=-4\,\mathrm V\)，即下门限 \(U_{T-}=-4\,\mathrm V\)（\(u_i\) 下降到低于它时翻转）。</li>
+        <li>回差 \[\Delta U_T=U_{T+}-U_{T-}=4-(-4)=8\,\mathrm V\]</li>
+        <li>（2）\(u_i\) 幅值 \(5\,\mathrm V&gt;4\,\mathrm V\)，能越过两个门限：输出为幅值 \(\pm12\,\mathrm V\) 的矩形波。
+          \(u_i\) 上升越过 \(+4\,\mathrm V\) 时输出翻为 \(-12\,\mathrm V\)；下降越过 \(-4\,\mathrm V\) 时翻回 \(+12\,\mathrm V\)。</li>
+      </ol>
+      <p><strong>说明：</strong>反相输入滞回比较器——“输入升过上门限，输出跳低；降过下门限，输出跳高”；
+      回差越大抗干扰越强（信号叠加的干扰幅值小于回差时不会误翻转），但比较灵敏度下降。若把 \(R_2\) 去掉（\(R_2\to\infty\)）则变为过零比较器，门限为 \(0\,\mathrm V\)。</p>
+    </div>
+  </div>
+</div>
+
+<h3 class="sec" id="s7">七、章节练习</h3>
+
+<details class="exercise">
+  <summary><span class="qno">练习 3-1</span>用虚短虚断推导电压跟随器 \(u_o=u_i\)。
+    <span class="diff easy">基础</span></summary>
+  <div class="ex-body">
+    <div class="solve">
+      <div class="at">详解</div>
+      <p>跟随器中输出直接接反相端，即 \(u_-=u_o\)；输入接同相端 \(u_+=u_i\)。
+      由虚短 \(u_+=u_-\)，得 \(u_i=u_o\)。虚断保证反相端连线不取电流，不影响输出。</p>
+    </div>
+  </div>
+</details>
+
+<details class="exercise">
+  <summary><span class="qno">练习 3-2</span>差分电路 \(R_1=R_2=10\,\mathrm{k\Omega}\)，
+    \(R_f=R_3=100\,\mathrm{k\Omega}\)，\(u_{i1}=1.00\,\mathrm V\)，\(u_{i2}=1.02\,\mathrm V\)，求 \(u_o\)。
+    <span class="diff mid">差分</span></summary>
+  <div class="ex-body">
+    <div class="solve">
+      <div class="at">详解</div>
+      <p>满足匹配条件：
+      \[u_o=\frac{100}{10}(u_{i2}-u_{i1})=10\times0.02=0.20\,\mathrm V\]
+      微小差模被放大 10 倍，而两者共有的 1.00 V 共模分量被抑制。</p>
+    </div>
+  </div>
+</details>
+
+<details class="exercise">
+  <summary><span class="qno">练习 3-3</span>积分电路输入为恒定正电压 \(u_i=U\)，\(t=0\) 时电容电压为 0，
+    说明 \(u_o\) 随时间如何变化，最终会怎样。<span class="diff mid">积分</span></summary>
+  <div class="ex-body">
+    <div class="solve">
+      <div class="at">详解</div>
+      <p>\[u_o=-\frac{1}{RC}\int_0^t U\,\mathrm dt=-\frac{U}{RC}t\]
+      输出向负方向线性斜变；当达到运放负向饱和电压后不再变化（运放进入非线性区），
+      实际电路需并联复位电阻或开关防止积分饱和。</p>
+    </div>
+  </div>
+</details>
+
+<div class="box warn">
+  <p class="bt">⚠ 易错点</p>
+  <ul>
+    <li>反相端“虚地”不是真正接地，不能把 \(R_1\) 右端直接当地线短路。</li>
+    <li>同相/反相增益公式记混：反相是 \(-R_f/R_1\)，同相是 \(1+R_f/R_1\)。</li>
+    <li>加法器各输入电阻可不同，必须分别写 \(u_i/R_i\)，不能直接相加电压。</li>
+    <li>比较器开环时不能套用虚短。</li>
+  </ul>
+</div>
+
+
+<div class="box tip" id="ask-box">
+  <p class="bt">📮 本章错题 / 教材题定制解析</p>
+  <p>刷教材或做题时卡住，把<strong>题号、已知参数、你的步骤（或题目照片）</strong>发过来，
+  我会按“考点 → 思路 → 分步计算 → 对应电路图 → 易错点”补成一张解析卡，加到本页。
+  你也可以把题目文本放进 <code>content/ch03.html</code> 末尾的错题区，重新运行
+  <code>python tools/build.py</code> 即可。</p>
+</div>
+
+<div class="pager"><a class="prev" href="ch02.html">← 第2章 基本放大电路</a><a class="next" href="ch04.html">第4章 电子电路中的反馈 →</a></div>
+    </main>
+  </div>
+</div>
+<button class="totop" id="totop" title="回到顶部">↑</button>
+<footer>
+  本资料为依据第八版知识体系自编的学习辅助内容，非教材原文；电路图为程序绘制的示意图。<br>
+  教材原题请在正版教材上完成，遇到不会的题可按“题号+已知条件”单发获取逐题解析。
+</footer>
+</body>
+</html>

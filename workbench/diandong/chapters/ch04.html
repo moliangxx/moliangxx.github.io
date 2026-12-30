@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第4章 电子电路中的反馈 · 电工学下册复习</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<script defer src="../vendor/katex/katex.min.js"></script>
+<script defer src="../vendor/katex/contrib/auto-render.min.js"></script>
+<script src="../assets/circuit.js"></script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="../index.html">电工学·下册复习<small>第八版知识体系</small></a>
+    <nav class="topnav">
+      <a href="../index.html" class="">首页</a>
+      <a href="../chapters/ch01.html" class="">1</a><a href="../chapters/ch02.html" class="">2</a><a href="../chapters/ch03.html" class="">3</a><a href="../chapters/ch04.html" class="cur">4</a><a href="../chapters/ch05.html" class="">5</a><a href="../chapters/ch06.html" class="">6</a><a href="../chapters/ch07.html" class="">7</a><a href="../chapters/ch08.html" class="">8</a><a href="../chapters/ch09.html" class="">9</a><a href="../chapters/ch10.html" class="">10</a><a href="../chapters/ch11.html" class="">11</a>
+      <span class="sep"></span>
+      <a href="../papers/paper1.html" class="">模拟卷一</a>
+      <a href="../papers/paper2.html" class="">模拟卷二</a>
+      <a href="../homework.html" class="">分组18题</a>
+      <a href="../legacy/old-notes.html">旧版笔记</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+  <div class="layout">
+    
+<aside class="sidenav">
+  <h4>章节</h4>
+  <a href="../chapters/ch01.html" class="">1. 半导体器件</a><a href="../chapters/ch02.html" class="">2. 基本放大电路</a><a href="../chapters/ch03.html" class="">3. 集成运算放大电路</a><a href="../chapters/ch04.html" class="active">4. 电子电路中的反馈</a><a href="../chapters/ch05.html" class="">5. 直流稳压电源</a><a href="../chapters/ch06.html" class="">6. 电力电子技术</a><a href="../chapters/ch07.html" class="">7. 门电路和组合逻辑电路</a><a href="../chapters/ch08.html" class="">8. 触发器和时序逻辑电路</a><a href="../chapters/ch09.html" class="">9. 信号发生电路</a><a href="../chapters/ch10.html" class="">10. 存储器和可编程逻辑器件</a><a href="../chapters/ch11.html" class="">11. 模拟量和数字量的转换</a>
+  <h4 style="margin-top:14px">模拟卷</h4>
+  <a href="../papers/paper1.html" class="">模拟试卷（一）</a><a href="../papers/paper2.html" class="">模拟试卷（二）</a>
+  <a href="../homework.html" class="">分组任务 18 题</a>
+  <h4 style="margin-top:14px">工具</h4>
+  <span style="display:block;padding:4px 10px;color:var(--muted);font-size:12px;font-family:var(--mono)">python tools/serve.py</span>
+  <a href="../README.md">使用说明 README</a>
+</aside>
+    <main>
+      <div class="crumb"><a href="../index.html">首页</a> / 第4章</div>
+      <div class="chapter-head">
+        <h1>第4章　电子电路中的反馈</h1>
+        <p class="lead">反馈判别、四种负反馈组态、对性能影响与振荡</p>
+      </div>
+<!-- ============ 第4章 电子电路中的反馈 ============ -->
+
+<h3 class="sec" id="s1">一、反馈的判断</h3>
+<div class="box key">
+  <p><strong>反馈</strong>：把输出量（电压或电流）的一部分或全部，通过反馈网络送回输入回路，与输入量共同决定净输入。</p>
+  <ol class="steps">
+    <li><strong>有无反馈</strong>：是否存在连接输出与输入的通路（如发射极电阻、反馈电阻）。</li>
+    <li><strong>正/负反馈（瞬时极性法）</strong>：假设输入瞬时极性为 ⊕，沿放大通路标出各点极性；
+        若反馈使净输入减小为<strong>负反馈</strong>，使净输入增大为正反馈。</li>
+    <li><strong>电压/电流反馈（输出短路法）</strong>：令 \(u_o=0\)（输出端交流短路），
+        若反馈信号消失 → <strong>电压反馈</strong>；若仍存在 → <strong>电流反馈</strong>。</li>
+    <li><strong>串联/并联反馈</strong>：反馈与输入在<strong>不同点</strong>以电压形式相减为串联；
+        在<strong>同一节点</strong>以电流形式相加为并联。</li>
+  </ol>
+</div>
+
+<figure class="fig">
+  <div id="fig-4-1" class="ckt" data-static="1"><svg viewBox="0 0 560 320" width="560" height="320" preserveAspectRatio="xMidYMid meet" role="img" aria-label="电路图" data-fig="fig-4-1"><defs><marker id="cktArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#222831"/></marker></defs><path d="M44,112 L138,112" class="wire " /><path d="M162,112 L230,112" class="wire " /><path d="M380,112 L470,112" class="wire " /><path d="M470,112 L470,252" class="wire " /><path d="M470,252 L380,252" class="wire " /><path d="M230,252 L150,252" class="wire " /><path d="M150,252 L150,124" class="wire " /><g transform="translate(150,112) rotate(0)"><circle cx="0" cy="0" r="12" class="shape" style="fill:#fff"/></g><g transform="translate(305,112) rotate(0)"><rect x="-75" y="-32" width="150" height="64" rx="6" class="shape fill-soft"/><text x="0" y="5" text-anchor="middle" class="wlabel" style="font-size:14px">基本放大电路 A</text></g><g transform="translate(305,252) rotate(0)"><rect x="-75" y="-27" width="150" height="54" rx="6" class="shape fill-soft"/><text x="0" y="5" text-anchor="middle" class="wlabel" style="font-size:14px">反馈网络 F</text></g><circle cx="470" cy="112" r="3.4" class="dot"/><text x="30" y="104" text-anchor="start" class="netlabel" style="">X<tspan baseline-shift="sub" font-size="0.76em">i</tspan></text><text x="486" y="106" text-anchor="start" class="netlabel" style="">X<tspan baseline-shift="sub" font-size="0.76em">o</tspan></text><text x="196" y="102" text-anchor="middle" class="vlabel" style="">X<tspan baseline-shift="sub" font-size="0.76em">d</tspan></text><text x="162" y="226" text-anchor="start" class="netlabel" style="">X<tspan baseline-shift="sub" font-size="0.76em">f</tspan></text><text x="116" y="106" text-anchor="middle" class="wlabel" style="font-size:15px">+</text><text x="134" y="152" text-anchor="end" class="wlabel" style="font-size:16px">−</text></svg></div>
+  <figcaption><b>图 4-1</b>　反馈放大电路的一般结构：\(X_d=X_i-X_f\)，负反馈使净输入减小。</figcaption>
+</figure>
+
+
+<h3 class="sec" id="s2">二、四种负反馈组态与作用</h3>
+<table>
+  <thead><tr><th>组态</th><th>输出取样</th><th>输入比较</th><th>主要作用</th></tr></thead>
+  <tbody>
+    <tr><td>电压串联</td><td>电压</td><td>串联</td><td>稳定输出电压，\(R_i\uparrow,R_o\downarrow\)，作电压放大/输入级</td></tr>
+    <tr><td>电压并联</td><td>电压</td><td>并联</td><td>稳定输出电压，\(R_i\downarrow\)，常用于反相运放（电流—电压变换）</td></tr>
+    <tr><td>电流串联</td><td>电流</td><td>串联</td><td>稳定输出电流，\(R_i\uparrow,R_o\uparrow\)，作跨导放大</td></tr>
+    <tr><td>电流并联</td><td>电流</td><td>并联</td><td>稳定输出电流，\(R_i\downarrow\)，作电流放大</td></tr>
+  </tbody>
+</table>
+<div class="box key">
+  <p class="bt">负反馈对性能的影响</p>
+  <ul>
+    <li>降低放大倍数但提高其<strong>稳定性</strong>：\(A_f=A/(1+AF)\)。</li>
+    <li><strong>展宽通频带</strong>、减小非线性失真与噪声。</li>
+    <li>改变输入/输出电阻：串联使 \(R_i\) 增大，并联使 \(R_i\) 减小；
+        电压反馈使 \(R_o\) 减小、稳定 \(u_o\)，电流反馈使 \(R_o\) 增大、稳定 \(i_o\)。</li>
+  </ul>
+</div>
+<div class="box tip">
+  <p class="bt">深度负反馈近似</p>
+  <p>当 \(1+AF\gg1\) 时 \(X_f\approx X_i\)：串联组态用“虚短”（\(u_i\approx u_f\)），
+  并联组态用“虚断/虚地”（\(i_i\approx i_f\)）。运放负反馈电路直接回到第 3 章方法。</p>
+</div>
+
+<h3 class="sec" id="s3">三、正反馈与正弦波振荡</h3>
+<div class="box digital">
+  <p class="bt">自激振荡条件</p>
+  <p>相位条件：\(\varphi_A+\varphi_F=2n\pi\)（正反馈）；幅值条件：\(|AF|=1\)。
+  起振瞬间需 \(|AF|&gt;1\)，由非线性使增益回落至 1 而稳幅。</p>
+</div>
+<p><strong>RC 桥式（文氏桥）振荡</strong>（电路见图 9-3）：RC 串并联选频网络在
+\[f_0=\frac{1}{2\pi RC}\]
+处相移为 0、反馈系数 \(F=1/3\)；因此同相放大电路起振需
+\[A_u=1+\frac{R_f}{R_1}\ge 3\quad\Rightarrow\quad R_f\ge 2R_1。\]
+常用热敏电阻等实现自动稳幅。</p>
+
+<h3 class="sec" id="s4">四、典型例题</h3>
+
+<div class="example">
+  <div class="hd">【例 4-1】用瞬时极性法判断反馈极性与组态</div>
+  <div class="bd">
+    <p class="q">判断图 3-1（反相比例运算电路）和图 3-2（同相比例运算电路）的反馈极性及组态（电压/电流、串联/并联），并说明判断过程。</p>
+    <div class="ans">
+      <div class="at">解 · 图 3-1（反相比例）</div>
+      <ol class="steps">
+        <li><strong>极性：</strong>设输入 \(u_i\) 瞬时极性为 ⊕（升高），经运放反相放大，输出 \(u_o\) 为 ⊖（降低）；\(u_o\) 经 \(R_f\) 送回反相端，
+          使反相端得到的反馈信号也为 ⊖，与输入相抵，净输入电流 \(i_i-i_f\) 减小 → <strong>负反馈</strong>。</li>
+        <li><strong>取样：</strong>令输出端交流短路 \(u_o=0\)，反馈支路电流为零，反馈消失 → <strong>电压反馈</strong>。</li>
+        <li><strong>比较：</strong>输入信号与反馈信号都加在反相端同一节点，以电流形式相减 → <strong>并联反馈</strong>。</li>
+        <li>结论：<strong>电压并联负反馈</strong>（稳定输出电压、降低输入电阻和输出电阻）。</li>
+      </ol>
+      <div class="at">解 · 图 3-2（同相比例）</div>
+      <ol class="steps">
+        <li><strong>极性：</strong>设 \(u_i\) 为 ⊕，加在同相端，输出 \(u_o\) 为 ⊕；经 \(R_f、R_1\) 分压，反馈电压 \(u_f=\dfrac{R_1}{R_1+R_f}u_o\) 也是 ⊕，
+          加在反相端，使差模净输入 \(u_{id}=u_+-u_-\) 减小 → <strong>负反馈</strong>。</li>
+        <li><strong>取样：</strong>\(u_o=0\) 时 \(u_f=0\)，反馈消失 → <strong>电压反馈</strong>。</li>
+        <li><strong>比较：</strong>输入加在同相端、反馈加在反相端，不同节点以电压形式相减 → <strong>串联反馈</strong>。</li>
+        <li>结论：<strong>电压串联负反馈</strong>（稳定输出电压、提高输入电阻、降低输出电阻）。</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<div class="example">
+  <div class="hd">【例 4-2】深度负反馈下闭环电压放大倍数的估算</div>
+  <div class="bd">
+    <p class="q">按深度负反馈近似估算（运放开环增益视为无穷大）：
+      （1）图 3-2 中 \(R_1=2\,\mathrm{k\Omega}\)，\(R_f=18\,\mathrm{k\Omega}\)，\(u_i=0.1\,\mathrm V\)，求 \(u_o\)；
+      （2）图 3-1 中 \(R_1=20\,\mathrm{k\Omega}\)，\(R_f=200\,\mathrm{k\Omega}\)，\(u_i=0.05\,\mathrm V\)，求 \(u_o\)；
+      （3）若图 3-2 中 \(R_1\) 开路，\(u_o\) 又为多少？</p>
+    <div class="ans">
+      <div class="at">解</div>
+      <ol class="steps">
+        <li>（1）电压串联负反馈：\(F=\dfrac{R_1}{R_1+R_f}=\dfrac{2}{2+18}=0.1\)，
+          深度负反馈时 \(A_{uf}\approx\dfrac1F=10\)，故 \(u_o=10u_i=10\times0.1=1\,\mathrm V\)。
+          （与同相比例公式 \(1+R_f/R_1=10\) 一致。）</li>
+        <li>（2）电压并联负反馈：反相端虚地，输入电流 \(i_i\approx u_i/R_1\) 全部流过 \(R_f\)，
+          \[A_{uf}\approx-\frac{R_f}{R_1}=-\frac{200}{20}=-10,\qquad u_o=-10\times0.05=-0.5\,\mathrm V\]</li>
+        <li>（3）\(R_1\) 开路后反馈系数 \(F=1\)（输出全部引回反相端），\(A_{uf}\approx1\)，电路成为<strong>电压跟随器</strong>，
+          \(u_o\approx u_i=0.1\,\mathrm V\)。</li>
+      </ol>
+      <p><strong>要点：</strong>深度负反馈时闭环增益只由反馈网络决定（≈ \(1/F\)），与运放本身参数基本无关，所以稳定、可精确设计。</p>
+    </div>
+  </div>
+</div>
+
+<div class="example">
+  <div class="hd">【例 4-3】负反馈对增益稳定性与输入、输出电阻的影响</div>
+  <div class="bd">
+    <p class="q">某放大电路开环电压放大倍数 \(A=1000\)，反馈系数 \(F=0.01\)，开环输入电阻 \(R_i=10\,\mathrm{k\Omega}\)，输出电阻 \(R_o=1\,\mathrm{k\Omega}\)。
+      （1）求 \(1+AF\) 与闭环放大倍数 \(A_f\)；
+      （2）若因温度变化开环增益从 1000 变为 1100，闭环增益的相对变化约为多少？与开环时比较；
+      （3）若引入电压串联负反馈，求 \(R_{if}、R_{of}\)；若改接成电压并联负反馈，\(R_{if}\) 又为多少？</p>
+    <div class="ans">
+      <div class="at">解</div>
+      <ol class="steps">
+        <li>\[AF=1000\times0.01=10,\qquad 1+AF=11\]</li>
+        <li>\[A_f=\frac{A}{1+AF}=\frac{1000}{11}\approx90.9\]</li>
+        <li>\(A'=1100\) 时：\[A_f'=\frac{1100}{1+1100\times0.01}=\frac{1100}{12}\approx91.7\]
+          相对变化 \(\dfrac{91.7-90.9}{90.9}\approx0.84\%\)，而开环变化为 \(\dfrac{1100-1000}{1000}=10\%\)，
+          稳定性提高约 \(1+AF=11\) 倍。</li>
+        <li>电压串联负反馈：\[R_{if}=(1+AF)R_i=11\times10\,\mathrm{k\Omega}=110\,\mathrm{k\Omega}\] 
+          \[R_{of}=\frac{R_o}{1+AF}=\frac{1\,\mathrm{k\Omega}}{11}\approx91\,\Omega\]</li>
+        <li>电压并联负反馈：\[R_{if}=\frac{R_i}{1+AF}=\frac{10\,\mathrm{k\Omega}}{11}\approx909\,\Omega\]
+          输出电阻仍降为约 \(91\,\Omega\)。</li>
+      </ol>
+      <p><strong>规律：</strong>串联反馈使输入电阻增大为 \((1+AF)\) 倍，并联反馈使输入电阻减小为 \(1/(1+AF)\)；
+          电压反馈使输出电阻减小为 \(1/(1+AF)\)，电流反馈则使输出电阻增大为 \((1+AF)\) 倍。</p>
+    </div>
+  </div>
+</div>
+
+<h3 class="sec" id="s5">五、练习</h3>
+<details class="exercise">
+  <summary><span class="qno">练习 4-1</span>判断分压偏置共射电路中 \(R_E\)（无旁路电容时）引入的反馈组态。
+    <span class="diff mid">组态判断</span></summary>
+  <div class="ex-body"><div class="solve">
+    <div class="at">详解</div>
+    <p>\(R_E\) 上电压 \(u_f=i_eR_E\approx i_cR_E\)，取样于输出电流（输出电压短路后电流仍在，反馈仍存在），
+    故为<strong>电流反馈</strong>；在输入回路 \(u_{BE}=u_i-u_f\)，以电压串联相减，故为
+    <strong>串联电流负反馈</strong>（同时含直流反馈，用于稳定 Q 点）。它使 \(R_i\) 增大、输出电流更稳定。</p>
+  </div></div>
+</details>
+<details class="exercise">
+  <summary><span class="qno">练习 4-2</span>电压负反馈为什么能稳定输出电压、降低输出电阻？
+    <span class="diff easy">概念</span></summary>
+  <div class="ex-body"><div class="solve">
+    <div class="at">详解</div>
+    <p>电压反馈直接取样 \(u_o\)。当负载或输入变化使 \(u_o\) 有下降趋势时，反馈信号同步减小，
+    使净输入增大，把 \(u_o\) 拉回；闭环输出电阻降为开环的 \(1/(1+AF)\)，故带负载能力增强，近似恒压输出。</p>
+  </div></div>
+</details>
+<details class="exercise">
+  <summary><span class="qno">练习 4-3</span>文氏桥电路 \(R=10\,\mathrm{k\Omega}\)，\(C=0.01\,\mu\mathrm F\)，求振荡频率；
+    若 \(R_1=10\,\mathrm{k\Omega}\)，起振时 \(R_f\) 至少多大？<span class="diff mid">计算</span></summary>
+  <div class="ex-body"><div class="solve">
+    <div class="at">详解</div>
+    <p>\[f_0=\frac{1}{2\pi RC}=\frac{1}{2\pi\times10^4\times10^{-8}}\approx1.59\,\mathrm{kHz}\]
+    起振需 \(A_u\ge3\)，即 \(1+R_f/R_1\ge3\)，故 \(R_f\ge2R_1=20\,\mathrm{k\Omega}\)。</p>
+  </div></div>
+</details>
+
+
+<div class="box tip" id="ask-box">
+  <p class="bt">📮 本章错题 / 教材题定制解析</p>
+  <p>刷教材或做题时卡住，把<strong>题号、已知参数、你的步骤（或题目照片）</strong>发过来，
+  我会按“考点 → 思路 → 分步计算 → 对应电路图 → 易错点”补成一张解析卡，加到本页。
+  你也可以把题目文本放进 <code>content/ch04.html</code> 末尾的错题区，重新运行
+  <code>python tools/build.py</code> 即可。</p>
+</div>
+
+<div class="pager"><a class="prev" href="ch03.html">← 第3章 集成运算放大电路</a><a class="next" href="ch05.html">第5章 直流稳压电源 →</a></div>
+    </main>
+  </div>
+</div>
+<button class="totop" id="totop" title="回到顶部">↑</button>
+<footer>
+  本资料为依据第八版知识体系自编的学习辅助内容，非教材原文；电路图为程序绘制的示意图。<br>
+  教材原题请在正版教材上完成，遇到不会的题可按“题号+已知条件”单发获取逐题解析。
+</footer>
+</body>
+</html>

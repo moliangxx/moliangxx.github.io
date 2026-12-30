@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>模拟试卷（一） · 电工学下册复习</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<script defer src="../vendor/katex/katex.min.js"></script>
+<script defer src="../vendor/katex/contrib/auto-render.min.js"></script>
+<script src="../assets/circuit.js"></script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="../index.html">电工学·下册复习<small>第八版知识体系</small></a>
+    <nav class="topnav">
+      <a href="../index.html" class="">首页</a>
+      <a href="../chapters/ch01.html" class="">1</a><a href="../chapters/ch02.html" class="">2</a><a href="../chapters/ch03.html" class="">3</a><a href="../chapters/ch04.html" class="">4</a><a href="../chapters/ch05.html" class="">5</a><a href="../chapters/ch06.html" class="">6</a><a href="../chapters/ch07.html" class="">7</a><a href="../chapters/ch08.html" class="">8</a><a href="../chapters/ch09.html" class="">9</a><a href="../chapters/ch10.html" class="">10</a><a href="../chapters/ch11.html" class="">11</a>
+      <span class="sep"></span>
+      <a href="../papers/paper1.html" class="cur">模拟卷一</a>
+      <a href="../papers/paper2.html" class="">模拟卷二</a>
+      <a href="../homework.html" class="">分组18题</a>
+      <a href="../legacy/old-notes.html">旧版笔记</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+  <div class="layout">
+    
+<aside class="sidenav">
+  <h4>章节</h4>
+  <a href="../chapters/ch01.html" class="">1. 半导体器件</a><a href="../chapters/ch02.html" class="">2. 基本放大电路</a><a href="../chapters/ch03.html" class="">3. 集成运算放大电路</a><a href="../chapters/ch04.html" class="">4. 电子电路中的反馈</a><a href="../chapters/ch05.html" class="">5. 直流稳压电源</a><a href="../chapters/ch06.html" class="">6. 电力电子技术</a><a href="../chapters/ch07.html" class="">7. 门电路和组合逻辑电路</a><a href="../chapters/ch08.html" class="">8. 触发器和时序逻辑电路</a><a href="../chapters/ch09.html" class="">9. 信号发生电路</a><a href="../chapters/ch10.html" class="">10. 存储器和可编程逻辑器件</a><a href="../chapters/ch11.html" class="">11. 模拟量和数字量的转换</a>
+  <h4 style="margin-top:14px">模拟卷</h4>
+  <a href="../papers/paper1.html" class="active">模拟试卷（一）</a><a href="../papers/paper2.html" class="">模拟试卷（二）</a>
+  <a href="../homework.html" class="">分组任务 18 题</a>
+  <h4 style="margin-top:14px">工具</h4>
+  <span style="display:block;padding:4px 10px;color:var(--muted);font-size:12px;font-family:var(--mono)">python tools/serve.py</span>
+  <a href="../README.md">使用说明 README</a>
+</aside>
+    <main>
+      <div class="crumb"><a href="../index.html">首页</a> / 模拟卷</div>
+      <div class="chapter-head">
+        <h1>模拟试卷（一）</h1>
+        <p class="lead">期末难度 · 选择/填空/分析/计算 · 全详解</p>
+      </div>
+<!-- ============ 模拟试卷（一） ============ -->
+<div class="paper-head">
+  <h1>电工学（下册）期末模拟试卷（一）</h1>
+  <p>范围：半导体器件 · 放大电路 · 运放 · 电源 · 组合与时序逻辑　|　建议用时 120 分钟</p>
+  <div class="paper-info"><span>满分 100 分</span><span>自编模拟题，非教材原题</span></div>
+</div>
+
+<h3 class="sec">一、单项选择题（每题 3 分，共 24 分）</h3>
+
+<details class="exercise"><summary><span class="qno">1.</span>硅二极管正常导通时的正向压降约为（　）。
+A. 0.1 V　B. 0.3 V　C. 0.7 V　D. 1.5 V</summary>
+<div class="ex-body"><div class="solve"><div class="at">答案 C</div><p>硅管约 0.6～0.7 V；锗管约 0.2～0.3 V。</p></div></div></details>
+
+<details class="exercise"><summary><span class="qno">2.</span>NPN 管工作在放大区时，各结偏置为（　）。
+A. 发射结、集电结均正偏　B. 发射结正偏、集电结反偏
+C. 发射结反偏、集电结正偏　D. 两结均反偏</summary>
+<div class="ex-body"><div class="solve"><div class="at">答案 B</div><p>放大区条件：发射结正偏、集电结反偏；饱和时两结均正偏，截止时发射结零/反偏。</p></div></div></details>
+
+<details class="exercise"><summary><span class="qno">3.</span>分压式偏置电路稳定静态工作点主要依靠（　）。
+A. 耦合电容　B. 发射极电阻的直流负反馈　C. 集电极电阻　D. 旁路电容</summary>
+<div class="ex-body"><div class="solve"><div class="at">答案 B</div><p>\(R_E\) 把 \(I_C\) 变化转成 \(V_E\) 变化，经 \(U_{BE}\) 反向调节 \(I_B\)；\(C_E\) 只旁路交流。</p></div></div></details>
+
+<details class="exercise"><summary><span class="qno">4.</span>射极输出器的特点是（　）。
+A. 电压增益大于 1、输入电阻低　B. 输入电阻高、输出电阻低、\(A_u\approx1\)
+C. 输出与输入反相　D. 输出电阻高、带载能力差</summary>
+<div class="ex-body"><div class="solve"><div class="at">答案 B</div><p>共集电极电路 \(A_u&lt;1\) 且接近 1、同相，\(R_i\) 高、\(R_o\) 低，适合作缓冲/输出级。</p></div></div></details>
+
+<details class="exercise"><summary><span class="qno">5.</span>反相比例放大器 \(R_1=10\,\mathrm{k\Omega},R_f=50\,\mathrm{k\Omega}\)，电压放大倍数为（　）。
+A. +5　B. −5　C. +6　D. −0.2</summary>
+<div class="ex-body"><div class="solve"><div class="at">答案 B</div><p>\(A_u=-R_f/R_1=-5\)。</p></div></div></details>
+
+<details class="exercise"><summary><span class="qno">6.</span>单相桥式整流电阻负载，每只二极管的平均电流为负载电流的（　）。
+A. 全部 \(I_o\)　B. \(I_o/2\)　C. \(I_o/4\)　D. \(2I_o\)</summary>
+<div class="ex-body"><div class="solve"><div class="at">答案 B</div><p>两对二极管轮流导通，每管在半个周期导通，平均电流 \(I_D=I_o/2\)；截止管最高反压为 \(\sqrt2U_2\)。</p></div></div></details>
+
+<details class="exercise"><summary><span class="qno">7.</span>3-8 线译码器 74LS138 被选中的输出端为（　）。
+A. 高电平　B. 低电平　C. 高阻　D. 时钟脉冲</summary>
+<div class="ex-body"><div class="solve"><div class="at">答案 B</div><p>输出低有效，\(\overline{Y_i}=\overline{m_i}\)，选中那根为低电平。</p></div></div></details>
+
+<details class="exercise"><summary><span class="qno">8.</span>JK 触发器 \(J=K=1\)，时钟有效沿到来时次态为（　）。
+A. 保持　B. 置 0　C. 置 1　D. 翻转</summary>
+<div class="ex-body"><div class="solve"><div class="at">答案 D</div><p>\(Q^*=JQ'+K'Q\)，\(J=K=1\) 时 \(Q^*=Q'\)，为翻转（计数）功能。</p></div></div></details>
+
+<h3 class="sec">二、填空题（每空 3 分，共 24 分）</h3>
+<details class="exercise"><summary><span class="qno">9.</span>BJT 电流关系 \(I_E=\underline{\quad}\)，\(I_C=\underline{\quad}I_B\)。</summary>
+<div class="ex-body"><div class="solve"><div class="at">答案</div><p>\(I_E=I_B+I_C\)；\(I_C=\beta I_B\)。</p></div></div></details>
+<details class="exercise"><summary><span class="qno">10.</span>理想运放线性应用的两个重要依据是______和______。</summary>
+<div class="ex-body"><div class="solve"><div class="at">答案</div><p>虚短（\(u_+=u_-\)）、虚断（\(i_+=i_-=0\)）。</p></div></div></details>
+<details class="exercise"><summary><span class="qno">11.</span>稳压管应工作在______区，并必须与限流电阻______联。</summary>
+<div class="ex-body"><div class="solve"><div class="at">答案</div><p>反向击穿；串。</p></div></div></details>
+<details class="exercise"><summary><span class="qno">12.</span>半加器的和 \(S=\underline{\quad}\)，进位 \(C=\underline{\quad}\)。</summary>
+<div class="ex-body"><div class="solve"><div class="at">答案</div><p>\(S=A\oplus B\)；\(C=AB\)。</p></div></div></details>
+<details class="exercise"><summary><span class="qno">13.</span>8 位 DAC 共有______个输出等级，其分辨率为______。</summary>
+<div class="ex-body"><div class="solve"><div class="at">答案</div><p>\(2^8=256\) 个等级；分辨率 \(1/(2^8-1)=1/255\)。</p></div></div></details>
+
+<h3 class="sec">三、简答（共 16 分）</h3>
+<details class="exercise"><summary><span class="qno">14.</span>（8 分）温度升高时 BJT 的 \(I_C\) 为什么会增大？分压偏置电路如何抑制？</summary>
+<div class="ex-body"><div class="solve"><div class="at">参考答案</div>
+<p>升温使 \(I_{CBO}\) 增大、\(\beta\) 增大、\(U_{BE}\) 减小，均使 \(I_C\) 上升。分压电路固定 \(V_B\)，
+\(I_C\uparrow\Rightarrow I_ER_E=V_E\uparrow\Rightarrow U_{BE}=V_B-V_E\downarrow\Rightarrow I_B\downarrow\)，
+从而把 \(I_C\) 拉回，稳定 Q 点。</p></div></div></details>
+<details class="exercise"><summary><span class="qno">15.</span>（8 分）电压串联负反馈对输入、输出电阻和输出稳定性有何影响？</summary>
+<div class="ex-body"><div class="solve"><div class="at">参考答案</div>
+<p>串联负反馈使输入电阻增大；电压负反馈使输出电阻减小，能稳定输出电压、增强带负载能力；
+同时展宽通频带、减小非线性失真、提高增益稳定性。</p></div></div></details>
+
+<h3 class="sec">四、计算与分析（共 36 分）</h3>
+
+<figure class="fig">
+  <div id="fig-p1-1" class="ckt" data-static="1"><svg viewBox="0 0 640 372" width="640" height="372" preserveAspectRatio="xMidYMid meet" role="img" aria-label="电路图" data-fig="fig-p1-1"><defs><marker id="cktArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#222831"/></marker></defs><path d="M150,70 L420,70" class="wire " /><path d="M300,46 L300,70" class="wire " /><path d="M360,70 L360,84" class="wire " /><path d="M360,140 L360,170" class="wire " /><path d="M360,170 L308,170" class="wire " /><path d="M210,70 L210,84" class="wire " /><path d="M210,140 L210,200" class="wire " /><path d="M210,200 L270,200" class="wire " /><path d="M210,200 L210,234" class="wire " /><path d="M210,290 L210,294" class="wire " /><path d="M308,230 L308,250" class="wire " /><path d="M308,250 L308,258" class="wire " /><path d="M308,314 L308,314" class="wire " /><path d="M308,314 L308,316" class="wire " /><path d="M308,250 L372,250" class="wire " /><path d="M372,250 L372,258" class="wire " /><path d="M372,314 L372,314" class="wire " /><path d="M372,314 L308,314" class="wire " /><path d="M168,200 L210,200" class="wire " /><path d="M112,200 L70,200" class="wire " /><path d="M70,200 L70,228" class="wire " /><path d="M70,272 L70,274" class="wire " /><path d="M360,170 L414,170" class="wire " /><path d="M470,170 L540,170" class="wire " /><path d="M540,170 L540,204" class="wire " /><path d="M540,260 L540,274" class="wire " /><g transform="translate(300,34) rotate(0)"><line x1="0" y1="12" x2="0" y2="2" class="wire"/><line x1="-11" y1="2" x2="11" y2="2" class="wire" style="stroke-width:2.4"/></g><text x="300" y="29" text-anchor="middle" class="netlabel">+V<tspan baseline-shift="sub" font-size="0.76em">CC</tspan></text><g transform="translate(360,112) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="381" y="117" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">C</tspan></text><g transform="translate(210,112) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="231" y="117" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">B1</tspan></text><g transform="translate(210,262) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="231" y="267" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">B2</tspan></text><g transform="translate(300,200) rotate(0)"><circle cx="0" cy="0" r="21" class="shape" style="fill:none"/><line x1="-30" y1="0" x2="-8" y2="0" class="wire"/><line x1="-8" y1="-12" x2="-8" y2="12" class="wire" style="stroke-width:2.6"/><line x1="-8" y1="-5" x2="8" y2="-19.42" class="wire"/><line x1="8" y1="-19.42" x2="8" y2="-30" class="wire"/><line x1="-8" y1="5" x2="8" y2="19.42" class="wire"/><line x1="8" y1="19.42" x2="8" y2="30" class="wire"/><path d="M5,16.72 L-3.22,13.89 L1.34,8.84 Z" fill="#222831"/></g><text x="327" y="205" text-anchor="start" class="wlabel">V</text><g transform="translate(308,286) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="329" y="291" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">E</tspan></text><g transform="translate(372,286) rotate(90)"><line x1="-28" y1="0" x2="-2" y2="0" class="wire"/><line x1="-2" y1="-12" x2="-2" y2="12" class="shape" style="fill:none;stroke-width:2.4"/><path d="M4,-12 Q11,0 4,12" class="shape" style="fill:none;stroke-width:2.4"/><line x1="7.5" y1="0" x2="28" y2="0" class="wire"/><text x="-16" y="-8" class="wlabel" style="font-size:13px" text-anchor="middle">+</text></g><text x="393" y="291" text-anchor="start" class="wlabel">C<tspan baseline-shift="sub" font-size="0.76em">E</tspan></text><g transform="translate(140,200) rotate(0)"><line x1="-28" y1="0" x2="-3" y2="0" class="wire"/><line x1="-3" y1="-11" x2="-3" y2="11" class="shape" style="fill:none"/><line x1="3" y1="-11" x2="3" y2="11" class="shape" style="fill:none"/><line x1="3" y1="0" x2="28" y2="0" class="wire"/></g><text x="140" y="184" text-anchor="middle" class="wlabel">C1</text><g transform="translate(442,170) rotate(0)"><line x1="-28" y1="0" x2="-3" y2="0" class="wire"/><line x1="-3" y1="-11" x2="-3" y2="11" class="shape" style="fill:none"/><line x1="3" y1="-11" x2="3" y2="11" class="shape" style="fill:none"/><line x1="3" y1="0" x2="28" y2="0" class="wire"/></g><text x="442" y="154" text-anchor="middle" class="wlabel">C2</text><g transform="translate(540,232) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="561" y="237" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">L</tspan></text><g transform="translate(70,250) rotate(0)"><line x1="0" y1="-22" x2="0" y2="-14" class="wire"/><circle cx="0" cy="0" r="14" class="shape"/><path d="M-8,0 Q-4,-7 0,0 T8,0" class="wire"/><line x1="0" y1="14" x2="0" y2="22" class="wire"/></g><g transform="translate(210,312) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><g transform="translate(308,334) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><g transform="translate(70,292) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><g transform="translate(540,292) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><circle cx="210" cy="70" r="3.4" class="dot"/><circle cx="300" cy="70" r="3.4" class="dot"/><circle cx="360" cy="70" r="3.4" class="dot"/><circle cx="210" cy="200" r="3.4" class="dot"/><circle cx="360" cy="170" r="3.4" class="dot"/><circle cx="308" cy="250" r="3.4" class="dot"/><circle cx="308" cy="314" r="3.4" class="dot"/><circle cx="372" cy="314" r="3.4" class="dot"/><circle cx="540" cy="170" r="3.4" class="dot"/><text x="48" y="196" text-anchor="middle" class="netlabel" style="">u<tspan baseline-shift="sub" font-size="0.76em">i</tspan></text><text x="566" y="166" text-anchor="middle" class="netlabel" style="">u<tspan baseline-shift="sub" font-size="0.76em">o</tspan></text></svg></div>
+  <figcaption><b>图 卷1-1</b>　第 16 题电路：分压式偏置共射放大电路（\(V_{CC}=12\,\mathrm V\)，\(R_{B1}=20\,\mathrm{k\Omega}\)，\(R_{B2}=10\,\mathrm{k\Omega}\)，\(R_C=2\,\mathrm{k\Omega}\)，\(R_E=1\,\mathrm{k\Omega}\)，\(R_L=2\,\mathrm{k\Omega}\)，\(\beta=60\)，\(C_E\) 足够大）。</figcaption>
+</figure>
+
+
+<details class="exercise"><summary><span class="qno">16.</span>（14 分）分压偏置共射电路：\(V_{CC}=12\,\mathrm V\)，\(R_{B1}=20\,\mathrm{k\Omega}\)，
+\(R_{B2}=10\,\mathrm{k\Omega}\)，\(R_C=2\,\mathrm{k\Omega}\)，\(R_E=1\,\mathrm{k\Omega}\)，
+\(R_L=2\,\mathrm{k\Omega}\)，\(\beta=60\)，\(U_{BE}=0.7\,\mathrm V\)，\(C_E\) 足够大。
+求 \(I_C、V_{CE}、A_u、R_i、R_o\)。</summary>
+<div class="ex-body"><div class="solve"><div class="at">详解</div>
+<ol class="steps">
+<li>\(V_B=12\times10/30=4.0\,\mathrm V\)，\(V_E=3.3\,\mathrm V\)，\(I_C\approx I_E=3.3\,\mathrm{mA}\)。</li>
+<li>\(V_{CE}=12-3.3(2+1)=2.1\,\mathrm V\)，处于放大区。</li>
+<li>\(r_{be}=300+61\times26/3.3\approx781\,\Omega\)。</li>
+<li>\(R_L'=2\parallel2=1\,\mathrm{k\Omega}\)，\(A_u=-60\times1/0.78\approx-77\)。</li>
+<li>\(R_i=20\parallel10\parallel0.78\approx0.70\,\mathrm{k\Omega}\)，\(R_o\approx R_C=2\,\mathrm{k\Omega}\)。</li>
+</ol></div></div></details>
+
+<figure class="fig">
+  <div id="fig-p1-2" class="ckt" data-static="1"><svg viewBox="0 0 560 330" width="560" height="330" preserveAspectRatio="xMidYMid meet" role="img" aria-label="电路图" data-fig="fig-p1-2"><defs><marker id="cktArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#222831"/></marker></defs><path d="M80,140 L142,140" class="wire " /><path d="M198,140 L250,140" class="wire " /><path d="M250,140 L250,189" class="wire " /><path d="M80,232 L142,232" class="wire " /><path d="M198,232 L250,232" class="wire " /><path d="M250,232 L250,189" class="wire " /><path d="M250,189 L348,189" class="wire " /><path d="M250,189 L292,189" class="wire " /><path d="M292,189 L292,96" class="wire " /><path d="M292,96 L352,96" class="wire " /><path d="M408,96 L482,96" class="wire " /><path d="M482,96 L482,200" class="wire " /><path d="M482,200 L412,200" class="wire " /><path d="M482,200 L525,200" class="wire " /><path d="M348,211 L348,211" class="wire " /><path d="M300,211 L348,211" class="wire " /><path d="M300,211 L300,234" class="wire " /><path d="M300,234 L300,234" class="wire " /><path d="M300,290 L300,288" class="wire " /><g transform="translate(380,200) rotate(0)"><path d="M-20,-24 L-20,24 L22,0 Z" class="shape"/><line x1="-32" y1="-11" x2="-20" y2="-11" class="wire"/><line x1="-32" y1="11" x2="-20" y2="11" class="wire"/><line x1="22" y1="0" x2="32" y2="0" class="wire"/><text x="-15" y="-7" class="wlabel" style="font-size:14px">−</text><text x="-15" y="16" class="wlabel" style="font-size:14px">+</text></g><text x="382" y="205" text-anchor="middle" class="vlabel">A</text><g transform="translate(170,140) rotate(0)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="170" y="125" text-anchor="middle" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">1</tspan></text><g transform="translate(170,232) rotate(0)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="170" y="217" text-anchor="middle" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">2</tspan></text><g transform="translate(380,96) rotate(0)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="380" y="81" text-anchor="middle" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">f</tspan></text><g transform="translate(300,262) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="321" y="267" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">b</tspan></text><g transform="translate(300,306) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><circle cx="250" cy="189" r="3.4" class="dot"/><circle cx="482" cy="200" r="3.4" class="dot"/><text x="58" y="136" text-anchor="middle" class="netlabel" style="">u<tspan baseline-shift="sub" font-size="0.76em">i1</tspan></text><text x="58" y="228" text-anchor="middle" class="netlabel" style="">u<tspan baseline-shift="sub" font-size="0.76em">i2</tspan></text><text x="538" y="196" text-anchor="middle" class="netlabel" style="">u<tspan baseline-shift="sub" font-size="0.76em">o</tspan></text></svg></div>
+  <figcaption><b>图 卷1-2</b>　第 17 题电路：反相加法器，\(R_f=30\,\mathrm{k\Omega}\)，\(R_1=R_2=10\,\mathrm{k\Omega}\)。</figcaption>
+</figure>
+
+
+<details class="exercise"><summary><span class="qno">17.</span>（10 分）反相加法器中 \(R_f=30\,\mathrm{k\Omega}\)，\(R_1=R_2=10\,\mathrm{k\Omega}\)，
+\(u_{i1}=0.1\,\mathrm V\)，\(u_{i2}=0.2\,\mathrm V\)。求 \(u_o\)；若改为 \(u_{i1}=u_{i2}=0\)，\(u_o\) 是多少？</summary>
+<div class="ex-body"><div class="solve"><div class="at">详解</div>
+<p>\[u_o=-R_f\left(\frac{u_{i1}}{R_1}+\frac{u_{i2}}{R_2}\right)
+=-30\left(\frac{0.1}{10}+\frac{0.2}{10}\right)=-0.9\,\mathrm V\]
+两输入均为 0 时，由虚地与虚断，输出 \(u_o=0\)（未计失调电压）。</p></div></div></details>
+
+<figure class="fig">
+  <div id="fig-p1-3" class="ckt" data-static="1"><svg viewBox="0 0 620 330" width="620" height="330" preserveAspectRatio="xMidYMid meet" role="img" aria-label="电路图" data-fig="fig-p1-3"><defs><marker id="cktArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#222831"/></marker></defs><path d="M50,79 L105,79" class="wire " /><path d="M50,160 L105,160" class="wire " /><path d="M50,241 L105,241" class="wire " /><path d="M235,148.43 L300,148.43 L300,148.4" class="wire " /><path d="M300,148.4 L300,128" class="wire " /><path d="M300,128 L398,128" class="wire " /><path d="M235,194.71 L320,194.71 L320,194.7" class="wire " /><path d="M320,194.7 L320,149.3" class="wire " /><path d="M320,149.3 L398,149.3 L398,149.33" class="wire " /><path d="M235,217.86 L340,217.86 L340,217.9" class="wire " /><path d="M340,217.9 L340,170.7" class="wire " /><path d="M340,170.7 L398,170.7 L398,170.67" class="wire " /><path d="M235,241 L360,241" class="wire " /><path d="M360,241 L360,192" class="wire " /><path d="M360,192 L398,192" class="wire " /><path d="M462,160 L540,160" class="wire " /><g transform="translate(170,160) rotate(0)"><rect x="-55" y="-95" width="110" height="190" rx="6" class="shape fill-soft"/><line x1="-65" y1="-81" x2="-55" y2="-81" class="wire"/><line x1="-65" y1="0" x2="-55" y2="0" class="wire"/><line x1="-65" y1="81" x2="-55" y2="81" class="wire"/><line x1="55" y1="-81" x2="65" y2="-81" class="wire"/><line x1="55" y1="-57.86" x2="65" y2="-57.86" class="wire"/><line x1="55" y1="-34.71" x2="65" y2="-34.71" class="wire"/><line x1="55" y1="-11.57" x2="65" y2="-11.57" class="wire"/><line x1="55" y1="11.57" x2="65" y2="11.57" class="wire"/><line x1="55" y1="34.71" x2="65" y2="34.71" class="wire"/><line x1="55" y1="57.86" x2="65" y2="57.86" class="wire"/><line x1="55" y1="81" x2="65" y2="81" class="wire"/><text x="0" y="-78" text-anchor="middle" class="wlabel" style="font-size:14px">74LS138</text><text x="-49" y="-77" class="plabel" text-anchor="start">A2</text><text x="-49" y="4" class="plabel" text-anchor="start">A1</text><text x="-49" y="85" class="plabel" text-anchor="start">A0</text><text x="49" y="-77" class="plabel" text-anchor="end">Y0</text><text x="49" y="-53.86" class="plabel" text-anchor="end">Y1</text><text x="49" y="-30.71" class="plabel" text-anchor="end">Y2</text><text x="49" y="-7.57" class="plabel" text-anchor="end">Y3</text><text x="49" y="15.57" class="plabel" text-anchor="end">Y4</text><text x="49" y="38.71" class="plabel" text-anchor="end">Y5</text><text x="49" y="61.86" class="plabel" text-anchor="end">Y6</text><text x="49" y="85" class="plabel" text-anchor="end">Y7</text></g><g transform="translate(430,160) rotate(0)"><rect x="-22" y="-41" width="44" height="82" class="shape fill-soft"/><line x1="-32" y1="-32" x2="-22" y2="-32" class="wire"/><line x1="-32" y1="-10.67" x2="-22" y2="-10.67" class="wire"/><line x1="-32" y1="10.67" x2="-22" y2="10.67" class="wire"/><line x1="-32" y1="32" x2="-22" y2="32" class="wire"/><text x="0" y="5" text-anchor="middle" class="wlabel" style="font-size:15px">&</text><circle cx="25" cy="0" r="4" class="shape"/><line x1="29" y1="0" x2="32" y2="0" class="wire"/></g><text x="44" y="84" text-anchor="end" class="plabel" style="">A</text><text x="44" y="165" text-anchor="end" class="plabel" style="">B</text><text x="44" y="246" text-anchor="end" class="plabel" style="">C</text><text x="552" y="165" text-anchor="start" class="netlabel" style="">Y</text></svg></div>
+  <figcaption><b>图 卷1-3</b>　第 18 题电路：74LS138 的 \(\overline{Y_3},\overline{Y_5},\overline{Y_6},\overline{Y_7}\) 接四输入与非门，实现三人表决 \(Y=AB+AC+BC\)（使能端已接有效电平，图中略）。</figcaption>
+</figure>
+
+
+<details class="exercise"><summary><span class="qno">18.</span>（12 分）三人表决：多数同意通过。（1）列真值表并化简 \(Y\)；
+（2）说明如何用 74LS138 与一个与非门实现。</summary>
+<div class="ex-body"><div class="solve"><div class="at">详解</div>
+<p>（1）\(Y=1\) 的最小项为 \(m_3,m_5,m_6,m_7\)，卡诺图化简得
+\[Y=AB+AC+BC=\overline{\overline{AB}\,\overline{AC}\,\overline{BC}}。\]
+（2）将 \(A,B,C\) 接 \(A_2A_1A_0\)，使能端有效；因 138 输出低有效，
+把对应 \(\overline{Y_3},\overline{Y_5},\overline{Y_6},\overline{Y_7}\) 接入与非门：
+\[Y=\overline{\overline{Y_3}\,\overline{Y_5}\,\overline{Y_6}\,\overline{Y_7}}。\]</p></div></div></details>
+
+<div class="answer-key">
+  <h3 class="sec">答案速查</h3>
+  <p>1-C　2-B　3-B　4-B　5-B　6-B　7-B　8-D；
+  9. \(I_B+I_C,\beta\)；10. 虚短、虚断；11. 反向击穿、串；
+  12. \(A\oplus B,AB\)；13. 256，\(1/255\)；16～18 见详解。</p>
+</div>
+
+
+<div class="pager"><a href="../index.html">← 返回首页</a></div>
+    </main>
+  </div>
+</div>
+<button class="totop" id="totop" title="回到顶部">↑</button>
+<footer>
+  本资料为依据第八版知识体系自编的学习辅助内容，非教材原文；电路图为程序绘制的示意图。<br>
+  教材原题请在正版教材上完成，遇到不会的题可按“题号+已知条件”单发获取逐题解析。
+</footer>
+</body>
+</html>

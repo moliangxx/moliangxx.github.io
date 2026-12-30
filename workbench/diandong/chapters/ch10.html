@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第10章 存储器和可编程逻辑器件 · 电工学下册复习</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<script defer src="../vendor/katex/katex.min.js"></script>
+<script defer src="../vendor/katex/contrib/auto-render.min.js"></script>
+<script src="../assets/circuit.js"></script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="../index.html">电工学·下册复习<small>第八版知识体系</small></a>
+    <nav class="topnav">
+      <a href="../index.html" class="">首页</a>
+      <a href="../chapters/ch01.html" class="">1</a><a href="../chapters/ch02.html" class="">2</a><a href="../chapters/ch03.html" class="">3</a><a href="../chapters/ch04.html" class="">4</a><a href="../chapters/ch05.html" class="">5</a><a href="../chapters/ch06.html" class="">6</a><a href="../chapters/ch07.html" class="">7</a><a href="../chapters/ch08.html" class="">8</a><a href="../chapters/ch09.html" class="">9</a><a href="../chapters/ch10.html" class="cur">10</a><a href="../chapters/ch11.html" class="">11</a>
+      <span class="sep"></span>
+      <a href="../papers/paper1.html" class="">模拟卷一</a>
+      <a href="../papers/paper2.html" class="">模拟卷二</a>
+      <a href="../homework.html" class="">分组18题</a>
+      <a href="../legacy/old-notes.html">旧版笔记</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+  <div class="layout">
+    
+<aside class="sidenav">
+  <h4>章节</h4>
+  <a href="../chapters/ch01.html" class="">1. 半导体器件</a><a href="../chapters/ch02.html" class="">2. 基本放大电路</a><a href="../chapters/ch03.html" class="">3. 集成运算放大电路</a><a href="../chapters/ch04.html" class="">4. 电子电路中的反馈</a><a href="../chapters/ch05.html" class="">5. 直流稳压电源</a><a href="../chapters/ch06.html" class="">6. 电力电子技术</a><a href="../chapters/ch07.html" class="">7. 门电路和组合逻辑电路</a><a href="../chapters/ch08.html" class="">8. 触发器和时序逻辑电路</a><a href="../chapters/ch09.html" class="">9. 信号发生电路</a><a href="../chapters/ch10.html" class="active">10. 存储器和可编程逻辑器件</a><a href="../chapters/ch11.html" class="">11. 模拟量和数字量的转换</a>
+  <h4 style="margin-top:14px">模拟卷</h4>
+  <a href="../papers/paper1.html" class="">模拟试卷（一）</a><a href="../papers/paper2.html" class="">模拟试卷（二）</a>
+  <a href="../homework.html" class="">分组任务 18 题</a>
+  <h4 style="margin-top:14px">工具</h4>
+  <span style="display:block;padding:4px 10px;color:var(--muted);font-size:12px;font-family:var(--mono)">python tools/serve.py</span>
+  <a href="../README.md">使用说明 README</a>
+</aside>
+    <main>
+      <div class="crumb"><a href="../index.html">首页</a> / 第10章</div>
+      <div class="chapter-head">
+        <h1>第10章　存储器和可编程逻辑器件</h1>
+        <p class="lead">ROM/RAM、扩展与PLD/FPGA概览（选学）</p>
+      </div>
+<!-- ============ 第10章 存储器和可编程逻辑器件（选学） ============ -->
+
+<h3 class="sec" id="s1">一、只读存储器 ROM</h3>
+<p>ROM 断电后数据不丢失，用于存放固定程序、常数、字库。按擦写方式分为：</p>
+<ul>
+  <li><strong>掩膜 ROM</strong>：出厂固化，不可改；</li>
+  <li><strong>PROM</strong>：用户一次性编程（熔丝/反熔丝）；</li>
+  <li><strong>EPROM</strong>：紫外线擦除；<strong>EEPROM（E²PROM）</strong>：电擦写、可按字节改写；</li>
+  <li><strong>Flash</strong>：块级电擦写、容量大，用于 U 盘、固态盘、单片机程序存储器。</li>
+</ul>
+<p>ROM 由地址译码器、存储矩阵和输出缓冲组成；\(n\) 根地址线对应 \(2^n\) 个存储单元。
+ROM 阵列也可实现组合逻辑函数（把真值表“烧”进存储矩阵）。</p>
+
+<figure class="fig">
+  <div id="fig-10-1" class="ckt" data-static="1"><svg viewBox="0 0 700 250" width="700" height="250" preserveAspectRatio="xMidYMid meet" role="img" aria-label="电路图" data-fig="fig-10-1"><defs><marker id="cktArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#222831"/></marker></defs><path d="M20,150 L90,150" class="wire " /><path d="M230,150 L295,150" class="wire " /><path d="M445,150 L515,150" class="wire " /><path d="M625,150 L685,150" class="wire " /><g transform="translate(160,150) rotate(0)"><rect x="-70" y="-35" width="140" height="70" rx="6" class="shape fill-soft"/><text x="0" y="-4" text-anchor="middle" class="wlabel" style="font-size:14px">地址译码器</text><text x="0" y="14" text-anchor="middle" class="vlabel">n → 2ⁿ</text></g><g transform="translate(370,150) rotate(0)"><rect x="-75" y="-45" width="150" height="90" rx="6" class="shape fill-soft"/><text x="0" y="-4" text-anchor="middle" class="wlabel" style="font-size:14px">存储矩阵</text><text x="0" y="14" text-anchor="middle" class="vlabel">2ⁿ × m</text></g><g transform="translate(570,150) rotate(0)"><rect x="-55" y="-35" width="110" height="70" rx="6" class="shape fill-soft"/><text x="0" y="-4" text-anchor="middle" class="wlabel" style="font-size:14px">输出缓冲</text><text x="0" y="14" text-anchor="middle" class="vlabel">三态</text></g><text x="20" y="104" text-anchor="start" class="plabel" style="">地址 Aₙ₋₁…A₀</text><text x="262" y="140" text-anchor="middle" class="plabel" style="">2ⁿ 根字线</text><text x="480" y="140" text-anchor="middle" class="plabel" style="">m 位</text><text x="685" y="104" text-anchor="end" class="plabel" style="">数据 Dₘ₋₁…D₀</text></svg></div>
+  <figcaption><b>图 10-1</b>　ROM 基本结构：地址译码器把 \(n\) 位地址译成 \(2^n\) 根字线（每次选中一行），存储矩阵按列输出 \(m\) 位数据，经三态缓冲送到数据总线。</figcaption>
+</figure>
+
+
+<h3 class="sec" id="s2">二、随机存储器 RAM</h3>
+<ul>
+  <li><strong>SRAM（静态）</strong>：触发器存储，速度快、不需刷新、单位容量成本高，用作 Cache。</li>
+  <li><strong>DRAM（动态）</strong>：电容电荷存储，需定时刷新，集成度高、成本低，用作主存。</li>
+  <li>掉电后 RAM 数据丢失（易失性）。</li>
+</ul>
+<div class="formula">$$\text{存储容量}=\text{字数}\times\text{每字位数},\qquad
+  \text{地址线数 }n:\ 2^n=\text{字数}$$</div>
+
+<h3 class="sec" id="s3">三、存储器扩展</h3>
+<table>
+  <thead><tr><th>扩展方式</th><th>解决问题</th><th>连接要点</th></tr></thead>
+  <tbody>
+    <tr><td>位扩展</td><td>每个单元位数不够（如 1 位→8 位）</td><td>地址线、片选、读写线并联，各芯片数据线分别接不同位</td></tr>
+    <tr><td>字扩展</td><td>字数（地址空间）不够</td><td>低位地址并联，高位地址经译码产生各芯片片选</td></tr>
+    <tr><td>字位同时扩展</td><td>字数和位数都不够</td><td>先位扩展成一组，再用多组做字扩展</td></tr>
+  </tbody>
+</table>
+
+<h3 class="sec" id="s4">四、可编程逻辑器件（PLD）</h3>
+<p>PLD 内部“与阵列/或阵列”可由用户配置：PAL/GAL 为较早的低密度器件；
+<strong>CPLD</strong> 基于乘积项、非易失，适合组合与简单控制；
+<strong>FPGA</strong> 基于查找表（LUT）和触发器、规模大、可反复重配置，适合复杂时序与并行处理（通常需外接配置芯片）。</p>
+
+<h3 class="sec" id="s5">五、典型例题</h3>
+
+<div class="example">
+  <div class="hd">【例 10-1】ROM 的容量、地址线与数据线</div>
+  <div class="bd">
+    <p class="q">某只读存储器（ROM）的容量为 \(32\mathrm K\times16\) 位。
+      （1）该芯片有多少根地址线、多少根数据线？（2）若用 \(16\mathrm K\times8\) 位的 ROM 芯片扩展成该容量，需要几片？采用什么扩展方式？</p>
+    <div class="ans">
+      <div class="at">解</div>
+      <ol class="steps">
+        <li>字数 \(32\mathrm K=32\times1024=2^5\times2^{10}=2^{15}\)，故地址线 <strong>15 根</strong>（可寻址 \(2^{15}\) 个存储单元）。</li>
+        <li>每个单元 16 位，故数据线 <strong>16 根</strong>。</li>
+        <li>芯片数：
+          \[N=\frac{32\mathrm K}{16\mathrm K}\times\frac{16}{8}=2\times2=4\ \text{片}\]</li>
+        <li>扩展方式：<strong>字位同时扩展</strong>。位扩展：每 2 片一组，一片提供高 8 位、一片提供低 8 位，共 2 组；
+          字扩展：2 组之间用最高位地址线 \(A_{14}\) 经译码（或反相）产生片选信号，选中其中一组工作。</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<div class="example">
+  <div class="hd">【例 10-2】用 1K×4 位 SRAM 扩展成 4K×8 位存储器</div>
+  <div class="bd">
+    <p class="q">用 \(1\mathrm K\times4\) 位的 SRAM 芯片构成 \(4\mathrm K\times8\) 位的存储器。
+      （1）需要多少片？（2）地址线如何分配？（3）画出（说明）片选译码与数据线连接方案。</p>
+    <div class="ans">
+      <div class="at">解</div>
+      <ol class="steps">
+        <li>芯片数：
+          \[N=\frac{4\mathrm K}{1\mathrm K}\times\frac{8}{4}=4\times2=8\ \text{片}\]</li>
+        <li>总容量 \(4\mathrm K=2^{12}\)，需 <strong>12 根地址线</strong> \(A_{11}\sim A_0\)；每片 \(1\mathrm K=2^{10}\)，片内需 10 根地址线。</li>
+        <li><strong>地址分配：</strong>低 10 位 \(A_9\sim A_0\) 并联接到全部 8 片的地址端（片内寻址）；高 2 位 \(A_{11}、A_{10}\) 接 2-4 译码器输入端，
+          译码输出 \(\overline{Y_0}\sim\overline{Y_3}\) 作为 4 个芯片组的片选信号 \(\overline{CS}\)。</li>
+        <li><strong>位扩展：</strong>每一组由 2 片组成，两片共用同一片选和读写控制 \(\overline{WE}\)：其中一片的 4 位数据线接数据总线 \(D_7\sim D_4\)，
+          另一片接 \(D_3\sim D_0\)，两片同时被选中、同时读写，拼成 8 位。</li>
+        <li><strong>字扩展：</strong>4 个组分别对应地址范围 \(000\mathrm H\sim3\mathrm{FFH}\)、\(400\mathrm H\sim7\mathrm{FFH}\)、\(800\mathrm H\sim\mathrm{BFFH}\)、\(\mathrm C00\mathrm H\sim\mathrm{FFFH}\)，
+          任一时刻只有一组被选中。</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<div class="example">
+  <div class="hd">【例 10-3】用 ROM 实现 3 位二进制数的平方运算</div>
+  <div class="bd">
+    <p class="q">用 ROM 实现组合逻辑函数：输入为 3 位二进制数 \(x\)（\(ABC\)），输出为 \(y=x^2\)。
+      （1）确定 ROM 的容量（字数×位数）；（2）写出全部存储内容（地址与数据对应表）。</p>
+    <div class="ans">
+      <div class="at">解</div>
+      <ol class="steps">
+        <li>输入 3 位 → 地址数 \(2^3=8\)，即 8 个字。</li>
+        <li>最大输出 \(7^2=49\)，而 \(2^5=32&lt;49&lt;64=2^6\)，故输出需 6 位，ROM 容量为 \(8\times6\) 位。</li>
+        <li>把输入 \(ABC\) 接地址端，按真值表把平方值写入对应单元：</li>
+      </ol>
+      <table>
+        <tr><th>地址 ABC</th><th>十进制 x</th><th>平方 y</th><th>D5 D4 D3 D2 D1 D0</th></tr>
+        <tr><td>000</td><td>0</td><td>0</td><td>0 0 0 0 0 0</td></tr>
+        <tr><td>001</td><td>1</td><td>1</td><td>0 0 0 0 0 1</td></tr>
+        <tr><td>010</td><td>2</td><td>4</td><td>0 0 0 1 0 0</td></tr>
+        <tr><td>011</td><td>3</td><td>9</td><td>0 0 1 0 0 1</td></tr>
+        <tr><td>100</td><td>4</td><td>16</td><td>0 1 0 0 0 0</td></tr>
+        <tr><td>101</td><td>5</td><td>25</td><td>0 1 1 0 0 1</td></tr>
+        <tr><td>110</td><td>6</td><td>36</td><td>1 0 0 1 0 0</td></tr>
+        <tr><td>111</td><td>7</td><td>49</td><td>1 1 0 0 0 1</td></tr>
+      </table>
+      <p>可见 ROM 不需要设计任何门电路，只要把函数真值表按地址顺序写入即可实现任意组合逻辑函数，适合实现复杂的多输出函数。</p>
+    </div>
+  </div>
+</div>
+
+<h3 class="sec" id="s6">六、练习</h3>
+
+<h3 class="sec" id="s5">五、练习</h3>
+<details class="exercise">
+  <summary><span class="qno">练习 10-1</span>容量为 \(8\,\mathrm K\times8\) 位的存储器，需要多少根地址线、数据线？
+    <span class="diff easy">容量</span></summary>
+  <div class="ex-body"><div class="solve"><div class="at">详解</div>
+    <p>\(8\,\mathrm K=8192=2^{13}\)，故地址线 <strong>13 根</strong>；每字 8 位，数据线 <strong>8 根</strong>。</p>
+  </div></div>
+</details>
+<details class="exercise">
+  <summary><span class="qno">练习 10-2</span>用 \(1\,\mathrm K\times4\) 位芯片构成 \(1\,\mathrm K\times8\) 位存储器，需要几片？如何连接？
+    <span class="diff mid">位扩展</span></summary>
+  <div class="ex-body"><div class="solve"><div class="at">详解</div>
+    <p>位数由 4 扩到 8，需 \(8/4=2\) 片。两片地址线、片选、读写信号并联；
+    一片数据线接高 4 位、另一片接低 4 位，同时读写，容量为 \(1\,\mathrm K\times8\)。</p>
+  </div></div>
+</details>
+<details class="exercise">
+  <summary><span class="qno">练习 10-3</span>SRAM 和 DRAM 哪个需要刷新？哪个更适合做 Cache？
+    <span class="diff easy">概念</span></summary>
+  <div class="ex-body"><div class="solve"><div class="at">详解</div>
+    <p>DRAM 靠电容存电荷，需定时刷新，集成度高、成本低，适合作主存；
+    SRAM 用触发器、不需刷新、速度快但集成度低、成本高，适合作高速 Cache。</p>
+  </div></div>
+</details>
+
+
+<div class="box tip" id="ask-box">
+  <p class="bt">📮 本章错题 / 教材题定制解析</p>
+  <p>刷教材或做题时卡住，把<strong>题号、已知参数、你的步骤（或题目照片）</strong>发过来，
+  我会按“考点 → 思路 → 分步计算 → 对应电路图 → 易错点”补成一张解析卡，加到本页。
+  你也可以把题目文本放进 <code>content/ch10.html</code> 末尾的错题区，重新运行
+  <code>python tools/build.py</code> 即可。</p>
+</div>
+
+<div class="pager"><a class="prev" href="ch09.html">← 第9章 信号发生电路</a><a class="next" href="ch11.html">第11章 模拟量和数字量的转换 →</a></div>
+    </main>
+  </div>
+</div>
+<button class="totop" id="totop" title="回到顶部">↑</button>
+<footer>
+  本资料为依据第八版知识体系自编的学习辅助内容，非教材原文；电路图为程序绘制的示意图。<br>
+  教材原题请在正版教材上完成，遇到不会的题可按“题号+已知条件”单发获取逐题解析。
+</footer>
+</body>
+</html>

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第2章 基本放大电路 · 电工学下册复习</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<script defer src="../vendor/katex/katex.min.js"></script>
+<script defer src="../vendor/katex/contrib/auto-render.min.js"></script>
+<script src="../assets/circuit.js"></script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="../index.html">电工学·下册复习<small>第八版知识体系</small></a>
+    <nav class="topnav">
+      <a href="../index.html" class="">首页</a>
+      <a href="../chapters/ch01.html" class="">1</a><a href="../chapters/ch02.html" class="cur">2</a><a href="../chapters/ch03.html" class="">3</a><a href="../chapters/ch04.html" class="">4</a><a href="../chapters/ch05.html" class="">5</a><a href="../chapters/ch06.html" class="">6</a><a href="../chapters/ch07.html" class="">7</a><a href="../chapters/ch08.html" class="">8</a><a href="../chapters/ch09.html" class="">9</a><a href="../chapters/ch10.html" class="">10</a><a href="../chapters/ch11.html" class="">11</a>
+      <span class="sep"></span>
+      <a href="../papers/paper1.html" class="">模拟卷一</a>
+      <a href="../papers/paper2.html" class="">模拟卷二</a>
+      <a href="../homework.html" class="">分组18题</a>
+      <a href="../legacy/old-notes.html">旧版笔记</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+  <div class="layout">
+    
+<aside class="sidenav">
+  <h4>章节</h4>
+  <a href="../chapters/ch01.html" class="">1. 半导体器件</a><a href="../chapters/ch02.html" class="active">2. 基本放大电路</a><a href="../chapters/ch03.html" class="">3. 集成运算放大电路</a><a href="../chapters/ch04.html" class="">4. 电子电路中的反馈</a><a href="../chapters/ch05.html" class="">5. 直流稳压电源</a><a href="../chapters/ch06.html" class="">6. 电力电子技术</a><a href="../chapters/ch07.html" class="">7. 门电路和组合逻辑电路</a><a href="../chapters/ch08.html" class="">8. 触发器和时序逻辑电路</a><a href="../chapters/ch09.html" class="">9. 信号发生电路</a><a href="../chapters/ch10.html" class="">10. 存储器和可编程逻辑器件</a><a href="../chapters/ch11.html" class="">11. 模拟量和数字量的转换</a>
+  <h4 style="margin-top:14px">模拟卷</h4>
+  <a href="../papers/paper1.html" class="">模拟试卷（一）</a><a href="../papers/paper2.html" class="">模拟试卷（二）</a>
+  <a href="../homework.html" class="">分组任务 18 题</a>
+  <h4 style="margin-top:14px">工具</h4>
+  <span style="display:block;padding:4px 10px;color:var(--muted);font-size:12px;font-family:var(--mono)">python tools/serve.py</span>
+  <a href="../README.md">使用说明 README</a>
+</aside>
+    <main>
+      <div class="crumb"><a href="../index.html">首页</a> / 第2章</div>
+      <div class="chapter-head">
+        <h1>第2章　基本放大电路</h1>
+        <p class="lead">静态工作点、微变等效电路、射极输出器、差分与功放</p>
+      </div>
+<!-- ============ 第2章 基本放大电路 ============ -->
+
+<h3 class="sec" id="s1">一、解题主线：先直流，后交流</h3>
+<div class="box key">
+  <p>任何分立元件放大电路都按三步处理：</p>
+  <ol class="steps">
+    <li><strong>静态分析（直流通路，电容开路）</strong>：求 \(I_B、I_C、V_{CE}\)，确认 Q 点在放大区。</li>
+    <li><strong>动态分析（交流通路，电容/直流电源短路）</strong>：用微变等效电路求 \(A_u、R_i、R_o\)。</li>
+    <li><strong>失真检查</strong>：Q 点过高易饱和失真，过低易截止失真。</li>
+  </ol>
+  <p class="cap" style="font-size:13px;color:var(--muted)">对应第八版第 2 章：共射电路、静态分析、微变等效、工作点稳定、射极输出器、差分、功放。</p>
+</div>
+
+<h3 class="sec" id="s2">二、分压式偏置共射放大电路</h3>
+<p>这是最常用的工作点稳定电路。\(R_{B1}、R_{B2}\) 分压固定基极电位 \(V_B\)，发射极电阻 \(R_E\) 引入直流负反馈稳定 \(I_C\)，
+旁路电容 \(C_E\) 使交流信号不受 \(R_E\) 影响。</p>
+
+<figure class="fig">
+  <div id="fig-2-1" class="ckt" data-static="1"><svg viewBox="0 0 640 372" width="640" height="372" preserveAspectRatio="xMidYMid meet" role="img" aria-label="电路图" data-fig="fig-2-1"><defs><marker id="cktArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#222831"/></marker></defs><path d="M150,70 L420,70" class="wire " /><path d="M300,46 L300,70" class="wire " /><path d="M360,70 L360,84" class="wire " /><path d="M360,140 L360,170" class="wire " /><path d="M360,170 L308,170" class="wire " /><path d="M210,70 L210,84" class="wire " /><path d="M210,140 L210,200" class="wire " /><path d="M210,200 L270,200" class="wire " /><path d="M210,200 L210,234" class="wire " /><path d="M210,290 L210,294" class="wire " /><path d="M308,230 L308,250" class="wire " /><path d="M308,250 L308,258" class="wire " /><path d="M308,314 L308,314" class="wire " /><path d="M308,314 L308,316" class="wire " /><path d="M308,250 L372,250" class="wire " /><path d="M372,250 L372,258" class="wire " /><path d="M372,314 L372,314" class="wire " /><path d="M372,314 L308,314" class="wire " /><path d="M168,200 L210,200" class="wire " /><path d="M112,200 L70,200" class="wire " /><path d="M70,200 L70,228" class="wire " /><path d="M70,272 L70,274" class="wire " /><path d="M360,170 L414,170" class="wire " /><path d="M470,170 L540,170" class="wire " /><path d="M540,170 L540,204" class="wire " /><path d="M540,260 L540,274" class="wire " /><g transform="translate(300,34) rotate(0)"><line x1="0" y1="12" x2="0" y2="2" class="wire"/><line x1="-11" y1="2" x2="11" y2="2" class="wire" style="stroke-width:2.4"/></g><text x="300" y="29" text-anchor="middle" class="netlabel">+V<tspan baseline-shift="sub" font-size="0.76em">CC</tspan></text><g transform="translate(360,112) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="381" y="117" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">C</tspan></text><g transform="translate(210,112) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="231" y="117" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">B1</tspan></text><g transform="translate(210,262) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="231" y="267" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">B2</tspan></text><g transform="translate(300,200) rotate(0)"><circle cx="0" cy="0" r="21" class="shape" style="fill:none"/><line x1="-30" y1="0" x2="-8" y2="0" class="wire"/><line x1="-8" y1="-12" x2="-8" y2="12" class="wire" style="stroke-width:2.6"/><line x1="-8" y1="-5" x2="8" y2="-19.42" class="wire"/><line x1="8" y1="-19.42" x2="8" y2="-30" class="wire"/><line x1="-8" y1="5" x2="8" y2="19.42" class="wire"/><line x1="8" y1="19.42" x2="8" y2="30" class="wire"/><path d="M5,16.72 L-3.22,13.89 L1.34,8.84 Z" fill="#222831"/></g><text x="327" y="205" text-anchor="start" class="wlabel">V</text><g transform="translate(308,286) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="329" y="291" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">E</tspan></text><g transform="translate(372,286) rotate(90)"><line x1="-28" y1="0" x2="-2" y2="0" class="wire"/><line x1="-2" y1="-12" x2="-2" y2="12" class="shape" style="fill:none;stroke-width:2.4"/><path d="M4,-12 Q11,0 4,12" class="shape" style="fill:none;stroke-width:2.4"/><line x1="7.5" y1="0" x2="28" y2="0" class="wire"/><text x="-16" y="-8" class="wlabel" style="font-size:13px" text-anchor="middle">+</text></g><text x="393" y="291" text-anchor="start" class="wlabel">C<tspan baseline-shift="sub" font-size="0.76em">E</tspan></text><g transform="translate(140,200) rotate(0)"><line x1="-28" y1="0" x2="-3" y2="0" class="wire"/><line x1="-3" y1="-11" x2="-3" y2="11" class="shape" style="fill:none"/><line x1="3" y1="-11" x2="3" y2="11" class="shape" style="fill:none"/><line x1="3" y1="0" x2="28" y2="0" class="wire"/></g><text x="140" y="184" text-anchor="middle" class="wlabel">C1</text><g transform="translate(442,170) rotate(0)"><line x1="-28" y1="0" x2="-3" y2="0" class="wire"/><line x1="-3" y1="-11" x2="-3" y2="11" class="shape" style="fill:none"/><line x1="3" y1="-11" x2="3" y2="11" class="shape" style="fill:none"/><line x1="3" y1="0" x2="28" y2="0" class="wire"/></g><text x="442" y="154" text-anchor="middle" class="wlabel">C2</text><g transform="translate(540,232) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="561" y="237" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">L</tspan></text><g transform="translate(70,250) rotate(0)"><line x1="0" y1="-22" x2="0" y2="-14" class="wire"/><circle cx="0" cy="0" r="14" class="shape"/><path d="M-8,0 Q-4,-7 0,0 T8,0" class="wire"/><line x1="0" y1="14" x2="0" y2="22" class="wire"/></g><g transform="translate(210,312) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><g transform="translate(308,334) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><g transform="translate(70,292) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><g transform="translate(540,292) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><circle cx="210" cy="70" r="3.4" class="dot"/><circle cx="300" cy="70" r="3.4" class="dot"/><circle cx="360" cy="70" r="3.4" class="dot"/><circle cx="210" cy="200" r="3.4" class="dot"/><circle cx="360" cy="170" r="3.4" class="dot"/><circle cx="308" cy="250" r="3.4" class="dot"/><circle cx="308" cy="314" r="3.4" class="dot"/><circle cx="372" cy="314" r="3.4" class="dot"/><circle cx="540" cy="170" r="3.4" class="dot"/><text x="48" y="196" text-anchor="middle" class="netlabel" style="">u<tspan baseline-shift="sub" font-size="0.76em">i</tspan></text><text x="566" y="166" text-anchor="middle" class="netlabel" style="">u<tspan baseline-shift="sub" font-size="0.76em">o</tspan></text></svg></div>
+  <figcaption><b>图 2-1</b>　分压式偏置共射放大电路（\(C_E\) 为发射极旁路电容，\(C_1、C_2\) 为耦合电容）。</figcaption>
+</figure>
+
+
+<h4 class="sub">2.1 静态分析（工程近似法）</h4>
+<p>当分压电流远大于 \(I_B\) 时，忽略 \(I_B\) 对分压的影响：</p>
+<div class="formula">
+  $$ V_B\approx V_{CC}\frac{R_{B2}}{R_{B1}+R_{B2}},\quad
+     V_E=V_B-U_{BE},\quad
+     I_E\approx I_C=\frac{V_E}{R_E} $$
+  $$ V_{CE}=V_{CC}-I_C(R_C+R_E) $$
+  <span class="cap">式（2-1）　分压偏置电路 Q 点估算；\(I_B=I_C/\beta\)。</span>
+</div>
+<div class="box tip">
+  <p class="bt">稳定过程（直流负反馈）</p>
+  <p>温度↑ \(\Rightarrow I_C\uparrow\Rightarrow I_E R_E=V_E\uparrow\)，而 \(V_B\) 基本固定，
+  故 \(U_{BE}=V_B-V_E\downarrow\Rightarrow I_B\downarrow\Rightarrow I_C\) 回落，抑制 Q 点漂移。</p>
+</div>
+
+<h4 class="sub">2.2 动态分析（微变等效电路）</h4>
+<p>把 BJT 在小信号下等效为：基极—发射极间输入电阻 \(r_{be}\)，集电极—发射极间为受控电流源
+\(\beta i_b\)。</p>
+
+<figure class="fig">
+  <div id="fig-2-3" class="ckt" data-static="1"><svg viewBox="0 0 640 330" width="640" height="330" preserveAspectRatio="xMidYMid meet" role="img" aria-label="电路图" data-fig="fig-2-3"><defs><marker id="cktArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#222831"/></marker></defs><path d="M80,125 L580,125" class="wire " /><path d="M80,125 L80,285" class="wire " /><path d="M80,285 L580,285" class="wire " /><path d="M580,125 L580,285" class="wire " /><path d="M220,125 L220,172" class="wire " /><path d="M220,228 L220,285" class="wire " /><path d="M370,125 L370,178" class="wire " /><path d="M370,222 L370,285" class="wire " /><path d="M460,125 L460,172" class="wire " /><path d="M460,228 L460,285" class="wire " /><path d="M530,125 L530,172" class="wire " /><path d="M530,228 L530,285" class="wire " /><path d="M325,285 L325,294" class="wire " /><g transform="translate(220,200) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="241" y="205" text-anchor="start" class="wlabel">r<tspan baseline-shift="sub" font-size="0.76em">be</tspan></text><g transform="translate(370,200) rotate(0)"><line x1="0" y1="-22" x2="0" y2="-15" class="wire"/><circle cx="0" cy="0" r="15" class="shape"/><line x1="0" y1="-8" x2="0" y2="4" class="wire"/><path d="M0,9 L-5,0 L5,0 Z" fill="#222831"/><line x1="0" y1="15" x2="0" y2="22" class="wire"/></g><text x="389" y="204" text-anchor="start" class="wlabel">βi<tspan baseline-shift="sub" font-size="0.76em">b</tspan></text><g transform="translate(460,200) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="481" y="205" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">C</tspan></text><g transform="translate(530,200) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="551" y="205" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">L</tspan></text><g transform="translate(325,312) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><circle cx="220" cy="125" r="3.4" class="dot"/><circle cx="370" cy="125" r="3.4" class="dot"/><circle cx="460" cy="125" r="3.4" class="dot"/><circle cx="530" cy="125" r="3.4" class="dot"/><circle cx="220" cy="285" r="3.4" class="dot"/><circle cx="370" cy="285" r="3.4" class="dot"/><circle cx="460" cy="285" r="3.4" class="dot"/><circle cx="530" cy="285" r="3.4" class="dot"/><text x="58" y="210" text-anchor="middle" class="netlabel" style="">u<tspan baseline-shift="sub" font-size="0.76em">i</tspan></text><text x="596" y="210" text-anchor="start" class="netlabel" style="">u<tspan baseline-shift="sub" font-size="0.76em">o</tspan></text><text x="92" y="146" text-anchor="middle" class="wlabel" style="font-size:14px">+</text><text x="92" y="278" text-anchor="middle" class="wlabel" style="font-size:14px">−</text><text x="566" y="146" text-anchor="end" class="wlabel" style="font-size:14px">+</text><text x="566" y="278" text-anchor="end" class="wlabel" style="font-size:14px">−</text></svg></div>
+  <figcaption><b>图 2-3</b>　共射放大电路的微变等效电路（h 参数模型）：\(r_{be}\) 为输入电阻；受控电流源 \(\beta i_b\) 由 C 流向 E；\(R_C\) 与 \(R_L\) 并联，输出与输入反相。</figcaption>
+</figure>
+
+
+<div class="formula">
+  $$ r_{be}=300+(1+\beta)\frac{26\,\mathrm{mV}}{I_E(\mathrm{mA})}\ \Omega $$
+  <span class="cap">式（2-2）　输入电阻估算（\(I_E\) 用静态值）。</span>
+</div>
+<div class="formula">
+  $$ R_L'=R_C\parallel R_L,\quad
+     A_u=-\frac{\beta R_L'}{r_{be}},\quad
+     R_i=R_{B1}\parallel R_{B2}\parallel r_{be},\quad
+     R_o\approx R_C $$
+  <span class="cap">式（2-3）　共射电路电压放大倍数、输入/输出电阻；负号表示输出与输入反相。</span>
+</div>
+
+<div class="example">
+  <div class="hd">【例 2-1】分压偏置共射电路完整计算</div>
+  <div class="bd">
+    <p class="q">图 2-1 中 \(V_{CC}=12\,\mathrm V\)，\(R_{B1}=20\,\mathrm{k\Omega}\)，
+      \(R_{B2}=10\,\mathrm{k\Omega}\)，\(R_C=2\,\mathrm{k\Omega}\)，\(R_E=1\,\mathrm{k\Omega}\)，
+      \(R_L=2\,\mathrm{k\Omega}\)，\(\beta=60\)，硅管 \(U_{BE}=0.7\,\mathrm V\)，\(C_E\) 足够大。
+      求静态值与 \(A_u、R_i、R_o\)。</p>
+    <div class="ans">
+      <div class="at">解 · 静态</div>
+      <ol class="steps">
+        <li>\[V_B=12\times\frac{10}{20+10}=4.0\,\mathrm V\]</li>
+        <li>\[V_E=4.0-0.7=3.3\,\mathrm V,\quad I_E\approx I_C=\frac{3.3}{1}=3.3\,\mathrm{mA}\]</li>
+        <li>\[I_B=\frac{3.3}{60}\,\mathrm{mA}\approx55\,\mu\mathrm A\]</li>
+        <li>\[V_{CE}=12-3.3\times(2+1)=2.1\,\mathrm V&gt;U_{CE(sat)}\]，工作在放大区。</li>
+      </ol>
+      <div class="at">解 · 动态</div>
+      <ol class="steps">
+        <li>\[r_{be}=300+(1+60)\frac{26}{3.3}\approx781\,\Omega\approx0.78\,\mathrm{k\Omega}\]</li>
+        <li>\[R_L'=2\parallel2=1.0\,\mathrm{k\Omega}\]</li>
+        <li>\[A_u=-\frac{60\times1.0}{0.78}\approx-77\]（负号表示反相）</li>
+        <li>\[R_i=20\parallel10\parallel0.78\approx0.70\,\mathrm{k\Omega}\]</li>
+        <li>\[R_o\approx R_C=2\,\mathrm{k\Omega}\]</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<h4 class="sub">2.3 固定偏置共射电路（与分压偏置对比）</h4>
+
+<figure class="fig">
+  <div id="fig-2-4" class="ckt" data-static="1"><svg viewBox="0 0 560 320" width="560" height="320" preserveAspectRatio="xMidYMid meet" role="img" aria-label="电路图" data-fig="fig-2-4"><defs><marker id="cktArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#222831"/></marker></defs><path d="M160,70 L370,70" class="wire " /><path d="M270,46 L270,70" class="wire " /><path d="M200,70 L200,92" class="wire " /><path d="M320,70 L320,92" class="wire " /><path d="M200,148 L200,200" class="wire " /><path d="M200,200 L240,200" class="wire " /><path d="M158,200 L200,200" class="wire " /><path d="M102,200 L70,200" class="wire " /><path d="M70,200 L70,228" class="wire " /><path d="M70,272 L70,274" class="wire " /><path d="M320,148 L320,170" class="wire " /><path d="M320,170 L278,170" class="wire " /><path d="M320,170 L372,170" class="wire " /><path d="M428,170 L490,170" class="wire " /><path d="M490,170 L490,197" class="wire " /><path d="M490,253 L490,257" class="wire " /><path d="M278,230 L278,234" class="wire " /><g transform="translate(270,34) rotate(0)"><line x1="0" y1="12" x2="0" y2="2" class="wire"/><line x1="-11" y1="2" x2="11" y2="2" class="wire" style="stroke-width:2.4"/></g><text x="270" y="29" text-anchor="middle" class="netlabel">+V<tspan baseline-shift="sub" font-size="0.76em">CC</tspan></text><g transform="translate(200,120) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="221" y="125" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">B</tspan></text><g transform="translate(320,120) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="341" y="125" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">C</tspan></text><g transform="translate(270,200) rotate(0)"><circle cx="0" cy="0" r="21" class="shape" style="fill:none"/><line x1="-30" y1="0" x2="-8" y2="0" class="wire"/><line x1="-8" y1="-12" x2="-8" y2="12" class="wire" style="stroke-width:2.6"/><line x1="-8" y1="-5" x2="8" y2="-19.42" class="wire"/><line x1="8" y1="-19.42" x2="8" y2="-30" class="wire"/><line x1="-8" y1="5" x2="8" y2="19.42" class="wire"/><line x1="8" y1="19.42" x2="8" y2="30" class="wire"/><path d="M5,16.72 L-3.22,13.89 L1.34,8.84 Z" fill="#222831"/></g><text x="297" y="205" text-anchor="start" class="wlabel">V</text><g transform="translate(130,200) rotate(0)"><line x1="-28" y1="0" x2="-3" y2="0" class="wire"/><line x1="-3" y1="-11" x2="-3" y2="11" class="shape" style="fill:none"/><line x1="3" y1="-11" x2="3" y2="11" class="shape" style="fill:none"/><line x1="3" y1="0" x2="28" y2="0" class="wire"/></g><text x="130" y="184" text-anchor="middle" class="wlabel">C1</text><g transform="translate(400,170) rotate(0)"><line x1="-28" y1="0" x2="-3" y2="0" class="wire"/><line x1="-3" y1="-11" x2="-3" y2="11" class="shape" style="fill:none"/><line x1="3" y1="-11" x2="3" y2="11" class="shape" style="fill:none"/><line x1="3" y1="0" x2="28" y2="0" class="wire"/></g><text x="400" y="154" text-anchor="middle" class="wlabel">C2</text><g transform="translate(490,225) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="511" y="230" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">L</tspan></text><g transform="translate(70,250) rotate(0)"><line x1="0" y1="-22" x2="0" y2="-14" class="wire"/><circle cx="0" cy="0" r="14" class="shape"/><path d="M-8,0 Q-4,-7 0,0 T8,0" class="wire"/><line x1="0" y1="14" x2="0" y2="22" class="wire"/></g><g transform="translate(70,292) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><g transform="translate(278,252) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><g transform="translate(490,275) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><circle cx="200" cy="70" r="3.4" class="dot"/><circle cx="270" cy="70" r="3.4" class="dot"/><circle cx="320" cy="70" r="3.4" class="dot"/><circle cx="200" cy="200" r="3.4" class="dot"/><circle cx="320" cy="170" r="3.4" class="dot"/><circle cx="490" cy="170" r="3.4" class="dot"/><text x="50" y="196" text-anchor="end" class="netlabel" style="">u<tspan baseline-shift="sub" font-size="0.76em">i</tspan></text><text x="516" y="166" text-anchor="start" class="netlabel" style="">u<tspan baseline-shift="sub" font-size="0.76em">o</tspan></text></svg></div>
+  <figcaption><b>图 2-4</b>　固定偏置共射放大电路：\(V_{CC}=12\,\mathrm V\)，\(R_B=300\,\mathrm{k\Omega}\)，\(R_C=4\,\mathrm{k\Omega}\)，\(R_L=4\,\mathrm{k\Omega}\)，\(\beta=50\)，\(U_{BE}=0.7\,\mathrm V\)。</figcaption>
+</figure>
+
+
+<div class="example">
+  <div class="hd">【例 2-2】固定偏置共射电路静态与动态计算</div>
+  <div class="bd">
+    <p class="q">图 2-4 中 \(V_{CC}=12\,\mathrm V\)，\(R_B=300\,\mathrm{k\Omega}\)，\(R_C=4\,\mathrm{k\Omega}\)，
+      \(R_L=4\,\mathrm{k\Omega}\)，\(\beta=50\)，\(U_{BE}=0.7\,\mathrm V\)。求静态值 \(I_B、I_C、V_{CE}\)，
+      以及 \(r_{be}、A_u、R_i、R_o\)；并说明 \(R_B\) 对工作点的影响。</p>
+    <div class="ans">
+      <div class="at">解 · 静态</div>
+      <ol class="steps">
+        <li>\[I_B=\frac{V_{CC}-U_{BE}}{R_B}=\frac{12-0.7}{300\,\mathrm{k\Omega}}\approx37.7\,\mu\mathrm A\]</li>
+        <li>\[I_C=\beta I_B=50\times37.7\,\mu\mathrm A\approx1.88\,\mathrm{mA}\]</li>
+        <li>\(V_{CE}=V_{CC}-I_CR_C=12-1.88\times4\approx4.48\,\mathrm V\)，满足 \(V_{CE}&gt;U_{BE}\)，管子工作在放大区。</li>
+      </ol>
+      <div class="at">解 · 动态</div>
+      <ol class="steps">
+        <li>\[r_{be}=300+(1+\beta)\frac{26\,\mathrm{mV}}{I_E(\mathrm{mA})}=300+51\times\frac{26}{1.88}\approx1005\,\Omega\approx1.0\,\mathrm{k\Omega}\]</li>
+        <li>\[R_L'=R_C\parallel R_L=4\parallel4=2\,\mathrm{k\Omega}\]</li>
+        <li>电压放大倍数（负号表示输出与输入反相）：\[A_u=-\frac{\beta R_L'}{r_{be}}=-\frac{50\times2}{1.0}\approx-100\]</li>
+        <li>\[R_i=R_B\parallel r_{be}=300\,\mathrm{k\Omega}\parallel1.0\,\mathrm{k\Omega}\approx1.0\,\mathrm{k\Omega},\qquad R_o\approx R_C=4\,\mathrm{k\Omega}\]</li>
+      </ol>
+      <p><strong>\(R_B\) 的影响：</strong>\(R_B\) 是唯一的基极偏置电阻。\(R_B\downarrow\Rightarrow I_B、I_C\uparrow\Rightarrow V_{CE}\downarrow\)，Q 点偏高，易<strong>饱和失真</strong>；
+      \(R_B\uparrow\Rightarrow\) Q 点偏低，易<strong>截止失真</strong>。固定偏置电路 \(I_C=\beta(V_{CC}-U_{BE})/R_B\) 与 \(\beta\) 成正比，
+      温度变化或换管时 Q 点漂移大，所以实际电路多采用图 2-1 的分压式偏置。</p>
+    </div>
+  </div>
+</div>
+
+<h3 class="sec" id="s3">三、射极输出器（共集电极电路）</h3>
+<figure class="fig">
+  <div id="fig-2-2" class="ckt" data-static="1"><svg viewBox="0 0 600 350" width="600" height="350" preserveAspectRatio="xMidYMid meet" role="img" aria-label="电路图" data-fig="fig-2-2"><defs><marker id="cktArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#222831"/></marker></defs><path d="M150,68 L308,68" class="wire " /><path d="M300,46 L300,68" class="wire " /><path d="M308,68 L308,165" class="wire " /><path d="M308,165 L308,165" class="wire " /><path d="M210,68 L210,82" class="wire " /><path d="M210,138 L210,195" class="wire " /><path d="M210,195 L270,195" class="wire " /><path d="M210,195 L210,222" class="wire " /><path d="M210,278 L210,282" class="wire " /><path d="M308,225 L308,225" class="wire " /><path d="M308,225 L308,254" class="wire " /><path d="M308,310 L308,310" class="wire " /><path d="M308,310 L308,310" class="wire " /><path d="M168,195 L210,195" class="wire " /><path d="M112,195 L70,195" class="wire " /><path d="M70,195 L70,223" class="wire " /><path d="M70,267 L70,269" class="wire " /><path d="M308,225 L392,225" class="wire " /><path d="M448,225 L520,225" class="wire " /><path d="M520,225 L520,234" class="wire " /><path d="M520,290 L520,294" class="wire " /><g transform="translate(300,34) rotate(0)"><line x1="0" y1="12" x2="0" y2="2" class="wire"/><line x1="-11" y1="2" x2="11" y2="2" class="wire" style="stroke-width:2.4"/></g><text x="300" y="29" text-anchor="middle" class="netlabel">+V<tspan baseline-shift="sub" font-size="0.76em">CC</tspan></text><g transform="translate(210,110) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="231" y="115" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">B1</tspan></text><g transform="translate(210,250) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="231" y="255" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">B2</tspan></text><g transform="translate(300,195) rotate(0)"><circle cx="0" cy="0" r="21" class="shape" style="fill:none"/><line x1="-30" y1="0" x2="-8" y2="0" class="wire"/><line x1="-8" y1="-12" x2="-8" y2="12" class="wire" style="stroke-width:2.6"/><line x1="-8" y1="-5" x2="8" y2="-19.42" class="wire"/><line x1="8" y1="-19.42" x2="8" y2="-30" class="wire"/><line x1="-8" y1="5" x2="8" y2="19.42" class="wire"/><line x1="8" y1="19.42" x2="8" y2="30" class="wire"/><path d="M5,16.72 L-3.22,13.89 L1.34,8.84 Z" fill="#222831"/></g><text x="327" y="200" text-anchor="start" class="wlabel">V</text><g transform="translate(308,282) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="329" y="287" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">E</tspan></text><g transform="translate(140,195) rotate(0)"><line x1="-28" y1="0" x2="-3" y2="0" class="wire"/><line x1="-3" y1="-11" x2="-3" y2="11" class="shape" style="fill:none"/><line x1="3" y1="-11" x2="3" y2="11" class="shape" style="fill:none"/><line x1="3" y1="0" x2="28" y2="0" class="wire"/></g><text x="140" y="179" text-anchor="middle" class="wlabel">C1</text><g transform="translate(420,225) rotate(0)"><line x1="-28" y1="0" x2="-3" y2="0" class="wire"/><line x1="-3" y1="-11" x2="-3" y2="11" class="shape" style="fill:none"/><line x1="3" y1="-11" x2="3" y2="11" class="shape" style="fill:none"/><line x1="3" y1="0" x2="28" y2="0" class="wire"/></g><text x="420" y="209" text-anchor="middle" class="wlabel">C2</text><g transform="translate(520,262) rotate(90)"><line x1="-28" y1="0" x2="-20" y2="0" class="wire"/><rect x="-20" y="-9" width="40" height="18" class="shape"/><line x1="20" y1="0" x2="28" y2="0" class="wire"/></g><text x="541" y="267" text-anchor="start" class="wlabel">R<tspan baseline-shift="sub" font-size="0.76em">L</tspan></text><g transform="translate(70,245) rotate(0)"><line x1="0" y1="-22" x2="0" y2="-14" class="wire"/><circle cx="0" cy="0" r="14" class="shape"/><path d="M-8,0 Q-4,-7 0,0 T8,0" class="wire"/><line x1="0" y1="14" x2="0" y2="22" class="wire"/></g><g transform="translate(210,300) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><g transform="translate(308,328) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><g transform="translate(70,287) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><g transform="translate(520,312) rotate(0)"><line x1="0" y1="-18" x2="0" y2="-7" class="wire"/><line x1="-11" y1="-7" x2="11" y2="-7" class="wire" style="stroke-width:2.2"/><line x1="-7" y1="-1" x2="7" y2="-1" class="wire" style="stroke-width:2.2"/><line x1="-3" y1="5" x2="3" y2="5" class="wire" style="stroke-width:2.2"/></g><circle cx="210" cy="68" r="3.4" class="dot"/><circle cx="300" cy="68" r="3.4" class="dot"/><circle cx="210" cy="195" r="3.4" class="dot"/><circle cx="308" cy="225" r="3.4" class="dot"/><circle cx="520" cy="225" r="3.4" class="dot"/><text x="48" y="191" text-anchor="middle" class="netlabel" style="">u<tspan baseline-shift="sub" font-size="0.76em">i</tspan></text><text x="548" y="221" text-anchor="middle" class="netlabel" style="">u<tspan baseline-shift="sub" font-size="0.76em">o</tspan></text></svg></div>
+  <figcaption><b>图 2-2</b>　射极输出器：集电极直接接电源（交流地），输出由发射极经 \(C_2\) 取出。</figcaption>
+</figure>
+
+
+<div class="formula">
+  $$ A_u=\frac{(1+\beta)R_L'}{r_{be}+(1+\beta)R_L'}\approx1,\quad
+     R_i=R_B\parallel\big[r_{be}+(1+\beta)R_L'\big],\quad
+     R_o\approx\frac{r_{be}+R_s'}{1+\beta} $$
+  <span class="cap">式（2-4）　射极输出器：电压增益略小于 1、输出与输入同相、输入电阻高、输出电阻低。</span>
+</div>
+<div class="box key">
+  <p class="bt">三大用途</p>
+  <ul>
+    <li><strong>高输入电阻</strong> → 作输入级，减小对信号源的分流。</li>
+    <li><strong>低输出电阻</strong> → 作输出级，带负载能力强。</li>
+    <li><strong>阻抗变换 / 缓冲隔离</strong> → 作中间级。</li>
+  </ul>
+</div>
+
+<div class="example">
+  <div class="hd">【例 2-3】射极输出器的静态与动态计算</div>
+  <div class="bd">
+    <p class="q">图 2-2 射极输出器中 \(V_{CC}=12\,\mathrm V\)，\(R_{B1}=R_{B2}=20\,\mathrm{k\Omega}\)，\(R_E=2\,\mathrm{k\Omega}\)，
+      \(R_L=2\,\mathrm{k\Omega}\)，\(\beta=80\)，\(U_{BE}=0.7\,\mathrm V\)，电容足够大。求静态值及 \(A_u、R_i、R_o\)；
+      若信号源内阻 \(R_s=1\,\mathrm{k\Omega}\)，\(R_o\) 又为多少？</p>
+    <div class="ans">
+      <div class="at">解 · 静态</div>
+      <ol class="steps">
+        <li>\[V_B\approx V_{CC}\frac{R_{B2}}{R_{B1}+R_{B2}}=12\times\frac{20}{40}=6.0\,\mathrm V,\qquad V_E=6.0-0.7=5.3\,\mathrm V\]</li>
+        <li>\[I_E\approx\frac{V_E}{R_E}=\frac{5.3}{2}=2.65\,\mathrm{mA},\qquad I_B=\frac{I_E}{1+\beta}=\frac{2.65}{81}\approx32.7\,\mu\mathrm A\]</li>
+        <li>\[V_{CE}\approx V_{CC}-V_E=12-5.3=6.7\,\mathrm V\]（放大区）。</li>
+      </ol>
+      <div class="at">解 · 动态</div>
+      <ol class="steps">
+        <li>\[r_{be}=300+(1+80)\frac{26}{2.65}\approx300+795=1095\,\Omega\approx1.1\,\mathrm{k\Omega}\]</li>
+        <li>\[R_L'=R_E\parallel R_L=2\parallel2=1\,\mathrm{k\Omega}\]</li>
+        <li>\[A_u=\frac{(1+\beta)R_L'}{r_{be}+(1+\beta)R_L'}=\frac{81\times1}{1.095+81}\approx0.987\approx1\]（同相，略小于 1）</li>
+        <li>\[R_i=R_{B1}\parallel R_{B2}\parallel\big[r_{be}+(1+\beta)R_L'\big]=10\,\mathrm{k\Omega}\parallel82.1\,\mathrm{k\Omega}\approx8.9\,\mathrm{k\Omega}\]</li>
+        <li>\(R_s=0\) 时：\[R_o\approx\frac{r_{be}}{1+\beta}=\frac{1095}{81}\approx13.5\,\Omega\]</li>
+        <li>\(R_s=1\,\mathrm{k\Omega}\) 时：\(R_s'=R_s\parallel R_{B1}\parallel R_{B2}=1\,\mathrm{k\Omega}\parallel10\,\mathrm{k\Omega}\approx0.909\,\mathrm{k\Omega}\)，
+          \[R_o\approx\frac{r_{be}+R_s'}{1+\beta}=\frac{1.095+0.909}{81}\,\mathrm{k\Omega}\approx24.7\,\Omega\]</li>
+      </ol>
+      <p><strong>结论：</strong>射极输出器 \(A_u\approx1\)（同相）、\(R_i\) 高（约 \(9\,\mathrm{k\Omega}\)）、\(R_o\) 很低（十几到几十欧），
+      适合作输入级、输出级和缓冲隔离级；但信号源内阻越大，\(R_o\) 也随之增大。</p>
+    </div>
+  </div>
+</div>
+
+<div class="example">
+  <div class="hd">【例 2-4】输出波形削顶——饱和失真还是截止失真</div>
+  <div class="bd">
+    <p class="q">分压偏置共射电路（图 2-1）输入正弦信号，用示波器观察输出 \(u_o\)：
+      （1）\(u_o\) 正半周顶部被削平；（2）\(u_o\) 负半周底部被削平；（3）正、负半周都被削平。
+      分别判断是何种失真？对（1）（2）应分别如何调节 \(R_{B1}\)？</p>
+    <div class="ans">
+      <div class="at">解</div>
+      <ol class="steps">
+        <li>共射电路输出与输入<strong>反相</strong>：\(u_o\) 的正半周对应 \(u_i\) 的负半周，\(u_o\) 的负半周对应 \(u_i\) 的正半周。</li>
+        <li><strong>（1）截止失真。</strong>\(u_i\) 负半周时管子进入截止，\(i_C=0\)，\(u_o\) 被 \(V_{CC}\) 顶住削平。原因是 Q 点偏低（\(I_B、I_C\) 偏小），
+          应<strong>减小 \(R_{B1}\)</strong>（或增大 \(R_{B2}\)）使 \(V_B\) 升高、\(I_B\) 增大，把 Q 点上移。</li>
+        <li><strong>（2）饱和失真。</strong>\(u_i\) 正半周时管子进入饱和，\(u_o\approx U_{CES}\) 被削底。原因是 Q 点偏高，
+          应<strong>增大 \(R_{B1}\)</strong>（或减小 \(R_{B2}\)）使 \(V_B\) 降低、\(I_B\) 减小，把 Q 点下移。</li>
+        <li><strong>（3）双向削波。</strong>输入信号幅值过大，同时超出截止与饱和边界。应先减小输入信号幅值（或适当提高电源电压、把 Q 点调到负载线中点附近）。</li>
+      </ol>
+      <p><strong>速记：</strong>共射反相——输出“顶”削是截止、Q 太低；“底”削是饱和、Q 太高。</p>
+    </div>
+  </div>
+</div>
+
+<h3 class="sec" id="s4">四、其他要点</h3>
+<ul>
+  <li><strong>静态工作点与失真</strong>：Q 点过高（\(I_C\) 大、\(V_{CE}\) 小）易产生<strong>饱和失真</strong>（输出底部被削）；
+      Q 点过低易产生<strong>截止失真</strong>（输出顶部被削）。可调节 \(R_{B1}\) 改变 \(I_B\)。</li>
+  <li><strong>差分放大电路</strong>：抑制零点漂移和共模信号，放大差模信号；共模抑制比
+      \(K_{CMR}=|A_d/A_c|\) 越大越好。</li>
+  <li><strong>互补对称功放（OCL）</strong>：NPN 与 PNP 射极输出互补，需克服交越失真（给两管基极加微小偏置）；
+      理想最大输出功率 \(P_{om}=V_{CC}^2/(2R_L)\)（双电源 OCL），效率最高约 \(\pi/4\approx78.5\%\)。</li>
+</ul>
+
+<h3 class="sec" id="s5">五、章节练习</h3>
+
+<details class="exercise">
+  <summary><span class="qno">练习 2-1</span>若例 2-1 中 \(R_{B1}\) 增大（其余不变），Q 点和输出波形如何变化？
+    <span class="diff mid">失真判断</span></summary>
+  <div class="ex-body">
+    <div class="solve">
+      <div class="at">详解</div>
+      <p>\(R_{B1}\uparrow\Rightarrow V_B\downarrow\Rightarrow I_B、I_C\downarrow\)，
+      \(V_{CE}\uparrow\)，Q 点沿负载线下移。过低时在输入信号负半周附近管子截止，产生
+      <strong>截止失真</strong>（共射输出电压正半周/顶部被削）。反之 \(R_{B1}\) 减小易饱和失真。</p>
+    </div>
+  </div>
+</details>
+
+<details class="exercise">
+  <summary><span class="qno">练习 2-2</span>射极输出器为什么带负载能力强？它的电压放大倍数能否大于 1？
+    <span class="diff easy">概念</span></summary>
+  <div class="ex-body">
+    <div class="solve">
+      <div class="at">详解</div>
+      <p>其输出电阻很低（式 2-4），负载变化时输出电压跌落小，故带载能力强。
+      \(A_u=(1+\beta)R_L'/[r_{be}+(1+\beta)R_L']&lt;1\) 且接近 1，<strong>不能</strong>作电压放大，
+      但有电流和功率放大作用，常用作缓冲/跟随器。</p>
+    </div>
+  </div>
+</details>
+
+<details class="exercise">
+  <summary><span class="qno">练习 2-3</span>例 2-1 中若去掉旁路电容 \(C_E\)（\(R_E\) 对交流也起作用），
+    电压放大倍数如何变化？写出近似式。<span class="diff hard">提高</span></summary>
+  <div class="ex-body">
+    <div class="solve">
+      <div class="at">详解</div>
+      <p>无 \(C_E\) 时，发射极交流电阻为 \(R_E\)：
+      \[A_u=-\frac{\beta R_L'}{r_{be}+(1+\beta)R_E}\]
+      分母显著增大，\(|A_u|\) 大幅下降，但引入了交流负反馈，使增益更稳定、非线性失真减小、输入电阻增大。</p>
+    </div>
+  </div>
+</details>
+
+<div class="box fast">
+  <p class="bt">⚡ 计算题速查</p>
+  <p>先算 \(V_B\to V_E\to I_E\to V_{CE}\)；再算 \(r_{be}\to R_L'\to A_u、R_i、R_o\)。
+  单位统一：电阻用 kΩ、电流用 mA 时，\(r_{be}\) 公式中 26mV 对应得到 Ω。</p>
+</div>
+
+
+<div class="box tip" id="ask-box">
+  <p class="bt">📮 本章错题 / 教材题定制解析</p>
+  <p>刷教材或做题时卡住，把<strong>题号、已知参数、你的步骤（或题目照片）</strong>发过来，
+  我会按“考点 → 思路 → 分步计算 → 对应电路图 → 易错点”补成一张解析卡，加到本页。
+  你也可以把题目文本放进 <code>content/ch02.html</code> 末尾的错题区，重新运行
+  <code>python tools/build.py</code> 即可。</p>
+</div>
+
+<div class="pager"><a class="prev" href="ch01.html">← 第1章 半导体器件</a><a class="next" href="ch03.html">第3章 集成运算放大电路 →</a></div>
+    </main>
+  </div>
+</div>
+<button class="totop" id="totop" title="回到顶部">↑</button>
+<footer>
+  本资料为依据第八版知识体系自编的学习辅助内容，非教材原文；电路图为程序绘制的示意图。<br>
+  教材原题请在正版教材上完成，遇到不会的题可按“题号+已知条件”单发获取逐题解析。
+</footer>
+</body>
+</html>

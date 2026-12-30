@@ -1,0 +1,230 @@
+/* ============================================================
+   电工学（下册）HTML 复习资料 · 全站样式
+   哈工大 秦曾煌《电工学·电子技术》第八版知识体系（自编复习资料）
+   ============================================================ */
+:root{
+  --paper:#f6f4ee; --card:#ffffff; --ink:#1f2530; --muted:#5d6675;
+  --line:#e4ddcf; --line-strong:#cfc5b2;
+  --accent:#1d4e89; --accent-d:#163a66; --accent-soft:#e9f0f9;
+  --red:#a93226; --red-soft:#fbecea;
+  --green:#2d6a4f; --green-soft:#e9f4ee;
+  --gold:#946a12; --gold-soft:#faf2dc;
+  --purple:#5b3a86; --purple-soft:#f1ecf8;
+  --cyan:#0f6e78; --cyan-soft:#e6f4f5;
+  --mono:"Cascadia Mono","Consolas","SFMono-Regular",monospace;
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif;
+  --sans:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;
+  --shadow:0 1px 3px rgba(40,34,20,.06),0 6px 22px rgba(40,34,20,.05);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--sans); font-size:16px; line-height:1.8;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent); text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:var(--mono); font-size:.9em; background:#efeadd; padding:.1em .35em; border-radius:4px}
+hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+
+/* ---------- 顶部导航 ---------- */
+.topbar{
+  position:sticky; top:0; z-index:50;
+  background:rgba(255,253,248,.92); backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-in{max-width:1180px;margin:0 auto;padding:10px 22px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:16px;color:var(--accent-d);white-space:nowrap}
+.brand small{color:var(--muted);font-weight:600;font-size:12px;margin-left:6px}
+.topnav{display:flex;gap:2px;flex-wrap:wrap;font-size:13.5px}
+.topnav a{padding:5px 10px;border-radius:7px;color:var(--muted);white-space:nowrap}
+.topnav a:hover{background:var(--accent-soft);text-decoration:none;color:var(--accent-d)}
+.topnav a.cur{background:var(--accent);color:#fff}
+.topnav .sep{width:1px;background:var(--line);margin:4px 4px}
+
+/* ---------- 布局 ---------- */
+.wrap{max-width:1180px;margin:0 auto;padding:30px 22px 80px}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:30px;align-items:start}
+@media(max-width:960px){.layout{grid-template-columns:1fr}.sidenav{display:none}}
+.sidenav{position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto;
+  background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 12px;font-size:13.5px}
+.sidenav h4{margin:6px 8px 8px;font-size:12px;letter-spacing:.14em;color:var(--muted)}
+.sidenav a{display:block;padding:6px 10px;border-radius:7px;color:var(--ink);line-height:1.45}
+.sidenav a:hover{background:var(--accent-soft);text-decoration:none}
+.sidenav a.active{background:var(--accent);color:#fff}
+.sidenav .sub{padding-left:20px;font-size:12.5px;color:var(--muted)}
+
+main{min-width:0}
+
+/* ---------- 首页 Hero ---------- */
+.hero{background:linear-gradient(160deg,#163a66,#1d4e89 55%,#2a6bb0);color:#fff;border-radius:18px;
+  padding:42px 40px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:280px;height:280px;
+  background:radial-gradient(circle,rgba(255,255,255,.14),transparent 70%);border-radius:50%}
+.hero h1{margin:0 0 10px;font-size:30px;letter-spacing:.01em}
+.hero p{margin:6px 0;color:#dce7f5;max-width:760px}
+.hero .meta{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
+.hero .meta span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);
+  padding:4px 12px;border-radius:999px;font-size:13px}
+
+.section-title{font-size:21px;margin:38px 0 14px;padding-left:12px;border-left:5px solid var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:14px}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:13px;
+  padding:16px 18px;box-shadow:var(--shadow);transition:transform .12s,box-shadow .12s;color:var(--ink)}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 26px rgba(40,34,20,.1);text-decoration:none;
+  border-color:var(--accent)}
+.card .no{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:700;letter-spacing:.08em}
+.card h3{margin:6px 0 6px;font-size:16.5px}
+.card p{margin:0;font-size:13px;color:var(--muted);line-height:1.6}
+.card .tags{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent-d)}
+.tag.done{background:var(--green-soft);color:var(--green)}
+.tag.wip{background:var(--gold-soft);color:var(--gold)}
+.tag.paper{background:var(--purple-soft);color:var(--purple)}
+
+.notice{background:var(--gold-soft);border:1px solid #e8d7a8;border-left:4px solid var(--gold);
+  border-radius:10px;padding:13px 18px;font-size:14px;margin:20px 0}
+.notice b{color:var(--gold)}
+
+/* ---------- 章节头 ---------- */
+.chapter-head{margin:6px 0 24px;padding-bottom:18px;border-bottom:2px solid var(--line)}
+.crumb{font-size:13px;color:var(--muted);margin-bottom:8px}
+.chapter-head h1{font-size:27px;margin:4px 0 8px;color:var(--accent-d)}
+.chapter-head .lead{color:var(--muted);margin:0;font-size:15px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:40px;flex-wrap:wrap}
+.pager a{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;font-size:14px;max-width:46%}
+.pager a:hover{border-color:var(--accent);text-decoration:none}
+.pager .next{text-align:right;margin-left:auto}
+
+h3.sec{font-size:19px;margin:34px 0 12px;color:var(--accent-d);
+  padding:8px 14px;background:linear-gradient(90deg,var(--accent-soft),transparent);border-radius:8px}
+h4.sub{font-size:16.5px;margin:24px 0 8px;color:var(--ink)}
+h5{font-size:15px;margin:18px 0 6px;color:var(--accent-d)}
+p{margin:10px 0}
+ul,ol{margin:10px 0;padding-left:1.5em}
+li{margin:5px 0}
+
+/* ---------- 卡片盒 ---------- */
+.box{border-radius:11px;padding:15px 20px;margin:18px 0;border:1px solid var(--line);
+  background:var(--card);box-shadow:var(--shadow)}
+.box .bt{font-weight:800;margin:0 0 8px;display:flex;align-items:center;gap:8px;font-size:15.5px}
+.box p:first-of-type{margin-top:4px}
+.box.key{background:linear-gradient(180deg,#f3f8fe,#fff);border-color:#cdddf0;border-left:4px solid var(--accent)}
+.box.warn{background:var(--red-soft);border-color:#ecc9c3;border-left:4px solid var(--red)}
+.box.warn .bt{color:var(--red)}
+.box.tip{background:var(--green-soft);border-color:#c4e0d2;border-left:4px solid var(--green)}
+.box.tip .bt{color:var(--green)}
+.box.fast{background:var(--gold-soft);border-color:#e8d7a8;border-left:4px solid var(--gold)}
+.box.fast .bt{color:var(--gold)}
+.box.digital{background:var(--purple-soft);border-color:#d9cdee;border-left:4px solid var(--purple)}
+.box.digital .bt{color:var(--purple)}
+
+/* ---------- 公式 / 表格 ---------- */
+.formula{background:#fbfaf6;border:1px dashed var(--line-strong);border-radius:9px;
+  padding:10px 16px;margin:14px 0;overflow-x:auto}
+.formula .cap{display:block;font-size:12.5px;color:var(--muted);margin-top:6px}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;background:var(--card);
+  border:1px solid var(--line);border-radius:10px;overflow:hidden}
+caption{caption-side:top;text-align:left;font-weight:700;font-size:14px;padding:8px 4px;color:var(--accent-d)}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+th{background:#eef2f7;color:var(--accent-d);font-weight:700}
+tbody tr:nth-child(even){background:#faf8f3}
+td.c,th.c{text-align:center}
+
+/* ---------- 电路图 ---------- */
+figure.fig{margin:22px 0;padding:16px 16px 12px;border:1px solid var(--line);border-radius:13px;
+  background:#fff;box-shadow:var(--shadow);text-align:center}
+.ckt{width:100%;overflow-x:auto}
+.ckt svg{display:block;margin:0 auto;max-width:100%;height:auto}
+figure.fig figcaption{font-size:13px;color:var(--muted);margin-top:10px;text-align:left;line-height:1.6}
+figure.fig figcaption b{color:var(--ink)}
+.figrow{display:flex;gap:16px;flex-wrap:wrap}
+.figrow figure.fig{flex:1 1 300px;min-width:280px}
+figure.fig > svg{max-width:100%;height:auto;display:block;margin:0 auto}
+
+/* SVG 元件样式（circuit.js 生成） */
+.ckt .wire{stroke:#222831;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ckt .wire.pwr{stroke:var(--red);stroke-width:2.1}
+.ckt .wire.sig{stroke:var(--accent)}
+.ckt .shape{stroke:#222831;stroke-width:1.9;fill:#fff;stroke-linejoin:round}
+.ckt .shape.fill-soft{fill:#f3f6fa}
+.ckt .dot{fill:#222831}
+.ckt .terminal{fill:#fff;stroke:#222831;stroke-width:1.6}
+.ckt .wlabel{font:700 13px var(--sans);fill:#1f2530}
+.ckt .vlabel{font:12px var(--sans);fill:#6a7280}
+.ckt .plabel{font:11.5px var(--mono);fill:var(--accent-d)}
+.ckt .netlabel{font:700 12px var(--mono);fill:var(--red)}
+.ckt .title{font:700 13.5px var(--sans);fill:var(--muted)}
+.ckt .err{stroke:var(--red);fill:none;stroke-width:2;stroke-dasharray:4 3}
+
+/* ---------- 例题 / 练习 ---------- */
+.example{border:1px solid #e6ddc8;border-radius:12px;margin:20px 0;background:var(--card);
+  overflow:hidden;box-shadow:var(--shadow)}
+.example>.hd{display:flex;gap:10px;align-items:baseline;padding:11px 18px;
+  background:linear-gradient(90deg,#f6ecd6,#fdfaf2);border-bottom:1px solid #ece1c8;font-weight:800;color:#6f5316}
+.example>.bd{padding:14px 20px 16px}
+.example .q{margin:0 0 10px}
+.example .ans{margin-top:12px;border-left:3px solid var(--green);background:var(--green-soft);
+  border-radius:0 9px 9px 0;padding:10px 16px}
+.example .ans .at{font-weight:800;color:var(--green);margin-bottom:4px}
+.steps{margin:8px 0;padding-left:1.3em}
+.steps li{margin:7px 0}
+
+details.exercise{border:1px solid var(--line);border-radius:11px;margin:14px 0;background:var(--card);
+  box-shadow:var(--shadow);overflow:hidden}
+details.exercise>summary{cursor:pointer;list-style:none;padding:13px 18px 13px 40px;font-weight:700;
+  position:relative;line-height:2.0;background:#fbfaf5;user-select:none}
+details.exercise>summary::-webkit-details-marker{display:none}
+details.exercise>summary::before{content:"▸";color:var(--accent);position:absolute;left:16px;top:14px;transition:transform .15s}
+details.exercise[open]>summary::before{transform:rotate(90deg)}
+details.exercise .ex-body{padding:4px 20px 16px;border-top:1px dashed var(--line)}
+details.exercise .solve{margin-top:12px;background:var(--accent-soft);border-left:3px solid var(--accent);
+  border-radius:0 9px 9px 0;padding:10px 16px}
+details.exercise .solve .at{font-weight:800;color:var(--accent-d);margin-bottom:4px}
+
+.qno{display:inline-block;min-width:52px;color:var(--accent-d);font-family:var(--mono);font-size:13.5px}
+.diff{font-size:11.5px;padding:1px 8px;border-radius:999px;margin-left:auto}
+.diff.easy{background:var(--green-soft);color:var(--green)}
+.diff.mid{background:var(--gold-soft);color:var(--gold)}
+.diff.hard{background:var(--red-soft);color:var(--red)}
+
+/* ---------- 模拟卷 ---------- */
+.paper-head{text-align:center;border-bottom:2px solid var(--ink);padding-bottom:16px;margin-bottom:8px}
+.paper-head h1{font-size:24px;margin:6px 0}
+.paper-info{display:flex;justify-content:space-between;flex-wrap:wrap;color:var(--muted);font-size:13.5px;margin-top:10px}
+.score-table td,.score-table th{text-align:center;height:34px}
+.bigq{margin:26px 0}
+.bigq>.qh{font-size:17px;font-weight:800;background:var(--accent-d);color:#fff;padding:8px 16px;border-radius:8px}
+.paper details.exercise{box-shadow:none}
+.answer-key{background:var(--purple-soft);border:1px solid #d9cdee;border-radius:12px;padding:8px 22px;margin-top:30px}
+
+/* ---------- 其他 ---------- */
+.toc-grid{columns:2;column-gap:30px;font-size:14.5px}
+@media(max-width:700px){.toc-grid{columns:1}}
+.toc-grid a{display:block;padding:4px 0;break-inside:avoid}
+.progress-wrap{position:fixed;right:18px;bottom:18px;z-index:60}
+.totop{border:1px solid var(--line-strong);background:#fff;color:var(--accent-d);width:44px;height:44px;
+  border-radius:50%;font-size:18px;cursor:pointer;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.2s}
+.totop.show{opacity:1;pointer-events:auto}
+footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 22px;color:var(--muted);font-size:13px;text-align:center}
+.katex{font-size:1.04em}
+@media print{
+  .topbar,.sidenav,.pager,.progress-wrap,.totop{display:none!important}
+  .layout{grid-template-columns:1fr}
+  body{background:#fff;font-size:11pt}
+  .box,.example,details.exercise,figure.fig,table{box-shadow:none;break-inside:avoid}
+  details.exercise>div{display:block!important}
+  details.exercise:not([open]) .ex-body{display:block}
+  a{color:var(--ink)}
+}
+
+/* ---------- 允许在 figure 内直接手写的独立 SVG 复用元件类 ---------- */
+figure svg .wire, figure > svg .wire{fill:none;stroke:#222831;stroke-width:1.9;
+  stroke-linecap:round;stroke-linejoin:round}
+figure svg .shape{stroke:#222831;stroke-width:1.9;fill:#fff;stroke-linejoin:round}
+figure svg .dot{fill:#222831}
+figure svg .wlabel{font:700 13px var(--sans);fill:#1f2530}
+figure svg .vlabel{font:12px var(--sans);fill:#6a7280}
+figure svg .plabel{font:11.5px var(--mono);fill:var(--accent-d)}
+figure svg .netlabel{font:700 12px var(--mono);fill:var(--red)}

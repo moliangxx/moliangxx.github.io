@@ -1,6 +1,6 @@
 /* ==========================================================================
    liangmo的工作台 · 打卡任务
-   独立隐藏页面，不依赖博客主题 CSS；色彩随博客四季主题（winter-season）切换
+   独立隐藏页面，不依赖博客主题 CSS；色彩随博客四季主题（localStorage: lm-season）切换
    ========================================================================== */
 
 :root {
@@ -2021,6 +2021,91 @@ a {
 }
 
 /* ---------- 响应式 ---------- */
+/* ---------- 解封后的只读提示 / 板块 ---------- */
+.nav-tag {
+  margin-left: auto;
+  padding: 1px 6px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  font-style: normal;
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  color: var(--text-3);
+  line-height: 1.5;
+}
+
+.nav-tag + .nav-idx {
+  margin-left: 4px;
+}
+
+.readonly-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 11px 15px;
+  border: 1px solid rgba(var(--accent-rgb), 0.22);
+  border-radius: 14px;
+  background: rgba(var(--accent-rgb), 0.08);
+  color: var(--text-2);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+.readonly-banner .ic {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.wb-view {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.wb-view[hidden] {
+  display: none;
+}
+
+/* ---------- 电工学复习板块 ---------- */
+.dd-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 6px 4px 2px;
+}
+
+.dd-hero h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.03em;
+}
+
+.dd-sub {
+  margin: 10px 0 0;
+  font-size: 13.5px;
+  color: var(--text-2);
+  letter-spacing: 0.02em;
+}
+
+.dd-frame {
+  display: block;
+  width: 100%;
+  height: calc(100vh - 214px);
+  min-height: 620px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #f6f4ee;
+  box-shadow: var(--shadow);
+}
+
 @media (max-width: 1180px) {
   .workspace {
     grid-template-columns: 1fr;
@@ -2166,6 +2251,16 @@ a {
 
   .cal-weekdays {
     gap: 4px;
+  }
+
+  .dd-hero {
+    align-items: flex-start;
+  }
+
+  .dd-frame {
+    height: calc(100vh - 190px);
+    min-height: 540px;
+    border-radius: 18px;
   }
 
   .field-row {

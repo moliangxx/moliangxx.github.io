@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第8章 触发器和时序逻辑电路 · 电工学下册复习</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+<script defer src="../vendor/katex/katex.min.js"></script>
+<script defer src="../vendor/katex/contrib/auto-render.min.js"></script>
+<script src="../assets/circuit.js"></script>
+<script defer src="../assets/app.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="../index.html">电工学·下册复习<small>第八版知识体系</small></a>
+    <nav class="topnav">
+      <a href="../index.html" class="">首页</a>
+      <a href="../chapters/ch01.html" class="">1</a><a href="../chapters/ch02.html" class="">2</a><a href="../chapters/ch03.html" class="">3</a><a href="../chapters/ch04.html" class="">4</a><a href="../chapters/ch05.html" class="">5</a><a href="../chapters/ch06.html" class="">6</a><a href="../chapters/ch07.html" class="">7</a><a href="../chapters/ch08.html" class="cur">8</a><a href="../chapters/ch09.html" class="">9</a><a href="../chapters/ch10.html" class="">10</a><a href="../chapters/ch11.html" class="">11</a>
+      <span class="sep"></span>
+      <a href="../papers/paper1.html" class="">模拟卷一</a>
+      <a href="../papers/paper2.html" class="">模拟卷二</a>
+      <a href="../homework.html" class="">分组18题</a>
+      <a href="../legacy/old-notes.html">旧版笔记</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+  <div class="layout">
+    
+<aside class="sidenav">
+  <h4>章节</h4>
+  <a href="../chapters/ch01.html" class="">1. 半导体器件</a><a href="../chapters/ch02.html" class="">2. 基本放大电路</a><a href="../chapters/ch03.html" class="">3. 集成运算放大电路</a><a href="../chapters/ch04.html" class="">4. 电子电路中的反馈</a><a href="../chapters/ch05.html" class="">5. 直流稳压电源</a><a href="../chapters/ch06.html" class="">6. 电力电子技术</a><a href="../chapters/ch07.html" class="">7. 门电路和组合逻辑电路</a><a href="../chapters/ch08.html" class="active">8. 触发器和时序逻辑电路</a><a href="../chapters/ch09.html" class="">9. 信号发生电路</a><a href="../chapters/ch10.html" class="">10. 存储器和可编程逻辑器件</a><a href="../chapters/ch11.html" class="">11. 模拟量和数字量的转换</a>
+  <h4 style="margin-top:14px">模拟卷</h4>
+  <a href="../papers/paper1.html" class="">模拟试卷（一）</a><a href="../papers/paper2.html" class="">模拟试卷（二）</a>
+  <a href="../homework.html" class="">分组任务 18 题</a>
+  <h4 style="margin-top:14px">工具</h4>
+  <span style="display:block;padding:4px 10px;color:var(--muted);font-size:12px;font-family:var(--mono)">python tools/serve.py</span>
+  <a href="../README.md">使用说明 README</a>
+</aside>
+    <main>
+      <div class="crumb"><a href="../index.html">首页</a> / 第8章</div>
+      <div class="chapter-head">
+        <h1>第8章　触发器和时序逻辑电路</h1>
+        <p class="lead">RS/JK/D触发器、寄存器、计数器与时序分析</p>
+      </div>
+<!-- ============ 第8章 触发器和时序逻辑电路 ============ -->
+
+<h3 class="sec" id="s1">一、触发器：记住特性方程</h3>
+<figure class="fig">
+  <div id="fig-8-1" class="ckt" data-static="1"><svg viewBox="0 0 600 250" width="600" height="250" preserveAspectRatio="xMidYMid meet" role="img" aria-label="电路图" data-fig="fig-8-1"><defs><marker id="cktArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#222831"/></marker></defs><g transform="translate(180,125) rotate(0)"><rect x="-60" y="-60" width="120" height="120" rx="6" class="shape fill-soft"/><line x1="-70" y1="-46" x2="-60" y2="-46" class="wire"/><line x1="-70" y1="0" x2="-60" y2="0" class="wire"/><line x1="-70" y1="46" x2="-60" y2="46" class="wire"/><line x1="60" y1="-46" x2="70" y2="-46" class="wire"/><line x1="60" y1="46" x2="70" y2="46" class="wire"/><text x="0" y="-43" text-anchor="middle" class="wlabel" style="font-size:14px">JK 触发器</text><text x="-54" y="-42" class="plabel" text-anchor="start">J</text><text x="-54" y="4" class="plabel" text-anchor="start">C1 ></text><text x="-54" y="50" class="plabel" text-anchor="start">K</text><text x="54" y="-42" class="plabel" text-anchor="end">Q</text><text x="54" y="50" class="plabel" text-anchor="end">Q′</text></g><g transform="translate(430,125) rotate(0)"><rect x="-60" y="-50" width="120" height="100" rx="6" class="shape fill-soft"/><line x1="-70" y1="-36" x2="-60" y2="-36" class="wire"/><line x1="-70" y1="36" x2="-60" y2="36" class="wire"/><line x1="60" y1="-36" x2="70" y2="-36" class="wire"/><line x1="60" y1="36" x2="70" y2="36" class="wire"/><text x="0" y="5" text-anchor="middle" class="wlabel" style="font-size:14px">D 触发器</text><text x="-54" y="-32" class="plabel" text-anchor="start">D</text><text x="-54" y="40" class="plabel" text-anchor="start">C1 ></text><text x="54" y="-32" class="plabel" text-anchor="end">Q</text><text x="54" y="40" class="plabel" text-anchor="end">Q′</text></g><text x="180" y="210" text-anchor="middle" class="vlabel" style="">Q* = JQ′ + K′Q</text><text x="430" y="200" text-anchor="middle" class="vlabel" style="">Q* = D</text></svg></div>
+  <figcaption><b>图 8-1</b>　JK 与 D 触发器逻辑符号（\(>\) 表示时钟输入端，实际器件常带小圆圈表示下降沿触发）。</figcaption>
+</figure>
+
+
+<table>
+  <thead><tr><th>触发器</th><th>特性方程 / 功能</th></tr></thead>
+  <tbody>
+    <tr><td>RS</td><td>\(Q^*=S+R'Q\)，约束 \(SR=0\)（不允许同时有效）</td></tr>
+    <tr><td>JK</td><td>\(Q^*=JQ'+K'Q\)；\(JK=00\) 保持，01 置 0，10 置 1，11 翻转</td></tr>
+    <tr><td>D</td><td>\(Q^*=D\)（次态等于时钟有效沿前的 D）</td></tr>
+    <tr><td>T</td><td>\(Q^*=T\oplus Q\)；\(T=1\) 翻转，\(T=0\) 保持</td></tr>
+  </tbody>
+</table>
+<div class="box warn">
+  <p class="bt">注意“现态 Q”与“次态 Q*”</p>
+  <p>特性方程右边的 \(Q\) 是时钟有效沿<strong>之前</strong>的状态；异步置位/复位（\(\overline{S_D},\overline{R_D}\)）
+  通常优先级最高且多为低有效，不受时钟控制。</p>
+</div>
+
+<h3 class="sec" id="s2">二、寄存器与计数器</h3>
+<ul>
+  <li><strong>数码寄存器</strong>：并行存/取；<strong>移位寄存器</strong>：在时钟下逐位左/右移，可实现串并转换。</li>
+  <li><strong>二进制计数器</strong>：\(n\) 位有 \(2^n\) 个状态；同步计数器各触发器共用时钟，翻转由进位使能控制。</li>
+  <li><strong>十进制（8421）计数器</strong>：计到 1001 后回到 0000。</li>
+  <li><strong>任意进制（N 进制）</strong>：常用反馈清零法/反馈置数法。清零法利用“第 N 个状态”产生清零信号，
+      使有效循环为 \(0\sim N-1\)。</li>
+</ul>
+
+<h3 class="sec" id="s3">三、时序电路分析步骤</h3>
+<div class="box key">
+  <ol class="steps">
+    <li>写<strong>驱动方程</strong>（各触发器输入表达式）、时钟方程、输出方程。</li>
+    <li>代入特性方程得<strong>状态方程</strong>。</li>
+    <li>列状态转换表 / 画状态图，检查能否自启动。</li>
+    <li>说明功能（几进制、能否自启动）。</li>
+  </ol>
+</div>
+
+<figure class="fig">
+  <div id="fig-8-2" class="ckt" data-static="1"><svg viewBox="0 0 640 220" width="640" height="220" preserveAspectRatio="xMidYMid meet" role="img" aria-label="电路图" data-fig="fig-8-2"><defs><marker id="cktArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#222831"/></marker></defs><path d="M50,79 L88,79" class="wire " /><path d="M192,100 L202,100" class="wire " /><path d="M202,100 L202,79" class="wire " /><path d="M202,79 L208,79" class="wire " /><path d="M312,100 L322,100" class="wire " /><path d="M322,100 L322,79" class="wire " /><path d="M322,79 L328,79" class="wire " /><path d="M432,100 L442,100" class="wire " /><path d="M442,100 L442,79" class="wire " /><path d="M442,79 L448,79" class="wire " /><path d="M552,100 L600,100" class="wire " /><path d="M88,121 L88,170" class="wire " /><path d="M208,121 L208,170" class="wire " /><path d="M328,121 L328,170" class="wire " /><path d="M448,121 L448,170" class="wire " /><path d="M50,170 L448,170" class="wire " /><g transform="translate(140,100) rotate(0)"><rect x="-42" y="-35" width="84" height="70" rx="6" class="shape fill-soft"/><line x1="-52" y1="-21" x2="-42" y2="-21" class="wire"/><line x1="-52" y1="21" x2="-42" y2="21" class="wire"/><line x1="42" y1="0" x2="52" y2="0" class="wire"/><text x="0" y="5" text-anchor="middle" class="wlabel" style="font-size:14px">FF1</text><text x="-36" y="-17" class="plabel" text-anchor="start">D</text><text x="-36" y="25" class="plabel" text-anchor="start">C</text><text x="36" y="4" class="plabel" text-anchor="end">Q</text></g><g transform="translate(260,100) rotate(0)"><rect x="-42" y="-35" width="84" height="70" rx="6" class="shape fill-soft"/><line x1="-52" y1="-21" x2="-42" y2="-21" class="wire"/><line x1="-52" y1="21" x2="-42" y2="21" class="wire"/><line x1="42" y1="0" x2="52" y2="0" class="wire"/><text x="0" y="5" text-anchor="middle" class="wlabel" style="font-size:14px">FF2</text><text x="-36" y="-17" class="plabel" text-anchor="start">D</text><text x="-36" y="25" class="plabel" text-anchor="start">C</text><text x="36" y="4" class="plabel" text-anchor="end">Q</text></g><g transform="translate(380,100) rotate(0)"><rect x="-42" y="-35" width="84" height="70" rx="6" class="shape fill-soft"/><line x1="-52" y1="-21" x2="-42" y2="-21" class="wire"/><line x1="-52" y1="21" x2="-42" y2="21" class="wire"/><line x1="42" y1="0" x2="52" y2="0" class="wire"/><text x="0" y="5" text-anchor="middle" class="wlabel" style="font-size:14px">FF3</text><text x="-36" y="-17" class="plabel" text-anchor="start">D</text><text x="-36" y="25" class="plabel" text-anchor="start">C</text><text x="36" y="4" class="plabel" text-anchor="end">Q</text></g><g transform="translate(500,100) rotate(0)"><rect x="-42" y="-35" width="84" height="70" rx="6" class="shape fill-soft"/><line x1="-52" y1="-21" x2="-42" y2="-21" class="wire"/><line x1="-52" y1="21" x2="-42" y2="21" class="wire"/><line x1="42" y1="0" x2="52" y2="0" class="wire"/><text x="0" y="5" text-anchor="middle" class="wlabel" style="font-size:14px">FF4</text><text x="-36" y="-17" class="plabel" text-anchor="start">D</text><text x="-36" y="25" class="plabel" text-anchor="start">C</text><text x="36" y="4" class="plabel" text-anchor="end">Q</text></g><circle cx="88" cy="170" r="3.4" class="dot"/><circle cx="208" cy="170" r="3.4" class="dot"/><circle cx="328" cy="170" r="3.4" class="dot"/><text x="40" y="74" text-anchor="end" class="netlabel" style="">D<tspan baseline-shift="sub" font-size="0.76em">i</tspan></text><text x="40" y="174" text-anchor="end" class="netlabel" style="">CP</text><text x="606" y="104" text-anchor="start" class="netlabel" style="">Q<tspan baseline-shift="sub" font-size="0.76em">3</tspan></text></svg></div>
+  <figcaption><b>图 8-2</b>　四位右移移位寄存器：各级 D 触发器共用时钟 CP，前一级的 Q 接后一级的 D；每来一个时钟有效沿，数据右移一位（串行输入、并行输出）。</figcaption>
+</figure>
+
+
+<h3 class="sec" id="s4">四、例题</h3>
+<div class="example">
+  <div class="hd">【例 8-1】JK 触发器次态</div>
+  <div class="bd">
+    <p class="q">下降沿 JK 触发器初态 \(Q=0\)，已知 \(J=1,K=1\)，问第一个、第二个有效时钟后 \(Q\) 分别是什么？</p>
+    <div class="ans">
+      <p>\(J=K=1\) 时为翻转功能：\(Q^*=Q'\)。故第一个下降沿后 \(Q=1\)，第二个下降沿后 \(Q=0\)。</p>
+    </div>
+  </div>
+</div>
+<div class="example">
+  <div class="hd">【例 8-2】用清零法把 16 进制计数器改成 10 进制</div>
+  <div class="bd">
+    <p class="q">用 4 位同步二进制计数器（带异步高有效清零端 CLR）构成十进制计数器，说明清零信号取哪个状态。</p>
+    <div class="ans">
+      <p>十进制有效状态为 \(0000\sim1001\)。异步清零存在短暂过渡状态，取计数到
+      <strong>1010（10）</strong>时译码产生 CLR：
+      \[CLR=Q_3Q_1\]（1010 中为 1 的位是 \(Q_3,Q_1\)）。
+      1010 仅为瞬时清零状态，稳定循环为 \(0000\sim1001\)，即十进制。若用同步清零，则取 1001 译码。</p>
+    </div>
+  </div>
+</div>
+
+<div class="example">
+  <div class="hd">【例 8-3】扭环形（约翰逊）计数器</div>
+  <div class="bd">
+    <p class="q">图 8-2 是 4 位右移移位寄存器，若把串行输入改接为 \(D_i=\overline{Q_3}\)（末级 Q 经反相器接回第一级的 D），电路成为什么计数器？
+      设初态 0000，写出状态转换表，求模值；这种计数器有什么优点？</p>
+    <div class="ans">
+      <div class="at">解</div>
+      <ol class="steps">
+        <li>每来一个 CP 有效沿，各触发器同时右移一位：\(Q_0^{n+1}=\overline{Q_3^n}\)，\(Q_1^{n+1}=Q_0^n\)，\(Q_2^{n+1}=Q_1^n\)，\(Q_3^{n+1}=Q_2^n\)。
+          这种首尾反相反馈的移位寄存器称为<strong>扭环形计数器（约翰逊计数器）</strong>。</li>
+        <li>按图从左到右记作 \(Q_0Q_1Q_2Q_3\)，状态转换：
+          \[0000\to1000\to1100\to1110\to1111\to0111\to0011\to0001\to0000\]</li>
+        <li>共有 8 个有效状态循环，故为 <strong>模 8 计数器</strong>（\(n\) 位扭环形计数器模值为 \(2n\)）。</li>
+      </ol>
+      <table>
+        <tr><th>CP 脉冲</th><th>Q0</th><th>Q1</th><th>Q2</th><th>Q3</th></tr>
+        <tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+        <tr><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+        <tr><td>2</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+        <tr><td>3</td><td>1</td><td>1</td><td>1</td><td>0</td></tr>
+        <tr><td>4</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+        <tr><td>5</td><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+        <tr><td>6</td><td>0</td><td>0</td><td>1</td><td>1</td></tr>
+        <tr><td>7</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+        <tr><td>8</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+      </table>
+      <p><strong>优点与注意：</strong>每次状态转换只有一位变化，译码时不会产生竞争冒险毛刺；有效状态数 \(2n\) 少于 \(2^n\)，其余为无效状态，
+          实际需加自启动设计（如修改反馈逻辑），防止上电落入无效循环。</p>
+    </div>
+  </div>
+</div>
+
+<div class="example">
+  <div class="hd">【例 8-4】用 74LS161 同步置数法构成六进制计数器</div>
+  <div class="bd">
+    <p class="q">74LS161 为 4 位同步二进制加法计数器，具有同步置数端 \(\overline{LD}\)（低电平有效）：\(\overline{LD}=0\) 时在下一个 CP 上升沿将 \(D_3D_2D_1D_0\) 置入。
+      数据端接 \(D_3D_2D_1D_0=0000\)，计数使能端均接 1。用同步置数法设计六进制计数器：说明检测哪个状态、写出 \(\overline{LD}\) 的表达式，并列出有效状态循环。</p>
+    <div class="ans">
+      <div class="at">解</div>
+      <ol class="steps">
+        <li><strong>确定有效状态：</strong>六进制需 6 个状态，取 \(0000\sim0101\)（十进制 0～5），最后一个有效状态为 \(0101\)，即 \(Q_2=1、Q_0=1\)。</li>
+        <li><strong>写出置数条件：</strong>当计到 \(0101\) 时令 \(\overline{LD}=0\)，下一个 CP 沿置入 \(0000\)：
+          \[\overline{LD}=\overline{Q_2Q_0}\]
+          用一个二输入与非门检测 \(Q_2、Q_0\) 即可（若希望计数器继续计数，使能端 EP、ET 保持高电平）。</li>
+        <li><strong>状态循环：</strong>
+          \[0000\to0001\to0010\to0011\to0100\to0101\to0000\]</li>
+        <li>计到 \(0101\) 后 \(\overline{LD}=0\)，但因置数是<strong>同步</strong>的，要等到下一个 CP 上升沿才回到 0000，既不产生过渡状态，也不依靠窄脉冲，工作可靠；
+          而异步清零法需检测 \(0110\) 并立即清零，会出现短暂的过渡状态。</li>
+      </ol>
+      <p><strong>置数法与清零法对比：</strong>置数法（同步）状态数 = 置数值到终止值之间的个数；清零法（异步）需检测到第 N+1 个状态，存在毛刺风险。</p>
+    </div>
+  </div>
+</div>
+
+<h3 class="sec" id="s5">五、练习</h3>
+<details class="exercise">
+  <summary><span class="qno">练习 8-1</span>D 触发器 \(D=Q'\)，接成什么功能？<span class="diff easy">转换</span></summary>
+  <div class="ex-body"><div class="solve"><div class="at">详解</div>
+    <p>由 \(Q^*=D=Q'\)，每个有效沿翻转一次，构成 <strong>T′ 触发器（二分频器）</strong>，
+    输出频率为时钟的一半。</p>
+  </div></div>
+</details>
+<details class="exercise">
+  <summary><span class="qno">练习 8-2</span>3 位二进制加法计数器从 000 计到 111，共多少个状态？最大分频关系？
+    <span class="diff easy">计数</span></summary>
+  <div class="ex-body"><div class="solve"><div class="at">详解</div>
+    <p>\(2^3=8\) 个状态，为八进制；最高位 \(Q_2\) 频率为时钟的 \(1/8\)。</p>
+  </div></div>
+</details>
+<details class="exercise">
+  <summary><span class="qno">练习 8-3</span>JK 触发器 \(Q=1\)，要使次态为 0，J、K 应如何取值？列出所有可能。
+    <span class="diff mid">特性表</span></summary>
+  <div class="ex-body"><div class="solve"><div class="at">详解</div>
+    <p>由 \(Q^*=JQ'+K'Q\)，现态 \(Q=1\) 时 \(Q^*=K'\)。要 \(Q^*=0\) 需 \(K=1\)，而 \(J\) 任意：
+    即 \(JK=01\)（置 0）或 \(11\)（翻转，1→0）。</p>
+  </div></div>
+</details>
+<div class="box fast">
+  <p class="bt">⚡ 速记</p>
+  <p>JK：<strong>00 保持、01 置 0、10 置 1、11 翻转</strong>；D：<strong>跟随 D</strong>。
+  异步清零看电平/沿，反馈清零法比反馈置数法多一个瞬态。</p>
+</div>
+
+
+<div class="box tip" id="ask-box">
+  <p class="bt">📮 本章错题 / 教材题定制解析</p>
+  <p>刷教材或做题时卡住，把<strong>题号、已知参数、你的步骤（或题目照片）</strong>发过来，
+  我会按“考点 → 思路 → 分步计算 → 对应电路图 → 易错点”补成一张解析卡，加到本页。
+  你也可以把题目文本放进 <code>content/ch08.html</code> 末尾的错题区，重新运行
+  <code>python tools/build.py</code> 即可。</p>
+</div>
+
+<div class="pager"><a class="prev" href="ch07.html">← 第7章 门电路和组合逻辑电路</a><a class="next" href="ch09.html">第9章 信号发生电路 →</a></div>
+    </main>
+  </div>
+</div>
+<button class="totop" id="totop" title="回到顶部">↑</button>
+<footer>
+  本资料为依据第八版知识体系自编的学习辅助内容，非教材原文；电路图为程序绘制的示意图。<br>
+  教材原题请在正版教材上完成，遇到不会的题可按“题号+已知条件”单发获取逐题解析。
+</footer>
+</body>
+</html>
