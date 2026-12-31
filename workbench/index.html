@@ -9,8 +9,8 @@
   <meta name="theme-color" content="#0b1018">
   <title>liangmo的工作台</title>
   <link rel="icon" type="image/webp" href="/img/brand/favicon.webp">
-  <link rel="stylesheet" href="/workbench/workbench.css?v=20261231a">
-  <script src="/workbench/workbench.js?v=20261231a" defer></script>
+  <link rel="stylesheet" href="/workbench/workbench.css?v=20261231b">
+  <script src="/workbench/workbench.js?v=20261231b" defer></script>
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
@@ -18,26 +18,32 @@
     <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
     <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
-    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5 5 6v6c0 4.2 2.9 7.3 7 8.5 4.1-1.2 7-4.3 7-8.5V6l-7-2.5Z"/><path d="m9.2 12.2 2 2 3.6-3.8"/></symbol>
     <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3.5c.8 3-.8 4.6-2.2 6.2C8.3 11.4 7 13 7 15.4A5.2 5.2 0 0 0 12.2 20c3 0 5.3-2.1 5.3-5.1 0-2.2-1.1-3.7-2.3-5.1-.5 1.3-1.3 2-2.2 2.3.4-2.8-.1-5.6-1-8.6Z"/></symbol>
     <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5.5 12.5 4.2 4.2 8.8-9.2"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21V5.5Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></symbol>
     <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3Z"/><path d="m13.5 6.5 3 3"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.9 12.2a1.5 1.5 0 0 0 1.5 1.3h6.2a1.5 1.5 0 0 0 1.5-1.3L18.5 7"/><path d="M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M4.5 19.5h15"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15.5V4.5M7.5 9 12 4.5 16.5 9M4.5 19.5h15"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
   </svg>
 
   <div class="wb-bg" aria-hidden="true"></div>
+  <div class="wb-veil" aria-hidden="true"></div>
 
-  <!-- 工作台已解封：无需令牌直接进入；打卡任务只读，静态令牌配置见 workbench.js 顶部 -->
   <div id="app" class="app">
     <header class="topbar">
       <div class="topbar-left">
-        <button type="button" class="icon-btn sidebar-toggle" id="sidebar-toggle" aria-label="打开板块菜单">
+        <button type="button" class="icon-btn sidebar-toggle" id="sidebar-toggle" aria-label="打开菜单">
           <svg class="ic"><use href="#i-menu"/></svg>
         </button>
         <a class="brand" href="#/" aria-label="liangmo的工作台">
-          <span class="brand-mark brand-mark-sm" aria-hidden="true">墨</span>
+          <span class="brand-mark" aria-hidden="true">墨</span>
           <span class="brand-text">
             <strong>liangmo的工作台</strong>
             <em>个人工作台</em>
@@ -45,64 +51,65 @@
         </a>
       </div>
       <div class="topbar-right">
+        <div class="season-dots" id="season-dots" role="group" aria-label="切换季节主题">
+          <button type="button" class="season-dot is-spring" data-season="spring" aria-label="春季主题" title="春"></button>
+          <button type="button" class="season-dot is-summer" data-season="summer" aria-label="夏季主题" title="夏"></button>
+          <button type="button" class="season-dot is-autumn" data-season="autumn" aria-label="秋季主题" title="秋"></button>
+          <button type="button" class="season-dot is-winter" data-season="winter" aria-label="冬季主题" title="冬"></button>
+        </div>
         <div class="today-chip" title="今天">
           <svg class="ic"><use href="#i-calendar"/></svg>
-          <span id="topbar-date">12月31日 周四</span>
+          <span id="topbar-date">--</span>
         </div>
-        <a class="btn btn-ghost btn-sm" href="/">
-          <span>返回博客</span>
-        </a>
+        <a class="btn btn-ghost btn-sm" href="/">返回博客</a>
       </div>
     </header>
 
     <div class="shell">
       <aside class="sidebar" id="sidebar" aria-label="工作台导航">
         <nav class="side-nav">
-          <p class="side-label">个人板块</p>
+          <p class="side-label">板块</p>
           <button type="button" class="nav-item is-active" data-section="checkin" aria-current="page">
             <svg class="ic"><use href="#i-calendar"/></svg>
             <span>打卡任务</span>
-            <em class="nav-tag">只读</em>
             <em class="nav-idx">01</em>
           </button>
-          <button type="button" class="nav-item" data-section="diandong">
+          <button type="button" class="nav-item" data-section="diangongxue">
             <svg class="ic"><use href="#i-book"/></svg>
             <span>电工学复习</span>
             <em class="nav-idx">02</em>
           </button>
         </nav>
 
-        <div class="side-security">
-          <div class="sec-head">
-            <svg class="ic"><use href="#i-shield"/></svg>
-            <span>只读模式</span>
-          </div>
-          <p>工作台已解封，无需令牌进入；打卡任务保留历史记录，仅供查看。</p>
-          <p class="sync-line" id="sync-line"><i aria-hidden="true"></i><span id="sync-text">只读模式</span></p>
+        <div class="side-tools">
+          <p class="side-label">数据备份</p>
+          <button type="button" class="tool-btn" id="export-btn">
+            <svg class="ic"><use href="#i-download"/></svg><span>导出备份</span>
+          </button>
+          <button type="button" class="tool-btn" id="import-btn">
+            <svg class="ic"><use href="#i-upload"/></svg><span>导入备份</span>
+          </button>
+          <input type="file" id="import-file" accept="application/json,.json" hidden>
+          <button type="button" class="sync-line" id="sync-line" title="点击刷新"><i aria-hidden="true"></i><span id="sync-text">连接中…</span></button>
         </div>
       </aside>
       <div class="sidebar-mask" id="sidebar-mask" hidden></div>
 
       <main class="main" id="main">
-        <!-- 板块 01：打卡任务（只读） -->
+        <!-- 板块 01：打卡任务 -->
         <div class="wb-view" id="view-checkin">
           <section class="hero">
             <div class="hero-text">
-              <p class="eyebrow">PERSONAL DASHBOARD <span>/</span> 01</p>
+              <p class="eyebrow">CHECK-IN <span>/</span> 01</p>
               <h1>打卡任务</h1>
               <p class="hero-sub">把想坚持的事，放进每一天。</p>
             </div>
             <div class="hero-date" aria-label="今天日期">
               <span>今天</span>
-              <strong id="hero-day">12月31日</strong>
-              <em id="hero-week">周四</em>
+              <strong id="hero-day">--</strong>
+              <em id="hero-week">--</em>
             </div>
           </section>
-
-          <div class="readonly-banner" role="status">
-            <svg class="ic"><use href="#i-shield"/></svg>
-            <span>打卡任务已转为只读：新增任务、打卡、编辑与一句话发表均已关闭，仅保留历史记录查看。</span>
-          </div>
 
           <section class="stats" id="stats" aria-label="打卡统计"></section>
 
@@ -110,8 +117,8 @@
             <section class="card calendar-card" aria-labelledby="cal-title">
               <header class="card-head cal-head">
                 <div>
-                  <h2 class="cal-month" id="cal-title">2026年12月</h2>
-                  <p class="card-sub">点选日期查看当天记录</p>
+                  <h2 class="cal-month" id="cal-title">----</h2>
+                  <p class="card-sub">点选日期查看与补打卡</p>
                 </div>
                 <div class="cal-controls">
                   <button type="button" class="icon-btn" id="cal-prev" aria-label="上个月">
@@ -129,7 +136,7 @@
               <div class="cal-grid" id="cal-grid"></div>
               <footer class="cal-legend">
                 <span><i class="lg-dot"></i>已打卡</span>
-                <span><i class="lg-note">”</i>有记录</span>
+                <span><i class="lg-note"></i>有记录</span>
                 <span><i class="lg-today"></i>今天</span>
               </footer>
             </section>
@@ -138,29 +145,18 @@
               <header class="day-head">
                 <div>
                   <p class="day-kicker" id="day-kicker">TODAY</p>
-                  <h2 id="day-title">12月31日</h2>
-                  <p class="day-week" id="day-week">星期四</p>
+                  <h2 id="day-title">--</h2>
+                  <p class="day-week" id="day-week">--</p>
                 </div>
-                <span class="status-chip" id="day-chip">今日未打卡</span>
+                <span class="status-chip" id="day-chip">--</span>
               </header>
 
               <div class="day-body">
-                <div class="day-section">
-                  <div class="sec-title-row">
-                    <h3 id="day-tasks-title">今日任务</h3>
-                    <span class="count-pill" id="day-tasks-count">0 / 0</span>
-                  </div>
-                  <div id="day-tasks" class="day-tasks"></div>
-                  <p class="day-hint" id="day-hint" hidden></p>
+                <div class="sec-title-row">
+                  <h3 id="day-tasks-title">今日任务</h3>
+                  <span class="count-pill" id="day-tasks-count">0 / 0</span>
                 </div>
-
-                <div class="day-section note-section">
-                  <div class="sec-title-row">
-                    <h3 id="note-title">当日记录</h3>
-                    <span class="note-count" id="note-count" hidden>0 / 80</span>
-                  </div>
-                  <div id="note-view" class="note-view" hidden></div>
-                </div>
+                <div id="day-tasks" class="day-tasks"></div>
               </div>
             </section>
           </div>
@@ -168,34 +164,118 @@
           <section class="card tasks-card" aria-labelledby="tasks-title">
             <header class="card-head">
               <div>
-                <h2 id="tasks-title">历史任务</h2>
-                <p class="card-sub">只读查看任务时间范围与累计打卡天数</p>
+                <h2 id="tasks-title">我的任务</h2>
+                <p class="card-sub">任务内容支持 Markdown，起止日期内任意一天都可以打卡</p>
               </div>
+              <button type="button" class="btn btn-primary" id="new-task-btn">
+                <svg class="ic"><use href="#i-plus"/></svg><span>新建任务</span>
+              </button>
             </header>
             <div id="task-list" class="task-list"></div>
           </section>
-
-          <footer class="wb-foot">
-            <span>liangmo的工作台</span><i></i><span>只读模式 · 无需令牌</span>
-          </footer>
         </div>
 
         <!-- 板块 02：电工学（下册）复习资料 -->
-        <section class="wb-view dd-view" id="view-diandong" hidden>
+        <section class="wb-view dd-view" id="view-diangongxue" hidden>
           <header class="dd-hero">
             <div>
               <p class="eyebrow">REVIEW MATERIALS <span>/</span> 02</p>
               <h1>电工学（下册）</h1>
               <p class="dd-sub">电子技术复习资料库 · 11 章知识体系 · 典型例题 · 模拟卷 · 分组 18 题</p>
             </div>
-            <a class="btn btn-ghost btn-sm" href="/workbench/diandong/" target="_blank" rel="noopener noreferrer">
-              <svg class="ic"><use href="#i-external"/></svg>
-              <span>新窗口打开</span>
+            <a class="btn btn-ghost btn-sm" href="/workbench/diangongxue/" target="_blank" rel="noopener noreferrer">
+              <svg class="ic"><use href="#i-external"/></svg><span>新窗口打开</span>
             </a>
           </header>
-          <iframe class="dd-frame" id="diandong-frame" src="/workbench/diandong/" title="电工学（下册）复习资料" loading="lazy"></iframe>
+          <iframe class="dd-frame" id="diangongxue-frame" src="/workbench/diangongxue/" title="电工学（下册）复习资料" loading="lazy"></iframe>
         </section>
       </main>
+    </div>
+  </div>
+
+  <!-- 密码验证（仅打卡 / 保存 / 任务管理 / 导入时需要） -->
+  <div class="modal-mask" id="pass-modal" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="pass-title">
+      <header class="modal-head">
+        <h2 id="pass-title"><svg class="ic"><use href="#i-lock"/></svg>验证密码</h2>
+        <button type="button" class="icon-btn modal-close" data-close="pass-modal" aria-label="关闭">
+          <svg class="ic"><use href="#i-x"/></svg>
+        </button>
+      </header>
+      <form id="pass-form" class="modal-body" novalidate>
+        <label class="field">
+          <span>打卡密码</span>
+          <input type="password" id="pass-input" autocomplete="current-password" placeholder="输入密码后继续">
+        </label>
+        <p class="form-error" id="pass-error" role="alert" hidden></p>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" data-close="pass-modal">取消</button>
+          <button type="submit" class="btn btn-primary">确认</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 新建 / 编辑任务 -->
+  <div class="modal-mask" id="task-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="task-modal-title">
+      <header class="modal-head">
+        <h2 id="task-modal-title">新建任务</h2>
+        <button type="button" class="icon-btn modal-close" data-close="task-modal" aria-label="关闭">
+          <svg class="ic"><use href="#i-x"/></svg>
+        </button>
+      </header>
+      <form id="task-form" class="modal-body" novalidate>
+        <input type="hidden" id="task-id">
+        <div class="task-edit-grid">
+          <label class="field">
+            <span>任务内容 <em>Markdown</em></span>
+            <textarea id="task-content" rows="9" placeholder="## 每天背 30 个单词&#10;&#10;- 早上过一遍&#10;- 睡前复习&#10;&#10;> 写清楚为什么坚持，会更容易坚持。"></textarea>
+          </label>
+          <div class="field">
+            <span>实时预览</span>
+            <div class="md-preview" id="task-preview"></div>
+          </div>
+        </div>
+        <div class="task-fields">
+          <label class="field">
+            <span>开始日期</span>
+            <input type="date" id="task-start" required>
+          </label>
+          <label class="field">
+            <span>结束日期</span>
+            <input type="date" id="task-end" required>
+          </label>
+          <div class="field">
+            <span>标记颜色</span>
+            <div class="color-picker" id="color-picker" role="radiogroup" aria-label="标记颜色"></div>
+          </div>
+        </div>
+        <p class="form-error" id="task-error" role="alert" hidden></p>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" data-close="task-modal">取消</button>
+          <button type="submit" class="btn btn-primary">保存任务</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 确认框 -->
+  <div class="modal-mask" id="confirm-modal" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <header class="modal-head">
+        <h2 id="confirm-title">请确认</h2>
+        <button type="button" class="icon-btn modal-close" data-close="confirm-modal" aria-label="关闭">
+          <svg class="ic"><use href="#i-x"/></svg>
+        </button>
+      </header>
+      <div class="modal-body">
+        <p class="confirm-text" id="confirm-text"></p>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" data-close="confirm-modal">取消</button>
+          <button type="button" class="btn btn-danger" id="confirm-ok">确定</button>
+        </div>
+      </div>
     </div>
   </div>
 
