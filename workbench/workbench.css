@@ -1,6 +1,9 @@
 /* ==========================================================================
    liangmo 的工作台
-   独立页面，不依赖博客主题 CSS；四季配色由 html[data-season] 切换
+   独立页面，但视觉与交互复用博客四季主题：
+   - 背景 / 点击特效 / 背景粒子 / 指针光晕 / 水波纹：由 /js/season.js 驱动，
+     令牌（--lm-season-bg / --lm-click-color / --lm-cursor*）与博客 season.css 保持一致
+   - 卡片容器：沿用博客的玻璃盒子（--panel / --line / --shadow），随 html[data-season] 变色
    ========================================================================== */
 
 :root {
@@ -8,19 +11,23 @@
   --accent-rgb: 191, 227, 255;
   --accent-2: #f2b36d;
   --accent-ink: #0a1522;
-  --season-bg: url("/img/season/winter/background.jpg");
+  --lm-season-bg: url("/img/season/winter/background.jpg");
+  --lm-click-color: 255, 250, 240;
+  --lm-cursor: url("/img/season/winter/cursor.png") 16 16, auto;
+  --lm-cursor-hover: url("/img/season/winter/cursor-hover.png") 16 16, pointer;
+  --lm-cursor-press: url("/img/season/winter/cursor-press.png") 16 16, pointer;
   --glow: rgba(191, 227, 255, 0.16);
 
-  --bg: #080d14;
-  --panel: rgba(14, 22, 33, 0.66);
-  --panel-solid: #111a26;
-  --panel-soft: rgba(255, 255, 255, 0.035);
-  --panel-hover: rgba(255, 255, 255, 0.06);
-  --line: rgba(255, 255, 255, 0.085);
-  --line-strong: rgba(255, 255, 255, 0.16);
-  --text: #f4f1ea;
-  --text-2: #b8bec7;
-  --text-3: #7e8896;
+  --bg: #10141b;
+  --panel: rgba(23, 29, 38, 0.56);
+  --panel-solid: #151b24;
+  --panel-soft: rgba(var(--accent-rgb), 0.07);
+  --panel-hover: rgba(var(--accent-rgb), 0.11);
+  --line: rgba(var(--accent-rgb), 0.2);
+  --line-strong: rgba(var(--accent-rgb), 0.42);
+  --text: #f8f4ec;
+  --text-2: #d6cec2;
+  --text-3: #a9a294;
   --good: #8fd0a8;
   --danger: #ed8f84;
   --warn: #f0c674;
@@ -28,7 +35,10 @@
   --radius: 22px;
   --radius-md: 16px;
   --radius-sm: 11px;
-  --shadow: 0 28px 70px -34px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.045) inset;
+  --shadow: 0 18px 44px -18px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 22px rgba(var(--accent-rgb), 0.06);
+  --shadow-hover: 0 28px 60px -20px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(var(--accent-rgb), 0.22),
+    0 0 42px -12px rgba(var(--accent-rgb), 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.24);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --font-body: "Noto Sans SC", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
@@ -40,7 +50,11 @@ html[data-season="spring"] {
   --accent-rgb: 243, 201, 196;
   --accent-2: #b9dec4;
   --accent-ink: #2a1a1e;
-  --season-bg: url("/img/season/spring/background.jpg");
+  --lm-season-bg: url("/img/season/spring/background.jpg");
+  --lm-click-color: 255, 208, 222;
+  --lm-cursor: url("/img/season/spring/cursor.png") 16 16, auto;
+  --lm-cursor-hover: url("/img/season/spring/cursor-hover.png") 16 16, pointer;
+  --lm-cursor-press: url("/img/season/spring/cursor-press.png") 16 16, pointer;
   --glow: rgba(243, 201, 196, 0.16);
 }
 
@@ -49,7 +63,11 @@ html[data-season="summer"] {
   --accent-rgb: 217, 232, 168;
   --accent-2: #f2b36d;
   --accent-ink: #18200c;
-  --season-bg: url("/img/season/summer/background.jpg");
+  --lm-season-bg: url("/img/season/summer/background.jpg");
+  --lm-click-color: 236, 248, 200;
+  --lm-cursor: url("/img/season/summer/cursor.png") 16 16, auto;
+  --lm-cursor-hover: url("/img/season/summer/cursor-hover.png") 16 16, pointer;
+  --lm-cursor-press: url("/img/season/summer/cursor-press.png") 16 16, pointer;
   --glow: rgba(217, 232, 168, 0.15);
 }
 
@@ -58,7 +76,11 @@ html[data-season="autumn"] {
   --accent-rgb: 242, 179, 109;
   --accent-2: #e07a4f;
   --accent-ink: #241408;
-  --season-bg: url("/img/season/autumn/background.jpg");
+  --lm-season-bg: url("/img/season/autumn/background.jpg");
+  --lm-click-color: 255, 186, 120;
+  --lm-cursor: url("/img/season/autumn/cursor.png") 16 16, auto;
+  --lm-cursor-hover: url("/img/season/autumn/cursor-hover.png") 16 16, pointer;
+  --lm-cursor-press: url("/img/season/autumn/cursor-press.png") 16 16, pointer;
   --glow: rgba(242, 179, 109, 0.16);
 }
 
@@ -67,7 +89,11 @@ html[data-season="winter"] {
   --accent-rgb: 191, 227, 255;
   --accent-2: #f2b36d;
   --accent-ink: #0a1522;
-  --season-bg: url("/img/season/winter/background.jpg");
+  --lm-season-bg: url("/img/season/winter/background.jpg");
+  --lm-click-color: 255, 250, 240;
+  --lm-cursor: url("/img/season/winter/cursor.png") 16 16, auto;
+  --lm-cursor-hover: url("/img/season/winter/cursor-hover.png") 16 16, pointer;
+  --lm-cursor-press: url("/img/season/winter/cursor-press.png") 16 16, pointer;
   --glow: rgba(191, 227, 255, 0.16);
 }
 
@@ -144,16 +170,18 @@ a {
   background: rgba(var(--accent-rgb), 0.3);
 }
 
-/* ---------- 背景 / 幕布 ---------- */
+/* ---------- 背景 / 幕布（复用博客 #web_bg + ::before 的四季铺底） ---------- */
 .wb-bg {
   position: fixed;
   inset: 0;
   z-index: 0;
-  background-image: var(--season-bg);
+  background-image: var(--lm-season-bg);
   background-size: cover;
-  background-position: center;
+  background-position: center center;
   background-repeat: no-repeat;
-  filter: saturate(0.95) brightness(0.62);
+  background-attachment: fixed;
+  filter: saturate(0.96) brightness(0.88);
+  transform: scale(1.02);
   transition: filter 0.5s ease;
 }
 
@@ -163,15 +191,124 @@ a {
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(900px 520px at 82% 8%, var(--glow), transparent 65%),
-    radial-gradient(700px 500px at 8% 92%, rgba(0, 0, 0, 0.35), transparent 70%),
-    linear-gradient(180deg, rgba(6, 9, 14, 0.55) 0%, rgba(6, 9, 14, 0.72) 55%, rgba(6, 9, 14, 0.86) 100%);
+    radial-gradient(1200px 620px at 18% -8%, rgba(var(--accent-rgb), 0.16), transparent 62%),
+    radial-gradient(900px 520px at 88% 12%, rgba(var(--accent-rgb), 0.08), transparent 60%),
+    radial-gradient(1000px 700px at 50% 108%, rgba(var(--accent-rgb), 0.1), transparent 65%),
+    linear-gradient(180deg, rgba(16, 20, 27, 0.52) 0%, rgba(16, 20, 27, 0.4) 45%, rgba(16, 20, 27, 0.64) 100%);
+}
+
+/* 极细雪霜噪点，与博客 #web_bg::after 一致的毛毡质感 */
+.wb-veil::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  mix-blend-mode: soft-light;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.35) 0.6px, transparent 0.7px),
+    radial-gradient(rgba(var(--accent-rgb), 0.3) 0.6px, transparent 0.7px);
+  background-size: 34px 34px, 58px 58px;
+  background-position: 0 0, 17px 23px;
+}
+
+/* ---------- 四季主题复用层（与博客 season.css 同款规则） ---------- */
+#season-particles {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 900ms var(--ease);
+}
+
+#season-particles.is-ready {
+  opacity: 0.9;
+}
+
+#season-cursor-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 96px;
+  height: 96px;
+  margin: -48px 0 0 -48px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 99997;
+  opacity: 0;
+  background: radial-gradient(circle, rgba(var(--accent-rgb), 0.32) 0%, rgba(var(--accent-rgb), 0.12) 38%, transparent 68%);
+  filter: blur(3px);
+  transition: opacity 300ms var(--ease), width 220ms var(--ease), height 220ms var(--ease);
+  will-change: transform;
+}
+
+#season-cursor-glow.is-on {
+  opacity: 1;
+}
+
+#season-cursor-glow.is-press {
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  background: radial-gradient(circle, rgba(255, 224, 184, 0.5) 0%, rgba(var(--accent-rgb), 0.18) 42%, transparent 70%);
+}
+
+/* 自定义季节光标（PNG 三态），与博客一致；输入框保持文本光标 */
+html.season-cursor,
+html.season-cursor body {
+  cursor: var(--lm-cursor);
+}
+
+html.season-cursor a,
+html.season-cursor button,
+html.season-cursor summary,
+html.season-cursor [role="button"],
+html.season-cursor .btn {
+  cursor: var(--lm-cursor-hover);
+}
+
+html.season-cursor.season-pressing,
+html.season-cursor.season-pressing body,
+html.season-cursor.season-pressing a,
+html.season-cursor.season-pressing button {
+  cursor: var(--lm-cursor-press);
+}
+
+html.season-cursor input,
+html.season-cursor textarea,
+html.season-cursor select {
+  cursor: text;
+}
+
+/* 点击水波纹（season.js 注入 .season-ripple） */
+.season-ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0);
+  background: radial-gradient(circle, rgba(255, 224, 184, 0.5), rgba(var(--accent-rgb), 0.2) 45%, transparent 70%);
+  animation: season-ripple 620ms var(--ease) forwards;
+  z-index: 20;
+}
+
+@keyframes season-ripple {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+  70% { opacity: 0.5; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+}
+
+/* 工作台顶栏已有四季色点，隐藏 season.js 自建的悬浮切换器避免重复 */
+#season-switcher,
+#season-transition {
+  display: none !important;
 }
 
 /* ---------- 顶栏 ---------- */
 .app {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   min-height: 100vh;
 }
 
@@ -199,6 +336,14 @@ a {
   min-width: 0;
 }
 
+.topbar-left {
+  flex: 1 1 auto;
+}
+
+.topbar-right {
+  flex: none;
+}
+
 .brand {
   display: flex;
   align-items: center;
@@ -206,20 +351,23 @@ a {
   min-width: 0;
 }
 
-.brand-mark {
-  width: 36px;
-  height: 36px;
+.brand-logo {
+  width: 38px;
+  height: 38px;
   flex: none;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  background: linear-gradient(145deg, rgba(var(--accent-rgb), 0.95), rgba(var(--accent-rgb), 0.55));
-  color: var(--accent-ink);
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 19px;
-  line-height: 1;
-  box-shadow: 0 8px 22px -10px rgba(var(--accent-rgb), 0.7);
+  display: block;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: rgba(23, 29, 38, 0.7);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.12), 0 8px 22px -10px rgba(var(--accent-rgb), 0.7);
+}
+
+.brand-logo img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
 }
 
 .brand-text {
@@ -227,6 +375,14 @@ a {
   flex-direction: column;
   line-height: 1.15;
   min-width: 0;
+  overflow: hidden;
+}
+
+.brand-text strong,
+.brand-text em {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .brand-text strong {
@@ -234,7 +390,6 @@ a {
   font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.03em;
-  white-space: nowrap;
 }
 
 .brand-text em {
@@ -298,7 +453,7 @@ a {
   padding: 6px 10px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.025);
+  background: var(--panel-soft);
 }
 
 .season-dot {
@@ -319,7 +474,7 @@ a {
 .season-dot.is-active {
   opacity: 1;
   transform: scale(1.1);
-  box-shadow: 0 0 0 2px rgba(8, 12, 18, 0.9), 0 0 0 4px rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 0 2px rgba(16, 20, 27, 0.9), 0 0 0 4px rgba(var(--accent-rgb), 0.45);
 }
 
 .season-dot.is-spring { background: #f3c9c4; }
@@ -388,7 +543,7 @@ a {
 
 .btn-ghost {
   border-color: var(--line);
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--panel-soft);
   color: var(--text-2);
 }
 
@@ -432,7 +587,7 @@ a {
   padding: 0 14px;
   border-radius: 999px;
   border: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--panel-soft);
   color: var(--text-2);
   font-size: 12.5px;
   transition: all 0.2s ease;
@@ -705,7 +860,7 @@ a {
   color: var(--accent);
 }
 
-/* ---------- 通用卡片 ---------- */
+/* ---------- 通用卡片（复用博客四季玻璃盒子） ---------- */
 .card,
 .stat-card {
   position: relative;
@@ -715,6 +870,13 @@ a {
   box-shadow: var(--shadow);
   backdrop-filter: blur(18px) saturate(1.15);
   -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  transition: border-color 0.26s var(--ease), box-shadow 0.26s var(--ease), background-color 0.26s var(--ease);
+}
+
+.card:hover,
+.stat-card:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-hover);
 }
 
 .card::before {
@@ -722,7 +884,7 @@ a {
   position: absolute;
   inset: 0 18px auto 18px;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+  background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), 0.35), transparent);
   pointer-events: none;
 }
 
@@ -1082,7 +1244,7 @@ a {
 .status-chip.is-muted,
 .status-chip.is-future {
   color: var(--text-3);
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--panel-soft);
 }
 
 .sec-title-row {
@@ -1139,7 +1301,7 @@ a {
   border: 1px solid var(--line);
   border-left: 3px solid var(--task-color, var(--accent));
   border-radius: 15px;
-  background: rgba(255, 255, 255, 0.028);
+  background: rgba(var(--accent-rgb), 0.045);
   transition: border-color 0.2s ease, background 0.2s ease;
 }
 
@@ -1331,7 +1493,7 @@ a {
   border-radius: 18px;
   background:
     linear-gradient(135deg, color-mix(in srgb, var(--task-color, var(--accent)) 8%, transparent), transparent 42%),
-    rgba(255, 255, 255, 0.022);
+    rgba(var(--accent-rgb), 0.035);
   overflow: hidden;
   transition: border-color 0.25s ease, transform 0.25s var(--ease), background 0.25s ease;
 }
@@ -1664,7 +1826,7 @@ a {
   min-height: calc(100vh - 240px);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: #0d1219;
+  background: var(--panel-solid);
   box-shadow: var(--shadow);
 }
 
@@ -1694,8 +1856,13 @@ a {
   flex-direction: column;
   border: 1px solid var(--line-strong);
   border-radius: 22px;
-  background: linear-gradient(160deg, rgba(22, 32, 46, 0.98), rgba(12, 18, 27, 0.99));
-  box-shadow: 0 40px 100px -30px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.08) inset;
+  background:
+    linear-gradient(160deg, rgba(var(--accent-rgb), 0.08), transparent 46%),
+    linear-gradient(160deg, rgba(23, 29, 38, 0.97), rgba(16, 20, 27, 0.985));
+  box-shadow: 0 40px 100px -30px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(var(--accent-rgb), 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(18px) saturate(1.15);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
   animation: popIn 0.26s var(--ease) both;
 }
 
@@ -1908,8 +2075,10 @@ a {
   padding: 9px 18px;
   border-radius: 999px;
   border: 1px solid var(--line-strong);
-  background: rgba(16, 24, 35, 0.95);
+  background: rgba(23, 29, 38, 0.94);
   color: var(--text);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   font-size: 12.5px;
   box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.85);
   animation: toastIn 0.28s var(--ease) both;
@@ -2054,11 +2223,9 @@ a {
     gap: 8px;
   }
 
-  .brand-mark {
-    width: 32px;
-    height: 32px;
-    font-size: 17px;
-    border-radius: 10px;
+  .brand-logo {
+    width: 34px;
+    height: 34px;
   }
 
   .brand-text strong {

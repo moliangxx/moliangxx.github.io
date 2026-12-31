@@ -990,7 +990,9 @@
     }, 2200);
   }
 
-  /* ---------- 四季主题 ---------- */
+  /* ---------- 四季主题 ----------
+     季节状态唯一来源是 /js/season.js（window.LMSeason，与博客同一套粒子/点击特效）。
+     工作台只负责把顶栏色点与当前季节同步，不再自己写 data-season / localStorage。 */
   function readSeason() {
     var season = 'winter';
     try {
@@ -1001,20 +1003,31 @@
     return season;
   }
 
-  function applySeason(season, persist) {
+  function syncSeasonDots(season) {
     if (SEASONS.indexOf(season) === -1) season = 'winter';
-    document.documentElement.dataset.season = season;
     Array.prototype.forEach.call(document.querySelectorAll('#season-dots .season-dot'), function (btn) {
       var on = btn.dataset.season === season;
       btn.classList.toggle('is-active', on);
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
-    if (persist) {
-      try {
-        localStorage.setItem('lm-season', season);
-      } catch (e) {}
-    }
   }
+
+  /* 切换季节：交给 season.js 统一处理（写 localStorage、刷新粒子、派发 lm:season） */
+  function applySeason(season) {
+    if (SEASONS.indexOf(season) === -1) season = 'winter';
+    if (window.LMSeason) {
+      window.LMSeason.set(season);
+      return;
+    }
+    document.documentElement.dataset.season = season;
+    try { localStorage.setItem('lm-season', season); } catch (e) {}
+    syncSeasonDots(season);
+  }
+
+  /* season.js 切换季节（含自动轮换 / 手动 set）后同步色点 */
+  document.addEventListener('lm:season', function (e) {
+    syncSeasonDots(e.detail && e.detail.season);
+  });
 
   /* ---------- 渲染 ---------- */
   function renderAll() {
@@ -1355,7 +1368,7 @@
 
     Array.prototype.forEach.call(document.querySelectorAll('#season-dots .season-dot'), function (btn) {
       btn.addEventListener('click', function () {
-        applySeason(btn.dataset.season, true);
+        applySeason(btn.dataset.season);
       });
     });
 
@@ -1539,7 +1552,11 @@
         return false;
       }
     })();
-    applySeason(readSeason(), false);
+    if (window.LMSeason) {
+      syncSeasonDots(window.LMSeason.get());
+    } else {
+      applySeason(readSeason());
+    }
     var today = todayKey();
     var d = parseDateKey(today);
     state.selectedDate = today;

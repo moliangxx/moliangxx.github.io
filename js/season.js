@@ -787,7 +787,37 @@
     if (!opts.silent) {
       try { localStorage.setItem('lm-season', name); } catch (err) {}
     }
+
+    // 通知同页复用四季主题的模块（如工作台顶栏色点）同步当前季节
+    try {
+      document.dispatchEvent(new CustomEvent('lm:season', { detail: { season: name, silent: !!opts.silent } }));
+    } catch (err) {}
   }
+
+  /* 对外接口：供工作台等独立页面复用四季背景 / 点击特效 / 粒子，而不重复实现季节状态 */
+  window.LMSeason = {
+    get: function () {
+      return currentSeason;
+    },
+    set: function (name) {
+      if (!SEASON_META[name]) return false;
+      seasonLocked = false; // 手动切换视为解除锁定（与切换器手动选择一致）
+      try { localStorage.setItem('lm-season-lock', '0'); } catch (err) {}
+      applySeason(name);
+      startSeasonTimer();
+      return true;
+    },
+    isLocked: function () {
+      return seasonLocked;
+    },
+    toggleLock: function () {
+      seasonLocked = !seasonLocked;
+      try { localStorage.setItem('lm-season-lock', seasonLocked ? '1' : '0'); } catch (err) {}
+      applySeason(currentSeason, { silent: true });
+      startSeasonTimer();
+      return seasonLocked;
+    }
+  };
 
   function startSeasonTimer() {
     if (seasonTimer) {
