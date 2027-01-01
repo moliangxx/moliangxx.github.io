@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模拟卷二　模拟电子技术（提高卷） ｜ 电工学（下册）· 教材精讲</title>
+<meta name="description" content="模拟卷二　模拟电子技术（提高卷）；命题范围：第 3~6 章：反馈判别与估算、运算与波形电路、振荡、电力电子技术；20 题含答案与解析，纯静态离线可用。">
+<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<header class="topbar"><div class="in"><a class="brand" href="index.html"><span class="logo">电</span>电工学 · 下册<small>教材精讲</small></a><span class="sp"></span><div class="links"><a class="" href="index.html">首页</a><a class="" href="index.html#chapters">章节</a><a class="cur" href="papers.html">模拟卷</a><a class="" href="symbols.html">元件符号总表</a></div></div></header>
+<div class="layout"><aside class="toc" id="toc"><div class="ttl">本卷目录</div><a class="lv2" href="#sec1">一、单项选择题</a>
+<a class="lv2" href="#sec2">二、填空题</a>
+<a class="lv2" href="#sec3">三、计算与分析题</a><div class="toc-foot">本卷 20 题、满分 100 分，建议 120 分钟限时完成；答案与解析默认折叠，点击「查看答案与解析」核对，右下角可一键展开全部解析（网址后加 ?ans=1 默认展开），打印时自动展开。</div></aside><main class="article"><div class="ch-head">
+  <div class="crumb"><a href="papers.html">模拟卷</a><span>/</span>第 2 套</div>
+  <h1>模拟卷二　模拟电子技术（提高卷）</h1>
+  <p class="lead">侧重<strong>判别方法、条件与前提</strong>：瞬时极性法与四种反馈组态、深度负反馈估算、正弦波振荡条件、积分/微分与比较器、晶闸管可控整流与直流斩波。所有数值题给出可复核的中间量。</p>
+  <ul class="metas"><li>命题范围：<b>第 3~6 章：反馈判别与估算、运算与波形电路、振荡、电力电子技术</b></li><li>建议用时 <b>120</b> 分钟</li><li>满分 <b>100</b> 分</li><li><b>20</b> 题（选择 10 + 填空 5 + 计算 5）</li></ul>
+</div>
+<div class="note"><span class="t">答题说明</span>全部试题依据本资料已录的教材同型例题与课后习题题型编写，答案与解析逐题核算；先独立作答，再点「查看答案与解析」核对，右下角可一键展开全部解析，打印时自动展开。公式由 KaTeX 离线渲染，整页纯静态、可离线使用。<b>建议：<a href="papers.html">返回模拟卷总览</a></b>查看四套卷的分工与复习顺序。</div>
+<h2 id="sec1">一、单项选择题</h2>
+<p class="mut">每题 3 分，共 30 分。</p>
+
+<div class="probs">
+<div class="prob" id="q1">
+  <div class="p-hd"><span class="p-no">1</span><div class="p-body">
+    <p>用瞬时极性法判别时，反馈信号使净输入信号 \(u_{id}=u_i-u_f\) 减小，则该反馈是（　）。</p>
+    <p class="mut">A. 正反馈　B. 负反馈</p>
+    <p class="mut">C. 无法判断，还需看反馈组态　D. 自激振荡</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：B　负反馈</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>正负反馈的<strong>唯一判据</strong>是净输入被削弱还是加强，与组态无关。做法是输入端设瞬时「+」，沿放大链路逐级推极性到输出，再经反馈网络推回比较点；\(u_{id}\) 减小 → 负反馈，增大 → 正反馈。多级电路可能有多次倒相，必须逐级推，不能只看反馈线接到哪个端子。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q2">
+  <div class="p-hd"><span class="p-no">2</span><div class="p-body">
+    <p>把某放大电路输出端交流短路后反馈信号消失，且反馈信号与输入信号接在不同节点、以电压形式串联比较，则该反馈属于（　）。</p>
+    <p class="mut">A. 电压并联　B. 电压串联</p>
+    <p class="mut">C. 电流串联　D. 电流并联</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：B　电压串联</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p><strong>输出短路法</strong>：令 \(u_o=0\) 后反馈消失 → 取样的是输出电压 → 电压反馈；若反馈仍在（如串在输出回路的取样电阻压降）→ 电流反馈。反馈与输入接<strong>不同节点、以电压串联比较</strong>（\(u_{id}=u_i-u_f\)）→ 串联反馈，使 \(r_i\) 增大。电压串联负反馈同时使 \(r_o\) 减小、稳定输出电压。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q3">
+  <div class="p-hd"><span class="p-no">3</span><div class="p-body">
+    <p>深度负反馈条件下闭环增益的近似式与条件是（　）。</p>
+    <p class="mut">A. \(A_f\approx A\)，条件 \(|AF|\ll1\)　B. \(A_f\approx1/F\)，条件 \(|AF|\gg1\)</p>
+    <p class="mut">C. \(A_f\approx1+AF\)，条件 \(A\gg F\)　D. \(A_f\approx F\)，条件 \(|AF|=1\)</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：B　\(A_f\approx1/F\)，条件 \(|AF|\gg1\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>由 \(A_f=\dfrac{A}{1+AF}\)，当 \(|AF|\gg1\) 时 \(A_f\approx\dfrac{1}{F}\)，<strong>闭环增益只由反馈网络（无源、稳定的电阻）决定</strong>，与开环增益 \(A\) 几乎无关，这正是引入负反馈提高增益稳定性的原因。注意 \(F\) 与 \(A_f\) 的<strong>量纲随组态变化</strong>，电流串联得到的是跨导增益，不能直接当电压放大倍数用。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q4">
+  <div class="p-hd"><span class="p-no">4</span><div class="p-body">
+    <p>关于负反馈对放大电路性能的影响，下列说法<strong>错误</strong>的是（　）。</p>
+    <p class="mut">A. 提高增益稳定性　B. 展宽通频带</p>
+    <p class="mut">C. 减小非线性失真　D. 提高电压放大倍数</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：D　提高电压放大倍数</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>负反馈以<strong>牺牲增益</strong>换取性能改善：\(A_f=A/(1+AF)\) 比 \(A\) 小 \(1+AF\) 倍；换来增益稳定度提高 \(1+AF\) 倍、通频带展宽约 \(1+AF\) 倍、非线性失真与噪声减小约 \(1+AF\) 倍，并按组态改变输入/输出电阻。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q5">
+  <div class="p-hd"><span class="p-no">5</span><div class="p-body">
+    <p>RC 桥式（文氏桥）正弦波振荡电路在 \(f_0=\dfrac{1}{2\pi RC}\) 处选频网络的反馈系数与起振对放大倍数的要求是（　）。</p>
+    <p class="mut">A. \(F=1/3\)，\(A_u\ge3\)　B. \(F=1/3\)，\(A_u\ge29\)</p>
+    <p class="mut">C. \(F=1/29\)，\(A_u\ge29\)　D. \(F=1\)，\(A_u\ge1\)</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：A　\(F=1/3\)，\(A_u\ge3\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>RC 串并联选频网络在 \(f_0=\dfrac{1}{2\pi RC}\) 处相移为 0、\(F=1/3\)，由起振条件 \(|A_uF|&gt;1\) 得 \(A_u&gt;3\)，平衡时取 \(A_u=3\)，即同相比例 \(1+\dfrac{R_F}{R_1}\ge3\) → \(R_F\ge2R_1\)。\(A_u\ge29\) 是<strong>RC 移相式</strong>的要求（三节 RC 在 \(f_0=\dfrac{1}{2\pi\sqrt6RC}\) 处相移 180°、\(F=1/29\)）。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q6">
+  <div class="p-hd"><span class="p-no">6</span><div class="p-body">
+    <p>反相结构中，若反馈支路为电容 \(C\)、输入支路为电阻 \(R\)，则构成（　）。</p>
+    <p class="mut">A. 微分电路　B. 积分电路</p>
+    <p class="mut">C. 一阶高通有源滤波　D. 电压比较器</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：B　积分电路</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>反相结构通式 \(u_o=-\dfrac{Z_F}{Z_1}u_i\)。\(Z_F=\dfrac{1}{sC}\)、\(Z_1=R\) → \(\dfrac{u_o}{u_i}=-\dfrac{1}{sRC}\)，即 \(u_o=-\dfrac{1}{RC}\int u_i\,\mathrm{d}t\)，为<strong>积分器</strong>；把电容放到输入支路才是微分 \(u_o=-R_FC\dfrac{\mathrm{d}u_i}{\mathrm{d}t}\)。实际积分器需在 \(C\) 上并联大电阻提供直流负反馈，防止失调积分到饱和。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q7">
+  <div class="p-hd"><span class="p-no">7</span><div class="p-body">
+    <p>滞回（施密特）电压比较器引入正反馈后，其特点是（　）。</p>
+    <p class="mut">A. 只有一个门限电压，抗干扰能力下降　B. 有两个门限电压，存在回差，抗干扰能力提高</p>
+    <p class="mut">C. 输出连续变化，可用虚短分析　D. 只能用于产生正弦波</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：B　有两个门限电压，存在回差，抗干扰能力提高</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>正反馈制造两个稳态：输出 \(+U_{OM}\) 时门限为 \(+U_T\)，输出 \(-U_{OM}\) 时门限为 \(-U_T\)（\(\pm U_T=\pm\dfrac{R_1}{R_1+R_F}U_{OM}\)），回差 \(\Delta U_T=2U_T\)。输入噪声只要不超过回差就不会引起误翻转，故<strong>抗干扰能力强</strong>，常用于波形整形与幅度鉴别。正反馈下不能用虚短，只能用虚断 + 比较。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q8">
+  <div class="p-hd"><span class="p-no">8</span><div class="p-body">
+    <p>关于晶闸管，下列说法正确的是（　）。</p>
+    <p class="mut">A. 门极加负脉冲可使其关断　B. 导通后门极仍可调节阳极电流大小</p>
+    <p class="mut">C. 导通后门极失去控制作用，关断需使阳极电流低于维持电流　D. 属于全控型器件</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：C　导通后门极失去控制作用，关断需使阳极电流低于维持电流</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>晶闸管内部是 PNP+NPN 正反馈互锁，<strong>导通需同时</strong>有阳极正向电压与门极正触发脉冲；导通后形成擎住，门极失去控制（半控型）。关断只能靠阳极电流降到 \(I_H\) 以下或加反压/交流过零。选管时用 \(I_T\approx1.57\,I_{T(AV)}\) 由有效值折算通态平均电流额定值。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q9">
+  <div class="p-hd"><span class="p-no">9</span><div class="p-body">
+    <p>单相桥式全控整流（电阻负载），\(U_2=100\ \mathrm{V}\)、触发角 \(\alpha=60^\circ\)，输出平均电压为（　）。</p>
+    <p class="mut">A. \(90\ \mathrm{V}\)　B. \(67.5\ \mathrm{V}\)</p>
+    <p class="mut">C. \(45\ \mathrm{V}\)　D. \(22.5\ \mathrm{V}\)</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：B　\(67.5\ \mathrm{V}\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>电阻负载桥式全控：\(U_o=0.9U_2\dfrac{1+\cos\alpha}{2}=0.9\times100\times\dfrac{1+0.5}{2}=90\times0.75=67.5\ \mathrm{V}\)。\(\alpha=0\) 时得 90 V（不可控桥式），\(\alpha=180^\circ\) 时为 0，移相范围 180°。注意大电感负载电流连续时用 \(U_o=0.9U_2\cos\alpha\)，不要混用。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q10">
+  <div class="p-hd"><span class="p-no">10</span><div class="p-body">
+    <p>关于直流斩波电路，下列关系正确的是（　）。</p>
+    <p class="mut">A. Buck：\(U_o=\dfrac{U_I}{1-D}\)；Boost：\(U_o=DU_I\)　B. Buck：\(U_o=DU_I\)；Boost：\(U_o=\dfrac{U_I}{1-D}\)</p>
+    <p class="mut">C. 两者都是 \(U_o=DU_I\)　D. 两者都与占空比无关</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：B　Buck：\(U_o=DU_I\)；Boost：\(U_o=\dfrac{U_I}{1-D}\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>Buck 降压：\(U_o=DU_I\)（\(D&lt;1\) 故降压）；Boost 升压：\(U_o=\dfrac{U_I}{1-D}\)（\(D\to1\) 时理论上趋于无穷，实际受损耗限制，一般 \(D&lt;0.8\)）。\(D=t_{on}/T\) 为占空比，斩波用<strong>全控型</strong>器件、频率高故 \(L、C\) 小。</p></div></div>
+  </div></details>
+</div>
+</div>
+
+<h2 id="sec2">二、填空题</h2>
+<p class="mut">每题 4 分，共 20 分。</p>
+
+<div class="probs">
+<div class="prob" id="q11">
+  <div class="p-hd"><span class="p-no">11</span><div class="p-body">
+    <p>电压串联负反馈使输入电阻 ______、输出电阻 ______；电压并联负反馈使输入电阻 ______。（填「增大」「减小」或「不变」）</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：增大；减小；减小</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>口诀：<strong>串联增大 \(r_i\)、并联减小 \(r_i\)；电压减小 \(r_o\)、电流增大 \(r_o\)</strong>。原因是串联比较引入电压负反馈提高输入端等效电阻、电压取样使输出端更接近理想电压源。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q12">
+  <div class="p-hd"><span class="p-no">12</span><div class="p-body">
+    <p>RC 桥式振荡器 \(R=10\ \mathrm{k\Omega}\)、\(C=0.01\ \mu\mathrm{F}\)，则振荡频率 \(f_0\approx\) ______；为起振，同相比例电路的 \(R_F\) 与 \(R_1\) 应满足 ______。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：\(1.59\ \mathrm{kHz}\)；\(R_F\ge2R_1\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>\(f_0=\dfrac{1}{2\pi RC}=\dfrac{1}{2\pi\times10^4\times10^{-8}}\approx1592\ \mathrm{Hz}\)。因 \(F=1/3\)，要求 \(A_u=1+\dfrac{R_F}{R_1}\ge3\)，即 \(R_F\ge2R_1\)；常用热敏电阻或二极管自动稳幅使平衡时回到 \(A_u=3\)。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q13">
+  <div class="p-hd"><span class="p-no">13</span><div class="p-body">
+    <p>反相积分器 \(R=100\ \mathrm{k\Omega}\)、\(C=1\ \mu\mathrm{F}\)，输入恒定 \(u_i=1\ \mathrm{V}\) 作用 \(0.1\ \mathrm{s}\)，若初始输出为 0，则输出电压变化量 \(\Delta u_o=\) ______。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：\(-1\ \mathrm{V}\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>\(RC=10^5\times10^{-6}=0.1\ \mathrm{s}\)，\(\Delta u_o=-\dfrac{1}{RC}\int_0^{0.1}u_i\,\mathrm{d}t=-\dfrac{1\times0.1}{0.1}=-1\ \mathrm{V}\)，即输出从 0 线性下降到 \(-1\ \mathrm{V}\)。恒压输入下积分器输出是<strong>斜坡</strong>，这是方波—三角波发生器的基础。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q14">
+  <div class="p-hd"><span class="p-no">14</span><div class="p-body">
+    <p>单相桥式全控整流（电阻负载）\(U_2=100\ \mathrm{V}\)、\(\alpha=90^\circ\)，则 \(U_o=\) ______；若负载换成大电感且电流连续，则 \(U_o=\) ______。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：\(45\ \mathrm{V}\)；\(0\ \mathrm{V}\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>电阻负载：\(0.9\times100\times\dfrac{1+0}{2}=45\ \mathrm{V}\)。大电感电流连续时 \(U_o=0.9U_2\cos\alpha=0.9\times100\times0=0\ \mathrm{V}\)（\(\alpha&gt;90^\circ\) 时为负值，进入有源逆变区），且 \(u_o\) 波形出现负面积，需续流二极管改善。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q15">
+  <div class="p-hd"><span class="p-no">15</span><div class="p-body">
+    <p>Buck 电路 \(U_I=24\ \mathrm{V}\)、\(D=0.4\) → \(U_o=\) ______；Boost 电路 \(U_I=12\ \mathrm{V}\)、\(D=0.5\) → \(U_o=\) ______。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：\(9.6\ \mathrm{V}\)；\(24\ \mathrm{V}\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>Buck：\(U_o=DU_I=0.4\times24=9.6\ \mathrm{V}\)；Boost：\(U_o=\dfrac{12}{1-0.5}=24\ \mathrm{V}\)。电流连续时输出只由 \(D\) 与 \(U_I\) 决定，与负载无关；断续时须按临界电感校核。</p></div></div>
+  </div></details>
+</div>
+</div>
+
+<h2 id="sec3">三、计算与分析题</h2>
+<p class="mut">每题 10 分，共 50 分。</p>
+
+<div class="probs">
+<div class="prob" id="q16">
+  <div class="p-hd"><span class="p-no">16</span><div class="p-body">
+    <p>同相比例运算电路（\(R_1=10\ \mathrm{k\Omega}\)、\(R_F=90\ \mathrm{k\Omega}\)）中，输出电压经 \(R_F\)、\(R_1\) 分压后反馈到反相输入端。① 判别反馈组态；② 求反馈系数 \(F\) 与闭环电压增益；③ 说明为什么该电路可用虚短、虚断分析。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：电压串联负反馈；\(F=0.1\)；\(A_{uf}=10\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>① 反馈网络从输出取样并接回<strong>反相端</strong>，与输入（同相端）在不同节点以 \(u_{id}=u_+-u_-\) 串联比较；把输出交流短路则 \(u_-=0\)、反馈消失 → <strong>电压串联负反馈</strong>。② \(F=\dfrac{u_f}{u_o}=\dfrac{R_1}{R_1+R_F}=\dfrac{10}{100}=0.1\)，深度负反馈下 \(A_{uf}\approx\dfrac{1}{F}=10\)，与直接由虚短推出的 \(1+\dfrac{R_F}{R_1}=1+9=10\) 一致。③ 运放开环增益极大（\(|AF|\gg1\)），故 \(u_{id}=u_+-u_-\approx0\) 即虚短；\(r_i\to\infty\) 故虚断。这就是「深度负反馈」在运放电路里的具体体现。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q17">
+  <div class="p-hd"><span class="p-no">17</span><div class="p-body">
+    <p>某电压串联负反馈放大电路开环增益 \(A=10^5\)、\(F=0.01\)。① 求闭环增益精确值与近似值；② 若开环增益下降 50%，求新的闭环增益与相对变化；③ 说明增益稳定度提高多少倍。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：精确 \(99.90\)，近似 \(100\)；新值约 \(99.80\)，相对变化约 \(-0.1\%\)；稳定度提高约 \(1000\) 倍</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>① \(|AF|=10^5\times0.01=1000\gg1\)，精确 \(A_f=\dfrac{A}{1+AF}=\dfrac{10^5}{1001}=99.90\)，近似 \(1/F=100\)。② \(A'=5\times10^4\)，\(A_f'=\dfrac{5\times10^4}{1+500}=\dfrac{5\times10^4}{501}=99.80\)，相对变化 \(\dfrac{99.80-99.90}{99.90}\approx-0.10\%\)，而开环变化为 \(-50\%\)。③ 灵敏度 \(=\dfrac{1}{1+AF}=\dfrac{1}{1001}\approx0.1\%\)，即增益稳定度提高约 \(1+AF\approx1000\) 倍，同时通频带也展宽约 1000 倍、非线性失真减小约 1000 倍。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q18">
+  <div class="p-hd"><span class="p-no">18</span><div class="p-body">
+    <p>反相微分器 \(R_F=10\ \mathrm{k\Omega}\)、\(C=0.1\ \mu\mathrm{F}\)，输入 \(u_i\) 在 \(1\ \mathrm{ms}\) 内由 0 线性上升到 \(2\ \mathrm{V}\)，之后保持 \(2\ \mathrm{V}\) 不变（设输出未饱和）。求这两个阶段的输出电压，并说明实际微分器为什么要串入小电阻。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：上升阶段 \(u_o=-2\ \mathrm{V}\)（恒定）；保持阶段 \(u_o=0\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>① \(u_o=-R_FC\dfrac{\mathrm{d}u_i}{\mathrm{d}t}\)，\(R_FC=10^4\times10^{-7}=10^{-3}\ \mathrm{s}\)；\(\dfrac{\mathrm{d}u_i}{\mathrm{d}t}=\dfrac{2\ \mathrm{V}}{1\ \mathrm{ms}}=2000\ \mathrm{V/s}\)，故 \(u_o=-10^{-3}\times2000=-2\ \mathrm{V}\)（线性上升对应恒定输出，即把斜坡变成电平）。② \(u_i\) 恒定后导数为 0，\(u_o=0\)。③ 理想微分器增益 \(\omega R_FC\) 随频率无限增大，会<strong>把高频噪声与干扰极度放大</strong>甚至自激；实际在输入电容上串小电阻限制高频增益，并在 \(R_F\) 上并小电容作相位补偿。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q19">
+  <div class="p-hd"><span class="p-no">19</span><div class="p-body">
+    <p>单相半波可控整流（电阻负载）：\(U_2=100\ \mathrm{V}\)、\(\alpha=60^\circ\)、\(R=10\ \Omega\)。求输出平均电压 \(U_o\)、平均电流 \(I_o\)，以及晶闸管承受的最大正、反向电压。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：\(U_o=33.75\ \mathrm{V}\)，\(I_o=3.375\ \mathrm{A}\)，最大正反向电压均约 \(141.4\ \mathrm{V}\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>① 电阻负载半波可控：\(U_o=0.45U_2\dfrac{1+\cos\alpha}{2}=0.45\times100\times\dfrac{1+0.5}{2}=45\times0.75=33.75\ \mathrm{V}\)。② \(I_o=U_o/R=33.75/10=3.375\ \mathrm{A}\)。③ 阻断期间晶闸管承受副边电压，最大正向与最大反向电压均为峰值 \(\sqrt2U_2=141.4\ \mathrm{V}\)，选管时 \(U_{DRM}\)、\(U_{RRM}\) 取实际峰值的 2~3 倍。④ 导通区间为 \(\alpha\sim\pi\)，画波形先标 \(\alpha\)，再画 \(u_o\) 为电源电压的一部分，\(u_T\) 导通时为 0、阻断时等于 \(u_2\)。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q20">
+  <div class="p-hd"><span class="p-no">20</span><div class="p-body">
+    <p>Buck 直流斩波电路：\(U_I=48\ \mathrm{V}\)、要求 \(U_o=12\ \mathrm{V}\)、开关频率 \(f=20\ \mathrm{kHz}\)，负载电流 \(I_o=2\ \mathrm{A}\)，忽略损耗。求占空比 \(D\)、导通时间 \(t_{on}\)、输出功率 \(P_o\) 与输入平均电流 \(I_I\)；并指出该类变换为什么必须用全控型器件。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：\(D=0.25\)，\(t_{on}=12.5\ \mu\mathrm{s}\)，\(P_o=24\ \mathrm{W}\)，\(I_I=0.5\ \mathrm{A}\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>① \(D=\dfrac{U_o}{U_I}=\dfrac{12}{48}=0.25\)。② \(T=\dfrac{1}{20\ \mathrm{kHz}}=50\ \mu\mathrm{s}\)，\(t_{on}=DT=12.5\ \mu\mathrm{s}\)。③ \(P_o=U_oI_o=12\times2=24\ \mathrm{W}\)。④ 理想变换 \(P_I=P_o\)，\(I_I=P_o/U_I=24/48=0.5\ \mathrm{A}\)（也等于 \(D I_o\)）。⑤ 斩波要求器件在每个周期内<strong>既能开通又能关断</strong>；晶闸管是半控型，导通后门极失去控制，必须另加强迫换流（LC 谐振关断）电路，故现代斩波器一律用 IGBT、功率 MOSFET、GTO 等全控型器件。</p></div></div>
+  </div></details>
+</div>
+</div>
+
+<div class="keybox"><span class="t">核对完答案之后</span>把错题按「概念判别 / 公式套用 / 判别步骤 / 数值计算」归类，回到对应章节的<strong>核心知识点辨析精讲</strong>与<strong>本章速查与易错</strong>再过一遍，然后重做该章课后习题中的同型题。</div>
+
+<nav class="pager"><a href="mock1.html"><small>← 上一套</small><b>模拟卷一　模拟电子技术（基础卷）</b></a><a class="next" href="mock3.html"><small>下一套 →</small><b>模拟卷三　数字电子技术（基础卷）</b></a></nav></main></div><div class="toc-curtain" id="toc-curtain"></div><button class="toc-btn" id="tocbtn" type="button">☰ 目录</button><button class="topbtn" id="totop" type="button" title="回到顶部">↑</button>
+<footer class="foot"><div class="in">
+  <span>电工学（下册·电子技术）教材精讲 · 依据哈尔滨工业大学《电工学》下册（秦曾煌 主编，姜三勇 修订）章节体系编写 · 例题与习题为自编同型题，不含教材原文</span>
+  <span>电路图：Python 程序绘制（tools/schematic.py） · 公式：KaTeX 离线渲染 · 纯静态、可离线、可打印</span>
+</div></footer>
+<script src="assets/katex/katex.min.js" defer></script>
+<script src="assets/katex/contrib/auto-render.min.js" defer></script>
+<script src="assets/app.js" defer></script>
+</body>
+</html>

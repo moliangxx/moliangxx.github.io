@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模拟卷一　模拟电子技术（基础卷） ｜ 电工学（下册）· 教材精讲</title>
+<meta name="description" content="模拟卷一　模拟电子技术（基础卷）；命题范围：第 1~5 章：半导体器件、基本放大电路、集成运放、直流稳压电源（含反馈基础）；20 题含答案与解析，纯静态离线可用。">
+<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<header class="topbar"><div class="in"><a class="brand" href="index.html"><span class="logo">电</span>电工学 · 下册<small>教材精讲</small></a><span class="sp"></span><div class="links"><a class="" href="index.html">首页</a><a class="" href="index.html#chapters">章节</a><a class="cur" href="papers.html">模拟卷</a><a class="" href="symbols.html">元件符号总表</a></div></div></header>
+<div class="layout"><aside class="toc" id="toc"><div class="ttl">本卷目录</div><a class="lv2" href="#sec1">一、单项选择题</a>
+<a class="lv2" href="#sec2">二、填空题</a>
+<a class="lv2" href="#sec3">三、计算与分析题</a><div class="toc-foot">本卷 20 题、满分 100 分，建议 120 分钟限时完成；答案与解析默认折叠，点击「查看答案与解析」核对，右下角可一键展开全部解析（网址后加 ?ans=1 默认展开），打印时自动展开。</div></aside><main class="article"><div class="ch-head">
+  <div class="crumb"><a href="papers.html">模拟卷</a><span>/</span>第 1 套</div>
+  <h1>模拟卷一　模拟电子技术（基础卷）</h1>
+  <p class="lead">侧重<strong>概念判别与基本计算</strong>：PN 结与器件工作区、放大电路静态/动态、运放运算电路、整流滤波稳压。题目数值全部取自站内教材同型例题与第 1~5 章课后习题的常见条件，可独立核算。</p>
+  <ul class="metas"><li>命题范围：<b>第 1~5 章：半导体器件、基本放大电路、集成运放、直流稳压电源（含反馈基础）</b></li><li>建议用时 <b>120</b> 分钟</li><li>满分 <b>100</b> 分</li><li><b>20</b> 题（选择 10 + 填空 5 + 计算 5）</li></ul>
+</div>
+<div class="note"><span class="t">答题说明</span>全部试题依据本资料已录的教材同型例题与课后习题题型编写，答案与解析逐题核算；先独立作答，再点「查看答案与解析」核对，右下角可一键展开全部解析，打印时自动展开。公式由 KaTeX 离线渲染，整页纯静态、可离线使用。<b>建议：<a href="papers.html">返回模拟卷总览</a></b>查看四套卷的分工与复习顺序。</div>
+<h2 id="sec1">一、单项选择题</h2>
+<p class="mut">每题 3 分，共 30 分。每题只有一个正确选项。</p>
+
+<div class="probs">
+<div class="prob" id="q1">
+  <div class="p-hd"><span class="p-no">1</span><div class="p-body">
+    <p>PN 结加正向偏置电压时，下列结论正确的是（　）。</p>
+    <p class="mut">A. 耗尽层变窄、势垒降低，扩散电流占优势　B. 耗尽层变宽、势垒升高，漂移电流占优势</p>
+    <p class="mut">C. 耗尽层变窄，但少数载流子漂移电流占优势　D. 耗尽层宽度与势垒均不变</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：A　耗尽层变窄、势垒降低，扩散电流占优势</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>正偏时外电场与内电场方向相反，空间电荷区（耗尽层）<strong>变窄</strong>、势垒降低，多数载流子的扩散运动远强于少数载流子的漂移，形成较大的正向电流 \(I\approx I_S(e^{U/U_T}-1)\)。反偏才是变宽、势垒升高、只剩少子漂移形成的 \(I_S\)。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q2">
+  <div class="p-hd"><span class="p-no">2</span><div class="p-body">
+    <p>硅二极管导通后，其正向压降与正向电阻的典型情形是（　）。</p>
+    <p class="mut">A. 约 0.2 V，电阻很大　B. 约 0.7 V，电阻很大</p>
+    <p class="mut">C. 约 0.7 V，电阻很小　D. 约 0.2 V，电阻很小</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：C　约 0.7 V，电阻很小</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>硅管导通后压降约 \(0.6\sim0.7\ \mathrm{V}\)（锗管约 \(0.2\sim0.3\ \mathrm{V}\)），且伏安特性很陡，<strong>动态电阻很小</strong>，故常用「恒压降模型」：导通时视为 0.7 V 电压源、截止时视为开路。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q3">
+  <div class="p-hd"><span class="p-no">3</span><div class="p-body">
+    <p>测得某 NPN 型三极管三个电极电位为 \(U_1=6\ \mathrm{V},\ U_2=2.7\ \mathrm{V},\ U_3=2.0\ \mathrm{V}\)，则管子工作在（　），且 1、2、3 依次为（　）。</p>
+    <p class="mut">A. 放大区；C、B、E　B. 放大区；E、B、C</p>
+    <p class="mut">C. 饱和区；C、B、E　D. 截止区；C、E、B</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：A　放大区；C、B、E</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>硅 NPN 管放大区满足 \(U_C&gt;U_B&gt;U_E\) 且 \(U_B-U_E\approx0.7\ \mathrm{V}\)。由 \(2.7-2.0=0.7\ \mathrm{V}\) 知 2 为 B、3 为 E，最高电位 6 V 的 1 为 C；此时发射结正偏、集电结反偏（\(U_C&gt;U_B\)），故为<strong>放大区</strong>。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q4">
+  <div class="p-hd"><span class="p-no">4</span><div class="p-body">
+    <p>稳压二极管能够稳压，是利用了 PN 结的（　）。</p>
+    <p class="mut">A. 正向导通特性　B. 反向截止特性</p>
+    <p class="mut">C. 反向电击穿区的可逆特性　D. 电容效应</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：C　反向电击穿区的可逆特性</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>稳压管工作在<strong>反向击穿区</strong>，只要限制电流使 \(P_Z=U_ZI_Z\le P_{ZM}\)，电击穿就是可逆的，击穿区曲线陡直、\(r_Z\) 很小，电流在 \(I_{Zmin}\sim I_{ZM}\) 大范围变化时 \(U_Z\) 几乎不变。普通二极管因功耗过大发生<strong>热击穿</strong>则不可逆。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q5">
+  <div class="p-hd"><span class="p-no">5</span><div class="p-body">
+    <p>共发射极放大电路的输入电压与输出电压（　）。</p>
+    <p class="mut">A. 同相，且电压放大倍数小于 1　B. 反相，且电压放大倍数小于 1</p>
+    <p class="mut">C. 同相，且电压放大倍数较大　D. 反相，且电压放大倍数较大</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：D　反相，且电压放大倍数较大</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>共射电路 \(A_u=-\beta\dfrac{R_L'}{r_{be}}\)，负号表示输入与输出<strong>反相 180°</strong>，且通常 \(|A_u|\) 为几十到几百。同相且 \(A_u\approx1\) 的是共集（射极输出器），同相且增益大的是共基。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q6">
+  <div class="p-hd"><span class="p-no">6</span><div class="p-body">
+    <p>射极输出器（共集电极电路）的主要特点是（　）。</p>
+    <p class="mut">A. \(A_u\approx1\)、输入电阻高、输出电阻低　B. \(A_u\) 很大、输入电阻低、输出电阻高</p>
+    <p class="mut">C. \(A_u\approx1\)、输入电阻低、输出电阻高　D. 输出与输入反相、带负载能力强</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：A　\(A_u\approx1\)、输入电阻高、输出电阻低</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>共集电路 \(A_u=\dfrac{(1+\beta)R_E'}{r_{be}+(1+\beta)R_E'}\approx1\) 且同相；\(r_i=R_B\parallel[r_{be}+(1+\beta)R_E']\) 很大，\(r_o\approx\dfrac{r_{be}+R_s'}{1+\beta}\) 很小，故常用于输入级、输出级与中间缓冲（阻抗变换）。它仍有<strong>电流与功率放大</strong>。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q7">
+  <div class="p-hd"><span class="p-no">7</span><div class="p-body">
+    <p>理想集成运放构成的开环电压比较器，分析时可用的结论是（　）。</p>
+    <p class="mut">A. 虚短与虚断同时成立　B. 只有虚断成立，输出为 \(\pm U_{OM}\) 两态</p>
+    <p class="mut">C. 只有虚短成立　D. 虚短、虚断都不成立</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：B　只有虚断成立，输出为 \(\pm U_{OM}\) 两态</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>虚断 \(i_+=i_-=0\) 由 \(r_i\to\infty\) 决定，<strong>任何工作区都成立</strong>；虚短 \(u_+=u_-\) 只在有负反馈的线性区成立。开环比较器工作在饱和区，只能比较 \(u_+\) 与 \(u_-\) 大小决定输出取 \(+U_{OM}\) 或 \(-U_{OM}\)。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q8">
+  <div class="p-hd"><span class="p-no">8</span><div class="p-body">
+    <p>反相比例运算电路中 \(R_1=10\ \mathrm{k\Omega}\)、\(R_F=50\ \mathrm{k\Omega}\)，输入 \(u_i=0.5\ \mathrm{V}\)，则输出为（　）。</p>
+    <p class="mut">A. \(+2.5\ \mathrm{V}\)　B. \(+3.0\ \mathrm{V}\)</p>
+    <p class="mut">C. \(-2.5\ \mathrm{V}\)　D. \(-0.1\ \mathrm{V}\)</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：C　\(-2.5\ \mathrm{V}\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>\(u_o=-\dfrac{R_F}{R_1}u_i=-\dfrac{50}{10}\times0.5=-2.5\ \mathrm{V}\)。平衡电阻取 \(R_2=R_1\parallel R_F=10\parallel50=8.33\ \mathrm{k\Omega}\)。负号来自反相输入端的<strong>虚地</strong>与反相求和结构，不是计算错误。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q9">
+  <div class="p-hd"><span class="p-no">9</span><div class="p-body">
+    <p>单相桥式整流电路（电阻负载、无滤波），变压器副边电压有效值 \(U_2=20\ \mathrm{V}\)，输出平均电压为（　）。</p>
+    <p class="mut">A. \(9\ \mathrm{V}\)　B. \(18\ \mathrm{V}\)</p>
+    <p class="mut">C. \(24\ \mathrm{V}\)　D. \(28.3\ \mathrm{V}\)</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：B　\(18\ \mathrm{V}\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>桥式整流 \(U_o=0.9U_2=0.9\times20=18\ \mathrm{V}\)。若误用半波系数得 9 V；24 V 是加了电容滤波后的 \(1.2U_2\)；28.3 V 是 \(\sqrt2U_2\)（空载电容滤波的极限，也是二极管承受的最高反压）。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q10">
+  <div class="p-hd"><span class="p-no">10</span><div class="p-body">
+    <p>上题电路若并联电容滤波且满足 \(R_LC\ge(3\sim5)T/2\)，则输出电压平均值约为（　）。</p>
+    <p class="mut">A. \(9\ \mathrm{V}\)　B. \(18\ \mathrm{V}\)</p>
+    <p class="mut">C. \(20\ \mathrm{V}\)　D. \(24\ \mathrm{V}\)</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：D　\(24\ \mathrm{V}\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>满足 \(R_LC\ge(3\sim5)\dfrac{T}{2}\)（桥式，脉动周期为 \(T/2\)）时 \(U_o\approx1.2U_2=1.2\times20=24\ \mathrm{V}\)。空载时趋于 \(\sqrt2U_2=28.3\ \mathrm{V}\)；\(R_LC\) 太小则退回 \(0.9U_2\)。代价是二极管导通角变小、冲击电流大。</p></div></div>
+  </div></details>
+</div>
+</div>
+
+<h2 id="sec2">二、填空题</h2>
+<p class="mut">每题 4 分，共 20 分。</p>
+
+<div class="probs">
+<div class="prob" id="q11">
+  <div class="p-hd"><span class="p-no">11</span><div class="p-body">
+    <p>N 型半导体中多数载流子是 ______，少数载流子是 ______；由于杂质离子固定在晶格中，整块材料对外仍呈 ______。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：电子；空穴；电中性</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>掺五价元素得 N 型，多子由杂质提供、少子由本征激发产生；施主正离子与电子电荷量相等，故整体电中性。多子浓度基本不随温度变，<strong>少子浓度随温度指数上升</strong>，这是反向电流温度敏感的原因。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q12">
+  <div class="p-hd"><span class="p-no">12</span><div class="p-body">
+    <p>某三极管 \(\beta=50\)，测得 \(I_B=20\ \mu\mathrm{A}\)，则放大区的 \(I_C=\) ______，\(I_E\approx\) ______。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：\(1\ \mathrm{mA}\)；\(1.02\ \mathrm{mA}\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>\(I_C=\beta I_B=50\times20\ \mu\mathrm{A}=1000\ \mu\mathrm{A}=1\ \mathrm{mA}\)；\(I_E=I_C+I_B=(1+\beta)I_B=51\times20\ \mu\mathrm{A}=1.02\ \mathrm{mA}\)。前提是管子确实工作在放大区（须用 \(U_{CE}\) 验算，若已饱和则 \(I_C=\beta I_B\) 不成立）。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q13">
+  <div class="p-hd"><span class="p-no">13</span><div class="p-body">
+    <p>共射放大电路 \(\beta=50\)、\(r_{be}=1\ \mathrm{k\Omega}\)、\(R_C=2\ \mathrm{k\Omega}\)、\(R_L=2\ \mathrm{k\Omega}\)，则 \(R_L'=\) ______，\(A_u\approx\) ______。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：\(1\ \mathrm{k\Omega}\)；\(-50\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>\(R_L'=R_C\parallel R_L=2\parallel2=1\ \mathrm{k\Omega}\)；\(A_u=-\beta\dfrac{R_L'}{r_{be}}=-50\times\dfrac{1\ \mathrm{k\Omega}}{1\ \mathrm{k\Omega}}=-50\)。注意是<strong>交流负载 \(R_L'\)</strong> 而不是 \(R_C\)，因为直流电源对交流是地、耦合电容对交流短路。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q14">
+  <div class="p-hd"><span class="p-no">14</span><div class="p-body">
+    <p>同相比例运算电路 \(R_1=10\ \mathrm{k\Omega}\)、\(R_F=100\ \mathrm{k\Omega}\)，输入 \(u_i=0.2\ \mathrm{V}\)，则 \(u_o=\) ______；平衡电阻 \(R_2=\) ______。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：\(2.2\ \mathrm{V}\)；\(9.09\ \mathrm{k\Omega}\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>\(A_u=1+\dfrac{R_F}{R_1}=11\)，\(u_o=11\times0.2=2.2\ \mathrm{V}\)；\(R_2=R_1\parallel R_F=\dfrac{10\times100}{110}=9.09\ \mathrm{k\Omega}\)。同相比例两输入端承受约 \(u_i\) 的共模电压，对共模抑制比有要求。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q15">
+  <div class="p-hd"><span class="p-no">15</span><div class="p-body">
+    <p>单相半波整流（电阻负载、无滤波）\(U_2=100\ \mathrm{V}\)，则 \(U_o=\) ______，二极管承受的最高反向电压 \(U_{RM}=\) ______。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：\(45\ \mathrm{V}\)；\(141.4\ \mathrm{V}\)（\(=100\sqrt2\ \mathrm{V}\)）</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>\(U_o=0.45U_2=45\ \mathrm{V}\)；截止期间二极管承受副边电压峰值 \(U_{RM}=\sqrt2U_2=141.4\ \mathrm{V}\)。选管时 \(I_{FM}\ge(1.5\sim2)I_o\)、额定电压取 \(U_{RM}\) 的 \(1.5\sim2\) 倍。</p></div></div>
+  </div></details>
+</div>
+</div>
+
+<h2 id="sec3">三、计算与分析题</h2>
+<p class="mut">每题 10 分，共 50 分。要求写出主要步骤。</p>
+
+<div class="probs">
+<div class="prob" id="q16">
+  <div class="p-hd"><span class="p-no">16</span><div class="p-body">
+    <p>硅二极管 D 的阳极经 \(R=1\ \mathrm{k\Omega}\) 接 \(+10\ \mathrm{V}\)，阴极接 \(+6\ \mathrm{V}\) 参考电位（设二极管为理想恒压降模型，\(U_D=0.7\ \mathrm{V}\)）。判断 D 是否导通，求二极管电流 \(I_D\) 与阳极电位 \(U_A\)；若把 \(+6\ \mathrm{V}\) 换成 \(+12\ \mathrm{V}\)，结果如何？</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：导通，\(I_D=3.3\ \mathrm{mA}\)，\(U_A=6.7\ \mathrm{V}\)；换成 \(+12\ \mathrm{V}\) 后截止，\(I_D=0\)，\(U_A=10\ \mathrm{V}\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>① 先假设 D 断开：阳极电位被 \(R\) 拉到 10 V，阴极为 6 V，阳极比阴极高 4 V \(&gt;0.7\ \mathrm{V}\)，故<strong>正向偏置导通</strong>。导通后 \(U_A=U_K+0.7=6.7\ \mathrm{V}\)，\(I_D=\dfrac{10-6.7}{1\ \mathrm{k\Omega}}=3.3\ \mathrm{mA}&gt;0\)，与假设一致。② 阴极改为 12 V 时，断开假设下阳极为 10 V，\(U_{AK}=10-12=-2\ \mathrm{V}&lt;0.7\ \mathrm{V}\)，<strong>反偏截止</strong>，\(I_D=0\)，\(U_A=10\ \mathrm{V}\)。判导通的通用步骤：<strong>先断开假设 → 比较阳极与阴极开路电位 → 选模型 → 列方程 → 验算电流方向</strong>。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q17">
+  <div class="p-hd"><span class="p-no">17</span><div class="p-body">
+    <p>分压偏置共射放大电路：\(U_{CC}=12\ \mathrm{V}\)，\(R_{B1}=30\ \mathrm{k\Omega}\)、\(R_{B2}=10\ \mathrm{k\Omega}\)、\(R_C=2\ \mathrm{k\Omega}\)、\(R_E=1\ \mathrm{k\Omega}\)，\(\beta=50\)，\(U_{BE}=0.7\ \mathrm{V}\)，设 \(I_1\gg I_B\) 且 \(R_E\) 被 \(C_E\) 交流旁路，\(r_{bb'}=300\ \Omega\)。求静态工作点 \(I_{CQ}\)、\(U_{CEQ}\)，并求带 \(R_L=2\ \mathrm{k\Omega}\) 时的 \(A_u\)。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：\(I_{CQ}\approx2.3\ \mathrm{mA}\)，\(U_{CEQ}=5.1\ \mathrm{V}\)；\(r_{be}\approx0.88\ \mathrm{k\Omega}\)，\(A_u\approx-57\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>① \(U_B\approx U_{CC}\dfrac{R_{B2}}{R_{B1}+R_{B2}}=12\times\dfrac{10}{40}=3\ \mathrm{V}\)；\(I_{EQ}=\dfrac{U_B-U_{BE}}{R_E}=\dfrac{3-0.7}{1\ \mathrm{k\Omega}}=2.3\ \mathrm{mA}\)，故 \(I_{CQ}\approx I_{EQ}=2.3\ \mathrm{mA}\)，\(I_{BQ}=I_{CQ}/\beta=46\ \mu\mathrm{A}\)。② \(U_{CEQ}=U_{CC}-I_{CQ}R_C-I_{EQ}R_E=12-2.3\times2-2.3\times1=5.1\ \mathrm{V}\)，落在放大区。③ \(r_{be}=r_{bb'}+(1+\beta)\dfrac{26\ \mathrm{mV}}{I_{EQ}}=300+51\times\dfrac{26\ \mathrm{mV}}{2.3\ \mathrm{mA}}\approx300+576=876\ \Omega\approx0.88\ \mathrm{k\Omega}\)。④ \(R_L'=R_C\parallel R_L=1\ \mathrm{k\Omega}\)，因 \(C_E\) 把 \(R_E\) 交流旁路，\(A_u=-\beta\dfrac{R_L'}{r_{be}}=-50\times\dfrac{1000}{876}\approx-57\)。若 \(C_E\) 开路，则 \(A_u\approx-\dfrac{\beta R_L'}{r_{be}+(1+\beta)R_E}\approx-0.96\)，可见旁路电容对增益影响极大。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q18">
+  <div class="p-hd"><span class="p-no">18</span><div class="p-body">
+    <p>反相加法器：\(R_1=R_2=10\ \mathrm{k\Omega}\)，\(R_F=20\ \mathrm{k\Omega}\)，输入 \(u_{i1}=1\ \mathrm{V}\)、\(u_{i2}=-0.5\ \mathrm{V}\)。求 \(u_o\)；为使输入偏置电流引起的误差最小，平衡电阻 \(R_3\) 应取多少？</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：\(u_o=-1\ \mathrm{V}\)；\(R_3=4\ \mathrm{k\Omega}\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>① 由虚地 \(u_-=u_+=0\)、虚断，对反相节点列 KCL：\(\dfrac{u_{i1}}{R_1}+\dfrac{u_{i2}}{R_2}=-\dfrac{u_o}{R_F}\)，故 \(u_o=-R_F\left(\dfrac{u_{i1}}{R_1}+\dfrac{u_{i2}}{R_2}\right)=-20\left(\dfrac{1}{10}-\dfrac{0.5}{10}\right)=-1\ \mathrm{V}\)。② 平衡电阻等于从反相端看出去的等效电阻：\(R_3=R_1\parallel R_2\parallel R_F=10\parallel10\parallel20=\dfrac{1}{0.1+0.1+0.05}=4\ \mathrm{k\Omega}\)。各输入支路在虚地条件下互不干扰，是反相加法器的优点。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q19">
+  <div class="p-hd"><span class="p-no">19</span><div class="p-body">
+    <p>稳压管稳压电路：\(U_I=20\ \mathrm{V}\pm10\%\)，\(U_Z=10\ \mathrm{V}\)，负载 \(R_L=1\ \mathrm{k\Omega}\)（满载）到空载，\(I_{Zmin}=5\ \mathrm{mA}\)、\(I_{ZM}=50\ \mathrm{mA}\)。求限流电阻 \(R\) 的允许范围，并取一个标称值校核。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：\(240\ \Omega\le R\le533\ \Omega\)；可取 \(430\ \Omega\)（校核 \(I_{Zmax}\approx27.9\ \mathrm{mA}\)、\(I_{Zmin}\approx8.6\ \mathrm{mA}\)，均满足）</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>由 \(I_Z=\dfrac{U_I-U_Z}{R}-I_o\) 考察两个极端：① 电网最高 \(U_{Imax}=22\ \mathrm{V}\)、负载最轻 \(I_{omin}=0\) → \(I_{Zmax}=\dfrac{22-10}{R}\le50\ \mathrm{mA}\) → \(R\ge240\ \Omega\)；② 电网最低 \(U_{Imin}=18\ \mathrm{V}\)、负载最重 \(I_{omax}=U_Z/R_L=10\ \mathrm{mA}\) → \(\dfrac{18-10}{R}-10\ \mathrm{mA}\ge5\ \mathrm{mA}\) → \(R\le\dfrac{8}{15\ \mathrm{mA}}=533\ \Omega\)。取标称 \(R=430\ \Omega\)：\(I_{Zmax}=12/430=27.9\ \mathrm{mA}&lt;50\ \mathrm{mA}\)，\(I_{Zmin}=8/430-10=18.6-10=8.6\ \mathrm{mA}&gt;5\ \mathrm{mA}\)，且需 \(P_{ZM}\ge U_ZI_{Zmax}\approx0.28\ \mathrm{W}\)、\(P_R\ge I_{Rmax}^2R=(27.9\ \mathrm{mA})^2\times430\ \Omega\approx0.34\ \mathrm{W}\)（取 0.5 W 电阻）。若算得 \(R_{min}&gt;R_{max}\)，则说明条件无解，必须换更大功率的稳压管或改用串联型稳压。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q20">
+  <div class="p-hd"><span class="p-no">20</span><div class="p-body">
+    <p>单相桥式整流电容滤波电路：\(U_2=20\ \mathrm{V}\)、\(f=50\ \mathrm{Hz}\)、\(R_L=100\ \Omega\)，要求 \(R_LC\ge5\times\dfrac{T}{2}\)（\(T=1/f\)）。求最小滤波电容 \(C\)、输出平均电压 \(U_o\)、负载电流 \(I_o\)，并给出二极管的 \(I_D\) 与 \(U_{RM}\)（不计裕量）及选管原则。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：\(C\ge500\ \mu\mathrm{F}\)；\(U_o\approx24\ \mathrm{V}\)；\(I_o=0.24\ \mathrm{A}\)；\(I_D=0.12\ \mathrm{A}\)、\(U_{RM}=28.3\ \mathrm{V}\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>① 桥式整流脉动周期为 \(T/2=0.01\ \mathrm{s}\)，由 \(R_LC\ge5\times0.01=0.05\ \mathrm{s}\) 得 \(C\ge\dfrac{0.05}{100}=5\times10^{-4}\ \mathrm{F}=500\ \mu\mathrm{F}\)（取标称 \(470\ \mu\mathrm{F}\) 偏小，宜取 \(1000\ \mu\mathrm{F}/35\ \mathrm{V}\) 电解电容）。② 满足放电条件时 \(U_o\approx1.2U_2=24\ \mathrm{V}\)。③ \(I_o=U_o/R_L=24/100=0.24\ \mathrm{A}\)。④ 桥式中每管只在半个周期导通，\(I_D=I_o/2=0.12\ \mathrm{A}\)；截止管承受 \(U_{RM}=\sqrt2U_2=28.3\ \mathrm{V}\)。选管：\(I_{FM}\ge(1.5\sim2)I_D=0.18\sim0.24\ \mathrm{A}\)，额定电压 \(\ge(1.5\sim2)U_{RM}\approx42\sim57\ \mathrm{V}\)，并注意电容充电瞬间的<strong>冲击电流</strong>要留余量。</p></div></div>
+  </div></details>
+</div>
+</div>
+
+<div class="keybox"><span class="t">核对完答案之后</span>把错题按「概念判别 / 公式套用 / 判别步骤 / 数值计算」归类，回到对应章节的<strong>核心知识点辨析精讲</strong>与<strong>本章速查与易错</strong>再过一遍，然后重做该章课后习题中的同型题。</div>
+
+<nav class="pager"><a href="papers.html"><small>← 总览</small><b>四套模拟卷</b></a><a class="next" href="mock2.html"><small>下一套 →</small><b>模拟卷二　模拟电子技术（提高卷）</b></a></nav></main></div><div class="toc-curtain" id="toc-curtain"></div><button class="toc-btn" id="tocbtn" type="button">☰ 目录</button><button class="topbtn" id="totop" type="button" title="回到顶部">↑</button>
+<footer class="foot"><div class="in">
+  <span>电工学（下册·电子技术）教材精讲 · 依据哈尔滨工业大学《电工学》下册（秦曾煌 主编，姜三勇 修订）章节体系编写 · 例题与习题为自编同型题，不含教材原文</span>
+  <span>电路图：Python 程序绘制（tools/schematic.py） · 公式：KaTeX 离线渲染 · 纯静态、可离线、可打印</span>
+</div></footer>
+<script src="assets/katex/katex.min.js" defer></script>
+<script src="assets/katex/contrib/auto-render.min.js" defer></script>
+<script src="assets/app.js" defer></script>
+</body>
+</html>

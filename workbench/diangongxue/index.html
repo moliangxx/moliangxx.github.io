@@ -1,202 +1,64 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>电工学（下册）HTML 复习资料 · 第八版知识体系</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>电工学（下册）· 教材精讲 ｜ 已上线 11 章</title>
+<meta name="description" content="哈尔滨工业大学《电工学》下册（电子技术）教材精讲：按章整理知识点、教材同型例题与课后习题详解，全部配程序绘制的统一标准符号电路图，支持离线与博客部署。">
+<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
 <link rel="stylesheet" href="assets/style.css">
-<link rel="stylesheet" href="vendor/katex/katex.min.css">
-<script defer src="vendor/katex/katex.min.js"></script>
-<script defer src="vendor/katex/contrib/auto-render.min.js"></script>
-<script defer src="assets/app.js"></script>
 </head>
 <body>
+<div class="progress" id="progress"></div>
+<header class="topbar"><div class="in"><a class="brand" href="index.html"><span class="logo">电</span>电工学 · 下册<small>教材精讲</small></a><span class="sp"></span><div class="links"><a class="cur" href="index.html">首页</a><a class="" href="index.html#chapters">章节</a><a class="" href="papers.html">模拟卷</a><a class="" href="symbols.html">元件符号总表</a></div></div></header>
 
-<header class="topbar">
-  <div class="topbar-in">
-    <a class="brand" href="index.html">电工学·下册复习<small>第八版知识体系</small></a>
-    <nav class="topnav">
-      <a href="index.html" class="cur">首页</a>
-      <a href="chapters/ch01.html" class="">1</a><a href="chapters/ch02.html" class="">2</a><a href="chapters/ch03.html" class="">3</a><a href="chapters/ch04.html" class="">4</a><a href="chapters/ch05.html" class="">5</a><a href="chapters/ch06.html" class="">6</a><a href="chapters/ch07.html" class="">7</a><a href="chapters/ch08.html" class="">8</a><a href="chapters/ch09.html" class="">9</a><a href="chapters/ch10.html" class="">10</a><a href="chapters/ch11.html" class="">11</a>
-      <span class="sep"></span>
-      <a href="papers/paper1.html" class="">模拟卷一</a>
-      <a href="papers/paper2.html" class="">模拟卷二</a>
-      <a href="homework.html" class="">分组18题</a>
-      <a href="legacy/old-notes.html">旧版笔记</a>
-    </nav>
+<section class="home-hero">
+  <div class="eyebrow">哈尔滨工业大学《电工学》下册（电子技术）· 教材同步精讲</div>
+  <h1>电工学下册 · 教材精讲<br>把教材里的例题、习题和电路图讲透</h1>
+  <p class="lead">按教材章节顺序整理知识点，配<strong>程序绘制的统一国标符号电路图</strong>；每章含「教材同型例题 + 分步详解」「课后习题 + 详解」「核心知识点辨析精讲」「本章速查与易错」，另有<strong>四套模拟卷（附逐题答案与解析）</strong>。公式离线渲染，整站纯静态，可直接部署到博客或任意静态托管。</p>
+  <div class="stats"><span>已上线 <b>11</b> 章</span><span>全书规划 <b>11</b> 章</span><span>全站：<b>240</b> 幅矢量插图</span><span><b>4</b> 套模拟卷 · 含全解</span><span>图由 <b>Python</b> 生成 · 符号全站统一</span><span>离线可用 · 可打印</span></div>
+</section>
+<div class="home-wrap">
+  <h2 id="chapters">章节列表</h2>
+  <div class="ch-grid"><a class="ch-card" href="chapters/ch01.html"><span class="n">CHAPTER 01</span><h3>第 1 章　半导体器件</h3><p>PN 结 · 二极管 · 稳压管 · 三极管 · MOS 管 · 光电器件</p><div class="ft"><span>51 幅矢量插图</span><span>12 道教材同型例题</span><span>30 道教材课后习题全解</span><span>5 份速查表</span></div><div class="go">进入本章 →</div></a><a class="ch-card" href="chapters/ch02.html"><span class="n">CHAPTER 02</span><h3>第 2 章　基本放大电路</h3><p>共射 · 分压偏置 · 射极输出器 · 多级放大 · 频率响应 · 差分 · 功率放大</p><div class="ft"><span>26 幅矢量插图</span><span>12 道教材同型例题</span><span>35 道课后习题全解（A 13 + B 22）</span><span>4 组辨析精讲 · 4 份速查表</span></div><div class="go">进入本章 →</div></a><a class="ch-card" href="chapters/ch03.html"><span class="n">CHAPTER 03</span><h3>第 3 章　集成运算放大电路</h3><p>理想运放 · 比例/加减/积分/微分运算 · 有源滤波 · 电压比较器</p><div class="ft"><span>44 幅矢量插图</span><span>12 道教材同型例题</span><span>35 道课后习题全解（A 7 + B 28）</span><span>4 组辨析精讲 · 4 份速查表</span></div><div class="go">进入本章 →</div></a><a class="ch-card" href="chapters/ch04.html"><span class="n">CHAPTER 04</span><h3>第 4 章　电子电路中的反馈</h3><p>反馈类型判别 · 深度负反馈估算 · 负反馈对性能的影响 · 自激与振荡电路</p><div class="ft"><span>21 幅矢量插图</span><span>10 道教材同型例题</span><span>17 道课后习题全解（A 8 + B 9）</span><span>4 组辨析精讲 · 4 份速查表</span></div><div class="go">进入本章 →</div></a><a class="ch-card" href="chapters/ch05.html"><span class="n">CHAPTER 05</span><h3>第 5 章　直流稳压电源</h3><p>整流 · 滤波 · 稳压管稳压 · 串联型 · 三端集成稳压器 · 开关稳压</p><div class="ft"><span>26 幅矢量插图</span><span>10 道教材同型例题</span><span>25 道课后习题全解（A 9 + B 16）</span><span>4 组辨析精讲 · 4 份速查表</span></div><div class="go">进入本章 →</div></a><a class="ch-card" href="chapters/ch06.html"><span class="n">CHAPTER 06</span><h3>第 6 章　电力电子技术</h3><p>晶闸管 · 可控整流 · 逆变 · 直流斩波 · 交流调压</p><div class="ft"><span>13 幅矢量插图</span><span>10 道教材同型例题</span><span>6 道课后习题全解</span><span>4 组辨析精讲 · 4 份速查表</span></div><div class="go">进入本章 →</div></a><a class="ch-card" href="chapters/ch07.html"><span class="n">CHAPTER 07</span><h3>第 7 章　门电路和组合逻辑电路</h3><p>数制与码制 · 逻辑代数与卡诺图 · TTL/CMOS 门 · 组合逻辑分析与设计 · 加法器/译码器/数据选择器 · 竞争冒险</p><div class="ft"><span>11 幅矢量插图</span><span>10 道教材同型例题</span><span>54 道课后习题全解（A 19 + B 35）</span><span>4 组辨析精讲 · 4 份速查表</span></div><div class="go">进入本章 →</div></a><a class="ch-card" href="chapters/ch08.html"><span class="n">CHAPTER 08</span><h3>第 8 章　触发器和时序逻辑电路</h3><p>RS/JK/D/T 触发器 · 寄存器 · 移位寄存器 · 二进制/十进制计数器 · 任意进制 · 环形计数器 · 时序电路分析</p><div class="ft"><span>10 幅矢量插图</span><span>10 道教材同型例题</span><span>30 道课后习题全解（A 12 + B 18）</span><span>4 组辨析精讲 · 4 份速查表</span></div><div class="go">进入本章 →</div></a><a class="ch-card" href="chapters/ch09.html"><span class="n">CHAPTER 09</span><h3>第 9 章　波形产生与变换</h3><p>正弦波振荡 · 555 定时器 · 单稳态/多谐振荡 · 施密特触发器 · 方波-三角波 · 波形变换</p><div class="ft"><span>16 幅矢量插图</span><span>10 道教材同型例题</span><span>8 道课后习题全解（A 1 + B 7）</span><span>4 组辨析精讲 · 4 份速查表</span></div><div class="go">进入本章 →</div></a><a class="ch-card" href="chapters/ch10.html"><span class="n">CHAPTER 10</span><h3>第 10 章　存储器和可编程逻辑器件</h3><p>ROM · RAM（SRAM/DRAM）· 存储器扩展 · PLD（PROM/PLA/PAL/GAL/CPLD/FPGA）</p><div class="ft"><span>10 幅矢量插图</span><span>10 道教材同型例题</span><span>19 道课后习题全解（A 6 + B 13）</span><span>4 组辨析精讲 · 4 份速查表</span></div><div class="go">进入本章 →</div></a><a class="ch-card" href="chapters/ch11.html"><span class="n">CHAPTER 11</span><h3>第 11 章　模拟量与数字量的转换</h3><p>D/A 转换（权电阻 · 倒 T 形 R-2R）· A/D 转换（采样保持 · 逐次逼近 · 双积分 · 并联比较）</p><div class="ft"><span>11 幅矢量插图</span><span>10 道教材同型例题</span><span>15 道课后习题全解（A 6 + B 9）</span><span>4 组辨析精讲 · 4 份速查表</span></div><div class="go">进入本章 →</div></a></div>
+
+  <h2 id="papers">四套模拟卷（附答案与解析）</h2>
+  <div class="grid g4">
+    <div class="card acc"><div class="ct"><span class="dot"></span>卷一 · 模拟基础</div><p>第 1~5 章：器件、放大、运放、整流滤波稳压，重概念与基本计算。</p><p><a href="mock1.html"><b>进入卷一 →</b></a></p></div>
+    <div class="card"><div class="ct"><span class="dot"></span>卷二 · 模拟提高</div><p>第 3~6 章：反馈判别与估算、振荡、积微与比较器、电力电子。</p><p><a href="mock2.html"><b>进入卷二 →</b></a></p></div>
+    <div class="card"><div class="ct"><span class="dot"></span>卷三 · 数字基础</div><p>第 7~8 章：数制编码、卡诺图、门电路、组合逻辑、触发器与时序。</p><p><a href="mock3.html"><b>进入卷三 →</b></a></p></div>
+    <div class="card"><div class="ct"><span class="dot"></span>卷四 · 全书综合</div><p>第 9~11 章为主：555、存储器与 PLD、ADC/DAC，兼顾全书结论。</p><p><a href="mock4.html"><b>进入卷四 →</b></a></p></div>
   </div>
-</header>
-<div class="wrap">
-  <section class="hero">
-    <h1>电工学（下册）· 电子技术复习资料库</h1>
-    <p>依据哈尔滨工业大学《电工学（下册）·电子技术》第八版（秦曾煌原主编、姜三勇修订主编）
-       的章节体系整理：知识点 → 典型例题 → 章节练习详解 → 自绘电路图 → 期末模拟卷。</p>
-    <div class="meta">
-      <span>📘 11 章知识体系</span>
-      <span>🧩 SVG 元件库接线图</span>
-      <span>✍️ 自编题 + 详解</span>
-      <span>🖨️ 可打印 / 可离线</span>
-      <span>🐍 Python 构建工具</span>
-    </div>
-  </section>
+  <p style="font-size:13.5px;color:#475569;margin:6px 0 0">每套 20 题 / 100 分 / 建议 120 分钟，答案与解析默认折叠、可一键展开，打印自动展开。<a href="papers.html"><b>查看卷面结构与使用建议 →</b></a></p>
 
-  <div class="notice">
-    <b>使用说明：</b>本资料为<b>自编学习辅助内容</b>，不包含教材原题、原图与原文；
-    教材习题请在正版书上完成，卡住的题按“题号 + 已知条件”单发即可获得逐题解析。
-    章节内容在 <code>content/</code> 中，改完运行 <code>python tools/build.py</code> 重新生成；
-    本地预览运行 <code>python tools/serve.py</code>。旧版第 1–7 章单页笔记已存档于
-    <a href="legacy/old-notes.html">legacy/</a>。
+  <h2 id="howto">怎么用这份资料</h2>
+  <div class="grid g3">
+    <div class="card"><div class="ct"><span class="dot"></span>先看知识主线</div><p>每章开头的「本章导览」给出知识主线、与教材各节的对照表和考情提示，先建立框架再抠细节。</p></div>
+    <div class="card"><div class="ct"><span class="dot"></span>例题当模板</div><p>「教材同型例题」按教材例题的题型编写：考点 → 思路 → 分步解答 → 易错提醒，做完一类会一类。</p></div>
+    <div class="card"><div class="ct"><span class="dot"></span>习题练熟练度</div><p>「课后习题」按 A 选择题 / B 基本题排列（C 拓宽题略去），题号与图号与原教材一致；先自己做，再点「查看答案与解析」核对步骤，右下角可一键展开全部解析，打印时详解会自动展开。</p></div>
+    <div class="card"><div class="ct"><span class="dot"></span>图要会自己画</div><p>所有电路图均由同一套 Python 符号引擎生成，符号规范统一。看不懂的图可点击放大，对照正文标注逐个元件认。</p></div>
+    <div class="card"><div class="ct"><span class="dot"></span>考前只看四样</div><p>每章的「核心知识点辨析精讲 + 对比表 + 公式速查 + 易错清单」，再用首页的四套模拟卷限时自测，考前能把整章串起来。</p></div>
+    <div class="card"><div class="ct"><span class="dot"></span>离线 / 打印 / 博客</div><p>整站是纯静态 HTML，公式库与插图全部本地内联，不联网也能看；可直接上传到 GitHub Pages、Vercel、Netlify 或博客子目录。</p></div>
   </div>
 
-  <h2 class="section-title">章节复习（已完成 11/11）</h2>
-  <div class="grid">
-        <a class="card" href="chapters/ch01.html" >
-          <div class="no">CHAPTER 01</div>
-          <h3>半导体器件</h3>
-          <p>PN结、二极管、稳压管、BJT、MOS管与光电器件</p>
-          <div class="tags"><span class="tag done">已生成</span><span class="tag">二极管</span><span class="tag">三极管</span><span class="tag">MOS</span></div>
-        </a>
-        <a class="card" href="chapters/ch02.html" >
-          <div class="no">CHAPTER 02</div>
-          <h3>基本放大电路</h3>
-          <p>静态工作点、微变等效电路、射极输出器、差分与功放</p>
-          <div class="tags"><span class="tag done">已生成</span><span class="tag">Q点</span><span class="tag">微变等效</span><span class="tag">射随</span></div>
-        </a>
-        <a class="card" href="chapters/ch03.html" >
-          <div class="no">CHAPTER 03</div>
-          <h3>集成运算放大电路</h3>
-          <p>虚短虚断、比例/加减/积分微分、比较器</p>
-          <div class="tags"><span class="tag done">已生成</span><span class="tag">虚短虚断</span><span class="tag">运算电路</span></div>
-        </a>
-        <a class="card" href="chapters/ch04.html" >
-          <div class="no">CHAPTER 04</div>
-          <h3>电子电路中的反馈</h3>
-          <p>反馈判别、四种负反馈组态、对性能影响与振荡</p>
-          <div class="tags"><span class="tag done">已生成</span><span class="tag">组态判断</span><span class="tag">自激振荡</span></div>
-        </a>
-        <a class="card" href="chapters/ch05.html" >
-          <div class="no">CHAPTER 05</div>
-          <h3>直流稳压电源</h3>
-          <p>整流、滤波、稳压管/串联/集成稳压</p>
-          <div class="tags"><span class="tag done">已生成</span><span class="tag">桥式整流</span><span class="tag">7805</span></div>
-        </a>
-        <a class="card" href="chapters/ch06.html" >
-          <div class="no">CHAPTER 06</div>
-          <h3>电力电子技术</h3>
-          <p>电力电子器件与整流/斩波/逆变/交流变换概览</p>
-          <div class="tags"><span class="tag done">已生成</span><span class="tag">晶闸管</span><span class="tag">变换</span></div>
-        </a>
-        <a class="card" href="chapters/ch07.html" >
-          <div class="no">CHAPTER 07</div>
-          <h3>门电路和组合逻辑电路</h3>
-          <p>逻辑代数、化简、分析设计、加法器/编码器/译码器</p>
-          <div class="tags"><span class="tag done">已生成</span><span class="tag">卡诺图</span><span class="tag">组合设计</span></div>
-        </a>
-        <a class="card" href="chapters/ch08.html" >
-          <div class="no">CHAPTER 08</div>
-          <h3>触发器和时序逻辑电路</h3>
-          <p>RS/JK/D触发器、寄存器、计数器与时序分析</p>
-          <div class="tags"><span class="tag done">已生成</span><span class="tag">触发器</span><span class="tag">计数器</span></div>
-        </a>
-        <a class="card" href="chapters/ch09.html" >
-          <div class="no">CHAPTER 09</div>
-          <h3>信号发生电路</h3>
-          <p>RC正弦振荡、方波/三角波、555定时器及应用</p>
-          <div class="tags"><span class="tag done">已生成</span><span class="tag">文氏桥</span><span class="tag">555</span></div>
-        </a>
-        <a class="card" href="chapters/ch10.html" >
-          <div class="no">CHAPTER 10</div>
-          <h3>存储器和可编程逻辑器件</h3>
-          <p>ROM/RAM、扩展与PLD/FPGA概览（选学）</p>
-          <div class="tags"><span class="tag done">已生成</span><span class="tag">ROM</span><span class="tag">RAM</span></div>
-        </a>
-        <a class="card" href="chapters/ch11.html" >
-          <div class="no">CHAPTER 11</div>
-          <h3>模拟量和数字量的转换</h3>
-          <p>D/A与A/D转换原理、倒T形网络、逐次逼近</p>
-          <div class="tags"><span class="tag done">已生成</span><span class="tag">DAC</span><span class="tag">ADC</span></div>
-        </a></div>
-
-  <h2 class="section-title">期末模拟卷</h2>
-  <div class="grid">
-        <a class="card" href="papers/paper1.html" >
-          <div class="no">EXAM PAPER</div>
-          <h3>模拟试卷（一）</h3>
-          <p>期末难度 · 选择/填空/分析/计算 · 全详解</p>
-          <div class="tags"><span class="tag done">已生成</span><span class="tag paper">含详解</span></div>
-        </a>
-        <a class="card" href="papers/paper2.html" >
-          <div class="no">EXAM PAPER</div>
-          <h3>模拟试卷（二）</h3>
-          <p>期末难度 · 覆盖模拟+数字 · 全详解</p>
-          <div class="tags"><span class="tag done">已生成</span><span class="tag paper">含详解</span></div>
-        </a></div>
-
-  <h2 class="section-title">第 1 章 · 总结辨析与教材同型精讲</h2>
-  <div class="grid">
-    <a class="card" href="chapters/ch01.html#s10b">
-      <div class="no">SUMMARY &amp; CONTRAST</div>
-      <h3>总结辨析（横向对比 + 易混概念）</h3>
-      <p>10 类器件一张表、24 组易混概念辨析（β 与 α、I_CBO 与 I_CEO、增强/耗尽、可变电阻区/恒流区……）、7 类题型解题模板与三句总口诀。</p>
-      <div class="tags"><span class="tag done">已生成</span><span class="tag">选择题防坑</span></div>
-    </a>
-    <a class="card" href="chapters/ch01.html#s8b">
-      <div class="no">TEXTBOOK-STYLE EXAMPLES</div>
-      <h3>教材例题同型精讲（8 题）</h3>
-      <p>按教材例题考点重编：二极管微变电阻、BJT 的 r_be 与温度漂移、MOS 工作区/跨导/共源增益、光耦 CTR、BJT 开关饱和，附“教材小节 ↔ 本页题”对照表。</p>
-      <div class="tags"><span class="tag done">已生成</span><span class="tag paper">含对照表</span></div>
-    </a>
-    <a class="card" href="gallery.html">
-      <div class="no">FIGURE GALLERY</div>
-      <h3>全站电路图图册</h3>
-      <p>第 1 章 27 张电路图/特性曲线/符号图按图号集中查看，便于对照教材插图与打印。</p>
-      <div class="tags"><span class="tag done">已生成</span><span class="tag">SVG 矢量图</span></div>
-    </a>
+  <h2 id="assets">公共资源与工具</h2>
+  <div class="grid g2">
+    <div class="card acc"><div class="ct"><span class="dot"></span>元件符号总表（全站统一）</div><p>电阻、电容、二极管、稳压管、三极管、MOS 管、电源与地等 28 个标准符号，由同一个引擎 <code>tools/schematic.py</code> 绘制，所有章节共用同一套符号定义。</p><p><a href="symbols.html"><b>打开符号总表 →</b></a>　<a href="papers.html"><b>四套模拟卷总览 →</b></a></p></div>
+    <div class="card"><div class="ct"><span class="dot"></span>可复用的制作工具（保留在项目里）</div><p><code>tools/schematic.py</code> 电路图引擎 · <code>tools/figs_chXX*.py</code> 各章插图定义 · <code>tools/concepts_data.py</code> 各章辨析精讲数据 · <code>tools/papers_data*.py</code> 模拟卷题库 · <code>tools/build.py</code> 一键构建。改完文字或图，运行 <code>python tools/build.py</code> 即可全站重建。</p></div>
   </div>
 
-  <h2 class="section-title">全书总结辨析（跨章速查）</h2>
-  <table>
-    <thead><tr><th style="width:150px">章节</th><th style="width:220px">核心一句话</th><th>最容易混的点（辨析）</th></tr></thead>
-    <tbody>
-      <tr><td class="c">1 半导体器件</td><td class="c">PN 结单向导电；BJT 电流控制电流；MOS 电压控制电流</td><td>放大/饱和/截止判据；增强型与耗尽型符号；I_CBO 与 I_CEO；可变电阻区与恒流区</td></tr>
-      <tr><td class="c">2 基本放大电路</td><td class="c">先静态 Q 点，后动态微变等效</td><td>共射反相、共集同相；r_be 用 I_EQ 算；饱和失真与截止失真波形方向相反</td></tr>
-      <tr><td class="c">3 集成运算放大器</td><td class="c">线性区“虚短 + 虚断”；非线性区“虚断不虚短”</td><td>反相/同相比例、加减、积分微分的输出去向；比较器输出由电源电压决定</td></tr>
-      <tr><td class="c">4 电子电路中的反馈</td><td class="c">看输出端取样（电压/电流）、输入端比较（串联/并联）</td><td>负反馈四组态判别；深度负反馈 A_f≈1/F；自激振荡相位与幅值条件</td></tr>
-      <tr><td class="c">5 直流稳压电源</td><td class="c">变压 → 整流 → 滤波 → 稳压</td><td>桥式整流 U_O=0.9U_2；电容滤波 U_O≈1.2U_2；三端稳压 7805 固定 5 V</td></tr>
-      <tr><td class="c">6 电力电子技术</td><td class="c">晶闸管“通需门极触发、断需电流过零”</td><td>可控整流触发角；斩波/逆变/交流变换的能量流向</td></tr>
-      <tr><td class="c">7 门电路与组合逻辑</td><td class="c">摸清 0/1 真值表再化简</td><td>与/或/与非/或非/异或；摩根定律；卡诺图相邻性（含首尾相邻）</td></tr>
-      <tr><td class="c">8 触发器与时序逻辑</td><td class="c">触发器有记忆，输出由状态和输入共同决定</td><td>RS/JK/D/T 特性方程；同步与异步清零；计数器模值与进位</td></tr>
-      <tr><td class="c">9 信号发生电路</td><td class="c">正弦：RC 文氏桥；方波：滞回比较器；三角波：积分</td><td>振荡起振/平衡条件；555 阈值 2/3 V_CC 与 1/3 V_CC 的充放电区间</td></tr>
-      <tr><td class="c">10 存储器与 PLD</td><td class="c">ROM 只读、RAM 可读可写</td><td>地址线与字数、数据线与位数的关系；静态/动态 RAM；PLD 与门+或门结构</td></tr>
-      <tr><td class="c">11 模拟量与数字量转换</td><td class="c">DAC 把数字量按权重变模拟量；ADC 反向并需要取样保持</td><td>分辨率与满量程；倒 T 形 DAC 只两种阻值；逐次逼近比双积分快</td></tr>
-    </tbody>
-  </table>
-
-  <h2 class="section-title">翻转课堂 · 分组任务</h2>
-  <div class="grid">
-    <a class="card" href="homework.html">
-      <div class="no">HOMEWORK · 18 QUESTIONS</div>
-      <h3>分组任务 18 题逐题详解</h3>
-      <p>二极管 4 题 + 三极管放大电路 4 题 + 运放与反馈 3 题 + 组合逻辑 7 题；每题配重绘电路图/波形图与分步解析。</p>
-      <div class="tags"><span class="tag done">已生成</span><span class="tag paper">含波形图</span><span class="tag">全解析</span></div>
-    </a>
-  </div>
-
-  <h2 class="section-title">复习路线建议</h2>
-  <div class="box key">
-    <p class="bt">三轮复习法</p>
-    <ol>
-      <li><strong>第一轮（过框架）：</strong>按第 1→5 章（模拟电子）→ 第 7→9 章（数字与信号）顺序，
-          看懂每张电路图的“电流怎么走、信号怎么变”，默写核心公式。</li>
-      <li><strong>第二轮（刷题型）：</strong>遮住解析做每章例题与练习，错题做标记；
-          教材对应习题在书上完成，不会的单发补解析。</li>
-      <li><strong>第三轮（模拟）：</strong>限时做两套模拟卷，按详解订正，回到对应章节补漏。</li>
-    </ol>
-  </div>
+  <h2 id="scope">说明</h2>
+  <div class="note" style="max-width:100%"><span class="t">编写说明</span>
+  本资料为学习辅助材料：章节体系与知识点对应教材，例题为<strong>按教材题型自行编写</strong>（标注「教材同型」），课后习题按使用者提供的教材习题照片录入（只收 A 选择题 + B 基本题，C 拓宽题略去），并重绘全部电路图，均不含教材扫描图；四套模拟卷依站内已录题型编写并逐题给出答案与解析。教材原文请以正版教材为准。插图全部由 <code>tools/</code> 下的 Python 脚本程序绘制，可自行修改坐标重新生成。</div>
 </div>
-<footer>
-  电工学下册 HTML 复习资料 · 依据第八版公开目录与通用考纲自编 · 公式 KaTeX 离线渲染 · 电路图为程序绘制
-</footer>
-<button class="totop" id="totop">↑</button>
+
+<footer class="foot"><div class="in">
+  <span>电工学（下册·电子技术）教材精讲 · 依据哈尔滨工业大学《电工学》下册（秦曾煌 主编，姜三勇 修订）章节体系编写 · 例题与习题为自编同型题，不含教材原文</span>
+  <span>电路图：Python 程序绘制（tools/schematic.py） · 公式：KaTeX 离线渲染 · 纯静态、可离线、可打印</span>
+</div></footer>
+<script src="assets/katex/katex.min.js" defer></script>
+<script src="assets/katex/contrib/auto-render.min.js" defer></script>
+<script src="assets/app.js" defer></script>
 </body>
 </html>

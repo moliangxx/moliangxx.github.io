@@ -1,172 +1,702 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>第11章 模拟量和数字量的转换 · 电工学下册复习</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 11 章　模拟量与数字量的转换 ｜ 电工学（下册）· 教材精讲</title>
+<meta name="description" content="第 11 章 模拟量与数字量的转换：D/A 转换的基本原理、权电阻网络与倒 T 形 R-2R 网络 DAC、DAC 主要技术指标；A/D 转换的采样、保持、量化、编码，采样保持电路，逐次逼近型、双积分型、并联比较型 ADC 与主要技术指标；教材同型例题与矢量插图。">
+<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
 <link rel="stylesheet" href="../assets/style.css">
-<link rel="stylesheet" href="../vendor/katex/katex.min.css">
-<script defer src="../vendor/katex/katex.min.js"></script>
-<script defer src="../vendor/katex/contrib/auto-render.min.js"></script>
-<script src="../assets/circuit.js"></script>
-<script defer src="../assets/app.js"></script>
 </head>
 <body>
-
-<header class="topbar">
-  <div class="topbar-in">
-    <a class="brand" href="../index.html">电工学·下册复习<small>第八版知识体系</small></a>
-    <nav class="topnav">
-      <a href="../index.html" class="">首页</a>
-      <a href="../chapters/ch01.html" class="">1</a><a href="../chapters/ch02.html" class="">2</a><a href="../chapters/ch03.html" class="">3</a><a href="../chapters/ch04.html" class="">4</a><a href="../chapters/ch05.html" class="">5</a><a href="../chapters/ch06.html" class="">6</a><a href="../chapters/ch07.html" class="">7</a><a href="../chapters/ch08.html" class="">8</a><a href="../chapters/ch09.html" class="">9</a><a href="../chapters/ch10.html" class="">10</a><a href="../chapters/ch11.html" class="cur">11</a>
-      <span class="sep"></span>
-      <a href="../papers/paper1.html" class="">模拟卷一</a>
-      <a href="../papers/paper2.html" class="">模拟卷二</a>
-      <a href="../homework.html" class="">分组18题</a>
-      <a href="../legacy/old-notes.html">旧版笔记</a>
-    </nav>
-  </div>
-</header>
-<div class="wrap">
-  <div class="layout">
-    
-<aside class="sidenav">
-  <h4>章节</h4>
-  <a href="../chapters/ch01.html" class="">1. 半导体器件</a><a href="../chapters/ch02.html" class="">2. 基本放大电路</a><a href="../chapters/ch03.html" class="">3. 集成运算放大电路</a><a href="../chapters/ch04.html" class="">4. 电子电路中的反馈</a><a href="../chapters/ch05.html" class="">5. 直流稳压电源</a><a href="../chapters/ch06.html" class="">6. 电力电子技术</a><a href="../chapters/ch07.html" class="">7. 门电路和组合逻辑电路</a><a href="../chapters/ch08.html" class="">8. 触发器和时序逻辑电路</a><a href="../chapters/ch09.html" class="">9. 信号发生电路</a><a href="../chapters/ch10.html" class="">10. 存储器和可编程逻辑器件</a><a href="../chapters/ch11.html" class="active">11. 模拟量和数字量的转换</a>
-  <h4 style="margin-top:14px">模拟卷</h4>
-  <a href="../papers/paper1.html" class="">模拟试卷（一）</a><a href="../papers/paper2.html" class="">模拟试卷（二）</a>
-  <a href="../homework.html" class="">分组任务 18 题</a>
-  <h4 style="margin-top:14px">工具</h4>
-  <span style="display:block;padding:4px 10px;color:var(--muted);font-size:12px;font-family:var(--mono)">python tools/serve.py</span>
-  <a href="../README.md">使用说明 README</a>
-</aside>
-    <main>
-      <div class="crumb"><a href="../index.html">首页</a> / 第11章</div>
-      <div class="chapter-head">
-        <h1>第11章　模拟量和数字量的转换</h1>
-        <p class="lead">D/A与A/D转换原理、倒T形网络、逐次逼近</p>
-      </div>
-<!-- ============ 第11章 模拟量和数字量的转换 ============ -->
-
-<h3 class="sec" id="s1">一、D/A 转换器（DAC）</h3>
-<p>DAC 把数字量 \(D\) 按权转换成模拟电压。\(n\) 位 DAC 能分辨的最小输出为 1 LSB：</p>
-<div class="formula">
-  $$ \text{分辨率}=\frac{1}{2^n-1},\qquad
-     u_o\approx-\frac{V_{REF}R_f}{2^nR}\,D $$
-  <span class="cap">式（11-1）　倒 T 形电阻网络 DAC 的典型关系（\(D\) 为输入二进制对应的十进制值）。</span>
+<div class="progress" id="progress"></div>
+<header class="topbar"><div class="in"><a class="brand" href="../index.html"><span class="logo">电</span>电工学 · 下册<small>教材精讲</small></a><span class="chip-ch">第 11 章　模拟量与数字量的转换</span><span class="sp"></span><div class="links"><a class="hide-sm" href="../index.html#chapters">全部章节</a><a class="hide-sm" href="../symbols.html">元件符号总表</a><a class="hide-sm" href="../papers.html">模拟卷</a><a class="hide-sm" href="javascript:window.print()">打印</a></div></div></header>
+<div class="layout"><aside class="toc" id="toc"><div class="ttl">本章目录</div><a class="lv2" href="#s0">本章导览</a>
+<a class="lv3" href="#s0-1">教材小节对照与考情</a>
+<a class="lv3" href="#s0-2">本章怎么学</a>
+<a class="lv2" href="#s1">§11.1 D/A 转换器（DAC）</a>
+<a class="lv3" href="#s1-1">11.1.1 D/A 转换的基本原理</a>
+<a class="lv3" href="#s1-2">11.1.2 权电阻网络 D/A 转换器</a>
+<a class="lv3" href="#s1-3">11.1.3 倒 T 形 R-2R 电阻网络 D/A 转换器</a>
+<a class="lv3" href="#s1-4">11.1.4 D/A 转换器的主要技术指标</a>
+<a class="lv2" href="#s2">§11.2 A/D 转换器（ADC）</a>
+<a class="lv3" href="#s2-1">11.2.1 A/D 转换的一般步骤</a>
+<a class="lv3" href="#s2-2">11.2.2 采样保持电路</a>
+<a class="lv3" href="#s2-3">11.2.3 逐次逼近型 A/D 转换器</a>
+<a class="lv3" href="#s2-4">11.2.4 双积分型 A/D 转换器</a>
+<a class="lv3" href="#s2-5">11.2.5 并联比较型 A/D 转换器</a>
+<a class="lv3" href="#s2-6">11.2.6 A/D 转换器的主要技术指标</a>
+<a class="lv2" href="#s9">教材同型例题精讲</a>
+<a class="lv3" href="#ex-a">一、D/A 转换器</a>
+<a class="lv3" href="#ex-b">二、A/D 转换器</a>
+<a class="lv2" href="#s10">课后习题（教材第 11 章 A 选择 + B 基本 · 含详解）</a>
+<a class="lv3" href="#ex-choose">A 选择题（共 6 题）</a>
+<a class="lv3" href="#ex-basic">B 基本题（共 9 题）</a>
+<a class="lv2" href="#sc">本章核心知识点辨析精讲</a>
+<a class="lv3" href="#sc-1">辨析一：权电阻网络与倒 T 形 R-2R 网络 DAC</a>
+<a class="lv3" href="#sc-2">辨析二：分辨率 ≠ 转换精度；\(\Delta\) ≠ 1 LSB</a>
+<a class="lv3" href="#sc-3">辨析三：采样定理、采样保持与量化编码</a>
+<a class="lv3" href="#sc-4">辨析四：三类 ADC 的速度、复杂度与转换时间</a>
+<a class="lv3" href="#sc-5">五、一句话串起本章</a>
+<a class="lv2" href="#s11">本章速查与易错</a>
+<a class="lv3" href="#s11-1">一、核心知识速查表</a>
+<a class="lv3" href="#s11-2">二、解题方法与步骤</a>
+<a class="lv3" href="#s11-3">三、易混辨析</a>
+<a class="lv3" href="#s11-4">四、考前必背</a><div class="toc-foot">点击插图可放大查看；例题/习题详解默认折叠，点击「查看答案与解析」展开；右下角「展开全部解析」可一键展开/收起本页全部详解（网址后加 ?ans=1 默认展开）；打印时自动展开全部详解。</div></aside><main class="article"><div class="ch-head">
+  <div class="crumb"><a href="../index.html">首页</a><span>/</span>第 11 章</div>
+  <h1>第 11 章　模拟量与数字量的转换</h1>
+  <p class="lead">现实世界的信号（温度、压力、声音、电压）都是<strong>模拟量</strong>，而计算机、单片机只能处理<strong>数字量</strong>。把模拟量变成数字量送入计算机——<strong>A/D 转换</strong>（ADC）；把计算机给出的数字量变回模拟量去控制执行机构——<strong>D/A 转换</strong>（DAC）。本章讲清两种转换器的电路组成、转换原理与主要技术指标：<strong>D/A 转换</strong>（权电阻网络、倒 T 形 R-2R 网络、权电流、技术指标）→ <strong>A/D 转换</strong>（采样、保持、量化、编码；并联比较型、逐次逼近型、双积分型；技术指标）。主线是“<strong>电阻网络 + 运算放大器 + 基准电压</strong>”和“<strong>比较器 + 控制逻辑 + 计数器</strong>”。</p>
+  <ul class="metas">
+    <li>教材：<b>哈工大《电工学》下册 · 第 11 章</b></li>
+    <li><b>11</b> 幅矢量插图</li>
+    <li><b>10</b> 道教材同型例题</li>
+    <li><b>15</b> 道课后习题全解（A 6 + B 9）</li>
+    <li>建议 <b>5~6</b> 学时</li>
+  </ul>
 </div>
+
+<h2 id="s0">本章导览</h2>
+<p>D/A 和 A/D 互为逆过程。D/A 转换的核心是“<strong>按位加权求和</strong>”：数字量的每一位有不同权值（\(2^{n-1},2^{n-2},\dots,1\)），用模拟开关把基准电压按位接入电阻网络，再用运放反相求和，输出就与数字量成正比。A/D 转换的核心是“<strong>比较</strong>”：把输入模拟电压与一组已知的参考电压比较，确定它落在哪一个量化间隔里，再用二进制码表示——不同 ADC 的区别只在于“用什么办法去逼近/比较”。</p>
+<div class="keybox"><span class="t">一条主线</span>
+  <strong>D/A</strong>（权电阻网络、倒 T 形 R-2R 网络、权电流源；\(u_O=\pm\frac{V_{REF}}{2^n}\sum d_i2^i\)；分辨率、转换精度、转换时间）→ <strong>A/D</strong>（采样 → 保持 → 量化 → 编码；采样定理 \(f_s\ge2f_{max}\)；量化误差）→ <strong>三种 ADC</strong>（并联比较型：最快；逐次逼近型：速度精度兼顾、最常用；双积分型：精度高、抗干扰强、慢）。
+</div>
+<div class="flow">
+  <span>D/A 基本原理</span><i>→</i><span class="hot">权电阻网络 DAC</span><i>→</i><span class="hot">倒 T 形 R-2R DAC</span><i>→</i><span>DAC 指标</span><i>→</i><span class="hot">A/D 四步</span><i>→</i><span>采样保持电路</span><i>→</i><span class="hot">逐次逼近型 ADC</span><i>→</i><span>双积分型 ADC</span><i>→</i><span>并联比较型 ADC</span><i>→</i><span class="hot">ADC 指标</span>
+</div>
+
+<h3 id="s0-1">教材小节对照与考情</h3>
+<div class="tbl-wrap"><table class="tbl">
+  <thead><tr><th style="width:27%">教材小节（第八版）</th><th>主要内容</th><th style="width:12%">本页对应</th><th style="width:15%" class="c">考试要求</th></tr></thead>
+  <tbody>
+    <tr><td>11.1 D/A 转换器</td><td>D/A 转换的基本原理；权电阻网络 DAC；倒 T 形 R-2R 电阻网络 DAC；权电流 DAC（了解）；D/A 转换器的主要技术指标</td><td><a href="#s1">§11.1</a></td><td class="c">重点、必考计算</td></tr>
+    <tr><td>11.2 A/D 转换器</td><td>采样、保持、量化、编码；采样保持电路；逐次逼近型 ADC；双积分型 ADC；并联比较型 ADC；A/D 转换器的主要技术指标</td><td><a href="#s2">§11.2</a></td><td class="c">重点、必考原理与计算</td></tr>
+  </tbody>
+</table></div>
+<p class="tbl-cap">注：节次按《电工学》下册（第八版）第 11 章目录整理。本页图号为本资料自编号：图 11-1 ~ 图 11-10 为正文插图。</p>
+
+<h3 id="s0-2">本章怎么学</h3>
+<ol class="steps">
+  <li><b>D/A 记“一个公式两种网络”。</b>权电阻网络：每位电阻 \(R、2R、4R、8R\)（按位权递增），\(u_O=-\frac{R_F}{R}\cdot\frac{V_{REF}}{2^n}D\)；倒 T 形 R-2R：只用 \(R\)、\(2R\) 两种电阻，\(u_O=-\frac{V_{REF}}{2^n}D\)。两种的<strong>输出都是“最小量化单位 \(\times\) 数字量 D”</strong>。</li>
+  <li><b>A/D 记“四步三类型”。</b>四步：采样（满足 \(f_s\ge2f_{max}\)）→ 保持 → 量化 → 编码；三类型：并联比较型（最快、最贵）、逐次逼近型（常用）、双积分型（最准、最慢、抗干扰强）。</li>
+  <li><b>分清三个指标：</b>分辨率 \(=\frac{1}{2^n-1}\)（或 \(1\text{ LSB}=\frac{U_{FS}}{2^n-1}\)）；转换精度（与理想值的误差，含量化误差 \(\le\frac12\text{ LSB}\)）；转换时间（ADC 还与位数、时钟频率有关）。</li>
+  <li><b>会算：</b>给出 \(V_{REF}\)、\(n\)、\(R_F/R\) 与数字量 D，求 \(u_O\)；给出 \(u_O\) 反求 D；给 \(u_I\) 与 \(n\)、\(V_{REF}\) 求量化值、量化误差；逐次逼近型给时钟频率与位数求转换时间；双积分型给 \(V_{REF}\)、\(T_1\)、时钟频率求 \(T_2\) 或计数脉冲数。</li>
+  <li><b>会判断：</b>权电阻 DAC 的位数受电阻取值范围限制；倒 T 形网络只用两种阻值、精度高、速度快、便于集成，是集成 DAC 最常用的网络。</li>
+</ol>
+<div class="warn"><span class="t">本章地位</span> 本章是模拟电子与数字电子的“接口章”：第 7 章的组合逻辑（编码器）、第 8 章的计数器、第 9 章的 RC 电路与第 3 章的运算放大器、第 4 章的反馈都在 DAC/ADC 中综合运用。考试中：<strong>选择题</strong>多考 DAC/ADC 的工作原理、类型特点、分辨力与量化误差；<strong>计算题</strong>必考 DAC 输出电压计算、ADC 量化误差与转换时间、逐次逼近/双积分的过程分析。</div>
+
+<h2 id="s1">§11.1　D/A 转换器（DAC）</h2>
+<p>D/A 转换器把输入的 \(n\) 位二进制数字量 \(D=d_{n-1}\cdots d_1d_0\) 转换成与之成正比的模拟电压（或电流）。它的组成可用一句话概括：<strong>基准电压 + 模拟开关 + 电阻网络 + 求和运算放大器</strong>。</p>
+
+<h3 id="s1-1">11.1.1　D/A 转换的基本原理</h3>
+<figure class="fig">
+  <div class="fig-canvas"><svg class="fg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 300" width="700" height="300" role="img" aria-label="图 11-1 D/A 转换器的基本原理框图"><style>.fg{--i:#1f2937;--m:#64748b;--a:#1d4ed8;--r:#c0392b}.fg .k-w{fill:none;stroke:var(--i);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.fg .k-s{fill:none;stroke:var(--i);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fg .k-p{fill:none;stroke:var(--i);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}.fg .k-t{fill:none;stroke:var(--i);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}.fg .k-f{fill:var(--i);stroke:var(--i);stroke-width:1.2;stroke-linejoin:round}.fg .k-d{fill:none;stroke:var(--m);stroke-width:1.2;stroke-dasharray:4 4;stroke-linecap:round}.fg .k-b{fill:none;stroke:var(--a);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fg .k-bd{fill:none;stroke:var(--a);stroke-width:1.5;stroke-dasharray:5 4;stroke-linecap:round}.fg .k-bf{fill:var(--a);stroke:var(--a);stroke-width:1}.fg .k-r{fill:none;stroke:var(--r);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fg .k-rf{fill:var(--r);stroke:var(--r);stroke-width:1}.fg text{font-family:"Segoe UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif}.fg .k-l{font-size:13px;font-weight:600;fill:var(--i)}.fg .k-lb{font-size:13px;font-weight:600;fill:var(--a)}.fg .k-val{font-size:11.5px;fill:var(--m)}.fg .k-n{font-size:11.5px;fill:var(--m)}.fg .k-nb{font-size:11.5px;fill:var(--a)}.fg .k-v{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--i)}.fg .k-vb{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--a)}.fg .k-vr{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--r)}.fg .k-vm{font:italic 600 12px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--m)}.fg .k-vw{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:#fff}.fg .k-sub{font-size:72%}.fg .k-hd{font-size:13px;font-weight:700;fill:var(--i)}</style><title>图 11-1 D/A 转换器的基本原理框图</title><rect x="40.00" y="110.00" width="100.00" height="64.00" rx="5" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6" /><rect x="190.00" y="110.00" width="100.00" height="64.00" rx="5" fill="#f8fafc" stroke="#1f2937" stroke-width="1.6" /><rect x="340.00" y="110.00" width="110.00" height="64.00" rx="5" fill="#f8fafc" stroke="#1f2937" stroke-width="1.6" /><rect x="500.00" y="110.00" width="120.00" height="64.00" rx="5" fill="#f8fafc" stroke="#1f2937" stroke-width="1.6" /><rect x="250.00" y="30.00" width="110.00" height="40.00" rx="5" fill="#fff" stroke="#1f2937" stroke-width="1.6" /><line x1="20.00" y1="142.00" x2="35.12" y2="142.00" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/><line x1="140.00" y1="142.00" x2="185.12" y2="142.00" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/><line x1="290.00" y1="142.00" x2="335.12" y2="142.00" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/><line x1="450.00" y1="142.00" x2="495.12" y2="142.00" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/><line x1="620.00" y1="142.00" x2="675.12" y2="142.00" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/><line x1="380.00" y1="50.00" x2="380.00" y2="105.12" stroke="#1d4ed8" stroke-width="1.6" stroke-linecap="round"/><path fill="#1f2937" d="M40.00 142.00L33.50 146.37L33.50 137.63Z"/><path fill="#1f2937" d="M190.00 142.00L183.50 146.37L183.50 137.63Z"/><path fill="#1f2937" d="M340.00 142.00L333.50 146.37L333.50 137.63Z"/><path fill="#1f2937" d="M500.00 142.00L493.50 146.37L493.50 137.63Z"/><path fill="#1f2937" d="M680.00 142.00L673.50 146.37L673.50 137.63Z"/><path fill="#1d4ed8" d="M380.00 110.00L375.63 103.50L384.37 103.50Z"/><text class="k-l" x="90.00" y="138.50" text-anchor="middle" style="font-size:10.6px">数码</text><text class="k-l" x="90.00" y="153.50" text-anchor="middle" style="font-size:10.6px">寄存器</text><text class="k-l" x="240.00" y="138.50" text-anchor="middle" style="font-size:10.6px">模拟</text><text class="k-l" x="240.00" y="153.50" text-anchor="middle" style="font-size:10.6px">开关</text><text class="k-l" x="395.00" y="138.50" text-anchor="middle" style="font-size:10.6px">电阻</text><text class="k-l" x="395.00" y="153.50" text-anchor="middle" style="font-size:10.6px">网络</text><text class="k-l" x="560.00" y="138.50" text-anchor="middle" style="font-size:10.6px">求和</text><text class="k-l" x="560.00" y="153.50" text-anchor="middle" style="font-size:10.6px">放大器</text><text class="k-v" x="14.00" y="132.00" text-anchor="start" style="font-size:10.0px">D<tspan class="k-sub" dy="3.4">n-1</tspan><tspan dy="-3.4">…D</tspan><tspan class="k-sub" dy="3.4">0</tspan></text><text class="k-v" x="636.00" y="128.00" text-anchor="start" style="font-size:12.5px">u<tspan class="k-sub" dy="3.4">O</tspan></text><text class="k-l" x="305.00" y="54.00" text-anchor="middle" style="font-size:9.8px">基准电压 V<tspan class="k-sub" dy="3.4">REF</tspan></text><text class="k-n" x="350.00" y="218.00" text-anchor="middle" style="font-size:9.4px">数字量 D 送入数码寄存器 → 控制模拟开关，把基准电压按各位权值接入电阻网络 → 求和放大器把各位电流相加并转换成模拟电压</text><text class="k-n" x="350.00" y="244.00" text-anchor="middle" style="font-size:10.0px">转换关系：u<tspan class="k-sub" dy="3.4">O</tspan><tspan dy="-3.4"> = −(R</tspan><tspan class="k-sub" dy="3.4">F</tspan><tspan dy="-3.4">/R)·(V</tspan><tspan class="k-sub" dy="3.4">REF</tspan><tspan dy="-3.4">/2</tspan><tspan class="k-sub" dy="-4.2">n</tspan><tspan dy="4.2">)·Σ d</tspan><tspan class="k-sub" dy="3.4">i</tspan><tspan dy="-3.4">2</tspan><tspan class="k-sub" dy="-4.2">i</tspan><tspan dy="4.2"> = −(V</tspan><tspan class="k-sub" dy="3.4">REF</tspan><tspan dy="-3.4">/2</tspan><tspan class="k-sub" dy="-4.2">n</tspan><tspan dy="4.2">)·D（D 为 n 位二进制数）</tspan></text><text class="k-n" x="350.00" y="272.00" text-anchor="middle" style="font-size:9.4px">D/A 转换器 = 基准电压 + 模拟开关 + 电阻网络（或权电流源）+ 求和运算放大器</text></svg></div>
+  <figcaption><b>图 11-1</b>　D/A 转换器的基本原理框图：数码寄存器 → 模拟开关 → 电阻网络 → 求和放大器</figcaption>
+</figure>
+<p>如图 11-1，输入数字量经数码寄存器后控制各位模拟开关：某位 \(d_i=1\) 时该位支路接入基准电压 \(V_{REF}\)，产生与该位<strong>权值</strong>成正比的电流；\(d_i=0\) 时支路接地、电流为零。各支路电流在求和放大器（反相比例运算电路，反相端虚地）中相加，输出电压为</p>
+\[ u_O=-R_F\sum_{i=0}^{n-1}I_i=-R_F\sum_{i=0}^{n-1}\frac{d_iV_{REF}}{R_i} \]
+<p>具体结果取决于电阻网络（\(R_i\) 的取值）。对 \(n\) 位 DAC，无论采用哪种网络，只要反馈电阻取得合适，输出都可统一写成</p>
+\[ \boxed{\;u_O=-\frac{V_{REF}}{2^{n}}\cdot D\;}\qquad D=\sum_{i=0}^{n-1}d_i2^{i}\ (0\le D\le2^{n}-1) \]
+<p>式中 \(\dfrac{V_{REF}}{2^{n}}\) 是最小量化单位（对应数字量 000…01 的输出，即 \(1\text{ LSB}\)）。可见输出与输入数字量<strong>严格成正比</strong>——这就是 D/A 变换的线性关系。下面两种网络的差别只在于：实现同一个系数，\(R_F\) 与位电阻的取值不同。</p>
+
+<h3 id="s1-2">11.1.2　权电阻网络 D/A 转换器</h3>
+<figure class="fig">
+  <div class="fig-canvas"><svg class="fg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 300" width="700" height="300" role="img" aria-label="图 11-2 4 位权电阻网络 D/A 转换器"><style>.fg{--i:#1f2937;--m:#64748b;--a:#1d4ed8;--r:#c0392b}.fg .k-w{fill:none;stroke:var(--i);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.fg .k-s{fill:none;stroke:var(--i);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fg .k-p{fill:none;stroke:var(--i);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}.fg .k-t{fill:none;stroke:var(--i);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}.fg .k-f{fill:var(--i);stroke:var(--i);stroke-width:1.2;stroke-linejoin:round}.fg .k-d{fill:none;stroke:var(--m);stroke-width:1.2;stroke-dasharray:4 4;stroke-linecap:round}.fg .k-b{fill:none;stroke:var(--a);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fg .k-bd{fill:none;stroke:var(--a);stroke-width:1.5;stroke-dasharray:5 4;stroke-linecap:round}.fg .k-bf{fill:var(--a);stroke:var(--a);stroke-width:1}.fg .k-r{fill:none;stroke:var(--r);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fg .k-rf{fill:var(--r);stroke:var(--r);stroke-width:1}.fg text{font-family:"Segoe UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif}.fg .k-l{font-size:13px;font-weight:600;fill:var(--i)}.fg .k-lb{font-size:13px;font-weight:600;fill:var(--a)}.fg .k-val{font-size:11.5px;fill:var(--m)}.fg .k-n{font-size:11.5px;fill:var(--m)}.fg .k-nb{font-size:11.5px;fill:var(--a)}.fg .k-v{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--i)}.fg .k-vb{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--a)}.fg .k-vr{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--r)}.fg .k-vm{font:italic 600 12px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--m)}.fg .k-vw{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:#fff}.fg .k-sub{font-size:72%}.fg .k-hd{font-size:13px;font-weight:700;fill:var(--i)}</style><title>图 11-2 4 位权电阻网络 D/A 转换器</title><rect x="120.00" y="69.00" width="44.00" height="30.00" rx="5" fill="#fff" stroke="#1f2937" stroke-width="1.6" /><rect x="120.00" y="109.00" width="44.00" height="30.00" rx="5" fill="#fff" stroke="#1f2937" stroke-width="1.6" /><rect x="120.00" y="149.00" width="44.00" height="30.00" rx="5" fill="#fff" stroke="#1f2937" stroke-width="1.6" /><rect x="120.00" y="189.00" width="44.00" height="30.00" rx="5" fill="#fff" stroke="#1f2937" stroke-width="1.6" /><circle cx="600.00" cy="150.00" r="3.40" fill="#fff" stroke="#1f2937" stroke-width="1.6"/><path class="k-w" d="M56.00 84.00L56.00 214.00"/><path class="k-w" d="M56.00 84.00L120.00 84.00"/><path class="k-w" d="M164.00 84.00L212.00 84.00"/><path class="k-w" d="M276.00 84.00L330.00 84.00"/><path class="k-w" d="M56.00 124.00L120.00 124.00"/><path class="k-w" d="M164.00 124.00L212.00 124.00"/><path class="k-w" d="M276.00 124.00L330.00 124.00"/><path class="k-w" d="M56.00 164.00L120.00 164.00"/><path class="k-w" d="M164.00 164.00L212.00 164.00"/><path class="k-w" d="M276.00 164.00L330.00 164.00"/><path class="k-w" d="M56.00 204.00L120.00 204.00"/><path class="k-w" d="M164.00 204.00L212.00 204.00"/><path class="k-w" d="M276.00 204.00L330.00 204.00"/><path class="k-w" d="M330.00 84.00L330.00 204.00"/><path class="k-w" d="M330.00 134.00L360.00 134.00"/><path class="k-w" d="M360.00 166.00L360.00 226.00"/><path class="k-w" d="M360.00 134.00L360.00 78.00"/><path class="k-w" d="M498.00 78.00L500.00 78.00"/><path class="k-w" d="M500.00 78.00L500.00 150.00"/><path class="k-w" d="M442.00 150.00L600.00 150.00"/><g transform="translate(244.00 84.00)"><path class="k-s" d="M-32 0H-20M20 0H32"/><rect class="k-s" x="-20" y="-10" width="40" height="20" rx="1.5"/></g><g transform="translate(244.00 124.00)"><path class="k-s" d="M-32 0H-20M20 0H32"/><rect class="k-s" x="-20" y="-10" width="40" height="20" rx="1.5"/></g><g transform="translate(244.00 164.00)"><path class="k-s" d="M-32 0H-20M20 0H32"/><rect class="k-s" x="-20" y="-10" width="40" height="20" rx="1.5"/></g><g transform="translate(244.00 204.00)"><path class="k-s" d="M-32 0H-20M20 0H32"/><rect class="k-s" x="-20" y="-10" width="40" height="20" rx="1.5"/></g><g transform="translate(400.00 150.00)"><path class="k-s" d="M-26 -28L-26 28L28 0Z"/><path class="k-s" d="M-40 -16H-26M-40 16H-26M28 0H42"/><path class="k-s" d="M-20 -16H-12M-20 16H-12M-23.5 16H-16.5"/></g><g transform="translate(360.00 226.00)"><path class="k-s" d="M0 0V9M-11 9H11M-6.5 14H6.5M-2 19H2"/></g><g transform="translate(430.00 78.00)"><path class="k-s" d="M-32 0H-20M20 0H32"/><rect class="k-s" x="-20" y="-10" width="40" height="20" rx="1.5"/></g><text class="k-v" x="56.00" y="76.00" text-anchor="middle" style="font-size:11.5px">V<tspan class="k-sub" dy="3.4">REF</tspan></text><text class="k-v" x="66.00" y="78.00" text-anchor="start" style="font-size:10.2px">d<tspan class="k-sub" dy="3.4">0</tspan></text><text class="k-l" x="142.00" y="88.00" text-anchor="middle" style="font-size:10.2px">S<tspan class="k-sub" dy="3.4">0</tspan></text><text class="k-l" x="244.00" y="70.00" text-anchor="middle" style="font-size:10.5px">8R</text><text class="k-v" x="66.00" y="118.00" text-anchor="start" style="font-size:10.2px">d<tspan class="k-sub" dy="3.4">1</tspan></text><text class="k-l" x="142.00" y="128.00" text-anchor="middle" style="font-size:10.2px">S<tspan class="k-sub" dy="3.4">1</tspan></text><text class="k-l" x="244.00" y="110.00" text-anchor="middle" style="font-size:10.5px">4R</text><text class="k-v" x="66.00" y="158.00" text-anchor="start" style="font-size:10.2px">d<tspan class="k-sub" dy="3.4">2</tspan></text><text class="k-l" x="142.00" y="168.00" text-anchor="middle" style="font-size:10.2px">S<tspan class="k-sub" dy="3.4">2</tspan></text><text class="k-l" x="244.00" y="150.00" text-anchor="middle" style="font-size:10.5px">2R</text><text class="k-v" x="66.00" y="198.00" text-anchor="start" style="font-size:10.2px">d<tspan class="k-sub" dy="3.4">3</tspan></text><text class="k-l" x="142.00" y="208.00" text-anchor="middle" style="font-size:10.2px">S<tspan class="k-sub" dy="3.4">3</tspan></text><text class="k-l" x="244.00" y="190.00" text-anchor="middle" style="font-size:10.5px">R</text><text class="k-v" x="404.00" y="100.00" text-anchor="middle" style="font-size:12.5px">A</text><text class="k-l" x="430.00" y="62.00" text-anchor="middle" style="font-size:10.2px">R<tspan class="k-sub" dy="3.4">F</tspan><tspan dy="-3.4"> = R/2</tspan></text><text class="k-v" x="610.00" y="155.00" text-anchor="start" style="font-size:12.5px">u<tspan class="k-sub" dy="3.4">O</tspan></text><text class="k-n" x="350.00" y="252.00" text-anchor="middle" style="font-size:9.8px">u<tspan class="k-sub" dy="3.4">O</tspan><tspan dy="-3.4"> = −(R</tspan><tspan class="k-sub" dy="3.4">F</tspan><tspan dy="-3.4">/R)·V</tspan><tspan class="k-sub" dy="3.4">REF</tspan><tspan dy="-3.4">·(d</tspan><tspan class="k-sub" dy="3.4">3</tspan><tspan dy="-3.4"> + d</tspan><tspan class="k-sub" dy="3.4">2</tspan><tspan dy="-3.4">/2 + d</tspan><tspan class="k-sub" dy="3.4">1</tspan><tspan dy="-3.4">/4 + d</tspan><tspan class="k-sub" dy="3.4">0</tspan><tspan dy="-3.4">/8) = −(R</tspan><tspan class="k-sub" dy="3.4">F</tspan><tspan dy="-3.4">V</tspan><tspan class="k-sub" dy="3.4">REF</tspan><tspan dy="-3.4">/R)·D/2</tspan><tspan class="k-sub" dy="-4.2">4</tspan></text><text class="k-n" x="350.00" y="276.00" text-anchor="middle" style="font-size:9.4px">d<tspan class="k-sub" dy="3.4">i</tspan><tspan dy="-3.4">=1 时开关把该支路接入反相端（虚地）；d</tspan><tspan class="k-sub" dy="3.4">i</tspan><tspan dy="-3.4">=0 时接地。取 R</tspan><tspan class="k-sub" dy="3.4">F</tspan><tspan dy="-3.4">=R/2 得 u</tspan><tspan class="k-sub" dy="3.4">O</tspan><tspan dy="-3.4"> = −(V</tspan><tspan class="k-sub" dy="3.4">REF</tspan><tspan dy="-3.4">/16)·D</tspan></text><circle cx="56.00" cy="84.00" r="3.4" fill="#1f2937"/><circle cx="330.00" cy="134.00" r="3.4" fill="#1f2937"/><circle cx="360.00" cy="134.00" r="3.4" fill="#1f2937"/><circle cx="56.00" cy="124.00" r="3.4" fill="#1f2937"/><circle cx="56.00" cy="164.00" r="3.4" fill="#1f2937"/><circle cx="56.00" cy="204.00" r="3.4" fill="#1f2937"/><circle cx="330.00" cy="124.00" r="3.4" fill="#1f2937"/><circle cx="330.00" cy="134.00" r="3.4" fill="#1f2937"/><circle cx="330.00" cy="164.00" r="3.4" fill="#1f2937"/><circle cx="500.00" cy="150.00" r="3.4" fill="#1f2937"/></svg></div>
+  <figcaption><b>图 11-2</b>　4 位权电阻网络 D/A 转换器（各支路电阻按二进制权值取 R、2R、4R、8R）</figcaption>
+</figure>
+<p>图 11-2 是最简单的 4 位权电阻网络 DAC。四条支路的电阻分别为 \(R\)（对应最高位 \(d_3\)）、\(2R\)（\(d_2\)）、\(4R\)（\(d_1\)）、\(8R\)（最低位 \(d_0\)），即电阻值与位权成反比。由于运放反相端是虚地（0 V），\(d_i=1\) 时该支路电流 \(I_i=\dfrac{V_{REF}}{R_i}\)、与其它支路互不影响，于是</p>
+\[ i_\Sigma=\frac{V_{REF}}{R}d_3+\frac{V_{REF}}{2R}d_2+\frac{V_{REF}}{4R}d_1+\frac{V_{REF}}{8R}d_0=\frac{V_{REF}}{8R}\left(8d_3+4d_2+2d_1+d_0\right)=\frac{V_{REF}}{8R}D \]
+\[ \boxed{\;u_O=-i_\Sigma R_F=-\frac{R_F}{R}\cdot\frac{V_{REF}}{2^{3}}\cdot D\;} \]
+<p>取 \(R_F=R/2\) 时 \(u_O=-\dfrac{V_{REF}}{16}D=-\dfrac{V_{REF}}{2^{4}}D\)，\(D\) 从 0 到 15 变化，输出为 16 个等间隔电平。一般地，\(n\) 位权电阻网络把电阻按 \(R,2R,4R,\dots,2^{n-1}R\) 取，输出为</p>
+\[ u_O=-\frac{R_F}{R}\cdot\frac{V_{REF}}{2^{n-1}}\cdot D\;\xrightarrow{\ R_F=R/2\ }\;u_O=-\frac{V_{REF}}{2^{n}}\cdot D \]
+<div class="warn"><span class="t">权电阻网络的缺点</span> 位数越高，电阻种类越多、阻值相差越大（如 8 位需 \(R\sim128R\)，10 位需 \(R\sim512R\)）。集成工艺中很难保证大范围电阻的相对精度，温度漂移也不一致，所以权电阻网络只用于位数较少的场合。</div>
+
+<h3 id="s1-3">11.1.3　倒 T 形 R-2R 电阻网络 D/A 转换器</h3>
+<figure class="fig">
+  <div class="fig-canvas"><svg class="fg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 330" width="720" height="330" role="img" aria-label="图 11-3 4 位倒 T 形 R-2R 电阻网络 D/A 转换器"><style>.fg{--i:#1f2937;--m:#64748b;--a:#1d4ed8;--r:#c0392b}.fg .k-w{fill:none;stroke:var(--i);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.fg .k-s{fill:none;stroke:var(--i);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fg .k-p{fill:none;stroke:var(--i);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}.fg .k-t{fill:none;stroke:var(--i);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}.fg .k-f{fill:var(--i);stroke:var(--i);stroke-width:1.2;stroke-linejoin:round}.fg .k-d{fill:none;stroke:var(--m);stroke-width:1.2;stroke-dasharray:4 4;stroke-linecap:round}.fg .k-b{fill:none;stroke:var(--a);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fg .k-bd{fill:none;stroke:var(--a);stroke-width:1.5;stroke-dasharray:5 4;stroke-linecap:round}.fg .k-bf{fill:var(--a);stroke:var(--a);stroke-width:1}.fg .k-r{fill:none;stroke:var(--r);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fg .k-rf{fill:var(--r);stroke:var(--r);stroke-width:1}.fg text{font-family:"Segoe UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif}.fg .k-l{font-size:13px;font-weight:600;fill:var(--i)}.fg .k-lb{font-size:13px;font-weight:600;fill:var(--a)}.fg .k-val{font-size:11.5px;fill:var(--m)}.fg .k-n{font-size:11.5px;fill:var(--m)}.fg .k-nb{font-size:11.5px;fill:var(--a)}.fg .k-v{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--i)}.fg .k-vb{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--a)}.fg .k-vr{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--r)}.fg .k-vm{font:italic 600 12px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--m)}.fg .k-vw{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:#fff}.fg .k-sub{font-size:72%}.fg .k-hd{font-size:13px;font-weight:700;fill:var(--i)}</style><title>图 11-3 4 位倒 T 形 R-2R 电阻网络 D/A 转换器</title><circle cx="690.00" cy="150.00" r="3.40" fill="#fff" stroke="#1f2937" stroke-width="1.6"/><rect x="106.00" y="208.00" width="48.00" height="28.00" rx="5" fill="#fff" stroke="#1f2937" stroke-width="1.6" /><rect x="196.00" y="208.00" width="48.00" height="28.00" rx="5" fill="#fff" stroke="#1f2937" stroke-width="1.6" /><rect x="286.00" y="208.00" width="48.00" height="28.00" rx="5" fill="#fff" stroke="#1f2937" stroke-width="1.6" /><rect x="376.00" y="208.00" width="48.00" height="28.00" rx="5" fill="#fff" stroke="#1f2937" stroke-width="1.6" /><path class="k-w" d="M50.00 120.00L44.00 120.00"/><path class="k-w" d="M108.00 120.00L130.00 120.00"/><path class="k-w" d="M400.00 120.00L418.00 120.00"/><path class="k-w" d="M482.00 120.00L520.00 120.00L520.00 134.00"/><path class="k-w" d="M520.00 166.00L498.00 166.00L498.00 222.00"/><path class="k-w" d="M520.00 120.00L520.00 74.00"/><path class="k-w" d="M617.00 74.00L650.00 74.00L650.00 150.00"/><path class="k-w" d="M602.00 150.00L690.00 150.00"/><path class="k-w" d="M130.00 120.00L130.00 158.00"/><path class="k-w" d="M130.00 206.00L130.00 208.00"/><path class="k-w" d="M130.00 236.00L130.00 272.00"/><path class="k-w" d="M220.00 120.00L220.00 158.00"/><path class="k-w" d="M220.00 206.00L220.00 208.00"/><path class="k-w" d="M220.00 236.00L220.00 272.00"/><path class="k-w" d="M310.00 120.00L310.00 158.00"/><path class="k-w" d="M310.00 206.00L310.00 208.00"/><path class="k-w" d="M310.00 236.00L310.00 272.00"/><path class="k-w" d="M400.00 120.00L400.00 158.00"/><path class="k-w" d="M400.00 206.00L400.00 208.00"/><path class="k-w" d="M400.00 236.00L400.00 272.00"/><path class="k-w" d="M106.00 272.00L424.00 272.00"/><g transform="translate(76.00 120.00)"><path class="k-s" d="M-32 0H-20M20 0H32"/><rect class="k-s" x="-20" y="-10" width="40" height="20" rx="1.5"/></g><g transform="translate(175.00 120.00)"><path class="k-s" d="M-32 0H-20M20 0H32"/><rect class="k-s" x="-20" y="-10" width="40" height="20" rx="1.5"/></g><g transform="translate(265.00 120.00)"><path class="k-s" d="M-32 0H-20M20 0H32"/><rect class="k-s" x="-20" y="-10" width="40" height="20" rx="1.5"/></g><g transform="translate(355.00 120.00)"><path class="k-s" d="M-32 0H-20M20 0H32"/><rect class="k-s" x="-20" y="-10" width="40" height="20" rx="1.5"/></g><g transform="translate(450.00 120.00)"><path class="k-s" d="M-32 0H-20M20 0H32"/><rect class="k-s" x="-20" y="-10" width="40" height="20" rx="1.5"/></g><g transform="translate(560.00 150.00)"><path class="k-s" d="M-26 -28L-26 28L28 0Z"/><path class="k-s" d="M-40 -16H-26M-40 16H-26M28 0H42"/><path class="k-s" d="M-20 -16H-12M-20 16H-12M-23.5 16H-16.5"/></g><g transform="translate(498.00 222.00)"><path class="k-s" d="M0 0V9M-11 9H11M-6.5 14H6.5M-2 19H2"/></g><g transform="translate(585.00 74.00)"><path class="k-s" d="M-32 0H-20M20 0H32"/><rect class="k-s" x="-20" y="-10" width="40" height="20" rx="1.5"/></g><g transform="translate(130.00 174.00) rotate(90)"><path class="k-s" d="M-32 0H-20M20 0H32"/><rect class="k-s" x="-20" y="-10" width="40" height="20" rx="1.5"/></g><g transform="translate(220.00 174.00) rotate(90)"><path class="k-s" d="M-32 0H-20M20 0H32"/><rect class="k-s" x="-20" y="-10" width="40" height="20" rx="1.5"/></g><g transform="translate(310.00 174.00) rotate(90)"><path class="k-s" d="M-32 0H-20M20 0H32"/><rect class="k-s" x="-20" y="-10" width="40" height="20" rx="1.5"/></g><g transform="translate(400.00 174.00) rotate(90)"><path class="k-s" d="M-32 0H-20M20 0H32"/><rect class="k-s" x="-20" y="-10" width="40" height="20" rx="1.5"/></g><g transform="translate(270.00 272.00)"><path class="k-s" d="M0 0V9M-11 9H11M-6.5 14H6.5M-2 19H2"/></g><text class="k-v" x="24.00" y="112.00" text-anchor="start" style="font-size:10.5px">V<tspan class="k-sub" dy="3.4">REF</tspan></text><text class="k-l" x="76.00" y="104.00" text-anchor="middle" style="font-size:10.5px">R</text><text class="k-l" x="175.00" y="104.00" text-anchor="middle" style="font-size:10.5px">R</text><text class="k-l" x="265.00" y="104.00" text-anchor="middle" style="font-size:10.5px">R</text><text class="k-l" x="355.00" y="104.00" text-anchor="middle" style="font-size:10.5px">R</text><text class="k-l" x="450.00" y="104.00" text-anchor="middle" style="font-size:10.5px">R</text><text class="k-v" x="564.00" y="100.00" text-anchor="middle" style="font-size:12.5px">A</text><text class="k-l" x="585.00" y="58.00" text-anchor="middle" style="font-size:10.5px">R<tspan class="k-sub" dy="3.4">F</tspan><tspan dy="-3.4"> = R</tspan></text><text class="k-v" x="684.00" y="166.00" text-anchor="end" style="font-size:12.5px">u<tspan class="k-sub" dy="3.4">O</tspan></text><text class="k-l" x="144.00" y="178.00" text-anchor="start" style="font-size:10.0px">2R</text><text class="k-l" x="130.00" y="226.00" text-anchor="middle" style="font-size:10.0px">S<tspan class="k-sub" dy="3.4">0</tspan></text><text class="k-v" x="130.00" y="254.00" text-anchor="middle" style="font-size:10.0px">d<tspan class="k-sub" dy="3.4">0</tspan></text><text class="k-l" x="234.00" y="178.00" text-anchor="start" style="font-size:10.0px">2R</text><text class="k-l" x="220.00" y="226.00" text-anchor="middle" style="font-size:10.0px">S<tspan class="k-sub" dy="3.4">1</tspan></text><text class="k-v" x="220.00" y="254.00" text-anchor="middle" style="font-size:10.0px">d<tspan class="k-sub" dy="3.4">1</tspan></text><text class="k-l" x="324.00" y="178.00" text-anchor="start" style="font-size:10.0px">2R</text><text class="k-l" x="310.00" y="226.00" text-anchor="middle" style="font-size:10.0px">S<tspan class="k-sub" dy="3.4">2</tspan></text><text class="k-v" x="310.00" y="254.00" text-anchor="middle" style="font-size:10.0px">d<tspan class="k-sub" dy="3.4">2</tspan></text><text class="k-l" x="414.00" y="178.00" text-anchor="start" style="font-size:10.0px">2R</text><text class="k-l" x="400.00" y="226.00" text-anchor="middle" style="font-size:10.0px">S<tspan class="k-sub" dy="3.4">3</tspan></text><text class="k-v" x="400.00" y="254.00" text-anchor="middle" style="font-size:10.0px">d<tspan class="k-sub" dy="3.4">3</tspan></text><text class="k-n" x="360.00" y="300.00" text-anchor="middle" style="font-size:9.4px">倒 T 形网络：无论 d<tspan class="k-sub" dy="3.4">i</tspan><tspan dy="-3.4">=0（接地）还是 1（接虚地），每个 2R 支路都接零电位，各支路电流恒定，流入运放的电流按二进制分流</tspan></text><text class="k-n" x="360.00" y="322.00" text-anchor="middle" style="font-size:9.4px">u<tspan class="k-sub" dy="3.4">O</tspan><tspan dy="-3.4"> = −(R</tspan><tspan class="k-sub" dy="3.4">F</tspan><tspan dy="-3.4">/R)·(V</tspan><tspan class="k-sub" dy="3.4">REF</tspan><tspan dy="-3.4">/2</tspan><tspan class="k-sub" dy="-4.2">4</tspan><tspan dy="4.2">)·D = −(V</tspan><tspan class="k-sub" dy="3.4">REF</tspan><tspan dy="-3.4">/16)·D（R</tspan><tspan class="k-sub" dy="3.4">F</tspan><tspan dy="-3.4">=R）；只用 R、2R 两种电阻，精度易保证、便于集成</tspan></text><circle cx="520.00" cy="120.00" r="3.4" fill="#1f2937"/><circle cx="650.00" cy="150.00" r="3.4" fill="#1f2937"/><circle cx="130.00" cy="120.00" r="3.4" fill="#1f2937"/><circle cx="220.00" cy="120.00" r="3.4" fill="#1f2937"/><circle cx="310.00" cy="120.00" r="3.4" fill="#1f2937"/><circle cx="400.00" cy="120.00" r="3.4" fill="#1f2937"/><circle cx="130.00" cy="272.00" r="3.4" fill="#1f2937"/><circle cx="220.00" cy="272.00" r="3.4" fill="#1f2937"/><circle cx="310.00" cy="272.00" r="3.4" fill="#1f2937"/><circle cx="400.00" cy="272.00" r="3.4" fill="#1f2937"/><circle cx="650.00" cy="150.00" r="3.4" fill="#1f2937"/></svg></div>
+  <figcaption><b>图 11-3</b>　4 位倒 T 形 R-2R 电阻网络 D/A 转换器：只用 R 与 2R 两种电阻</figcaption>
+</figure>
+<p>图 11-3 的倒 T 形（R-2R）网络只用 \(R\) 和 \(2R\) 两种阻值：横向（串联链）电阻均为 \(R\)，每个节点向下的支路和末级终结电阻均为 \(2R\)，由模拟开关 \(S_i\) 决定该支路的电流是流入运放反相端（\(d_i=1\)）还是直接入地（\(d_i=0\)）。由于两种状态下支路都接“零电位”（虚地或地），<strong>各支路电流恒定不变</strong>，从任一节点向右看的等效电阻恒为 \(2R\)，所以电流按二进制逐级分流：</p>
+\[ i_\Sigma=\frac{V_{REF}}{2R\cdot2^{n-1}}\sum_{i=0}^{n-1}d_i2^{i}=\frac{V_{REF}}{2^{n}R}D \]
+\[ \boxed{\;u_O=-i_\Sigma R_F=-\frac{V_{REF}}{2^{n}}\cdot D\quad(R_F=R)\;} \]
+<p>例如 4 位、\(V_{REF}=10\text{ V}\)、\(R_F=R\) 时：\(D=0001\) 输出 \(-0.625\text{ V}\)，\(D=1010\)（10）输出 \(-6.25\text{ V}\)，\(D=1111\)（15）输出 \(-9.375\text{ V}\)，最大输出（满量程）\(U_{FS}=\dfrac{15}{16}V_{REF}=9.375\text{ V}\)（取绝对值）。</p>
+<div class="keybox"><span class="t">倒 T 形网络为什么好</span>
+  ① 只有 \(R\)、\(2R\) 两种阻值，相对精度容易保证、便于集成；② 各支路电流恒定，开关切换时<strong>不需要对节点电容充放电</strong>，转换速度快；③ 虚地使各支路互不影响，精度高、动态范围大。因此它是集成 DAC（如 DAC0832）最常用的电阻网络。也有用<strong>权电流源</strong>代替电阻网络的（恒流源不受开关电阻影响，速度更快、精度更高）。</div>
+
+<h3 id="s1-4">11.1.4　D/A 转换器的主要技术指标</h3>
+<figure class="fig">
+  <div class="fig-canvas"><svg class="fg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 330" width="680" height="330" role="img" aria-label="图 11-4 D/A 转换器的输出（阶梯波）：输入数字量从 000 递增到 111"><style>.fg{--i:#1f2937;--m:#64748b;--a:#1d4ed8;--r:#c0392b}.fg .k-w{fill:none;stroke:var(--i);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.fg .k-s{fill:none;stroke:var(--i);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fg .k-p{fill:none;stroke:var(--i);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}.fg .k-t{fill:none;stroke:var(--i);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}.fg .k-f{fill:var(--i);stroke:var(--i);stroke-width:1.2;stroke-linejoin:round}.fg .k-d{fill:none;stroke:var(--m);stroke-width:1.2;stroke-dasharray:4 4;stroke-linecap:round}.fg .k-b{fill:none;stroke:var(--a);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fg .k-bd{fill:none;stroke:var(--a);stroke-width:1.5;stroke-dasharray:5 4;stroke-linecap:round}.fg .k-bf{fill:var(--a);stroke:var(--a);stroke-width:1}.fg .k-r{fill:none;stroke:var(--r);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fg .k-rf{fill:var(--r);stroke:var(--r);stroke-width:1}.fg text{font-family:"Segoe UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif}.fg .k-l{font-size:13px;font-weight:600;fill:var(--i)}.fg .k-lb{font-size:13px;font-weight:600;fill:var(--a)}.fg .k-val{font-size:11.5px;fill:var(--m)}.fg .k-n{font-size:11.5px;fill:var(--m)}.fg .k-nb{font-size:11.5px;fill:var(--a)}.fg .k-v{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--i)}.fg .k-vb{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--a)}.fg .k-vr{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--r)}.fg .k-vm{font:italic 600 12px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--m)}.fg .k-vw{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:#fff}.fg .k-sub{font-size:72%}.fg .k-hd{font-size:13px;font-weight:700;fill:var(--i)}</style><title>图 11-4 D/A 转换器的输出（阶梯波）：输入数字量从 000 递增到 111</title><line x1="80.00" y1="250.00" x2="640.00" y2="250.00" stroke="#64748b" stroke-width="1.0" stroke-linecap="round" stroke-dasharray="3 4"/><path stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M80.00 250.00L80.00 227.50L140.00 227.50L140.00 205.00L200.00 205.00L200.00 182.50L260.00 182.50L260.00 160.00L320.00 160.00L320.00 137.50L380.00 137.50L380.00 115.00L440.00 115.00L440.00 92.50L500.00 92.50L500.00 70.00L560.00 70.00" fill="none"/><line x1="80.00" y1="250.00" x2="674.75" y2="250.00" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/><line x1="80.00" y1="250.00" x2="80.00" y2="79.25" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/><line x1="80.00" y1="282.00" x2="80.00" y2="308.25" stroke="#1f2937" stroke-width="1.2" stroke-linecap="round"/><line x1="400.00" y1="282.00" x2="400.00" y2="308.25" stroke="#1f2937" stroke-width="1.2" stroke-linecap="round"/><line x1="400.00" y1="300.00" x2="83.75" y2="300.00" stroke="#c0392b" stroke-width="1.2" stroke-linecap="round"/><path fill="#1f2937" d="M680.00 250.00L673.00 254.70L673.00 245.30Z"/><path fill="#1f2937" d="M80.00 74.00L84.70 81.00L75.30 81.00Z"/><path fill="#1f2937" d="M80.00 312.00L76.64 307.00L83.36 307.00Z"/><path fill="#1f2937" d="M400.00 312.00L396.64 307.00L403.36 307.00Z"/><path fill="#c0392b" d="M80.00 300.00L85.00 296.64L85.00 303.36Z"/><text class="k-v" x="679.00" y="270.00" text-anchor="end" style="font-size:12px;font-style:italic">t</text><text class="k-v" x="71.00" y="76.00" text-anchor="end" style="font-size:12px;font-style:italic">u<tspan class="k-sub" dy="3.4">O</tspan></text><text class="k-val" x="110.00" y="272.00" text-anchor="middle" style="font-size:9.6px">000</text><text class="k-val" x="170.00" y="272.00" text-anchor="middle" style="font-size:9.6px">001</text><text class="k-val" x="230.00" y="272.00" text-anchor="middle" style="font-size:9.6px">010</text><text class="k-val" x="290.00" y="272.00" text-anchor="middle" style="font-size:9.6px">011</text><text class="k-val" x="350.00" y="272.00" text-anchor="middle" style="font-size:9.6px">100</text><text class="k-val" x="410.00" y="272.00" text-anchor="middle" style="font-size:9.6px">101</text><text class="k-val" x="470.00" y="272.00" text-anchor="middle" style="font-size:9.6px">110</text><text class="k-val" x="530.00" y="272.00" text-anchor="middle" style="font-size:9.6px">111</text><text class="k-v" x="420.00" y="300.00" text-anchor="start" style="font-size:10.0px">−1 LSB</text><text class="k-val" x="76.00" y="74.00" text-anchor="end" style="font-size:10.0px">U<tspan class="k-sub" dy="3.4">FS</tspan></text><text class="k-n" x="340.00" y="44.00" text-anchor="middle" style="font-size:10.0px">量化台阶 Δ = U<tspan class="k-sub" dy="3.4">FS</tspan><tspan dy="-3.4">/(2</tspan><tspan class="k-sub" dy="-4.2">n</tspan><tspan dy="4.2">−1) = U</tspan><tspan class="k-sub" dy="3.4">FS</tspan><tspan dy="-3.4">/7（本题 n=3）；台阶越小，分辨率越高</tspan></text><text class="k-n" x="340.00" y="62.00" text-anchor="middle" style="font-size:9.4px">相邻两个数字量对应的输出相差 1 LSB，理想 DAC 的转换特性是等步长的阶梯</text></svg></div>
+  <figcaption><b>图 11-4</b>　D/A 转换器的输出阶梯波（输入数字量递增时输出按 1 LSB 等步长上升）</figcaption>
+</figure>
 <ul>
-  <li><strong>倒 T 形电阻网络</strong>：只有 \(R、2R\) 两种电阻，便于集成，各支路电流恒定、切换速度快。</li>
-  <li>主要指标：分辨率（位数）、转换精度、建立时间（速度）、线性度。</li>
+  <li><strong>分辨率</strong>：指 DAC 能分辨的最小输出变化量，即 \(1\text{ LSB}\) 对应的输出：
+  \[ 1\text{ LSB}=\frac{U_{FS}}{2^{n}-1}\quad\text{（常用百分比表示：}\frac{1}{2^{n}-1}\text{）} \]
+  位数 \(n\) 越多，分辨率越高。例如 8 位 DAC：分辨率 \(=\frac{1}{255}\approx0.39\%\)；10 位：\(\frac{1}{1023}\approx0.098\%\)。</li>
+  <li><strong>转换精度</strong>：实际输出与理想输出之差（绝对误差/相对误差），通常要求误差不超过 \(\pm\frac12\text{ LSB}\)（即非线性、失调、增益误差之和）。分辨率与精度是两个概念：分辨率高不一定精度高。</li>
+  <li><strong>转换时间（建立时间）</strong>：从输入数字量变化到输出稳定到 \(\pm\frac12\text{ LSB}\) 以内所需的时间，一般为几十 ns 到几 μs；电流输出型 DAC 最快。</li>
+  <li><strong>满量程输出 \(U_{FS}\)</strong>：\(U_{FS}=\dfrac{2^{n}-1}{2^{n}}V_{REF}\)（理想值，接近 \(V_{REF}\)）；<strong>线性度</strong>：实际传输特性偏离理想直线的程度。</li>
+</ul>
+<div class="warn"><span class="t">易错</span> ① 权电阻网络的电阻是“按位权成反比”——最高位电阻最小（\(R\)），最低位最大（\(8R\) 或 \(2^{n-1}R\)），不要写反；② 倒 T 形网络各支路电流<strong>与开关位置无关</strong>（都接零电位），不是“接通才有电流”；③ 输出是负电压（反相求和），若题目问绝对值不要丢负号；④ 满量程是 \(U_{FS}=\frac{2^n-1}{2^n}V_{REF}\)，不是 \(V_{REF}\)。</div>
+
+<h2 id="s2">§11.2　A/D 转换器（ADC）</h2>
+<p>A/D 转换器把连续的模拟电压转换成与之成正比的 \(n\) 位二进制数字量。它要回答的问题是：“<strong>这个电压相当于多少个最小量化单位？</strong>”为此必须先<strong>采样</strong>把时间上连续的量变成离散，再<strong>保持</strong>、<strong>量化</strong>、<strong>编码</strong>；而“用多少时间、以什么方式去逼近这个电压”就区分出了不同类型的 ADC。</p>
+
+<h3 id="s2-1">11.2.1　A/D 转换的一般步骤</h3>
+<figure class="fig">
+  <div class="fig-canvas"><svg class="fg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 300" width="700" height="300" role="img" aria-label="图 11-5 A/D 转换的一般步骤：采样 → 保持 → 量化 → 编码"><style>.fg{--i:#1f2937;--m:#64748b;--a:#1d4ed8;--r:#c0392b}.fg .k-w{fill:none;stroke:var(--i);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.fg .k-s{fill:none;stroke:var(--i);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fg .k-p{fill:none;stroke:var(--i);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}.fg .k-t{fill:none;stroke:var(--i);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}.fg .k-f{fill:var(--i);stroke:var(--i);stroke-width:1.2;stroke-linejoin:round}.fg .k-d{fill:none;stroke:var(--m);stroke-width:1.2;stroke-dasharray:4 4;stroke-linecap:round}.fg .k-b{fill:none;stroke:var(--a);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fg .k-bd{fill:none;stroke:var(--a);stroke-width:1.5;stroke-dasharray:5 4;stroke-linecap:round}.fg .k-bf{fill:var(--a);stroke:var(--a);stroke-width:1}.fg .k-r{fill:none;stroke:var(--r);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fg .k-rf{fill:var(--r);stroke:var(--r);stroke-width:1}.fg text{font-family:"Segoe UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif}.fg .k-l{font-size:13px;font-weight:600;fill:var(--i)}.fg .k-lb{font-size:13px;font-weight:600;fill:var(--a)}.fg .k-val{font-size:11.5px;fill:var(--m)}.fg .k-n{font-size:11.5px;fill:var(--m)}.fg .k-nb{font-size:11.5px;fill:var(--a)}.fg .k-v{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--i)}.fg .k-vb{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--a)}.fg .k-vr{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--r)}.fg .k-vm{font:italic 600 12px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--m)}.fg .k-vw{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:#fff}.fg .k-sub{font-size:72%}.fg .k-hd{font-size:13px;font-weight:700;fill:var(--i)}</style><title>图 11-5 A/D 转换的一般步骤：采样 → 保持 → 量化 → 编码</title><rect x="90.00" y="110.00" width="110.00" height="64.00" rx="5" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6" /><rect x="230.00" y="110.00" width="110.00" height="64.00" rx="5" fill="#f8fafc" stroke="#1f2937" stroke-width="1.6" /><rect x="370.00" y="110.00" width="110.00" height="64.00" rx="5" fill="#f8fafc" stroke="#1f2937" stroke-width="1.6" /><rect x="510.00" y="110.00" width="110.00" height="64.00" rx="5" fill="#f8fafc" stroke="#1f2937" stroke-width="1.6" /><line x1="40.00" y1="142.00" x2="85.12" y2="142.00" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/><line x1="200.00" y1="142.00" x2="225.12" y2="142.00" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/><line x1="340.00" y1="142.00" x2="365.12" y2="142.00" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/><line x1="480.00" y1="142.00" x2="505.12" y2="142.00" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/><line x1="620.00" y1="142.00" x2="679.12" y2="142.00" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/><line x1="145.00" y1="70.00" x2="145.00" y2="105.12" stroke="#1d4ed8" stroke-width="1.6" stroke-linecap="round"/><path fill="#1f2937" d="M90.00 142.00L83.50 146.37L83.50 137.63Z"/><path fill="#1f2937" d="M230.00 142.00L223.50 146.37L223.50 137.63Z"/><path fill="#1f2937" d="M370.00 142.00L363.50 146.37L363.50 137.63Z"/><path fill="#1f2937" d="M510.00 142.00L503.50 146.37L503.50 137.63Z"/><path fill="#1f2937" d="M684.00 142.00L677.50 146.37L677.50 137.63Z"/><path fill="#1d4ed8" d="M145.00 110.00L140.63 103.50L149.37 103.50Z"/><text class="k-l" x="145.00" y="138.50" text-anchor="middle" style="font-size:10.0px">采样</text><text class="k-l" x="145.00" y="153.50" text-anchor="middle" style="font-size:10.0px">（采样开关）</text><text class="k-l" x="285.00" y="138.50" text-anchor="middle" style="font-size:10.0px">保持</text><text class="k-l" x="285.00" y="153.50" text-anchor="middle" style="font-size:10.0px">（保持电容）</text><text class="k-l" x="425.00" y="138.50" text-anchor="middle" style="font-size:10.0px">量化</text><text class="k-l" x="425.00" y="153.50" text-anchor="middle" style="font-size:10.0px">（取整）</text><text class="k-l" x="565.00" y="138.50" text-anchor="middle" style="font-size:10.0px">编码</text><text class="k-l" x="565.00" y="153.50" text-anchor="middle" style="font-size:10.0px">（二进制码）</text><text class="k-v" x="34.00" y="132.00" text-anchor="start" style="font-size:11.5px">u<tspan class="k-sub" dy="3.4">I</tspan></text><text class="k-v" x="640.00" y="128.00" text-anchor="start" style="font-size:10.5px">D<tspan class="k-sub" dy="3.4">n-1</tspan><tspan dy="-3.4">…D</tspan><tspan class="k-sub" dy="3.4">0</tspan></text><text class="k-v" x="145.00" y="62.00" text-anchor="middle" style="font-size:9.6px">采样脉冲 f<tspan class="k-sub" dy="3.4">s</tspan></text><text class="k-n" x="350.00" y="210.00" text-anchor="middle" style="font-size:9.6px">① 采样：用采样脉冲把连续的模拟信号变成离散的采样值，采样频率必须满足 f<tspan class="k-sub" dy="3.4">s</tspan><tspan dy="-3.4"> ≥ 2f</tspan><tspan class="k-sub" dy="3.4">max</tspan><tspan dy="-3.4">（采样定理）</tspan></text><text class="k-n" x="350.00" y="232.00" text-anchor="middle" style="font-size:9.6px">② 保持：采样开关断开期间由电容保持采样电压，使 A/D 转换期间输入不变</text><text class="k-n" x="350.00" y="254.00" text-anchor="middle" style="font-size:9.6px">③ 量化：把采样电压归并到有限个离散电平（量化单位 Δ），必然带来量化误差（≤ Δ/2 或 1 LSB）</text><text class="k-n" x="350.00" y="276.00" text-anchor="middle" style="font-size:9.6px">④ 编码：把量化后的电平用 n 位二进制数表示，输出数字量 D；位数越多，量化误差越小、分辨率越高</text></svg></div>
+  <figcaption><b>图 11-5</b>　A/D 转换的四个步骤：采样 → 保持 → 量化 → 编码</figcaption>
+</figure>
+<ol class="steps">
+  <li><b>采样（Sampling）。</b>用周期为 \(T_S\) 的采样脉冲控制模拟开关，在 \(t=kT_S\) 时刻取输入电压的瞬时值。为能从采样值无失真地恢复原信号，采样频率必须满足<strong>采样定理</strong>：
+  \[ f_S\ge2f_{max}\qquad\left(T_S\le\frac{T_{max}}{2}\right) \]
+  其中 \(f_{max}\) 为输入信号最高频率分量。</li>
+  <li><b>保持（Hold）。</b>采样脉冲结束后开关断开，由保持电容 \(C_H\) 记住采样时刻的电压，使 A/D 转换（需要一定时间）期间输入电压保持不变，否则转换结果会“随输入变化”而不准。</li>
+  <li><b>量化（Quantization）。</b>把保持的电压归并到有限个离散电平上：把满量程 \(U_{FS}\) 分成 \(2^{n}\) 份，定义<strong>量化单位</strong>
+  \[ \Delta=\frac{U_{FS}}{2^{n}}\quad\text{或}\quad 1\text{ LSB}=\frac{U_{FS}}{2^{n}-1} \]
+  凡是落在同一间隔内的电压都用同一个数字量表示，由此产生的误差叫<strong>量化误差</strong>，其绝对值不超过 \(\dfrac{\Delta}{2}\)（四舍五入量化）或 \(1\text{ LSB}\)（截断量化）。</li>
+  <li><b>编码（Coding）。</b>把量化后的电平用 \(n\) 位二进制码（自然二进制码、BCD 码等）表示并输出，得到数字量 \(D\)。</li>
+</ol>
+<div class="keybox"><span class="t">三个结论</span> ① 采样频率至少是信号最高频率的 2 倍，否则会发生<strong>频谱混叠</strong>而失真；② 位数 \(n\) 越多，量化单位越小、量化误差越小、分辨率越高；③ 量化误差是 A/D 转换<strong>固有的</strong>，只能减小不能消除。</div>
+
+<h3 id="s2-2">11.2.2　采样保持电路</h3>
+<figure class="fig">
+  <div class="fig-canvas"><svg class="fg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 310" width="680" height="310" role="img" aria-label="图 11-6 采样保持电路（开关 + 保持电容 + 电压跟随器）"><style>.fg{--i:#1f2937;--m:#64748b;--a:#1d4ed8;--r:#c0392b}.fg .k-w{fill:none;stroke:var(--i);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.fg .k-s{fill:none;stroke:var(--i);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fg .k-p{fill:none;stroke:var(--i);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}.fg .k-t{fill:none;stroke:var(--i);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}.fg .k-f{fill:var(--i);stroke:var(--i);stroke-width:1.2;stroke-linejoin:round}.fg .k-d{fill:none;stroke:var(--m);stroke-width:1.2;stroke-dasharray:4 4;stroke-linecap:round}.fg .k-b{fill:none;stroke:var(--a);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fg .k-bd{fill:none;stroke:var(--a);stroke-width:1.5;stroke-dasharray:5 4;stroke-linecap:round}.fg .k-bf{fill:var(--a);stroke:var(--a);stroke-width:1}.fg .k-r{fill:none;stroke:var(--r);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fg .k-rf{fill:var(--r);stroke:var(--r);stroke-width:1}.fg text{font-family:"Segoe UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif}.fg .k-l{font-size:13px;font-weight:600;fill:var(--i)}.fg .k-lb{font-size:13px;font-weight:600;fill:var(--a)}.fg .k-val{font-size:11.5px;fill:var(--m)}.fg .k-n{font-size:11.5px;fill:var(--m)}.fg .k-nb{font-size:11.5px;fill:var(--a)}.fg .k-v{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--i)}.fg .k-vb{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--a)}.fg .k-vr{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--r)}.fg .k-vm{font:italic 600 12px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--m)}.fg .k-vw{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:#fff}.fg .k-sub{font-size:72%}.fg .k-hd{font-size:13px;font-weight:700;fill:var(--i)}</style><title>图 11-6 采样保持电路（开关 + 保持电容 + 电压跟随器）</title><circle cx="50.00" cy="140.00" r="3.40" fill="#fff" stroke="#1f2937" stroke-width="1.6"/><rect x="120.00" y="124.00" width="54.00" height="32.00" rx="5" fill="#fff" stroke="#1f2937" stroke-width="1.6" /><circle cx="470.00" cy="150.00" r="3.40" fill="#fff" stroke="#1f2937" stroke-width="1.6"/><line x1="147.00" y1="66.00" x2="147.00" y2="119.12" stroke="#1d4ed8" stroke-width="1.6" stroke-linecap="round"/><path class="k-w" d="M50.00 140.00L120.00 140.00"/><path class="k-w" d="M174.00 140.00L270.00 140.00"/><path fill="#1d4ed8" d="M147.00 124.00L142.63 117.50L151.37 117.50Z"/><path class="k-w" d="M270.00 140.00L270.00 172.00"/><path class="k-w" d="M270.00 220.00L270.00 228.00"/><path class="k-w" d="M270.00 140.00L320.00 140.00L320.00 166.00"/><path class="k-w" d="M402.00 150.00L470.00 150.00"/><path class="k-w" d="M430.00 150.00L430.00 96.00L300.00 96.00L300.00 134.00L320.00 134.00"/><g transform="translate(270.00 196.00) rotate(90)"><path class="k-s" d="M-24 0H-4M4 0H24M-4 -13V13M4 -13V13"/></g><g transform="translate(270.00 228.00)"><path class="k-s" d="M0 0V9M-11 9H11M-6.5 14H6.5M-2 19H2"/></g><g transform="translate(360.00 150.00)"><path class="k-s" d="M-26 -28L-26 28L28 0Z"/><path class="k-s" d="M-40 -16H-26M-40 16H-26M28 0H42"/><path class="k-s" d="M-20 -16H-12M-20 16H-12M-23.5 16H-16.5"/></g><text class="k-v" x="40.00" y="145.00" text-anchor="end" style="font-size:12.5px">u<tspan class="k-sub" dy="3.4">I</tspan></text><text class="k-l" x="147.00" y="144.00" text-anchor="middle" style="font-size:11.5px">S</text><text class="k-v" x="147.00" y="58.00" text-anchor="middle" style="font-size:9.8px">采样脉冲</text><text class="k-v" x="288.00" y="200.00" text-anchor="start" style="font-size:11.5px">C<tspan class="k-sub" dy="3.4">H</tspan></text><text class="k-v" x="364.00" y="100.00" text-anchor="middle" style="font-size:12.5px">A</text><text class="k-v" x="480.00" y="155.00" text-anchor="start" style="font-size:12.5px">u<tspan class="k-sub" dy="3.4">O</tspan></text><text class="k-n" x="350.00" y="252.00" text-anchor="middle" style="font-size:9.6px">S 闭合（采样期）：C<tspan class="k-sub" dy="3.4">H</tspan><tspan dy="-3.4"> 迅速充电，u</tspan><tspan class="k-sub" dy="3.4">C</tspan><tspan dy="-3.4"> ≈ u</tspan><tspan class="k-sub" dy="3.4">I</tspan><tspan dy="-3.4">；S 断开（保持期）：C</tspan><tspan class="k-sub" dy="3.4">H</tspan><tspan dy="-3.4"> 上的电压保持不变，经跟随器输出</tspan></text><text class="k-n" x="350.00" y="276.00" text-anchor="middle" style="font-size:9.4px">跟随器输入电阻极高（几乎不放电）、输出电阻极低（带负载能力强）；C<tspan class="k-sub" dy="3.4">H</tspan><tspan dy="-3.4"> 应选漏电小的电容，S 应为高速模拟开关</tspan></text><circle cx="270.00" cy="140.00" r="3.4" fill="#1f2937"/><circle cx="430.00" cy="150.00" r="3.4" fill="#1f2937"/><circle cx="270.00" cy="140.00" r="3.4" fill="#1f2937"/><circle cx="430.00" cy="150.00" r="3.4" fill="#1f2937"/></svg></div>
+  <figcaption><b>图 11-6</b>　采样保持电路：采样开关 S、保持电容 C<sub>H</sub> 与电压跟随器</figcaption>
+</figure>
+<p>图 11-6 是最基本的采样保持电路：<strong>模拟开关 S</strong>（受采样脉冲控制）、<strong>保持电容 \(C_H\)</strong>、<strong>电压跟随器</strong>（同相比例放大器，\(A_u=1\)）。采样期 S 闭合，\(C_H\) 迅速充电到 \(u_I\)，输出跟随输入；保持期 S 断开，\(C_H\) 无放电回路，电压保持不变，经跟随器（输入电阻很高、几乎不分走电容电荷）输出到 ADC。跟随器的低输出阻抗还保证了转换期间能驱动后级。</p>
+<p>为保证“采得准、保得住”，要求：开关导通电阻小、断开电阻无穷大；\(C_H\) 漏电小、容量适中（太小易被后级输入电流放掉，太大充不满）；跟随器输入电阻极大（如 JFET/CMOS 输入运放）、输入偏置电流极小。实际芯片（如 LF398）还把采样电容与逻辑控制做在一起。</p>
+
+<h3 id="s2-3">11.2.3　逐次逼近型 A/D 转换器</h3>
+<figure class="fig">
+  <div class="fig-canvas"><svg class="fg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 320" width="700" height="320" role="img" aria-label="图 11-7 逐次逼近型 A/D 转换器的原理框图"><style>.fg{--i:#1f2937;--m:#64748b;--a:#1d4ed8;--r:#c0392b}.fg .k-w{fill:none;stroke:var(--i);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.fg .k-s{fill:none;stroke:var(--i);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fg .k-p{fill:none;stroke:var(--i);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}.fg .k-t{fill:none;stroke:var(--i);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}.fg .k-f{fill:var(--i);stroke:var(--i);stroke-width:1.2;stroke-linejoin:round}.fg .k-d{fill:none;stroke:var(--m);stroke-width:1.2;stroke-dasharray:4 4;stroke-linecap:round}.fg .k-b{fill:none;stroke:var(--a);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fg .k-bd{fill:none;stroke:var(--a);stroke-width:1.5;stroke-dasharray:5 4;stroke-linecap:round}.fg .k-bf{fill:var(--a);stroke:var(--a);stroke-width:1}.fg .k-r{fill:none;stroke:var(--r);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fg .k-rf{fill:var(--r);stroke:var(--r);stroke-width:1}.fg text{font-family:"Segoe UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif}.fg .k-l{font-size:13px;font-weight:600;fill:var(--i)}.fg .k-lb{font-size:13px;font-weight:600;fill:var(--a)}.fg .k-val{font-size:11.5px;fill:var(--m)}.fg .k-n{font-size:11.5px;fill:var(--m)}.fg .k-nb{font-size:11.5px;fill:var(--a)}.fg .k-v{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--i)}.fg .k-vb{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--a)}.fg .k-vr{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--r)}.fg .k-vm{font:italic 600 12px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--m)}.fg .k-vw{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:#fff}.fg .k-sub{font-size:72%}.fg .k-hd{font-size:13px;font-weight:700;fill:var(--i)}</style><title>图 11-7 逐次逼近型 A/D 转换器的原理框图</title><rect x="60.00" y="60.00" width="100.00" height="60.00" rx="5" fill="#fff" stroke="#1f2937" stroke-width="1.6" /><circle cx="20.00" cy="74.00" r="3.40" fill="#fff" stroke="#1f2937" stroke-width="1.6"/><rect x="220.00" y="44.00" width="180.00" height="92.00" rx="5" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6" /><circle cx="460.00" cy="76.00" r="3.40" fill="#fff" stroke="#1f2937" stroke-width="1.6"/><rect x="220.00" y="200.00" width="180.00" height="66.00" rx="5" fill="#f8fafc" stroke="#1f2937" stroke-width="1.6" /><rect x="500.00" y="200.00" width="130.00" height="66.00" rx="5" fill="#fff" stroke="#1f2937" stroke-width="1.6" /><line x1="160.00" y1="90.00" x2="215.12" y2="90.00" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/><line x1="400.00" y1="76.00" x2="455.12" y2="76.00" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/><line x1="310.00" y1="136.00" x2="310.00" y2="195.12" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/><line x1="220.00" y1="233.00" x2="134.88" y2="233.00" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/><line x1="130.00" y1="112.00" x2="64.88" y2="112.00" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/><line x1="500.00" y1="233.00" x2="404.88" y2="233.00" stroke="#1d4ed8" stroke-width="1.6" stroke-linecap="round"/><line x1="470.00" y1="158.00" x2="254.88" y2="158.00" stroke="#1d4ed8" stroke-width="1.6" stroke-linecap="round"/><path class="k-w" d="M20.00 74.00L60.00 74.00"/><path fill="#1f2937" d="M220.00 90.00L213.50 94.37L213.50 85.63Z"/><path fill="#1f2937" d="M460.00 76.00L453.50 80.37L453.50 71.63Z"/><path fill="#1f2937" d="M310.00 200.00L305.63 193.50L314.37 193.50Z"/><path fill="#1f2937" d="M130.00 233.00L136.50 228.63L136.50 237.37Z"/><path class="k-w" d="M130.00 233.00L130.00 112.00L60.00 112.00"/><path fill="#1f2937" d="M60.00 112.00L66.50 107.63L66.50 116.37Z"/><path fill="#1d4ed8" d="M400.00 233.00L406.50 228.63L406.50 237.37Z"/><path fill="#1d4ed8" d="M250.00 158.00L256.50 153.63L256.50 162.37Z"/><text class="k-l" x="110.00" y="94.00" text-anchor="middle" style="font-size:10.8px">比较器</text><text class="k-v" x="68.00" y="84.00" text-anchor="start" style="font-size:11.5px">+</text><text class="k-v" x="68.00" y="112.00" text-anchor="start" style="font-size:11.5px">−</text><text class="k-v" x="12.00" y="79.00" text-anchor="end" style="font-size:12.5px">u<tspan class="k-sub" dy="3.4">I</tspan></text><text class="k-l" x="310.00" y="86.50" text-anchor="middle" style="font-size:10.4px">逐次逼近寄存器</text><text class="k-l" x="310.00" y="101.50" text-anchor="middle" style="font-size:10.4px">（SAR）与控制逻辑</text><text class="k-v" x="468.00" y="81.00" text-anchor="start" style="font-size:12.5px">D<tspan class="k-sub" dy="3.4">n-1</tspan><tspan dy="-3.4">…D</tspan><tspan class="k-sub" dy="3.4">0</tspan></text><text class="k-l" x="310.00" y="237.00" text-anchor="middle" style="font-size:10.6px">D/A 转换器</text><text class="k-l" x="565.00" y="237.00" text-anchor="middle" style="font-size:9.8px">基准电压 V<tspan class="k-sub" dy="3.4">REF</tspan></text><text class="k-v" x="455.00" y="174.00" text-anchor="end" style="font-size:9.6px">CP（时钟）</text><text class="k-v" x="455.00" y="196.00" text-anchor="end" style="font-size:9.6px">START</text><text class="k-n" x="350.00" y="292.00" text-anchor="middle" style="font-size:9.2px">逐次逼近过程：从最高位开始，依次把每一位试置 1，经 D/A 转换后与 u<tspan class="k-sub" dy="3.4">I</tspan><tspan dy="-3.4"> 比较；若试置值偏大则该位清 0，否则保留。n 位需 n 个时钟周期</tspan></text></svg></div>
+  <figcaption><b>图 11-7</b>　逐次逼近型 A/D 转换器：比较器 + 逐次逼近寄存器（SAR）与控制逻辑 + D/A 转换器</figcaption>
+</figure>
+<p>逐次逼近型 ADC 由<strong>比较器、逐次逼近寄存器（SAR）及控制逻辑、D/A 转换器</strong>组成（图 11-7），其原理就像“<strong>用天平称重量</strong>”：用一组权值（二进制）从大到小去试，试一次比较一次，大了拿掉、小了留下。</p>
+<p><strong>转换过程</strong>（以 4 位为例，设 \(u_I\) 对应数字量 1011）：</p>
+<ol class="steps">
+  <li>启动脉冲使 SAR 清零：\(d_3d_2d_1d_0=0000\)；</li>
+  <li>第 1 个时钟：先试最高位 \(d_3=1\)（1000），经 DAC 得 \(u_{O}'=\frac12V_{REF}\)；与 \(u_I\) 比较：若 \(u_I&gt;u_O'\) 则保留 \(d_3=1\)，否则清 0；</li>
+  <li>第 2 个时钟：试 \(d_2=1\)（在保留位基础上，得 1100 或 0100），DAC 输出相应电压，再与 \(u_I\) 比较，决定 \(d_2\) 保留或清 0；</li>
+  <li>如此逐位试探，直到最低位 \(d_0\) 比较完毕，SAR 中的数就是转换结果，输出锁存后给出“转换结束”信号。</li>
+</ol>
+<p><strong>转换时间</strong>：\(n\) 位需 \(n\) 个试探（比较）周期（含启动、输出共约 \(n+1\sim n+2\) 个时钟周期）：</p>
+\[ T_C\approx(n+1)T_{CP}\quad\text{（}T_{CP}\text{ 为时钟周期）} \]
+<p>例如 8 位、时钟频率 \(f_{CP}=1\text{ MHz}\) 时，\(T_C\approx9\ \mu\text{s}\)；若时钟提高到 \(10\text{ MHz}\)，\(T_C\approx0.9\ \mu\text{s}\)。逐次逼近型的速度与位数、时钟频率成正比，属于中等速度（几 μs~几十 μs），因<strong>只用 1 个比较器、速度精度兼顾</strong>，是应用最广的一种 ADC（如 ADC0809、AD574）。</p>
+
+<h3 id="s2-4">11.2.4　双积分型 A/D 转换器</h3>
+<figure class="fig">
+  <div class="fig-canvas"><svg class="fg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 380" width="700" height="380" role="img" aria-label="图 11-8 双积分型 A/D 转换器的原理框图与积分波形"><style>.fg{--i:#1f2937;--m:#64748b;--a:#1d4ed8;--r:#c0392b}.fg .k-w{fill:none;stroke:var(--i);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.fg .k-s{fill:none;stroke:var(--i);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fg .k-p{fill:none;stroke:var(--i);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}.fg .k-t{fill:none;stroke:var(--i);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}.fg .k-f{fill:var(--i);stroke:var(--i);stroke-width:1.2;stroke-linejoin:round}.fg .k-d{fill:none;stroke:var(--m);stroke-width:1.2;stroke-dasharray:4 4;stroke-linecap:round}.fg .k-b{fill:none;stroke:var(--a);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fg .k-bd{fill:none;stroke:var(--a);stroke-width:1.5;stroke-dasharray:5 4;stroke-linecap:round}.fg .k-bf{fill:var(--a);stroke:var(--a);stroke-width:1}.fg .k-r{fill:none;stroke:var(--r);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fg .k-rf{fill:var(--r);stroke:var(--r);stroke-width:1}.fg text{font-family:"Segoe UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif}.fg .k-l{font-size:13px;font-weight:600;fill:var(--i)}.fg .k-lb{font-size:13px;font-weight:600;fill:var(--a)}.fg .k-val{font-size:11.5px;fill:var(--m)}.fg .k-n{font-size:11.5px;fill:var(--m)}.fg .k-nb{font-size:11.5px;fill:var(--a)}.fg .k-v{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--i)}.fg .k-vb{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--a)}.fg .k-vr{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--r)}.fg .k-vm{font:italic 600 12px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--m)}.fg .k-vw{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:#fff}.fg .k-sub{font-size:72%}.fg .k-hd{font-size:13px;font-weight:700;fill:var(--i)}</style><title>图 11-8 双积分型 A/D 转换器的原理框图与积分波形</title><line x1="80.00" y1="344.00" x2="636.00" y2="344.00" stroke="#64748b" stroke-width="1.0" stroke-linecap="round" stroke-dasharray="3 4"/><line x1="300.00" y1="246.00" x2="300.00" y2="344.00" stroke="#64748b" stroke-width="1.0" stroke-linecap="round" stroke-dasharray="4 3"/><rect x="40.00" y="64.00" width="96.00" height="56.00" rx="5" fill="#fff" stroke="#1f2937" stroke-width="1.6" /><rect x="176.00" y="64.00" width="96.00" height="56.00" rx="5" fill="#f8fafc" stroke="#1f2937" stroke-width="1.6" /><rect x="312.00" y="64.00" width="96.00" height="56.00" rx="5" fill="#fff" stroke="#1f2937" stroke-width="1.6" /><rect x="448.00" y="64.00" width="96.00" height="56.00" rx="5" fill="#f8fafc" stroke="#1f2937" stroke-width="1.6" /><rect x="448.00" y="150.00" width="96.00" height="52.00" rx="5" fill="#f8fafc" stroke="#1f2937" stroke-width="1.6" /><path stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M80.00 344.00L100.00 344.00L300.00 246.00L470.00 344.00" fill="none"/><line x1="14.00" y1="78.00" x2="35.12" y2="78.00" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/><line x1="14.00" y1="106.00" x2="35.12" y2="106.00" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/><line x1="136.00" y1="92.00" x2="171.12" y2="92.00" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/><line x1="272.00" y1="92.00" x2="307.12" y2="92.00" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/><line x1="408.00" y1="92.00" x2="443.12" y2="92.00" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/><line x1="496.00" y1="120.00" x2="496.00" y2="145.12" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/><line x1="544.00" y1="176.00" x2="615.12" y2="176.00" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/><line x1="600.00" y1="64.00" x2="548.88" y2="64.00" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/><line x1="80.00" y1="344.00" x2="634.75" y2="344.00" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/><line x1="80.00" y1="344.00" x2="80.00" y2="241.25" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/><path fill="#1f2937" d="M40.00 78.00L33.50 82.37L33.50 73.63Z"/><path fill="#1f2937" d="M40.00 106.00L33.50 110.37L33.50 101.63Z"/><path fill="#1f2937" d="M176.00 92.00L169.50 96.37L169.50 87.63Z"/><path fill="#1f2937" d="M312.00 92.00L305.50 96.37L305.50 87.63Z"/><path fill="#1f2937" d="M448.00 92.00L441.50 96.37L441.50 87.63Z"/><path fill="#1f2937" d="M496.00 150.00L491.63 143.50L500.37 143.50Z"/><path fill="#1f2937" d="M620.00 176.00L613.50 180.37L613.50 171.63Z"/><path class="k-w" d="M600.00 44.00L600.00 64.00"/><path fill="#1f2937" d="M544.00 64.00L550.50 59.63L550.50 68.37Z"/><path fill="#1f2937" d="M640.00 344.00L633.00 348.70L633.00 339.30Z"/><path fill="#1f2937" d="M80.00 236.00L84.70 243.00L75.30 243.00Z"/><text class="k-l" x="88.00" y="88.50" text-anchor="middle" style="font-size:10.2px">模拟</text><text class="k-l" x="88.00" y="103.50" text-anchor="middle" style="font-size:10.2px">开关 S</text><text class="k-l" x="224.00" y="96.00" text-anchor="middle" style="font-size:10.4px">积分器</text><text class="k-l" x="360.00" y="88.50" text-anchor="middle" style="font-size:10.2px">过零</text><text class="k-l" x="360.00" y="103.50" text-anchor="middle" style="font-size:10.2px">比较器</text><text class="k-l" x="496.00" y="88.50" text-anchor="middle" style="font-size:10.2px">控制</text><text class="k-l" x="496.00" y="103.50" text-anchor="middle" style="font-size:10.2px">逻辑</text><text class="k-l" x="496.00" y="180.00" text-anchor="middle" style="font-size:10.4px">计数器</text><text class="k-v" x="10.00" y="68.00" text-anchor="start" style="font-size:10.5px">u<tspan class="k-sub" dy="3.4">I</tspan></text><text class="k-v" x="6.00" y="128.00" text-anchor="start" style="font-size:10.5px">−V<tspan class="k-sub" dy="3.4">REF</tspan></text><text class="k-v" x="580.00" y="164.00" text-anchor="start" style="font-size:11.0px">D</text><text class="k-v" x="606.00" y="36.00" text-anchor="middle" style="font-size:9.4px">启动 / CP</text><text class="k-v" x="639.00" y="364.00" text-anchor="end" style="font-size:11px;font-style:italic">t</text><text class="k-v" x="71.00" y="238.00" text-anchor="end" style="font-size:11px;font-style:italic">u<tspan class="k-sub" dy="3.4">O</tspan></text><text class="k-n" x="200.00" y="254.00" text-anchor="middle" style="font-size:9.4px">T<tspan class="k-sub" dy="3.4">1</tspan><tspan dy="-3.4"> 固定（计满 2</tspan><tspan class="k-sub" dy="-4.2">n</tspan><tspan dy="4.2">）</tspan></text><text class="k-n" x="385.00" y="300.00" text-anchor="middle" style="font-size:9.4px">T<tspan class="k-sub" dy="3.4">2</tspan><tspan dy="-3.4"> ∝ u</tspan><tspan class="k-sub" dy="3.4">I</tspan></text><text class="k-n" x="294.00" y="236.00" text-anchor="end" style="font-size:9.4px">峰值 ∝ u<tspan class="k-sub" dy="3.4">I</tspan></text><text class="k-n" x="350.00" y="372.00" text-anchor="middle" style="font-size:9.0px">① 对 u<tspan class="k-sub" dy="3.4">I</tspan><tspan dy="-3.4"> 积分固定时间 T</tspan><tspan class="k-sub" dy="3.4">1</tspan><tspan dy="-3.4">；② 对 −V</tspan><tspan class="k-sub" dy="3.4">REF</tspan><tspan dy="-3.4"> 反向积分，回到零的时间 T</tspan><tspan class="k-sub" dy="3.4">2</tspan><tspan dy="-3.4"> ∝ u</tspan><tspan class="k-sub" dy="3.4">I</tspan><tspan dy="-3.4">；③ T</tspan><tspan class="k-sub" dy="3.4">2</tspan><tspan dy="-3.4"> 内计数值即输出 D（抗干扰强、精度高、速度慢）</tspan></text></svg></div>
+  <figcaption><b>图 11-8</b>　双积分型 A/D 转换器：模拟开关、积分器、过零比较器、控制逻辑与计数器；下图为积分器输出波形</figcaption>
+</figure>
+<p>双积分型（双斜式）ADC 由<strong>积分器、过零比较器、模拟开关、控制逻辑与计数器</strong>组成（图 11-8）。一次转换分两阶段：</p>
+<ol class="steps">
+  <li><b>采样积分阶段 \(T_1\)（固定）：</b>开关把 \(u_I\) 接到积分器，在 \(T_1\) 内积分。计数器从 0 计到满量程 \(2^{n}\)（计满溢出），此时
+  \[ u_O(T_1)=-\frac{1}{RC}\int_0^{T_1}u_I\,dt=-\frac{u_I}{RC}T_1 \]
+  峰值与 \(u_I\) 成正比；</li>
+  <li><b>反向积分阶段 \(T_2\)（可变）：</b>开关切换到基准电压 \(-V_{REF}\)，积分器反向积分，输出电压从负值线性回升。同时计数器从 0 重新计数，当积分器输出回到零（过零比较器翻转）时停止计数。因从同一峰值以固定斜率 \(\dfrac{V_{REF}}{RC}\) 回到零，
+  \[ \frac{u_I}{RC}T_1=\frac{V_{REF}}{RC}T_2\;\Longrightarrow\;\boxed{\;T_2=\frac{u_I}{V_{REF}}T_1\;} \]
+  又 \(T_1\) 内计满 \(2^{n}\) 个脉冲，故 \(T_1=2^{n}T_{CP}\)，于是计数结果
+  \[ \boxed{\;D=\frac{T_2}{T_{CP}}=\frac{u_I}{V_{REF}}\cdot2^{n}\;} \]</li>
+</ol>
+<p><strong>特点</strong>：① 两次积分用<strong>同一个</strong> \(R\)、\(C\) 和时钟，其误差互相抵消，精度只由 \(V_{REF}\) 和时钟决定——精度高；② 积分过程对输入中的高频干扰和工频干扰有很强的<strong>平均作用</strong>，抗干扰能力强；③ 转换时间 \(T=T_1+T_2\le2T_1=2^{n+1}T_{CP}\)，较长（几十 ms），且 \(T_1\) 固定——速度慢。常用于数字电压表、数字万用表等对精度要求高、速度要求不高的场合（如 ICL7106/7107）。</p>
+
+<h3 id="s2-5">11.2.5　并联比较型 A/D 转换器</h3>
+<figure class="fig">
+  <div class="fig-canvas"><svg class="fg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" width="720" height="360" role="img" aria-label="图 11-9 并联比较型（并行）A/D 转换器的原理框图（n 位需 2^{n}−1 个比较器）"><style>.fg{--i:#1f2937;--m:#64748b;--a:#1d4ed8;--r:#c0392b}.fg .k-w{fill:none;stroke:var(--i);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.fg .k-s{fill:none;stroke:var(--i);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fg .k-p{fill:none;stroke:var(--i);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}.fg .k-t{fill:none;stroke:var(--i);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}.fg .k-f{fill:var(--i);stroke:var(--i);stroke-width:1.2;stroke-linejoin:round}.fg .k-d{fill:none;stroke:var(--m);stroke-width:1.2;stroke-dasharray:4 4;stroke-linecap:round}.fg .k-b{fill:none;stroke:var(--a);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fg .k-bd{fill:none;stroke:var(--a);stroke-width:1.5;stroke-dasharray:5 4;stroke-linecap:round}.fg .k-bf{fill:var(--a);stroke:var(--a);stroke-width:1}.fg .k-r{fill:none;stroke:var(--r);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fg .k-rf{fill:var(--r);stroke:var(--r);stroke-width:1}.fg text{font-family:"Segoe UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif}.fg .k-l{font-size:13px;font-weight:600;fill:var(--i)}.fg .k-lb{font-size:13px;font-weight:600;fill:var(--a)}.fg .k-val{font-size:11.5px;fill:var(--m)}.fg .k-n{font-size:11.5px;fill:var(--m)}.fg .k-nb{font-size:11.5px;fill:var(--a)}.fg .k-v{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--i)}.fg .k-vb{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--a)}.fg .k-vr{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--r)}.fg .k-vm{font:italic 600 12px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--m)}.fg .k-vw{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:#fff}.fg .k-sub{font-size:72%}.fg .k-hd{font-size:13px;font-weight:700;fill:var(--i)}</style><title>图 11-9 并联比较型（并行）A/D 转换器的原理框图（n 位需 2^{n}−1 个比较器）</title><rect x="40.00" y="70.00" width="150.00" height="200.00" rx="5" fill="#f1f5f9" stroke="#1f2937" stroke-width="1.6" /><rect x="300.00" y="70.00" width="150.00" height="200.00" rx="5" fill="#fff" stroke="#1f2937" stroke-width="1.6" /><rect x="490.00" y="110.00" width="150.00" height="120.00" rx="5" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6" /><line x1="190.00" y1="170.00" x2="295.12" y2="170.00" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/><line x1="450.00" y1="170.00" x2="485.12" y2="170.00" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/><line x1="640.00" y1="170.00" x2="685.12" y2="170.00" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/><line x1="34.00" y1="52.00" x2="34.00" y2="235.12" stroke="#1d4ed8" stroke-width="1.6" stroke-linecap="round"/><path fill="#1f2937" d="M300.00 170.00L293.50 174.37L293.50 165.63Z"/><path fill="#1f2937" d="M490.00 170.00L483.50 174.37L483.50 165.63Z"/><path fill="#1f2937" d="M690.00 170.00L683.50 174.37L683.50 165.63Z"/><path fill="#1d4ed8" d="M34.00 240.00L29.63 233.50L38.37 233.50Z"/><text class="k-l" x="115.00" y="159.00" text-anchor="middle" style="font-size:10.6px">参考分压</text><text class="k-l" x="115.00" y="174.00" text-anchor="middle" style="font-size:10.6px">电阻链</text><text class="k-l" x="115.00" y="189.00" text-anchor="middle" style="font-size:10.6px">（8 个 R 串联）</text><text class="k-v" x="206.00" y="92.00" text-anchor="start" style="font-size:9.4px">7/8 V<tspan class="k-sub" dy="3.4">REF</tspan></text><text class="k-v" x="206.00" y="118.00" text-anchor="start" style="font-size:9.4px">6/8 V<tspan class="k-sub" dy="3.4">REF</tspan></text><text class="k-v" x="206.00" y="144.00" text-anchor="start" style="font-size:9.4px">5/8 V<tspan class="k-sub" dy="3.4">REF</tspan></text><text class="k-v" x="206.00" y="170.00" text-anchor="start" style="font-size:9.4px">4/8 V<tspan class="k-sub" dy="3.4">REF</tspan></text><text class="k-v" x="206.00" y="196.00" text-anchor="start" style="font-size:9.4px">3/8 V<tspan class="k-sub" dy="3.4">REF</tspan></text><text class="k-v" x="206.00" y="222.00" text-anchor="start" style="font-size:9.4px">2/8 V<tspan class="k-sub" dy="3.4">REF</tspan></text><text class="k-v" x="206.00" y="248.00" text-anchor="start" style="font-size:9.4px">1/8 V<tspan class="k-sub" dy="3.4">REF</tspan></text><text class="k-l" x="375.00" y="151.50" text-anchor="middle" style="font-size:10.0px">7 个电压比较器</text><text class="k-l" x="375.00" y="166.50" text-anchor="middle" style="font-size:10.0px"></text><text class="k-l" x="375.00" y="181.50" text-anchor="middle" style="font-size:10.0px">u<tspan class="k-sub" dy="3.4">I</tspan><tspan dy="-3.4"> 同时与 7 个</tspan></text><text class="k-l" x="375.00" y="196.50" text-anchor="middle" style="font-size:10.0px">比较电平比较</text><text class="k-l" x="565.00" y="159.00" text-anchor="middle" style="font-size:10.6px">优先编码器</text><text class="k-l" x="565.00" y="174.00" text-anchor="middle" style="font-size:10.6px"></text><text class="k-l" x="565.00" y="189.00" text-anchor="middle" style="font-size:10.6px">（输出 3 位码）</text><text class="k-v" x="652.00" y="156.00" text-anchor="start" style="font-size:10.5px">D<tspan class="k-sub" dy="3.4">2</tspan><tspan dy="-3.4"> D</tspan><tspan class="k-sub" dy="3.4">1</tspan><tspan dy="-3.4"> D</tspan><tspan class="k-sub" dy="3.4">0</tspan></text><text class="k-v" x="56.00" y="60.00" text-anchor="start" style="font-size:10.5px">u<tspan class="k-sub" dy="3.4">I</tspan></text><text class="k-n" x="360.00" y="310.00" text-anchor="middle" style="font-size:9.4px">电阻链把 V<tspan class="k-sub" dy="3.4">REF</tspan><tspan dy="-3.4"> 分成 7 个比较电平（对应 1~7 个量化单位）；u</tspan><tspan class="k-sub" dy="3.4">I</tspan><tspan dy="-3.4"> 同时与各电平比较，全部比较器的输出送优先编码器，直接得到 3 位二进制码</tspan></text><text class="k-n" x="360.00" y="336.00" text-anchor="middle" style="font-size:9.4px">转换只需一次比较的时间，速度最快；但 n 位需要 2<tspan class="k-sub" dy="-4.2">n</tspan><tspan dy="4.2">−1 个比较器，位数受限制（一般 ≤ 8 位），适用于超高速场合</tspan></text></svg></div>
+  <figcaption><b>图 11-9</b>　并联比较型（并行）A/D 转换器：参考电阻链 + 2<sup>n</sup>−1 个比较器 + 优先编码器</figcaption>
+</figure>
+<p>并联比较型（又称闪烁型、Flash）ADC 把转换任务“<strong>一次比较完成</strong>”：参考电压经电阻链分成 \(2^{n}-1\) 个阶梯电平（\(n=3\) 时为 \(1/8\sim7/8\,V_{REF}\)），输入 \(u_I\) 同时加到 \(2^{n}-1\) 个电压比较器的一个输入端与各电平比较，比较结果（温度计码）送优先编码器，一次就得到 \(n\) 位二进制码。</p>
+<ul>
+  <li><strong>优点</strong>：速度最快，转换只需一次比较时间（ns~几十 ns 级），无需时钟，适合视频、雷达等超高速场合；</li>
+  <li><strong>缺点</strong>：比较器数目随位数指数增长（\(n\) 位需 \(2^{n}-1\) 个比较器、电阻 \(2^{n}\) 个），例如 8 位需 255 个比较器，功耗与芯片面积大——一般只做到 6~8 位。</li>
 </ul>
 
+<h3 id="s2-6">11.2.6　A/D 转换器的主要技术指标</h3>
 <figure class="fig">
-  <div id="fig-11-1" class="ckt" data-static="1"><svg viewBox="0 0 620 170" width="620" height="170" preserveAspectRatio="xMidYMid meet" role="img" aria-label="电路图" data-fig="fig-11-1"><defs><marker id="cktArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L6,3 L0,6 Z" fill="#222831"/></marker></defs><path d="M145,85 L195,85" class="wire " /><path d="M195,85 L185,85" class="wire " /><path d="M315,85 L315,85" class="wire " /><path d="M315,85 L345,85" class="wire " /><path d="M475,85 L465,85" class="wire " /><path d="M465,85 L505,85" class="wire " /><g transform="translate(80,85) rotate(0)"><rect x="-55" y="-30" width="110" height="60" rx="6" class="shape fill-soft"/><line x1="55" y1="0" x2="65" y2="0" class="wire"/><text x="0" y="-4" text-anchor="middle" class="wlabel" style="font-size:14px">模拟信号</text><text x="0" y="14" text-anchor="middle" class="vlabel">传感器</text><text x="49" y="4" class="plabel" text-anchor="end">o</text></g><g transform="translate(250,85) rotate(0)"><rect x="-55" y="-32" width="110" height="64" rx="6" class="shape fill-soft"/><line x1="-65" y1="0" x2="-55" y2="0" class="wire"/><line x1="55" y1="0" x2="65" y2="0" class="wire"/><text x="0" y="-4" text-anchor="middle" class="wlabel" style="font-size:14px">A/D</text><text x="0" y="14" text-anchor="middle" class="vlabel">量化编码</text><text x="-49" y="4" class="plabel" text-anchor="start">IN</text><text x="49" y="4" class="plabel" text-anchor="end">D</text></g><g transform="translate(410,85) rotate(0)"><rect x="-55" y="-32" width="110" height="64" rx="6" class="shape fill-soft"/><line x1="-65" y1="0" x2="-55" y2="0" class="wire"/><line x1="55" y1="0" x2="65" y2="0" class="wire"/><text x="0" y="-4" text-anchor="middle" class="wlabel" style="font-size:14px">数字系统</text><text x="0" y="14" text-anchor="middle" class="vlabel">CPU/FPGA</text><text x="-49" y="4" class="plabel" text-anchor="start">di</text><text x="49" y="4" class="plabel" text-anchor="end">do</text></g><g transform="translate(560,85) rotate(0)"><rect x="-45" y="-32" width="90" height="64" rx="6" class="shape fill-soft"/><line x1="-55" y1="0" x2="-45" y2="0" class="wire"/><line x1="45" y1="0" x2="55" y2="0" class="wire"/><text x="0" y="5" text-anchor="middle" class="wlabel" style="font-size:14px">D/A</text><text x="-39" y="4" class="plabel" text-anchor="start">D</text><text x="39" y="4" class="plabel" text-anchor="end">OUT</text></g><text x="560" y="140" text-anchor="middle" class="vlabel" style="">模拟输出</text></svg></div>
-  <figcaption><b>图 11-1</b>　ADC/DAC 在信号系统中的位置。</figcaption>
+  <div class="fig-canvas"><svg class="fg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 320" width="700" height="320" role="img" aria-label="图 11-10 三种常用 A/D 转换器的性能比较"><style>.fg{--i:#1f2937;--m:#64748b;--a:#1d4ed8;--r:#c0392b}.fg .k-w{fill:none;stroke:var(--i);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.fg .k-s{fill:none;stroke:var(--i);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fg .k-p{fill:none;stroke:var(--i);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}.fg .k-t{fill:none;stroke:var(--i);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}.fg .k-f{fill:var(--i);stroke:var(--i);stroke-width:1.2;stroke-linejoin:round}.fg .k-d{fill:none;stroke:var(--m);stroke-width:1.2;stroke-dasharray:4 4;stroke-linecap:round}.fg .k-b{fill:none;stroke:var(--a);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fg .k-bd{fill:none;stroke:var(--a);stroke-width:1.5;stroke-dasharray:5 4;stroke-linecap:round}.fg .k-bf{fill:var(--a);stroke:var(--a);stroke-width:1}.fg .k-r{fill:none;stroke:var(--r);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fg .k-rf{fill:var(--r);stroke:var(--r);stroke-width:1}.fg text{font-family:"Segoe UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif}.fg .k-l{font-size:13px;font-weight:600;fill:var(--i)}.fg .k-lb{font-size:13px;font-weight:600;fill:var(--a)}.fg .k-val{font-size:11.5px;fill:var(--m)}.fg .k-n{font-size:11.5px;fill:var(--m)}.fg .k-nb{font-size:11.5px;fill:var(--a)}.fg .k-v{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--i)}.fg .k-vb{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--a)}.fg .k-vr{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--r)}.fg .k-vm{font:italic 600 12px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--m)}.fg .k-vw{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:#fff}.fg .k-sub{font-size:72%}.fg .k-hd{font-size:13px;font-weight:700;fill:var(--i)}</style><title>图 11-10 三种常用 A/D 转换器的性能比较</title><rect x="30.00" y="60.00" width="110.00" height="54.00" rx="5" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6" /><rect x="30.00" y="138.00" width="110.00" height="54.00" rx="5" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6" /><rect x="30.00" y="216.00" width="110.00" height="54.00" rx="5" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6" /><text class="k-l" x="85.00" y="91.00" text-anchor="middle" style="font-size:10.6px">并联比较型</text><text class="k-n" x="160.00" y="82.00" text-anchor="start" style="font-size:10.0px">2<tspan class="k-sub" dy="-4.2">n</tspan><tspan dy="4.2">−1 个比较器</tspan></text><text class="k-n" x="340.00" y="82.00" text-anchor="start" style="font-size:10.0px">极快（ns 级）</text><text class="k-n" x="470.00" y="82.00" text-anchor="start" style="font-size:10.0px">最快、集成度低、位数少（≤8 位）</text><text class="k-l" x="85.00" y="169.00" text-anchor="middle" style="font-size:10.6px">逐次逼近型</text><text class="k-n" x="160.00" y="160.00" text-anchor="start" style="font-size:10.0px">1 个比较器 + D/A</text><text class="k-n" x="340.00" y="160.00" text-anchor="start" style="font-size:10.0px">较快（μs~几十 μs）</text><text class="k-n" x="470.00" y="160.00" text-anchor="start" style="font-size:10.0px">速度与精度兼顾，最常用</text><text class="k-l" x="85.00" y="247.00" text-anchor="middle" style="font-size:10.6px">双积分型</text><text class="k-n" x="160.00" y="238.00" text-anchor="start" style="font-size:10.0px">积分器 + 计数器</text><text class="k-n" x="340.00" y="238.00" text-anchor="start" style="font-size:10.0px">慢（ms~几十 ms）</text><text class="k-n" x="470.00" y="238.00" text-anchor="start" style="font-size:10.0px">抗干扰强、精度高、成本低，用于数字电压表</text><text class="k-v" x="160.00" y="48.00" text-anchor="start" style="font-size:9.4px">主要器件</text><text class="k-v" x="340.00" y="48.00" text-anchor="start" style="font-size:9.4px">转换速度</text><text class="k-v" x="470.00" y="48.00" text-anchor="start" style="font-size:9.4px">特点与用途</text><text class="k-n" x="350.00" y="300.00" text-anchor="middle" style="font-size:9.6px">选型口诀：速度优先用并联比较，通用兼顾用逐次逼近，精度与抗干扰优先（如数字表）用双积分</text></svg></div>
+  <figcaption><b>图 11-10</b>　三种常用 A/D 转换器的比较：并联比较型最快、逐次逼近型最常用、双积分型精度高抗干扰强</figcaption>
 </figure>
+<ul>
+  <li><strong>分辨率</strong>：输出数字量的位数 \(n\)，或 \(1\text{ LSB}=\dfrac{U_{FS}}{2^{n}-1}\)。位数越多，能分辨的最小电压越小。</li>
+  <li><strong>转换误差（精度）</strong>：实际输出与理想数字量之差，通常用 \(\pm\frac12\text{ LSB}\) 或 \(\pm1\text{ LSB}\) 表示；包括量化误差、失调误差、非线性误差等。</li>
+  <li><strong>转换时间 / 转换速率</strong>：从启动转换到输出稳定数字量所需的时间；转换速率是其倒数（用 ksps、Msps 表示）。三者比较：
+    <ul>
+      <li>并联比较型：ns 级（最快）；</li>
+      <li>逐次逼近型：\((n+1)T_{CP}\)，几 μs~几十 μs；</li>
+      <li>双积分型：\(2^{n+1}T_{CP}\)，几十 ms（最慢）。</li>
+    </ul>
+  </li>
+  <li><strong>输入电压范围</strong>：单极性（0~\(U_{FS}\)）或双极性（±\(U_{FS}\)），以及输入电阻、基准电压等。</li>
+</ul>
+<div class="warn"><span class="t">易错</span> ① 量化单位的两种写法：\(\Delta=\dfrac{U_{FS}}{2^{n}}\)（按 \(2^n\) 等分）与 \(1\text{ LSB}=\dfrac{U_{FS}}{2^{n}-1}\)（最大数字量对应满量程），做题时按题目给的满量程含义选用，不要混；② 逐次逼近型的转换时间是“位数 × 时钟周期”量级，位数越多越慢——与“位数越多越精确”不矛盾；③ 双积分型的 \(T_2\) 与 \(u_I\) 成正比、\(T_1\) 固定，总时间不是 \(2T_1\)，而是 \(T_1+T_2\le2T_1\)；④ 并联比较型的比较器个数是 \(2^{n}-1\)，不是 \(n\) 个。</div>
 
+<h2 id="s9">教材同型例题精讲</h2>
+<p class="mut">下面 10 道例题按教材第 11 章例题的常见题型<strong>自行编写</strong>（不含教材原文），覆盖：权电阻网络 DAC、倒 T 形 R-2R DAC 的输出电压与 1 LSB 计算、由输出电压反求数字量、分辨率和转换精度的概念、采样定理、量化误差、逐次逼近型转换时间、双积分型计数与转换时间、三种 ADC 的特点判别、逐次逼近过程推理。每题均给出<strong>考点 → 思路 → 解答 → 答案 → 易错提醒</strong>，建议先遮住详解独立完成。</p>
 
-<h3 class="sec" id="s2">二、A/D 转换器（ADC）</h3>
-<p>转换过程：<strong>采样 → 保持 → 量化 → 编码</strong>。采样频率须满足采样定理 \(f_s\ge2f_{\max}\)。</p>
-<table>
-  <thead><tr><th>类型</th><th>速度</th><th>精度/特点</th><th>适用</th></tr></thead>
+<h3 id="ex-a">一、D/A 转换器</h3>
+
+<div class="ex" id="ex-11-1">
+  <div class="ex-hd"><span class="ex-no">例 11-1</span><span class="ex-title">权电阻网络 DAC 的输出电压</span><span class="ex-tag src">教材同型 · 权电阻 DAC</span><span class="stars">★☆☆</span></div>
+  <div class="ex-body">
+    <p>图 11-2 的 4 位权电阻网络 DAC：\(V_{REF}=10\text{ V}\)，最高位电阻 \(R=10\text{ k}\Omega\)，各位电阻为 \(R、2R、4R、8R\)，\(R_F=R/2=5\text{ k}\Omega\)。求：(1) 输入数字量 \(D=0110\) 时的输出电压 \(u_O\)；(2) 最大输出（满量程）电压；(3) 最小分辨电压（1 LSB）。</p>
+    <details class="sol"><summary>查看详解（考点 · 思路 · 解答 · 易错）</summary><div class="sol-in">
+      <div class="sol-row"><span class="k">考点</span><div class="v">权电阻 DAC：\(u_O=-\dfrac{R_F}{R}\cdot\dfrac{V_{REF}}{2^{n-1}}D\)；取 \(R_F=R/2\) 时 \(u_O=-\dfrac{V_{REF}}{2^{n}}D\)。</div></div>
+      <div class="sol-row"><span class="k">思路</span><div class="v">先把数字量换成十进制 \(D\)，代入公式；满量程对应最大数字量 \(D_{max}=2^{n}-1=15\)；1 LSB 对应 \(D=1\)。</div></div>
+      <div class="sol-row"><span class="k">解答</span><div class="v">
+        <p>(1) \(D=0110_2=6\)，\(u_O=-\dfrac{V_{REF}}{2^{4}}D=-\dfrac{10}{16}\times6=-3.75\text{ V}\)。</p>
+        <p>(2) \(D_{max}=1111_2=15\)，\(U_{FS}=-\dfrac{10}{16}\times15=-9.375\text{ V}\)（绝对值 9.375 V）。</p>
+        <p>(3) \(1\text{ LSB}=\dfrac{V_{REF}}{2^{4}}=\dfrac{10}{16}=0.625\text{ V}\)。</p>
+      </div></div>
+      <div class="sol-row"><span class="k">答案</span><div class="v"><span class="ans">(1) \(u_O=-3.75\text{ V}\)；(2) \(-9.375\text{ V}\)；(3) \(0.625\text{ V}\)</span></div></div>
+      <ul class="wronglist">
+        <li>把电阻顺序搞反（最高位应配最小电阻 \(R\)，最低位配 \(8R\)）。</li>
+        <li>忘记输出为负（反相求和），或把 0110 误读成 3。</li>
+        <li>满量程错算成 \(V_{REF}=10\text{ V}\)（应为 \(\frac{15}{16}V_{REF}\)）。</li>
+      </ul>
+    </div></details>
+  </div>
+</div>
+
+<div class="ex" id="ex-11-2">
+  <div class="ex-hd"><span class="ex-no">例 11-2</span><span class="ex-title">倒 T 形 R-2R 网络 DAC 的输出与分辨电压</span><span class="ex-tag src">教材同型 · 倒 T 形 DAC</span><span class="stars">★☆☆</span></div>
+  <div class="ex-body">
+    <p>图 11-3 的 8 位倒 T 形 R-2R 网络 DAC：\(V_{REF}=5\text{ V}\)，\(R=R_F=10\text{ k}\Omega\)，输入数字量 \(D=10010110\)。求：(1) 输出电压 \(u_O\)；(2) 最小分辨电压（1 LSB）；(3) 满量程输出电压；(4) 分辨率（百分比）。</p>
+    <details class="sol"><summary>查看详解（考点 · 思路 · 解答 · 易错）</summary><div class="sol-in">
+      <div class="sol-row"><span class="k">考点</span><div class="v">倒 T 形 DAC：\(u_O=-\dfrac{V_{REF}}{2^{n}}D\)（\(R_F=R\)）；\(1\text{ LSB}=\dfrac{V_{REF}}{2^{n}}\)；\(U_{FS}=\dfrac{2^{n}-1}{2^{n}}V_{REF}\)。</div></div>
+      <div class="sol-row"><span class="k">思路</span><div class="v">\(10010110_2=128+16+4+2=150\)；\(2^{8}=256\)。</div></div>
+      <div class="sol-row"><span class="k">解答</span><div class="v">
+        <p>(1) \(u_O=-\dfrac{V_{REF}}{2^{8}}D=-\dfrac{5}{256}\times150=-2.93\text{ V}\)。</p>
+        <p>(2) \(1\text{ LSB}=\dfrac{5}{256}=0.0195\text{ V}=19.5\text{ mV}\)。</p>
+        <p>(3) \(U_{FS}=\dfrac{255}{256}\times5=4.98\text{ V}\)。</p>
+        <p>(4) 分辨率 \(=\dfrac{1}{2^{8}-1}=\dfrac{1}{255}\approx0.392\%\)。</p>
+      </div></div>
+      <div class="sol-row"><span class="k">答案</span><div class="v"><span class="ans">(1) \(u_O\approx-2.93\text{ V}\)；(2) \(19.5\text{ mV}\)；(3) \(4.98\text{ V}\)；(4) \(0.392\%\)</span></div></div>
+      <ul class="wronglist">
+        <li>把 10010110 算错（注意是 128+16+4+2=150）。</li>
+        <li>把 \(2^{8}\) 写成 255 或 250（\(2^8=256\)，\(2^8-1=255\)）。</li>
+        <li>分辨率用 \(\frac{1}{2^n}\) 表示（应为 \(\frac{1}{2^n-1}\)）。</li>
+      </ul>
+    </div></details>
+  </div>
+</div>
+
+<div class="ex" id="ex-11-3">
+  <div class="ex-hd"><span class="ex-no">例 11-3</span><span class="ex-title">分辨率与转换精度</span><span class="ex-tag src">教材同型 · DAC 指标</span><span class="stars">★☆☆</span></div>
+  <div class="ex-body">
+    <p>某 10 位 DAC 的满量程输出为 \(10\text{ V}\)。(1) 求其 1 LSB 及分辨率；(2) 有人说“分辨率越高的 DAC，转换精度一定越高”，对吗？(3) 若测得某输出电压的绝对误差为 \(12\text{ mV}\)，是否满足误差不超过 \(\pm\frac12\text{ LSB}\) 的要求？</p>
+    <details class="sol"><summary>查看详解（考点 · 思路 · 解答 · 易错）</summary><div class="sol-in">
+      <div class="sol-row"><span class="k">考点</span><div class="v">分辨率 \(=1/(2^{n}-1)\)；\(1\text{ LSB}=U_{FS}/(2^{n}-1)\)；转换精度是实际输出与理想输出之差（绝对/相对误差）。</div></div>
+      <div class="sol-row"><span class="k">思路</span><div class="v">\(2^{10}-1=1023\)；1 LSB \(=10/1023\approx9.78\text{ mV}\)；误差限 \(\frac12\text{ LSB}\approx4.89\text{ mV}\)。</div></div>
+      <div class="sol-row"><span class="k">解答</span><div class="v">
+        <p>(1) \(1\text{ LSB}=\dfrac{10}{1023}\approx9.78\text{ mV}\)，分辨率 \(=\dfrac{1}{1023}\approx0.098\%\)（约千分之一）。</p>
+        <p>(2) <strong>不对</strong>。分辨率只说明“能区分的最小输出变化”，而转换精度还包括非线性误差、失调误差、增益误差以及基准电压的准确度、电阻失配等；分辨率高而电阻网络、基准不准时，精度仍可能很差。</p>
+        <p>(3) \(\frac12\text{ LSB}\approx4.89\text{ mV}\)，实测误差 \(12\text{ mV}&gt;4.89\text{ mV}\)，<strong>不满足</strong> \(\pm\frac12\text{ LSB}\) 的要求（已超过 1 LSB）。</p>
+      </div></div>
+      <div class="sol-row"><span class="k">答案</span><div class="v"><span class="ans">(1) \(1\text{ LSB}\approx9.78\text{ mV}\)，分辨率约 \(0.098\%\)；(2) 不对，分辨率与精度是两个概念；(3) 不满足</span></div></div>
+      <ul class="wronglist">
+        <li>把分辨率与精度混为一谈。</li>
+        <li>用 \(2^{10}=1024\) 算 1 LSB（应为 \(1023\)）。</li>
+        <li>把 \(\pm\frac12\text{ LSB}\) 误当成 \(\pm1\text{ LSB}\)。</li>
+      </ul>
+    </div></details>
+  </div>
+</div>
+
+<div class="ex" id="ex-11-4">
+  <div class="ex-hd"><span class="ex-no">例 11-4</span><span class="ex-title">由输出电压反求输入数字量</span><span class="ex-tag src">教材同型 · DAC 反求</span><span class="stars">★★☆</span></div>
+  <div class="ex-body">
+    <p>8 位倒 T 形 R-2R 网络 DAC，\(V_{REF}=10\text{ V}\)，\(R_F=R\)。当输入某数字量时测得输出电压 \(u_O=-4.375\text{ V}\)。求：(1) 输入数字量 \(D\) 的十进制值与二进制码；(2) 该 DAC 的 1 LSB；(3) 若 \(V_{REF}\) 因漂移变为 \(9.8\text{ V}\)，数字量不变，输出变为多少？</p>
+    <details class="sol"><summary>查看详解（考点 · 思路 · 解答 · 易错）</summary><div class="sol-in">
+      <div class="sol-row"><span class="k">考点</span><div class="v">\(u_O=-\dfrac{V_{REF}}{2^{n}}D\) 的逆运算；\(|u_O|/1\text{LSB}=D\)。</div></div>
+      <div class="sol-row"><span class="k">思路</span><div class="v">1 LSB \(=10/256=0.03906\text{ V}\)；\(D=|u_O|/1\text{LSB}=4.375/0.03906=112\)。</div></div>
+      <div class="sol-row"><span class="k">解答</span><div class="v">
+        <p>(1) \(1\text{ LSB}=\dfrac{10}{256}=39.06\text{ mV}\)，\(D=\dfrac{|u_O|}{1\text{ LSB}}=\dfrac{4.375}{0.03906}=112\)。\(112=64+32+16=01110000_2\)。</p>
+        <p>(2) \(1\text{ LSB}=39.06\text{ mV}\)（与上面计算一致）。</p>
+        <p>(3) \(u_O=-\dfrac{9.8}{256}\times112=-4.2875\text{ V}\)（因基准漂移产生的误差约 \(-4.2875-(-4.375)=+0.0875\text{ V}\)，超过 1 LSB，说明基准电压的稳定度直接影响转换精度）。</p>
+      </div></div>
+      <div class="sol-row"><span class="k">答案</span><div class="v"><span class="ans">(1) \(D=112=0111\,0000_2\)；(2) \(39.06\text{ mV}\)；(3) \(u_O=-4.2875\text{ V}\)</span></div></div>
+      <ul class="wronglist">
+        <li>把 \(112\) 写成二进制时出错（112 = 0111 0000）。</li>
+        <li>忽略负号，或把基准漂移后的 \(u_O\) 仍按 10 V 算。</li>
+        <li>用 \(D=|u_O|/V_{REF}\times2^n\) 时把 \(2^n\) 的位置放错（\(D=4.375/10\times256=112\) 才是对的）。</li>
+      </ul>
+    </div></details>
+  </div>
+</div>
+
+<h3 id="ex-b">二、A/D 转换器</h3>
+
+<div class="ex" id="ex-11-5">
+  <div class="ex-hd"><span class="ex-no">例 11-5</span><span class="ex-title">采样定理的应用</span><span class="ex-tag src">教材同型 · 采样定理</span><span class="stars">★☆☆</span></div>
+  <div class="ex-body">
+    <p>对下列信号进行 A/D 转换，求最低采样频率：(1) 最高频率为 \(4\text{ kHz}\) 的语音信号；(2) 频带为 \(0\sim20\text{ kHz}\) 的音频信号（CD 标准却用 \(44.1\text{ kHz}\)，为什么？）(3) 某传感器输出信号含 \(50\text{ Hz}\) 工频干扰，采样时应注意什么？</p>
+    <details class="sol"><summary>查看详解（考点 · 思路 · 解答 · 易错）</summary><div class="sol-in">
+      <div class="sol-row"><span class="k">考点</span><div class="v">采样定理 \(f_S\ge2f_{max}\)；实际采样率要留有余量；采样前必要时加抗混叠滤波。</div></div>
+      <div class="sol-row"><span class="k">思路</span><div class="v">直接代入 \(f_S=2f_{max}\)；实际还要考虑滤波器过渡带、时钟抖动等，故取数倍。</div></div>
+      <div class="sol-row"><span class="k">解答</span><div class="v">
+        <p>(1) \(f_S\ge2\times4=8\text{ kHz}\)，实际常取 \(8\sim16\text{ kHz}\)。</p>
+        <p>(2) \(f_S\ge2\times20=40\text{ kHz}\)。CD 取 \(44.1\text{ kHz}\)，略大于 \(2f_{max}\) 是给<strong>抗混叠滤波器</strong>留出过渡带，同时兼顾人耳听觉特性与存储容量。</p>
+        <p>(3) 若采样频率接近或等于工频的整数倍，工频干扰会在采样后表现为直流或低频误差——应使 \(f_S\) 与 \(50\text{ Hz}\) 不同步（或使用积分型 ADC 如双积分型，对工频有很强的平均抑制能力）。</p>
+      </div></div>
+      <div class="sol-row"><span class="k">答案</span><div class="v"><span class="ans">(1) \(f_S\ge8\text{ kHz}\)；(2) \(f_S\ge40\text{ kHz}\)，取 44.1 kHz 是为留抗混叠滤波余量；(3) 避免与工频同步，或采用双积分型等抗干扰强的 ADC</span></div></div>
+      <ul class="wronglist">
+        <li>把采样频率写成 \(f_S\ge f_{max}\) 或 \(\ge\frac12f_{max}\)。</li>
+        <li>认为“采样频率越高越好”——过高会增加数据量与成本，但抗混叠更容易；关键是满足 ≥2 倍并留余量。</li>
+      </ul>
+    </div></details>
+  </div>
+</div>
+
+<div class="ex" id="ex-11-6">
+  <div class="ex-hd"><span class="ex-no">例 11-6</span><span class="ex-title">量化单位与量化误差</span><span class="ex-tag src">教材同型 · 量化误差</span><span class="stars">★★☆</span></div>
+  <div class="ex-body">
+    <p>某 8 位 ADC 的输入电压范围（满量程）为 \(0\sim5\text{ V}\)。(1) 求量化单位 \(\Delta\)（按 \(2^{8}\) 等分）和 1 LSB（按 \(2^{8}-1\)）；(2) 采用四舍五入量化时，最大量化误差是多少？(3) 输入 \(u_I=1.001\text{ V}\) 时，输出数字量约为多少？对应模拟电压是多少？</p>
+    <details class="sol"><summary>查看详解（考点 · 思路 · 解答 · 易错）</summary><div class="sol-in">
+      <div class="sol-row"><span class="k">考点</span><div class="v">\(\Delta=U_{FS}/2^{n}\)，量化误差 \(\le\pm\Delta/2\)；数字量 \(D\approx u_I/\Delta\) 取整。</div></div>
+      <div class="sol-row"><span class="k">思路</span><div class="v">先算 \(\Delta\) 与 1 LSB，再算 \(u_I/\Delta\) 取整，最后乘以 \(\Delta\) 得对应电压。</div></div>
+      <div class="sol-row"><span class="k">解答</span><div class="v">
+        <p>(1) \(\Delta=\dfrac{5}{2^{8}}=\dfrac{5}{256}=19.53\text{ mV}\)；\(1\text{ LSB}=\dfrac{5}{255}=19.61\text{ mV}\)。</p>
+        <p>(2) 四舍五入量化的最大量化误差为 \(\pm\dfrac{\Delta}{2}\approx\pm9.77\text{ mV}\)（约 \(\pm\frac12\text{ LSB}\)）。</p>
+        <p>(3) \(u_I/\Delta=1.001/0.01953\approx51.3\)，取整得 \(D=51=00110011_2\)，对应模拟电压 \(51\times19.53\text{ mV}=0.996\text{ V}\)，误差约 \(-5\text{ mV}\)（\(\le\frac12\Delta\)）。</p>
+      </div></div>
+      <div class="sol-row"><span class="k">答案</span><div class="v"><span class="ans">(1) \(\Delta\approx19.53\text{ mV}\)，\(1\text{ LSB}\approx19.61\text{ mV}\)；(2) \(\pm9.77\text{ mV}\)；(3) \(D=51=00110011_2\)，对应 \(0.996\text{ V}\)</span></div></div>
+      <ul class="wronglist">
+        <li>把 \(2^8=256\) 与 \(2^8-1=255\) 混淆，导致 \(\Delta\) 与 1 LSB 混用。</li>
+        <li>量化误差写成 \(\pm1\text{ LSB}\) 或 \(\pm\Delta\)（四舍五入应为 \(\pm\Delta/2\)）。</li>
+        <li>算 \(D=51\) 后忘记换回模拟电压验证误差。</li>
+      </ul>
+    </div></details>
+  </div>
+</div>
+
+<div class="ex" id="ex-11-7">
+  <div class="ex-hd"><span class="ex-no">例 11-7</span><span class="ex-title">逐次逼近型 ADC 的转换时间与速率</span><span class="ex-tag src">教材同型 · 逐次逼近</span><span class="stars">★★☆</span></div>
+  <div class="ex-body">
+    <p>8 位逐次逼近型 ADC，时钟频率 \(f_{CP}=2\text{ MHz}\)。求：(1) 完成一次转换所需的时间（按 \(n+1\) 个时钟周期估算）；(2) 最高转换速率；(3) 若要求转换时间不超过 \(5\ \mu\text{s}\)，时钟频率至少为多少？(4) 若该 ADC 采用 10 位、同频率时钟，转换时间和分辨率如何变化？</p>
+    <details class="sol"><summary>查看详解（考点 · 思路 · 解答 · 易错）</summary><div class="sol-in">
+      <div class="sol-row"><span class="k">考点</span><div class="v">逐次逼近型：\(T_C\approx(n+1)T_{CP}\)，\(T_{CP}=1/f_{CP}\)；分辨率 \(=1/(2^{n}-1)\)。</div></div>
+      <div class="sol-row"><span class="k">思路</span><div class="v">\(T_{CP}=0.5\ \mu\text{s}\)，8 位约 9 个时钟周期 → \(4.5\ \mu\text{s}\)。</div></div>
+      <div class="sol-row"><span class="k">解答</span><div class="v">
+        <p>(1) \(T_{CP}=1/(2\times10^{6})=0.5\ \mu\text{s}\)，\(T_C\approx(8+1)\times0.5=4.5\ \mu\text{s}\)。</p>
+        <p>(2) 转换速率 \(=\dfrac{1}{T_C}=\dfrac{1}{4.5\ \mu\text{s}}\approx2.2\times10^{5}\) 次/秒（约 222 ksps）。</p>
+        <p>(3) 要求 \((8+1)T_{CP}\le5\ \mu\text{s}\)，即 \(T_{CP}\le0.556\ \mu\text{s}\)，\(f_{CP}\ge\dfrac{1}{0.556\ \mu\text{s}}\approx1.8\text{ MHz}\)。</p>
+        <p>(4) 10 位时 \(T_C\approx(10+1)\times0.5=5.5\ \mu\text{s}\)，转换变慢；分辨率由 \(\frac{1}{255}\) 提高到 \(\frac{1}{1023}\)，精度提高。</p>
+      </div></div>
+      <div class="sol-row"><span class="k">答案</span><div class="v"><span class="ans">(1) \(4.5\ \mu\text{s}\)；(2) 约 222 ksps；(3) \(f_{CP}\ge1.8\text{ MHz}\)；(4) \(T_C\approx5.5\ \mu\text{s}\)（变慢），分辨率提高（1/1023）</span></div></div>
+      <ul class="wronglist">
+        <li>用 \(nT_{CP}=8\times0.5=4\ \mu\text{s}\) 也可以（看题目约定），但不要忘记换算时钟周期。</li>
+        <li>把 “1 MHz = \(1\ \mu\text{s}\)” 记成 \(1\ \text{ms}\)。</li>
+        <li>认为位数增加既提高精度又不影响速度（位数越多转换越慢）。</li>
+      </ul>
+    </div></details>
+  </div>
+</div>
+
+<div class="ex" id="ex-11-8">
+  <div class="ex-hd"><span class="ex-no">例 11-8</span><span class="ex-title">双积分型 ADC 的计数与转换时间</span><span class="ex-tag src">教材同型 · 双积分</span><span class="stars">★★☆</span></div>
+  <div class="ex-body">
+    <p>8 位双积分型 ADC，\(V_{REF}=5\text{ V}\)，时钟频率 \(f_{CP}=1\text{ MHz}\)，输入电压 \(u_I=2.5\text{ V}\)。求：(1) 采样积分时间 \(T_1\)；(2) 反向积分时间 \(T_2\)；(3) 计数值 \(D\)；(4) 总转换时间；(5) 若 \(u_I=4.9\text{ V}\)，总转换时间变为多少？最大可能是多少？</p>
+    <details class="sol"><summary>查看详解（考点 · 思路 · 解答 · 易错）</summary><div class="sol-in">
+      <div class="sol-row"><span class="k">考点</span><div class="v">\(T_1=2^{n}T_{CP}\)；\(T_2=\dfrac{u_I}{V_{REF}}T_1\)；\(D=\dfrac{u_I}{V_{REF}}2^{n}\)；总时间 \(T=T_1+T_2\le2T_1\)。</div></div>
+      <div class="sol-row"><span class="k">思路</span><div class="v">\(T_{CP}=1\ \mu\text{s}\)，\(T_1=256\ \mu\text{s}\)；\(T_2/T_1=u_I/V_{REF}=2.5/5=0.5\)。</div></div>
+      <div class="sol-row"><span class="k">解答</span><div class="v">
+        <p>(1) \(T_1=2^{8}T_{CP}=256\times1\ \mu\text{s}=256\ \mu\text{s}\)。</p>
+        <p>(2) \(T_2=\dfrac{2.5}{5}\times256=128\ \mu\text{s}\)。</p>
+        <p>(3) \(D=\dfrac{T_2}{T_{CP}}=128\)（即 \(1000\,0000_2\)）。</p>
+        <p>(4) \(T=T_1+T_2=256+128=384\ \mu\text{s}\)。</p>
+        <p>(5) \(u_I=4.9\text{ V}\)：\(T_2=\frac{4.9}{5}\times256=250.9\ \mu\text{s}\)，总时间 \(T\approx507\ \mu\text{s}\)；\(u_I\to V_{REF}\) 时 \(T_2\to T_1\)，故最大转换时间 \(T_{max}=2T_1=512\ \mu\text{s}\)。</p>
+      </div></div>
+      <div class="sol-row"><span class="k">答案</span><div class="v"><span class="ans">(1) \(256\ \mu\text{s}\)；(2) \(128\ \mu\text{s}\)；(3) \(D=128\)；(4) \(384\ \mu\text{s}\)；(5) 约 \(507\ \mu\text{s}\)，最大 \(512\ \mu\text{s}\)</span></div></div>
+      <ul class="wronglist">
+        <li>把 \(T_1\) 写成 \(2^{n}-1\) 个脉冲（应为计满 \(2^{n}\) 个脉冲）。</li>
+        <li>把 \(T_2\) 写成固定值（\(T_2\) 与 \(u_I\) 成正比）。</li>
+        <li>把总时间算成 \(2T_1=512\ \mu\text{s}\) 对所有输入都成立（只有在 \(u_I=V_{REF}\) 时才达到）。</li>
+      </ul>
+    </div></details>
+  </div>
+</div>
+
+<div class="ex" id="ex-11-9">
+  <div class="ex-hd"><span class="ex-no">例 11-9</span><span class="ex-title">三种 ADC 的特点与选型</span><span class="ex-tag src">教材同型 · ADC 类型比较</span><span class="stars">★☆☆</span></div>
+  <div class="ex-body">
+    <p>选择最合适的 ADC 类型：(1) 数字存储示波器的视频信号采集（要求几 MHz 采样率）；(2) 单片机数据采集系统（要求中等速度、中等精度、成本低）；(3) 数字万用表的直流电压测量（要求精度高、抗工频干扰强、速度不要求）；(4) 说明为什么 8 位并联比较型 ADC 需要 255 个比较器。</p>
+    <details class="sol"><summary>查看详解（考点 · 思路 · 解答 · 易错）</summary><div class="sol-in">
+      <div class="sol-row"><span class="k">考点</span><div class="v">并联比较型（最快、比较器指数增长）；逐次逼近型（常用、速度精度兼顾）；双积分型（精度高、抗干扰、慢）。</div></div>
+      <div class="sol-row"><span class="k">思路</span><div class="v">按“速度、精度、抗干扰、成本”四要素对照三类 ADC 的特点。</div></div>
+      <div class="sol-row"><span class="k">解答</span><div class="v">
+        <p>(1) <strong>并联比较型</strong>（Flash）——速度最快，满足视频/超高速采集。</p>
+        <p>(2) <strong>逐次逼近型</strong>——只需要一个比较器与一个 DAC，速度几 μs~几十 μs，精度 8~16 位均可，最常用、性价比高。</p>
+        <p>(3) <strong>双积分型</strong>——两次积分抵消 R、C、时钟误差，精度高；积分对工频及其倍频有很强的平均抑制作用，抗干扰强；转换慢（ms 级）对万用表无影响。</p>
+        <p>(4) 并联比较型用 \(2^{n}-1\) 个比较器把 \(V_{REF}\) 分成 \(2^{n}-1\) 个电平；\(n=8\) 时 \(2^{8}-1=255\) 个比较器（以及 256 个分压电阻），这是用硬件换速度的代价。</p>
+      </div></div>
+      <div class="sol-row"><span class="k">答案</span><div class="v"><span class="ans">(1) 并联比较型；(2) 逐次逼近型；(3) 双积分型；(4) 比较器数 \(=2^{n}-1=2^{8}-1=255\)</span></div></div>
+      <ul class="wronglist">
+        <li>把逐次逼近型当作“最快”（最快的是并联比较型）。</li>
+        <li>认为数字万用表用逐次逼近型更好（精度与抗干扰要求高的手持表常用双积分型）。</li>
+        <li>比较器个数记成 \(2^{n}=256\) 或 \(n=8\)。</li>
+      </ul>
+    </div></details>
+  </div>
+</div>
+
+<div class="ex" id="ex-11-10">
+  <div class="ex-hd"><span class="ex-no">例 11-10</span><span class="ex-title">逐次逼近过程推理</span><span class="ex-tag src">教材同型 · 逐次逼近过程</span><span class="stars">★★★</span></div>
+  <div class="ex-body">
+    <p>4 位逐次逼近型 ADC，\(V_{REF}=8\text{ V}\)，输入 \(u_I=5.2\text{ V}\)。设 D/A 转换器输出 \(u_O'=\dfrac{V_{REF}}{2^{4}}D\)（\(D\) 为 SAR 中当前的数字量）。按从高位到低位逐位试探的顺序，写出每一步 SAR 中的数字量、DAC 输出电压、比较结果（保留还是清 0），并求最后的输出数字量与量化误差。</p>
+    <details class="sol"><summary>查看详解（考点 · 思路 · 解答 · 易错）</summary><div class="sol-in">
+      <div class="sol-row"><span class="k">考点</span><div class="v">逐次逼近：每位先试置 1 → 经 DAC 得电压 → 与 \(u_I\) 比较 → 大则清 0、小则保留；量化单位 \(\Delta=V_{REF}/2^{4}=0.5\text{ V}\)。</div></div>
+      <div class="sol-row"><span class="k">思路</span><div class="v">列出每一步的试探码与 DAC 输出，与 5.2 V 比较。</div></div>
+      <div class="sol-row"><span class="k">解答</span><div class="v">
+        <div class="tbl-wrap"><table class="tbl" style="max-width:560px">
+          <thead><tr><th class="c">步骤</th><th class="c">试置位</th><th class="c">SAR 数字量</th><th class="c">\(u_O'\)</th><th class="c">与 \(u_I=5.2\text{ V}\) 比较</th><th class="c">该位结果</th></tr></thead>
+          <tbody>
+            <tr><td class="c">1</td><td class="c">\(d_3\)</td><td class="c">1000</td><td class="c">4.0 V</td><td class="c">\(4.0&lt;5.2\)</td><td class="c">保留 1</td></tr>
+            <tr><td class="c">2</td><td class="c">\(d_2\)</td><td class="c">1100</td><td class="c">6.0 V</td><td class="c">\(6.0&gt;5.2\)</td><td class="c">清 0</td></tr>
+            <tr><td class="c">3</td><td class="c">\(d_1\)</td><td class="c">1010</td><td class="c">5.0 V</td><td class="c">\(5.0&lt;5.2\)</td><td class="c">保留 1</td></tr>
+            <tr><td class="c">4</td><td class="c">\(d_0\)</td><td class="c">1011</td><td class="c">5.5 V</td><td class="c">\(5.5&gt;5.2\)</td><td class="c">清 0</td></tr>
+          </tbody>
+        </table></div>
+        <p>最终输出 \(D=1010_2=10\)，对应模拟电压 \(10\times0.5=5.0\text{ V}\)，量化误差 \(=5.2-5.0=+0.2\text{ V}\)（小于 \(\frac12\Delta=0.25\text{ V}\)，即误差不超过 \(\frac12\text{ LSB}\)）。</p>
+      </div></div>
+      <div class="sol-row"><span class="k">答案</span><div class="v"><span class="ans">SAR 依次为 1000（4.0 V，留）、1100（6.0 V，清）、1010（5.0 V，留）、1011（5.5 V，清）；最终 \(D=1010_2=10\)，对应 5.0 V，量化误差 \(+0.2\text{ V}\)（\(&lt;\frac12\text{LSB}\)）</span></div></div>
+      <ul class="wronglist">
+        <li>某位清 0 后下一轮又把它置 1（清 0 的位在后面不再改变）。</li>
+        <li>比较方向搞反（\(u_O'&gt;u_I\) 应清 0，而不是保留）。</li>
+        <li>把量化误差算成 \(u_I-u_O'\) 的最后一步差（应为最终结果与 \(u_I\) 之差）。</li>
+      </ul>
+    </div></details>
+  </div>
+</div>
+
+<h2 id="s10">课后习题（教材第 11 章 A 选择 + B 基本 · 含详解）</h2>
+<p class="mut">按《电工学》下册（第八版）第 11 章习题（p365~p366）整理，<strong>只收 A 选择题（6 题）与 B 基本题（9 题），共 15 题</strong>；C 拓宽题（11.1.11、11.1.12、11.2.6）略去。题号、图号与原教材一致，电路图按原图重绘。</p>
+
+<h3 id="ex-choose">A　选择题（共 6 题）</h3>
+
+<div class="prob" id="p1111"><div class="p-hd"><span class="p-no">11.1.1</span><div class="p-body">
+  <p>在图 11.1.1 所示倒 T 形电阻网络 D/A 转换器中，设 \(U_R=-10\ \text{V}\)，\(R_F=R\)，则输出模拟电压 \(U_o\) 的最小值为（　），\(U_o\) 的最大值为（　）。</p>
+  <p class="mut">最小值：(1) 1 V　(2) 0.625 V　(3) −0.625 V；最大值：(1) 9.375 V　(2) 10 V　(3) 5 V</p>
+</div></div><details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+  <p><span class="ans">答案：最小值 (2) 0.625 V；最大值 (1) 9.375 V</span></p>
+  <p>图 11.1.1 为 4 位倒 T 形 DAC，\(U_o=-\dfrac{U_R}{2^n}D=\dfrac{10}{16}D=0.625D\ \text{V}\)。\(D=1\) 时最小 \(0.625\ \text{V}\)，\(D=2^4-1=15\) 时最大 \(0.625\times15=9.375\ \text{V}\)。注意满量程不是 10 V（差 1 LSB）。</p>
+</div></details></div>
+
+<div class="prob" id="p1112"><div class="p-hd"><span class="p-no">11.1.2</span><div class="p-body">
+  <p>在图 11.1.1 中，输出模拟电压的最小值为 0.313 V 时，则当输入数字量为 1010 时的输出模拟电压为（　）。</p>
+  <p class="mut">(1) 3.13 V　(2) −3.13 V　(3) 4.7 V</p>
+</div></div><details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+  <p><span class="ans">答案：(1) 3.13 V</span></p>
+  <p>最小输出（\(D=1\)）即 1 LSB = 0.313 V。1010₂ = 10，故 \(U_o=10\times0.313=3.13\ \text{V}\)。\(U_R<0\) 时输出为正，故选 (1) 而非 (2)。</p>
+</div></details></div>
+
+<div class="prob" id="p1113"><div class="p-hd"><span class="p-no">11.1.3</span><div class="p-body">
+  <p>在倒 T 形电阻网络 D/A 转换器中，当输入数字量为 1 时，输出模拟电压为 4.885 mV，而最大输出电压为 10 V，试问该 D/A 转换器是（　）的。</p>
+  <p class="mut">(1) 10 位　(2) 11 位　(3) 12 位</p>
+</div></div><details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+  <p><span class="ans">答案：(2) 11 位</span></p>
+  <p>1 LSB = 4.885 mV，最大输出 \(U_{FS}=(2^n-1)\times\text{1LSB}\)，故 \(2^n-1=10/0.004885\approx2047=2^{11}-1\)，得 \(n=11\)。也可由 \(2^n\approx U_{FS}/\text{1LSB}=2047\) 直接判断。</p>
+</div></details></div>
+
+<div class="prob" id="p1114"><div class="p-hd"><span class="p-no">11.1.4</span><div class="p-body">
+  <p>下面关于电流型 D/A 转换器的说法<strong>不正确</strong>的是（　）。</p>
+  <p class="mut">(1) 权电流型 D/A 转换器通常具有比倒 T 形电阻网络 D/A 转换器更高的转换精度　(2) 权电流型 D/A 转换器通常具有比倒 T 形电阻网络 D/A 转换器更低的转换速度　(3) 权电流型采用恒流源取代电阻网络</p>
+</div></div><details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+  <p><span class="ans">答案：(2)</span></p>
+  <p>权电流（电流源）型 DAC 用恒流源取代电阻网络，各支路电流不受开关导通电阻影响，故精度更高；同时恒流源内阻极高、寄生电容小，<strong>转换速度更快</strong>。所以「速度更低」的说法不正确。(1)、(3) 都是电流型 DAC 的正确描述。</p>
+</div></details></div>
+
+<div class="prob" id="p1121"><div class="p-hd"><span class="p-no">11.2.1</span><div class="p-body">
+  <p>对于 8 位 A/D 转换器，参考电压 \(U_R=-5\ \text{V}\)，输入模拟电压 \(U_i=3.91\ \text{V}\)，则输出数字量为（　）。</p>
+  <p class="mut">(1) 11001000　(2) 11001001　(3) 01001000</p>
+</div></div><details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+  <p><span class="ans">答案：(1) 11001000</span></p>
+  <p>量化单位 \(\Delta=|U_R|/2^8=5/256=19.53\ \text{mV}\)。\(D=U_i/\Delta=3.91/0.01953\approx200.2\)，取整 \(D=200=11001000_2\)。若按「只舍不入」取 200、按四舍五入也取 200（0.2 < 0.5），故 (1)。本题参考电压为负，量化的是输入电压的绝对值。</p>
+</div></details></div>
+
+<div class="prob" id="p1122"><div class="p-hd"><span class="p-no">11.2.2</span><div class="p-body">
+  <p>对于某并行比较型 A/D 转换器，若其电路中含 31 个电压比较器，则它能输出（　）位二进制代码。</p>
+  <p class="mut">(1) 4　(2) 5　(3) 6</p>
+</div></div><details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+  <p><span class="ans">答案：(2) 5 位</span></p>
+  <p>并行比较型 ADC 需 \(2^n-1\) 个比较器，\(2^n-1=31\Rightarrow2^n=32\Rightarrow n=5\)。其优点是转换极快（一次比较），代价是 \(n\) 增大时比较器数指数增长，故一般只做到 6~8 位。</p>
+</div></details></div>
+
+<h3 id="ex-basic">B　基本题（共 9 题）</h3>
+
+<div class="prob" id="p1115"><div class="p-hd"><span class="p-no">11.1.5</span><div class="p-body">
+  <p>在图 11.1.1 中，当 \(d_3d_2d_1d_0=1010\) 时，试计算输出电压 \(U_o\)。设 \(U_R=10\ \text{V}\)，\(R_F=R\)。</p>
+</div></div><details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+  <p><span class="ans">答案：\(U_o=-6.25\ \text{V}\)</span></p>
+  <p>4 位倒 T 形 DAC：\(U_o=-\dfrac{U_R}{2^4}D=-\dfrac{10}{16}\times10=-6.25\ \text{V}\)（\(1010_2=10\)）。注意 \(U_R\) 为正时输出为负，与 11.1.1 中 \(U_R=-10\ \text{V}\) 的符号相反。</p>
+</div></details></div>
+
+<div class="prob" id="p1116"><div class="p-hd"><span class="p-no">11.1.6</span><div class="p-body">
+  <p>在图 11.1.1 中，设 \(U_R=10\ \text{V}\)，\(R=R_F=10\ \text{k}\Omega\)，当 \(d_3d_2d_1d_0=1011\) 时，试求此时的 \(I_\Sigma\)、\(U_o\) 以及各支路电流。</p>
+</div></div><details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+  <p><span class="ans">答案：\(I_\Sigma=0.6875\ \text{mA}\)，\(U_o=-6.875\ \text{V}\)</span></p>
+  <p>倒 T 形网络各支路电流按 \(1/2\) 递减：\(I_3=\dfrac{U_R}{2R}=0.5\ \text{mA}\)、\(I_2=\dfrac{U_R}{4R}=0.25\ \text{mA}\)、\(I_1=\dfrac{U_R}{8R}=0.125\ \text{mA}\)、\(I_0=\dfrac{U_R}{16R}=0.0625\ \text{mA}\)。</p>
+  <p>1011₂ = 11，只有 \(d_3,d_1,d_0\) 为 1 的支路电流流入求和点：\(I_\Sigma=I_3+I_1+I_0=0.5+0.125+0.0625=0.6875\ \text{mA}\)；\(U_o=-I_\Sigma R_F=-0.6875\times10=-6.875\ \text{V}\)，与 \(U_o=-\dfrac{U_R}{16}D=-\dfrac{10}{16}\times11=-6.875\ \text{V}\) 一致。</p>
+</div></details></div>
+
+<div class="prob" id="p1117"><div class="p-hd"><span class="p-no">11.1.7</span><div class="p-body">
+  <p>8 位 D/A 转换器输入数字量为 00000001 时，输出电压为 −0.04 V，试求输入数字量为 10000000 和 01101000 时的输出电压。</p>
+</div></div><details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+  <p><span class="ans">答案：−5.12 V 与 −4.16 V</span></p>
+  <p>1 LSB = 0.04 V，输出与数字量成正比：\(U_o=-0.04D\)。\(10000000_2=128\Rightarrow U_o=-5.12\ \text{V}\)；\(01101000_2=104\Rightarrow U_o=-4.16\ \text{V}\)。</p>
+</div></details></div>
+
+<div class="prob" id="p1118"><div class="p-hd"><span class="p-no">11.1.8</span><div class="p-body">
+  <p>某 D/A 转换器的最小输出电压为 0.04 V，最大输出电压为 10.2 V，试求该转换器的分辨率及位数。</p>
+</div></div><details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+  <p><span class="ans">答案：分辨率 \(1/255\approx0.39\%\)，位数 \(n=8\)</span></p>
+  <p>最小输出（\(D=1\)）为 1 LSB，最大输出（\(D=2^n-1\)）为 \((2^n-1)\) LSB，故 \(2^n-1=10.2/0.04=255\Rightarrow n=8\)。分辨率 \(=\dfrac{1}{2^n-1}=\dfrac{1}{255}\approx0.392\%\)。</p>
+</div></details></div>
+
+<div class="prob" id="p1119"><div class="p-hd"><span class="p-no">11.1.9</span><div class="p-body">
+  <p>已知 8 位 D/A 转换器的最大输出电压是 9.69 V，当输入代码为 10100101 时，输出电压为多少？</p>
+</div></div><details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+  <p><span class="ans">答案：约 6.27 V</span></p>
+  <p>\(U_{FS}=9.69\ \text{V}\) 对应 \(D=255\)，故 \(U_o=U_{FS}\dfrac{D}{255}=9.69\times\dfrac{165}{255}=6.27\ \text{V}\)（\(10100101_2=165\)）。</p>
+</div></details></div>
+
+<div class="prob" id="p11110"><div class="p-hd"><span class="p-no">11.1.10</span><div class="p-body">
+  <p>由 DAC0808 构成的电路如图 11.01 所示，当输入数字量 \(d_7\cdots d_0=10100010\) 时，\(U_R=10\ \text{V}\)，试求转换出的模拟电压 \(U_o\) 为多少？（小数点后保留 2 位有效数字）</p>
+  <figure class="fig sm">
+    <div class="fig-canvas"><svg class="fg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400" role="img" aria-label="图 11.01 习题 11.1.10 的图（DAC0808 构成的 D/A 转换电路）"><style>.fg{--i:#1f2937;--m:#64748b;--a:#1d4ed8;--r:#c0392b}.fg .k-w{fill:none;stroke:var(--i);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.fg .k-s{fill:none;stroke:var(--i);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fg .k-p{fill:none;stroke:var(--i);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}.fg .k-t{fill:none;stroke:var(--i);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}.fg .k-f{fill:var(--i);stroke:var(--i);stroke-width:1.2;stroke-linejoin:round}.fg .k-d{fill:none;stroke:var(--m);stroke-width:1.2;stroke-dasharray:4 4;stroke-linecap:round}.fg .k-b{fill:none;stroke:var(--a);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fg .k-bd{fill:none;stroke:var(--a);stroke-width:1.5;stroke-dasharray:5 4;stroke-linecap:round}.fg .k-bf{fill:var(--a);stroke:var(--a);stroke-width:1}.fg .k-r{fill:none;stroke:var(--r);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fg .k-rf{fill:var(--r);stroke:var(--r);stroke-width:1}.fg text{font-family:"Segoe UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif}.fg .k-l{font-size:13px;font-weight:600;fill:var(--i)}.fg .k-lb{font-size:13px;font-weight:600;fill:var(--a)}.fg .k-val{font-size:11.5px;fill:var(--m)}.fg .k-n{font-size:11.5px;fill:var(--m)}.fg .k-nb{font-size:11.5px;fill:var(--a)}.fg .k-v{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--i)}.fg .k-vb{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--a)}.fg .k-vr{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--r)}.fg .k-vm{font:italic 600 12px "Cambria Math","Times New Roman",Georgia,serif;fill:var(--m)}.fg .k-vw{font:italic 600 13.5px "Cambria Math","Times New Roman",Georgia,serif;fill:#fff}.fg .k-sub{font-size:72%}.fg .k-hd{font-size:13px;font-weight:700;fill:var(--i)}</style><title>图 11.01 习题 11.1.10 的图（DAC0808 构成的 D/A 转换电路）</title><rect x="190.00" y="100.00" width="190.00" height="220.00" rx="3" fill="#eef4ff" stroke="#1f2937" stroke-width="1.8" /><rect x="530.00" y="260.00" width="100.00" height="100.00" rx="3" fill="#fff" stroke="#1f2937" stroke-width="1.7" /><circle cx="285.00" cy="62.00" r="3.40" fill="#fff" stroke="#1f2937" stroke-width="1.6"/><circle cx="620.00" cy="130.00" r="3.40" fill="#fff" stroke="#1f2937" stroke-width="1.6"/><circle cx="670.00" cy="310.00" r="3.40" fill="#fff" stroke="#1f2937" stroke-width="1.6"/><path class="k-w" d="M120.00 118.00L190.00 118.00"/><path class="k-w" d="M120.00 142.00L190.00 142.00"/><path class="k-w" d="M120.00 166.00L190.00 166.00"/><path class="k-w" d="M120.00 190.00L190.00 190.00"/><path class="k-w" d="M120.00 214.00L190.00 214.00"/><path class="k-w" d="M120.00 238.00L190.00 238.00"/><path class="k-w" d="M120.00 262.00L190.00 262.00"/><path class="k-w" d="M120.00 286.00L190.00 286.00"/><path class="k-w" d="M285.00 100.00L285.00 62.00"/><path class="k-w" d="M380.00 130.00L470.00 130.00"/><path class="k-w" d="M532.00 130.00L620.00 130.00"/><path class="k-w" d="M380.00 170.00L470.00 170.00"/><path class="k-w" d="M532.00 170.00L560.00 170.00L560.00 210.00"/><path class="k-w" d="M380.00 250.00L470.00 250.00"/><path class="k-w" d="M470.00 250.00L470.00 320.00L530.00 320.00"/><path class="k-w" d="M630.00 310.00L670.00 310.00"/><path class="k-w" d="M470.00 250.00L470.00 220.00L650.00 220.00L650.00 310.00"/><path class="k-w" d="M530.00 290.00L490.00 290.00"/><g transform="translate(500.00 130.00)"><path class="k-s" d="M-32 0H-20M20 0H32"/><rect class="k-s" x="-20" y="-10" width="40" height="20" rx="1.5"/></g><g transform="translate(500.00 170.00)"><path class="k-s" d="M-32 0H-20M20 0H32"/><rect class="k-s" x="-20" y="-10" width="40" height="20" rx="1.5"/></g><g transform="translate(560.00 210.00)"><path class="k-s" d="M0 0V9M-11 9H11M-6.5 14H6.5M-2 19H2"/></g><g transform="translate(560.00 220.00)"><path class="k-s" d="M-32 0H-20M20 0H32"/><rect class="k-s" x="-20" y="-10" width="40" height="20" rx="1.5"/></g><g transform="translate(490.00 290.00)"><path class="k-s" d="M0 0V9M-11 9H11M-6.5 14H6.5M-2 19H2"/></g><text class="k-l" x="285.00" y="215.00" text-anchor="middle" style="font-size:14px">DAC0808</text><text class="k-vm" x="112.00" y="122.00" text-anchor="end" style="font-size:11.5px">d<tspan class="k-sub" dy="3.4">7</tspan></text><text class="k-vm" x="112.00" y="146.00" text-anchor="end" style="font-size:11.5px">d<tspan class="k-sub" dy="3.4">6</tspan></text><text class="k-vm" x="112.00" y="170.00" text-anchor="end" style="font-size:11.5px">d<tspan class="k-sub" dy="3.4">5</tspan></text><text class="k-vm" x="112.00" y="194.00" text-anchor="end" style="font-size:11.5px">d<tspan class="k-sub" dy="3.4">4</tspan></text><text class="k-vm" x="112.00" y="218.00" text-anchor="end" style="font-size:11.5px">d<tspan class="k-sub" dy="3.4">3</tspan></text><text class="k-vm" x="112.00" y="242.00" text-anchor="end" style="font-size:11.5px">d<tspan class="k-sub" dy="3.4">2</tspan></text><text class="k-vm" x="112.00" y="266.00" text-anchor="end" style="font-size:11.5px">d<tspan class="k-sub" dy="3.4">1</tspan></text><text class="k-vm" x="112.00" y="290.00" text-anchor="end" style="font-size:11.5px">d<tspan class="k-sub" dy="3.4">0</tspan></text><text class="k-n" x="96.00" y="210.00" text-anchor="end" style="font-size:10px">(MSB)</text><text class="k-n" x="96.00" y="300.00" text-anchor="end" style="font-size:10px">(LSB)</text><text class="k-n" x="78.00" y="200.00" text-anchor="middle" style="font-size:11.0px">数字量输入</text><text class="k-vm" x="320.00" y="52.00" text-anchor="start" style="font-size:11.5px">U<tspan class="k-sub" dy="3.4">CC</tspan><tspan dy="-3.4">=+15 V</tspan></text><text class="k-val" x="500.00" y="152.00" text-anchor="middle">5 kΩ</text><text class="k-vm" x="630.00" y="126.00" text-anchor="start" style="font-size:11.5px">U<tspan class="k-sub" dy="3.4">R</tspan><tspan dy="-3.4">=10 V</tspan></text><text class="k-n" x="386.00" y="122.00" text-anchor="start" style="font-size:10.5px">14</text><text class="k-val" x="500.00" y="192.00" text-anchor="middle">5 kΩ</text><text class="k-n" x="386.00" y="162.00" text-anchor="start" style="font-size:10.5px">15</text><text class="k-l" x="580.00" y="315.00" text-anchor="middle" style="font-size:15px">▷∞</text><text class="k-vb" x="646.00" y="296.00" text-anchor="start" style="font-size:12.5px">U<tspan class="k-sub" dy="3.4">o</tspan></text><text class="k-n" x="640.00" y="350.00" text-anchor="middle" style="font-size:10.5px">模拟量输出</text><text class="k-val" x="560.00" y="242.00" text-anchor="middle">5 kΩ</text><text class="k-n" x="386.00" y="268.00" text-anchor="start" style="font-size:10.5px">4</text><text class="k-n" x="470.00" y="382.00" text-anchor="middle" style="font-size:10.8px">I<tspan class="k-sub" dy="3.4">REF</tspan><tspan dy="-3.4">=U</tspan><tspan class="k-sub" dy="3.4">R</tspan><tspan dy="-3.4">/5 kΩ=2 mA；U</tspan><tspan class="k-sub" dy="3.4">o</tspan><tspan dy="-3.4">=-I</tspan><tspan class="k-sub" dy="3.4">o</tspan><tspan dy="-3.4">R</tspan><tspan class="k-sub" dy="3.4">f</tspan><tspan dy="-3.4">=-10D/256 V</tspan></text><circle cx="470.00" cy="250.00" r="3.4" fill="#1f2937"/><circle cx="650.00" cy="310.00" r="3.4" fill="#1f2937"/></svg></div>
+    <figcaption><b>图 11.01</b>　习题 11.1.10 的图：DAC0808 + 运放，\(U_{CC}=+15\ \text{V}\)、\(U_R=10\ \text{V}\)，参考电阻与反馈电阻均为 5 kΩ。</figcaption>
+  </figure>
+</div></div><details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+  <p><span class="ans">答案：\(U_o\approx-6.33\ \text{V}\)</span></p>
+  <p>DAC0808 为 8 位电流输出型 DAC：\(I_{REF}=U_R/5\,\text{k}\Omega=2\ \text{mA}\)，输出电流 \(I_o=I_{REF}\dfrac{D}{256}\)。运放反馈 \(R_f=5\ \text{k}\Omega\)，故</p>
+  <p>\[ U_o=-I_oR_f=-2\,\text{mA}\times\frac{D}{256}\times5\,\text{k}\Omega=-10\frac{D}{256}\ \text{V} \]</p>
+  <p>\(10100010_2=162\)，代入得 \(U_o=-10\times162/256=-6.33\ \text{V}\)。满度（\(D=255\)）时约 \(-9.96\ \text{V}\)，与 10 V 参考电压相符。</p>
+</div></details></div>
+
+<div class="prob" id="p1123"><div class="p-hd"><span class="p-no">11.2.3</span><div class="p-body">
+  <p>3 位并行比较型 A/D 转换器中，设 \(U_R=-10\ \text{V}\)，\(U_i=8.2\ \text{V}\)，试说明比较过程和转换的结果。</p>
+</div></div><details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+  <p><span class="ans">答案：输出 110（\(D=6\)</span></p>
+  <p>3 位并行比较型需 \(2^3-1=7\) 个比较器，量化单位 \(\Delta=|U_R|/2^3=1.25\ \text{V}\)，参考电平依次为 1.25、2.5、3.75、5、6.25、7.5、8.75 V。\(U_i=8.2\ \text{V}\) 高于前 6 个电平（≤7.5 V）、低于 8.75 V，故 6 个比较器输出有效，经优先编码器得 \(D=6=110_2\)，对应量化值 \(6\Delta=7.5\ \text{V}\)，量化误差 \(8.2-7.5=0.7\ \text{V}\)（小于 \(\Delta\)）。</p>
+</div></details></div>
+
+<div class="prob" id="p1124"><div class="p-hd"><span class="p-no">11.2.4</span><div class="p-body">
+  <p>在 4 位逐次逼近型 A/D 转换器中，设 \(U_R=-10\ \text{V}\)，\(U_i=8.2\ \text{V}\)，试说明逐次逼近的过程和转换的结果。</p>
+</div></div><details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+  <p><span class="ans">答案：逐次试探 1000 → 1100 → 1101 → 1101，输出 1101（\(D=13\)</span></p>
+  <p>\(\Delta=10/16=0.625\ \text{V}\)，DAC 输出 \(U_o=D\Delta\)。逐次逼近寄存器从最高位起逐位置 1 试探：</p>
+  <ol class="steps">
+    <li>置 1000（\(D=8\)）：\(U_o=5.0<8.2\) → 保留 <b>1</b>；</li>
+    <li>置 1100（\(D=12\)）：\(U_o=7.5<8.2\) → 保留 <b>1</b>；</li>
+    <li>置 1110（\(D=14\)）：\(U_o=8.75>8.2\) → 清 0，改 <b>0</b>；</li>
+    <li>置 1101（\(D=13\)）：\(U_o=8.125<8.2\) → 保留 <b>1</b>。</li>
+  </ol>
+  <p>结果 \(D=1101_2=13\)，量化值 8.125 V，误差 0.075 V < \(\Delta/2=0.3125\ \text{V}\)。4 位需 \(n+1=5\) 个时钟周期完成转换。</p>
+</div></details></div>
+
+<div class="prob" id="p1125"><div class="p-hd"><span class="p-no">11.2.5</span><div class="p-body">
+  <p>在逐次逼近型 A/D 转换器中，如果 8 位 D/A 转换器的最大输出电压 \(U_o\) 为 9.945 V，试问当输入电压 \(U_i\) 为 6.435 V 时该 A/D 转换器输出的数字量为多少？</p>
+</div></div><details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+  <p><span class="ans">答案：\(D=165=10100101_2\)</span></p>
+  <p>8 位 DAC 最大输出对应 \(D=255\)，故 1 LSB \(=9.945/255=0.039\ \text{V}\)。\(D=U_i/\text{1LSB}=6.435/0.039=165\)，恰为整数，故输出 \(10100101_2\)。校验：\(165\times0.039=6.435\ \text{V}\)，与输入一致（量化误差为 0）。</p>
+</div></details></div>
+
+<h2 id="sc">本章核心知识点辨析精讲</h2>
+<p>本章是模拟与数字的<strong>接口</strong>：DAC 把数字量变成模拟量，ADC 反过来。所有题都围绕「量化单位」与「转换时间」两个量。</p>
+<h3 id="sc-1">辨析一：权电阻网络与倒 T 形 R-2R 网络 DAC</h3>
+<p>两者都由「基准 \(V_{REF}\) + 模拟开关（受数字量 \(d_i\) 控制）+ 电阻网络 + 求和运放」组成，输出都是 \(u_O=-K\cdot V_{REF}\cdot D\)，其中 \(D=\sum_{i=0}^{n-1}d_i2^i\)。<strong>权电阻网络</strong>：支路电阻按位权取 \(R,2R,4R,\dots,2^{n-1}R\)，支路电流与位权成正比，\(u_O=-\dfrac{R_F}{R}\cdot\dfrac{V_{REF}}{2^{n-1}}D\)（取 \(R_F=R/2\) 时化为 \(-\dfrac{V_{REF}}{2^n}D\)）；位数越多，最大/最小电阻比 \(2^{n-1}\) 越大，难以保证精度与集成。<strong>倒 T 形 R-2R</strong>：只用 \(R\) 与 \(2R\) 两种阻值，各支路电流按 \(1/2\) 递减且<strong>与开关位置无关</strong>（开关只把电流导向求和点或地），故寄生电容影响小、速度快、精度高，\(u_O=-\dfrac{V_{REF}}{2^n}D\)（\(R_F=R\)），是集成 DAC 的主流。</p>
+<div class="tbl-wrap"><table class="tbl">
+  <thead><tr><th>项目</th><th>权电阻网络</th><th>倒 T 形 R-2R</th></tr></thead>
   <tbody>
-    <tr><td>并行比较型</td><td>最快</td><td>元件数随位数指数增长，精度受限</td><td>高速、低分辨率</td></tr>
-    <tr><td>逐次逼近型 SAR</td><td>中等</td><td>精度较高、功耗低、性价比高</td><td>通用数据采集（最常见）</td></tr>
-    <tr><td>双积分型</td><td>慢</td><td>精度高、抗工频干扰、成本低</td><td>数字万用表等低速高精度场合</td></tr>
+    <tr><td>电阻种类</td><td>\(n\) 种（\(R\sim2^{n-1}R\)）</td><td>2 种（\(R\)、\(2R\)）</td></tr>
+    <tr><td>支路电流</td><td>与位权成正比</td><td>按 \(1/2\) 递减、与开关无关</td></tr>
+    <tr><td>输出（\(R_F=R\)）</td><td>\(-\dfrac{R_F}{R}\dfrac{V_{REF}}{2^{n-1}}D\)</td><td>\(-\dfrac{V_{REF}}{2^{n}}D\)</td></tr>
+    <tr><td>速度/精度</td><td>受电阻范围限制</td><td>快、精度高、易集成</td></tr>
   </tbody>
-</table>
-<p>量化必然产生误差；位数越多、参考电压越稳定，分辨率和精度越高。</p>
+</table></div>
+<div class="warn"><span class="t">易错提醒</span> 两种方式输出都是<strong>反相求和</strong>，故 \(u_O\) 与 \(V_{REF}\) 反号（题目问「输出电压大小」时取绝对值）；\(1\text{ LSB}=\dfrac{V_{REF}}{2^n}\)，满量程 \(U_{FS}=\dfrac{2^n-1}{2^n}V_{REF}\) 达不到 \(V_{REF}\)。</div>
 
-<h3 class="sec" id="s3">三、例题与练习</h3>
-<div class="example">
-  <div class="hd">【例 11-1】DAC 分辨率与输出</div>
-  <div class="bd">
-    <p class="q">8 位 DAC，\(V_{REF}=5\,\mathrm V\)，求分辨率（相对值）和 1 LSB 对应的输出电压量级（按 \(V_{REF}/2^n\) 估算）。</p>
-    <div class="ans">
-      <p>分辨率：
-      \[\frac{1}{2^8-1}=\frac1{255}\approx0.392\%\]
-      1 LSB 电压量级：
-      \[\frac{5}{256}\approx19.5\,\mathrm{mV}\]
-      满度数字量 \(D=255\) 时输出接近 \(5\times255/256\approx4.98\,\mathrm V\)（具体极性/系数以电路为准）。</p>
-    </div>
-  </div>
-</div>
-<div class="example">
-  <div class="hd">【例 11-2】10 位 ADC 的分辨率与数字输出</div>
-  <div class="bd">
-    <p class="q">某 10 位 ADC，满量程输入电压 \(0\sim5\,\mathrm V\)。
-      （1）求量化等级数、1 LSB 对应的电压及分辨率（相对满量程的百分数）；
-      （2）当输入 \(u_i=3.20\,\mathrm V\) 时，输出数字量约为多少？量化误差多大？</p>
-    <div class="ans">
-      <div class="at">解</div>
-      <ol class="steps">
-        <li>\[2^{10}=1024\ \text{个量化等级}\]</li>
-        <li>\[1\,\mathrm{LSB}=\frac{U_{FS}}{2^{10}}=\frac{5}{1024}\approx4.88\,\mathrm{mV}\]</li>
-        <li>分辨率（相对满量程）：\[\frac{1}{1024}\times100\%\approx0.098\%\approx0.1\%\]</li>
-        <li>输出数字量：\[\frac{3.20}{4.88\times10^{-3}}\approx655.4\]
-          取整为 655，即二进制 \(1010001111\)（十六进制 \(0x28F\)）。</li>
-        <li>对应的量化值 \(655\times4.88\,\mathrm{mV}\approx3.198\,\mathrm V\)，误差约 \(1.8\,\mathrm{mV}\)，小于 1 LSB；
-          一般 ADC 的量化误差不超过 \(\pm\frac12\mathrm{LSB}\sim1\,\mathrm{LSB}\)（约 \(2.4\sim4.9\,\mathrm{mV}\)）。</li>
-      </ol>
-      <p><strong>结论：</strong>位数越高，量化等级越多，1 LSB 越小，分辨率越高；对固定满量程，分辨率由位数唯一决定。</p>
-    </div>
-  </div>
-</div>
+<h3 id="sc-2">辨析二：分辨率 ≠ 转换精度；\(\Delta\) ≠ 1 LSB</h3>
+<p><strong>分辨率</strong>是「能分辨的最小输入/输出变化」，由位数 \(n\) 决定，常表示为 \(1/2^n\)、\(1/(2^n-1)\) 或「\(n\) 位」；<strong>转换精度</strong>是实际转换特性与理想特性的偏差，还受 \(V_{REF}\) 稳定度、电阻匹配、运放失调、温漂影响。位数高只说明分辨率高，<strong>不等于精度高</strong>。量化单位有两种约定：按 \(2^n\) 等分满量程时 \(\Delta=U_{FS}/2^n\)；把最大数字量 \(2^n-1\) 对应满量程时 \(1\text{ LSB}=U_{FS}/(2^n-1)\)。两者相差一个单位，做题先看题目用哪种定义。量化误差是<strong>原理性的、不可消除</strong>：四舍五入量化 \(\le\pm\Delta/2\)，只舍不入（截断）\(\le1\Delta\)。</p>
+<div class="warn"><span class="t">易错提醒</span> 「误差 ≤ ±1/2 LSB」是集成 ADC/DAC 常用的精度指标，它同时包含非线性、失调等因素；<strong>量化误差 ±Δ/2 只是其中下限</strong>，位数再多也只能减小它。</div>
 
-<div class="example">
-  <div class="hd">【例 11-3】ADC 转换时间与最高采样频率</div>
-  <div class="bd">
-    <p class="q">某 12 位逐次逼近型 ADC 的转换时间为 \(25\,\mu\mathrm s\)（不计采样保持时间）。
-      （1）求该 ADC 允许的最高采样速率；（2）若输入信号最高频率为 \(10\,\mathrm{kHz}\)，按采样定理应选多大的采样频率？该 ADC 能否满足？
-      （3）12 位 ADC（满量程 \(5\,\mathrm V\)）的分辨率约为多少？</p>
-    <div class="ans">
-      <div class="at">解</div>
-      <ol class="steps">
-        <li>每次转换（一次采样）耗时 \(25\,\mu\mathrm s\)，最高采样速率
-          \[f_{s,\max}=\frac{1}{25\times10^{-6}}=40\,000\ \text{次/秒}=40\,\mathrm{kSa/s}\]</li>
-        <li>采样定理要求 \(f_s\ge2f_{\max}=2\times10\,\mathrm{kHz}=20\,\mathrm{kHz}\)；取工程常用 \(2\sim5\) 倍余量即 \(40\sim100\,\mathrm{kHz}\)。
-          该 ADC 最高 \(40\,\mathrm{kSa/s}\)，刚好达到 2 倍余量，<strong>基本满足</strong>；若需更高倍数余量应选更快的 ADC 或增加采样保持电路。</li>
-        <li>12 位分辨率：\[\frac{1}{2^{12}}\times100\%=\frac{1}{4096}\times100\%\approx0.024\%\]
-          （满量程 \(5\,\mathrm V\) 时 1 LSB \(\approx1.22\,\mathrm{mV}\)）。</li>
-      </ol>
-    </div>
-  </div>
-</div>
+<h3 id="sc-3">辨析三：采样定理、采样保持与量化编码</h3>
+<p>A/D 转换四步：<strong>采样 → 保持 → 量化 → 编码</strong>。采样定理要求 \(f_S\ge2f_{max}\)（\(f_{max}\) 为被采样信号最高频率），实际取 \(3\sim5\) 倍并加<strong>抗混叠低通滤波器</strong>；否则频谱混叠无法恢复。采样保持电路 = 模拟开关 + 保持电容 \(C_H\) + 电压跟随器：采样阶段开关闭合、\(C_H\) 快速跟踪 \(u_I\)；保持阶段开关断开，靠跟随器<strong>输入电阻极大、输出电阻极小</strong>使 \(C_H\) 上的电压基本不变，为量化争取时间。保持期间的孔径时间、下垂速度会引入误差。</p>
+<div class="warn"><span class="t">易错提醒</span> \(f_S=2f_{max}\) 是理论下限而非「等于」；保持电容不是越大越好——<strong>大了充电慢（影响采样速度），小了下垂快（影响保持精度）</strong>。</div>
 
-<details class="exercise">
-  <summary><span class="qno">练习 11-1</span>10 位 ADC 把 0～5 V 量化，约有多少个量化等级？1 LSB 约多少 mV？
-    <span class="diff easy">计算</span></summary>
-  <div class="ex-body"><div class="solve"><div class="at">详解</div>
-    <p>\(2^{10}=1024\) 个等级；\(5/1024\approx4.88\,\mathrm{mV}\)。</p>
-  </div></div>
-</details>
-<details class="exercise">
-  <summary><span class="qno">练习 11-2</span>数字万用表测直流电压宜选哪种 ADC？高速示波器呢？
-    <span class="diff easy">选型</span></summary>
-  <div class="ex-body"><div class="solve"><div class="at">详解</div>
-    <p>万用表要求高精度、抗干扰、速度要求低，选<strong>双积分型</strong>；高速示波器要求高采样率，
-    选<strong>并行（闪速）型</strong>或高速 SAR/流水线型。</p>
-  </div></div>
-</details>
+<h3 id="sc-4">辨析四：三类 ADC 的速度、复杂度与转换时间</h3>
+<p><strong>并联比较型（闪速）</strong>：用 \(2^n-1\) 个比较器、\(2^n\) 个分压电阻同时对 \(u_I\) 与各级基准比较，一次比较出结果，<strong>最快</strong>（ns 级），但比较器数随位数指数增长，一般 ≤8 位、成本高。<strong>逐次逼近型</strong>：1 个比较器 + 1 个 DAC + 逐次逼近寄存器 SAR，从最高位起逐位试探（DAC 输出大于 \(u_I\) 则清 0，小于则保留），\(n\) 位需约 \(n\)（或 \(n+1\)）个时钟，\(T_C\approx(n+1)T_{CP}\)，速度/精度/成本兼顾，<strong>最常用</strong>。<strong>双积分型</strong>：先对 \(u_I\) 定时积分 \(T_1=2^nT_{CP}\)，再对 \(-V_{REF}\) 定值积分到过零得 \(T_2=\dfrac{u_I}{V_{REF}}T_1\)，计数器值 \(D=\dfrac{u_I}{V_{REF}}2^n\)；<strong>精度高、抗工频干扰强、最慢</strong>（\(T\le2T_1\)），用于数字电压表。</p>
+<div class="tbl-wrap"><table class="tbl">
+  <thead><tr><th>类型</th><th>核心部件</th><th>转换时间</th><th>特点</th></tr></thead>
+  <tbody>
+    <tr><td>并联比较型</td><td>\(2^n-1\) 比较器 + 编码器</td><td>一次比较（最短）</td><td>最快、位数少、贵</td></tr>
+    <tr><td>逐次逼近型</td><td>比较器 + DAC + SAR</td><td>\(\approx(n+1)T_{CP}\)</td><td>综合最优、最常用</td></tr>
+    <tr><td>双积分型</td><td>积分器 + 过零比较器 + 计数器</td><td>\(T_1+T_2\le2T_1\)</td><td>最准最慢、抗干扰</td></tr>
+  </tbody>
+</table></div>
+<div class="warn"><span class="t">易错提醒</span> 双积分的 \(T_1=2^nT_{CP}\) 是<strong>固定</strong>的，\(T_2\) 才与 \(u_I\) 成正比；逐次逼近的转换时间与位数<strong>成线性</strong>（\(n+1\) 个时钟），不要写成 \(2^nT_{CP}\)。</div>
 
+<h3 id="sc-5">五、一句话串起本章</h3>
+<div class="keybox"><span class="t">本章主线</span>计算链：<strong>DAC 先算 \(1\text{ LSB}\) 再乘数字量（注意负号与 \(R_F\)）；ADC 先算 \(\Delta\) 再取整求量化值与误差，或按类型算转换时间</strong>。选型口诀：速度第一→并联比较，综合→逐次逼近，精度/抗干扰→双积分。</div>
 
-<div class="box tip" id="ask-box">
-  <p class="bt">📮 本章错题 / 教材题定制解析</p>
-  <p>刷教材或做题时卡住，把<strong>题号、已知参数、你的步骤（或题目照片）</strong>发过来，
-  我会按“考点 → 思路 → 分步计算 → 对应电路图 → 易错点”补成一张解析卡，加到本页。
-  你也可以把题目文本放进 <code>content/ch11.html</code> 末尾的错题区，重新运行
-  <code>python tools/build.py</code> 即可。</p>
+<h2 id="s11">本章速查与易错</h2>
+
+<h3 id="s11-1">一、核心知识速查表</h3>
+<div class="tbl-wrap"><table class="tbl">
+  <thead><tr><th style="width:20%">项目</th><th style="width:42%">公式 / 结论</th><th>要点 / 备注</th></tr></thead>
+  <tbody>
+    <tr><td><strong>D/A 基本关系</strong></td><td>\(u_O=-\dfrac{V_{REF}}{2^{n}}\cdot D\)（\(D=\sum d_i2^{i}\)）；\(1\text{ LSB}=\dfrac{V_{REF}}{2^{n}}\)（或 \(\dfrac{U_{FS}}{2^{n}-1}\)）</td><td>基准 + 模拟开关 + 电阻网络 + 求和运放</td></tr>
+    <tr><td><strong>权电阻网络 DAC</strong></td><td>支路电阻 \(R,2R,4R,\dots,2^{n-1}R\)；\(u_O=-\dfrac{R_F}{R}\cdot\dfrac{V_{REF}}{2^{n-1}}D\)；\(R_F=R/2\) 时 \(u_O=-\dfrac{V_{REF}}{2^{n}}D\)</td><td>电阻种类多、阻值范围大，只用于低位</td></tr>
+    <tr><td><strong>倒 T 形 R-2R DAC</strong></td><td>只用 \(R\)、\(2R\)；\(u_O=-\dfrac{V_{REF}}{2^{n}}D\)（\(R_F=R\)）</td><td>支路电流恒定、速度快、精度高、便于集成（常用）</td></tr>
+    <tr><td><strong>DAC 指标</strong></td><td>分辨率 \(=\dfrac{1}{2^{n}-1}\)；\(1\text{ LSB}=\dfrac{U_{FS}}{2^{n}-1}\)；转换时间（建立时间）；满量程 \(U_{FS}=\dfrac{2^{n}-1}{2^{n}}V_{REF}\)</td><td>分辨率 ≠ 精度；误差常要求 \(\le\pm\frac12\text{ LSB}\)</td></tr>
+    <tr><td><strong>A/D 四步</strong></td><td>采样 → 保持 → 量化 → 编码；采样定理 \(f_S\ge2f_{max}\)</td><td>量化单位 \(\Delta=U_{FS}/2^{n}\)；量化误差 \(\le\pm\Delta/2\)</td></tr>
+    <tr><td><strong>采样保持电路</strong></td><td>模拟开关 + 保持电容 \(C_H\) + 电压跟随器</td><td>跟随器输入电阻极大、输出电阻极小；\(C_H\) 漏电小</td></tr>
+    <tr><td><strong>逐次逼近型 ADC</strong></td><td>\(T_C\approx(n+1)T_{CP}\)；1 个比较器 + 1 个 DAC + SAR 及控制逻辑</td><td>从高位逐位试探：大则清 0，小则保留；速度精度兼顾、最常用</td></tr>
+    <tr><td><strong>双积分型 ADC</strong></td><td>\(T_1=2^{n}T_{CP}\)；\(T_2=\dfrac{u_I}{V_{REF}}T_1\)；\(D=\dfrac{u_I}{V_{REF}}2^{n}\)；\(T\le2T_1\)</td><td>精度高、抗干扰强、速度慢；用于数字电压表</td></tr>
+    <tr><td><strong>并联比较型 ADC</strong></td><td>比较器数 \(=2^{n}-1\)；电阻 \(2^{n}\) 个；一次比较完成</td><td>速度最快、集成度低、位数少（≤8 位）</td></tr>
+    <tr><td><strong>ADC 指标</strong></td><td>分辨率（位数 \(n\)，或 \(1\text{ LSB}=\dfrac{U_{FS}}{2^{n}-1}\)）；转换误差；转换时间/转换速率</td><td>转换速率单位 ksps、Msps</td></tr>
+  </tbody>
+</table></div>
+
+<h3 id="s11-2">二、解题方法与步骤</h3>
+<ol class="steps">
+  <li><b>DAC 计算三步：</b>① 明确 \(n\)、\(V_{REF}\)、\(R_F/R\)；② 把二进制数字量换成十进制 \(D\)；③ 代入 \(u_O=-\frac{V_{REF}}{2^n}D\)（权电阻注意 \(R_F\) 的系数）。反过来已知 \(u_O\) 求 \(D\)：\(D=|u_O|/(1\text{ LSB})\)。</li>
+  <li><b>ADC 量化类：</b>先算量化单位 \(\Delta=U_{FS}/2^{n}\) 与 \(1\text{ LSB}=U_{FS}/(2^{n}-1)\)，再算 \(u_I/\Delta\) 取整，量化误差 \(=|u_I-\text{对应电压}|\)，检查是否 \(\le\frac12\Delta\)。</li>
+  <li><b>逐次逼近类：</b>列表：每一步写出 SAR 数字量→DAC 输出→与 \(u_I\) 比较→保留或清 0，直到最低位；结果 = 最终 SAR 值，对应电压 = \(D\cdot\Delta\)。</li>
+  <li><b>双积分类：</b>\(T_1=2^{n}T_{CP}\) 固定；\(T_2=\frac{u_I}{V_{REF}}T_1\)；计数 \(D=T_2/T_{CP}=\frac{u_I}{V_{REF}}2^{n}\)；总时间 \(=T_1+T_2\le2T_1\)。</li>
+  <li><b>选型类：</b>速度第一 → 并联比较型；综合性能（最常用）→ 逐次逼近型；精度与抗干扰第一 → 双积分型。</li>
+</ol>
+
+<h3 id="s11-3">三、易混辨析</h3>
+<div class="tbl-wrap"><table class="tbl">
+  <thead><tr><th style="width:24%">容易混淆</th><th style="width:36%">正确理解</th><th>常见错误</th></tr></thead>
+  <tbody>
+    <tr><td>分辨率 / 转换精度</td><td>分辨率：能分辨的最小输出量（由位数 \(n\) 决定）；精度：实际值与理想值的误差（还受电阻、基准、温漂影响）</td><td>认为位数高精度就一定高</td></tr>
+    <tr><td>\(\Delta=U_{FS}/2^{n}\) / \(1\text{ LSB}=U_{FS}/(2^{n}-1)\)</td><td>按 \(2^n\) 等分时用前者；按最大数字量对应满量程时用后者</td><td>两式混用，差一个单位</td></tr>
+    <tr><td>权电阻 / 倒 T 形</td><td>权电阻：电阻种数多、阻值范围大；倒 T 形：只用 R 与 2R，支路电流恒定、速度快、精度高</td><td>把两种网络的电阻取值规律写反</td></tr>
+    <tr><td>DAC 输出的负号</td><td>反相求和运算电路，输出与 \(V_{REF}\) 反号；问绝对值时取正</td><td>丢负号或双重取负</td></tr>
+    <tr><td>采样定理</td><td>\(f_S\ge2f_{max}\)（不是等于 \(f_{max}\)）；实际要留余量并加抗混叠滤波</td><td>写成 \(f_S\ge f_{max}\)、\(f_S\le2f_{max}\)</td></tr>
+    <tr><td>量化误差</td><td>四舍五入量化：\(\le\pm\Delta/2\)；截断量化：\(\le1\text{ LSB}\)；量化误差是原理性的、不可消除</td><td>写成 \(\pm\Delta\)；认为位数多可消除</td></tr>
+    <tr><td>逐次逼近 / 双积分</td><td>逐次逼近：1 个比较器 + DAC，\(T\approx(n+1)T_{CP}\)；双积分：积分器 + 过零比较器 + 计数器，\(T\le2^{n+1}T_{CP}\)</td><td>把双积分的 \(T_2\) 当固定值；把逐次逼近时间当 \(2^n T_{CP}\)</td></tr>
+    <tr><td>并联比较型比较器数</td><td>\(2^{n}-1\) 个（8 位 255 个），电阻 \(2^{n}\) 个</td><td>写成 \(n\) 个或 \(2^{n}\) 个</td></tr>
+    <tr><td>双积分 \(T_1\) 与 \(2^{n}\)</td><td>\(T_1\) 是计数器计满 \(2^{n}\) 个脉冲的时间（不是 \(2^{n}-1\)）</td><td>用 \(2^{n}-1\) 算出错</td></tr>
+  </tbody>
+</table></div>
+
+<h3 id="s11-4">四、考前必背</h3>
+<div class="keybox"><span class="t">背下来就能拿分</span>
+  DAC：\(u_O=-\dfrac{V_{REF}}{2^{n}}D\)，\(1\text{ LSB}=\dfrac{V_{REF}}{2^{n}}\)，\(U_{FS}=\dfrac{2^{n}-1}{2^{n}}V_{REF}\)，分辨率 \(=\dfrac{1}{2^{n}-1}\)；<br>
+  ADC：\(f_S\ge2f_{max}\)；\(\Delta=\dfrac{U_{FS}}{2^{n}}\)，量化误差 \(\le\pm\dfrac{\Delta}{2}\)；<br>
+  逐次逼近：\(T_C\approx(n+1)T_{CP}\)；双积分：\(T_1=2^{n}T_{CP}\)，\(T_2=\dfrac{u_I}{V_{REF}}T_1\)，\(D=\dfrac{u_I}{V_{REF}}2^{n}\)，\(T\le2T_1\)；<br>
+  并联比较型：比较器 \(2^{n}-1\) 个，速度最快；逐次逼近最常用；双积分精度高抗干扰。
 </div>
 
-<div class="pager"><a class="prev" href="ch10.html">← 第10章 存储器和可编程逻辑器件</a></div>
-    </main>
-  </div>
-</div>
-<button class="totop" id="totop" title="回到顶部">↑</button>
-<footer>
-  本资料为依据第八版知识体系自编的学习辅助内容，非教材原文；电路图为程序绘制的示意图。<br>
-  教材原题请在正版教材上完成，遇到不会的题可按“题号+已知条件”单发获取逐题解析。
-</footer>
+<nav class="pager"><a href="ch10.html"><small>← 上一章</small><b>第 10 章　存储器和可编程逻辑器件</b></a><a class="dis next"><small>下一章 →</small><b>下一章制作中，敬请期待</b></a></nav></main></div><div class="toc-curtain" id="toc-curtain"></div><button class="toc-btn" id="tocbtn" type="button">☰ 目录</button><button class="topbtn" id="totop" type="button" title="回到顶部">↑</button>
+<footer class="foot"><div class="in">
+  <span>电工学（下册·电子技术）教材精讲 · 依据哈尔滨工业大学《电工学》下册（秦曾煌 主编，姜三勇 修订）章节体系编写 · 例题与习题为自编同型题，不含教材原文</span>
+  <span>电路图：Python 程序绘制（tools/schematic.py） · 公式：KaTeX 离线渲染 · 纯静态、可离线、可打印</span>
+</div></footer>
+<script src="../assets/katex/katex.min.js" defer></script>
+<script src="../assets/katex/contrib/auto-render.min.js" defer></script>
+<script src="../assets/app.js" defer></script>
 </body>
 </html>

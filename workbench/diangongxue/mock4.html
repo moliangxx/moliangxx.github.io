@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模拟卷四　全书综合卷 ｜ 电工学（下册）· 教材精讲</title>
+<meta name="description" content="模拟卷四　全书综合卷；命题范围：第 1~11 章：以第 9~11 章（波形产生与变换、存储器与 PLD、ADC/DAC）为主，兼顾前 8 章核心结论；20 题含答案与解析，纯静态离线可用。">
+<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<header class="topbar"><div class="in"><a class="brand" href="index.html"><span class="logo">电</span>电工学 · 下册<small>教材精讲</small></a><span class="sp"></span><div class="links"><a class="" href="index.html">首页</a><a class="" href="index.html#chapters">章节</a><a class="cur" href="papers.html">模拟卷</a><a class="" href="symbols.html">元件符号总表</a></div></div></header>
+<div class="layout"><aside class="toc" id="toc"><div class="ttl">本卷目录</div><a class="lv2" href="#sec1">一、单项选择题</a>
+<a class="lv2" href="#sec2">二、填空题</a>
+<a class="lv2" href="#sec3">三、计算与分析题</a><div class="toc-foot">本卷 20 题、满分 100 分，建议 120 分钟限时完成；答案与解析默认折叠，点击「查看答案与解析」核对，右下角可一键展开全部解析（网址后加 ?ans=1 默认展开），打印时自动展开。</div></aside><main class="article"><div class="ch-head">
+  <div class="crumb"><a href="papers.html">模拟卷</a><span>/</span>第 4 套</div>
+  <h1>模拟卷四　全书综合卷</h1>
+  <p class="lead">按期末/统考风格组卷：<strong>选择题与填空题覆盖全书高频结论，计算题集中在 555、存储器扩展、DAC/ADC 三类必考计算</strong>。每题答案给出中间量，便于逐步核对。</p>
+  <ul class="metas"><li>命题范围：<b>第 1~11 章：以第 9~11 章（波形产生与变换、存储器与 PLD、ADC/DAC）为主，兼顾前 8 章核心结论</b></li><li>建议用时 <b>120</b> 分钟</li><li>满分 <b>100</b> 分</li><li><b>20</b> 题（选择 10 + 填空 5 + 计算 5）</li></ul>
+</div>
+<div class="note"><span class="t">答题说明</span>全部试题依据本资料已录的教材同型例题与课后习题题型编写，答案与解析逐题核算；先独立作答，再点「查看答案与解析」核对，右下角可一键展开全部解析，打印时自动展开。公式由 KaTeX 离线渲染，整页纯静态、可离线使用。<b>建议：<a href="papers.html">返回模拟卷总览</a></b>查看四套卷的分工与复习顺序。</div>
+<h2 id="sec1">一、单项选择题</h2>
+<p class="mut">每题 3 分，共 30 分。</p>
+
+<div class="probs">
+<div class="prob" id="q1">
+  <div class="p-hd"><span class="p-no">1</span><div class="p-body">
+    <p>RC 移相式正弦波振荡电路的振荡频率与起振条件是（　）。</p>
+    <p class="mut">A. \(f_0=\dfrac{1}{2\pi RC}\)，\(A_u\ge3\)　B. \(f_0=\dfrac{1}{2\pi\sqrt6RC}\)，\(A_u\ge29\)</p>
+    <p class="mut">C. \(f_0=\dfrac{1}{2\pi\sqrt{LC}}\)，\(A_u\ge3\)　D. \(f_0=\dfrac{1}{2\pi\sqrt6RC}\)，\(A_u\ge3\)</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：B　\(f_0=\dfrac{1}{2\pi\sqrt6RC}\)，\(A_u\ge29\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>三节 RC 移相网络在 \(f_0=\dfrac{1}{2\pi\sqrt6\,RC}\) 处产生 180° 相移，配反相放大器满足相位条件；此时反馈系数 \(F=1/29\)，故要求 \(A_u\ge29\)。\(f_0=\dfrac{1}{2\pi RC}\)、\(A_u\ge3\) 是 <strong>RC 桥式（文氏桥）</strong>振荡器的结论。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q2">
+  <div class="p-hd"><span class="p-no">2</span><div class="p-body">
+    <p>555 定时器内部三个 5 kΩ 电阻分压产生的两个基准电压是（　）。</p>
+    <p class="mut">A. \(1/3V_{CC}\) 与 \(1/2V_{CC}\)　B. \(1/3V_{CC}\) 与 \(2/3V_{CC}\)</p>
+    <p class="mut">C. \(2/3V_{CC}\) 与 \(V_{CC}\)　D. \(1/4V_{CC}\) 与 \(3/4V_{CC}\)</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：B　\(1/3V_{CC}\) 与 \(2/3V_{CC}\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>三个 5 kΩ 串联分压得 \(2/3V_{CC}\)（送比较器 C<sub>1</sub> 同相端，与阈值端 TH 比较）和 \(1/3V_{CC}\)（送 C<sub>2</sub> 反相端，与触发端 TR 比较）。5 脚 CO 外接控制电压可改变这两个基准；不用时经 0.01 μF 电容接地抗干扰。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q3">
+  <div class="p-hd"><span class="p-no">3</span><div class="p-body">
+    <p>555 构成的单稳态触发器，其输出脉冲宽度约为（　）。</p>
+    <p class="mut">A. \(0.7RC\)　B. \(1.1RC\)</p>
+    <p class="mut">C. \(0.7(R_1+2R_2)C\)　D. \(2RC\)</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：B　\(1.1RC\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>电容从 0 经 \(R\) 充到 \(2/3V_{CC}\) 所需时间 \(t_W=RC\ln3\approx1.1RC\)。\(0.7RC\) 来自 \(\ln2\)，用于多谐振荡的充放电分段；\(0.7(R_1+2R_2)C\) 是多谐振荡的<strong>周期</strong>。单稳态要求触发脉冲宽度小于 \(t_W\)，且 \(t_W\) 内不可重触发。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q4">
+  <div class="p-hd"><span class="p-no">4</span><div class="p-body">
+    <p>555 多谐振荡器的振荡周期约为（　）。</p>
+    <p class="mut">A. \(0.7R_2C\)　B. \(1.1(R_1+R_2)C\)</p>
+    <p class="mut">C. \(0.7(R_1+2R_2)C\)　D. \(1.4(R_1+R_2)C\)</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：C　\(0.7(R_1+2R_2)C\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>充电经 \(R_1+R_2\)：\(t_1\approx0.7(R_1+R_2)C\)；放电经 \(R_2\)：\(t_2\approx0.7R_2C\)；故 \(T=t_1+t_2\approx0.7(R_1+2R_2)C\)，占空比 \(q=\dfrac{R_1+R_2}{R_1+2R_2}&gt;50\%\)。要 \(q\le50\%\) 需在 \(R_2\) 两端并二极管分开充放电通路。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q5">
+  <div class="p-hd"><span class="p-no">5</span><div class="p-body">
+    <p>把 555 的 TH 与 TR 连在一起作输入构成施密特触发器时，回差电压为（　）。</p>
+    <p class="mut">A. \(\dfrac13V_{CC}\)　B. \(\dfrac23V_{CC}\)</p>
+    <p class="mut">C. \(V_{CC}\)　D. \(\dfrac16V_{CC}\)</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：A　\(\dfrac13V_{CC}\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>上门限 \(U_{T+}=2/3V_{CC}\)、下门限 \(U_{T-}=1/3V_{CC}\)，回差 \(\Delta U_T=U_{T+}-U_{T-}=\dfrac13V_{CC}\)。输入噪声不超过回差就不会误翻转，故用于波形整形、幅度鉴别与抗干扰；若 5 脚 CO 外接 \(U_{CO}\)，则门限变为 \(U_{CO}\) 与 \(U_{CO}/2\)，回差 \(\dfrac{U_{CO}}{2}\)。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q6">
+  <div class="p-hd"><span class="p-no">6</span><div class="p-body">
+    <p>关于 SRAM 与 DRAM，下列说法正确的是（　）。</p>
+    <p class="mut">A. SRAM 需要定期刷新，DRAM 不需要　B. DRAM 靠电容电荷记忆、必须刷新，SRAM 靠双稳态触发器记忆、不需刷新</p>
+    <p class="mut">C. 两者断电后信息都保留　D. DRAM 集成度低、成本高，适合作高速缓存</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：B　DRAM 靠电容电荷记忆、必须刷新，SRAM 靠双稳态触发器记忆、不需刷新</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>SRAM 用六管双稳态触发器记忆，供电即保持、<strong>不需刷新</strong>，速度快但单元面积大、集成度低、价高（作 Cache）；DRAM 用单管 + 电容电荷记忆，集成度高、便宜，但电荷泄漏必须<strong>定期刷新</strong>且读出破坏性需再生（作主存）。两者都是 RAM，<strong>断电后信息丢失</strong>；断电保留的是 ROM/Flash。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q7">
+  <div class="p-hd"><span class="p-no">7</span><div class="p-body">
+    <p>关于 PLD 的阵列结构，下列对应正确的是（　）。</p>
+    <p class="mut">A. PROM：与阵列可编程、或阵列固定　B. PLA：与阵列固定、或阵列可编程</p>
+    <p class="mut">C. PROM：与阵列固定（全译码）、或阵列可编程　D. PAL：与阵列固定、或阵列可编程</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：C　PROM：与阵列固定（全译码）、或阵列可编程</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>PROM 的与阵列是<strong>固定的全译码器</strong>（产生全部 \(2^n\) 个最小项）、或阵列可编程；PLA 与、或阵列<strong>都可编程</strong>（利用率最高）；PAL 与阵列可编程、或阵列固定（速度快、易编程）；GAL 在 PAL 基础上加输出逻辑宏单元 OLMC；CPLD/FPGA 规模更大。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q8">
+  <div class="p-hd"><span class="p-no">8</span><div class="p-body">
+    <p>容量为 \(1024\times8\) 位的存储器，需要地址线与数据线分别为（　）。</p>
+    <p class="mut">A. 10 条、8 条　B. 8 条、10 条</p>
+    <p class="mut">C. 1024 条、8 条　D. 10 条、3 条</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：A　10 条、8 条</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>字数 1024 \(=2^{10}\) → 10 条地址线；每字 8 位 → 8 条数据线；容量 \(=2^{10}\times8=8192\) 位 = 8 Kbit。一般式：容量（位）\(=2^n\times m\)，由 \(n=\log_2(\text{字数})\)、\(m=\)位数互推。注意 K=1024 而非 1000。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q9">
+  <div class="p-hd"><span class="p-no">9</span><div class="p-body">
+    <p>倒 T 形 R-2R 网络 D/A 转换器的主要优点是（　）。</p>
+    <p class="mut">A. 只需一种阻值的电阻　B. 只用 \(R\) 与 \(2R\) 两种阻值，支路电流与开关位置无关，速度快、精度高、便于集成</p>
+    <p class="mut">C. 电阻种类随位数增多而增多　D. 不需要求和运算放大器</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：B　只用 \(R\) 与 \(2R\) 两种阻值，支路电流与开关位置无关，速度快、精度高、便于集成</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>倒 T 形网络只用 \(R\)、\(2R\)，各支路电流按 \(1/2\) 递减且<strong>与模拟开关位置无关</strong>（开关只把电流导向求和点或地），故寄生电容影响小、转换速度快、精度高，\(u_o=-\dfrac{V_{REF}}{2^n}D\)，是集成 DAC 主流。权电阻网络才需要 \(R,2R,4R,\dots\) 多种阻值，位数受电阻比限制。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q10">
+  <div class="p-hd"><span class="p-no">10</span><div class="p-body">
+    <p>下列 A/D 转换器类型中，转换速度最快与抗干扰能力最强的分别是（　）。</p>
+    <p class="mut">A. 双积分型、并联比较型　B. 并联比较型、双积分型</p>
+    <p class="mut">C. 逐次逼近型、并联比较型　D. 逐次逼近型、双积分型</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：B　并联比较型、双积分型</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>并联比较（闪速）型用 \(2^n-1\) 个比较器一次比较完成，<strong>最快</strong>（ns 级）但位数一般 ≤8、成本高；双积分型先定时积分再定值积分，对工频干扰有天然抑制、<strong>精度高抗干扰强</strong>但最慢（\(T\le2T_1=2^{n+1}T_{CP}\)），用于数字电压表；逐次逼近型 \(T_C\approx(n+1)T_{CP}\)，速度/精度/成本兼顾、最常用。</p></div></div>
+  </div></details>
+</div>
+</div>
+
+<h2 id="sec2">二、填空题</h2>
+<p class="mut">每题 4 分，共 20 分。</p>
+
+<div class="probs">
+<div class="prob" id="q11">
+  <div class="p-hd"><span class="p-no">11</span><div class="p-body">
+    <p>555 多谐振荡器 \(R_1=10\ \mathrm{k\Omega}\)、\(R_2=20\ \mathrm{k\Omega}\)、\(C=10\ \mu\mathrm{F}\)，则 \(T\approx\) ______，\(f\approx\) ______，占空比 \(q\approx\) ______。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：\(0.35\ \mathrm{s}\)；\(2.86\ \mathrm{Hz}\)；\(0.6\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>\(T=0.7(R_1+2R_2)C=0.7\times(10+40)\times10^3\times10^{-5}=0.35\ \mathrm{s}\)；\(f=1/T\approx2.86\ \mathrm{Hz}\)；\(q=\dfrac{R_1+R_2}{R_1+2R_2}=\dfrac{30}{50}=0.6&gt;50\%\)。其中 \(t_1=0.7\times30\ \mathrm{k\Omega}\times10\ \mu\mathrm{F}=0.21\ \mathrm{s}\)，\(t_2=0.7\times20\ \mathrm{k\Omega}\times10\ \mu\mathrm{F}=0.14\ \mathrm{s}\)，相加 0.35 s。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q12">
+  <div class="p-hd"><span class="p-no">12</span><div class="p-body">
+    <p>555 单稳态触发器 \(R=100\ \mathrm{k\Omega}\)、\(C=10\ \mu\mathrm{F}\)，输出脉冲宽度 \(t_W\approx\) ______；在此期间再次触发 ______（填「有效」或「无效」）。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：\(1.1\ \mathrm{s}\)；无效</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>\(t_W\approx1.1RC=1.1\times10^5\times10^{-5}=1.1\ \mathrm{s}\)。单稳态在暂稳态期间电容正在充电，<strong>不可重触发</strong>（非重触发型），只有回到稳态后下一次触发才有效；触发负脉冲宽度必须小于 \(t_W\)。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q13">
+  <div class="p-hd"><span class="p-no">13</span><div class="p-body">
+    <p>8 位倒 T 形 DAC，\(V_{REF}=5.12\ \mathrm{V}\)、\(R_F=R\)，则 \(1\text{ LSB}=\) ______；输入 \(D=10000000_2\) 时 \(u_o=\) ______；满量程输出 \(U_{FS}=\) ______。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：\(20\ \mathrm{mV}\)；\(-2.56\ \mathrm{V}\)；\(5.10\ \mathrm{V}\)（幅值）</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>\(1\text{ LSB}=\dfrac{V_{REF}}{2^8}=\dfrac{5.12}{256}=0.02\ \mathrm{V}\)；\(D=128\)，\(u_o=-\dfrac{V_{REF}}{256}D=-0.02\times128=-2.56\ \mathrm{V}\)；最大数字量 255 对应 \(U_{FS}=255\times20\ \mathrm{mV}=5.10\ \mathrm{V}\)（输出为 \(-5.10\ \mathrm{V}\)，幅值 5.10 V），达不到 5.12 V。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q14">
+  <div class="p-hd"><span class="p-no">14</span><div class="p-body">
+    <p>8 位逐次逼近型 ADC 时钟频率 \(f_{CP}=1\ \mathrm{MHz}\)，转换时间约为 ______；若改用并联比较型，需要 ______ 个比较器与 ______ 个分压电阻。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：\(9\ \mu\mathrm{s}\)；\(255\)；\(256\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>\(T_{CP}=1\ \mu\mathrm{s}\)，逐次逼近 \(T_C\approx(n+1)T_{CP}=9\ \mu\mathrm{s}\)（从最高位逐位试探，每位置 1 位需 1 个时钟）。并联比较型需 \(2^n-1=255\) 个比较器、\(2^n=256\) 个等值分压电阻，一次比较即出结果、速度最快但规模随位数指数增长。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q15">
+  <div class="p-hd"><span class="p-no">15</span><div class="p-body">
+    <p>把 4 片 \(1\mathrm{K}\times4\) 位 RAM 做<strong>位扩展</strong>可得 ______ 容量；若要由 \(1\mathrm{K}\times8\) 位芯片构成 \(4\mathrm{K}\times8\) 位，需 ______ 片并用 ______ 条高位地址线译码产生片选。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：\(1\mathrm{K}\times16\) 位；\(4\) 片；\(2\) 条</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>位扩展：地址线、片选、读写线全并联，数据线各管 4 位，4 片 → \(1\mathrm{K}\times16\) 位（字数不变）。字扩展：低位地址（10 条）、数据线、读写线并联；目标 4K \(=2^{12}\) 字数，比单片 1K 多 \(2^2=4\) 倍 → 需 4 片，用<strong>高 2 位地址</strong>经 2-4 译码器产生片选，各片地址范围依次相差 400H。</p></div></div>
+  </div></details>
+</div>
+</div>
+
+<h2 id="sec3">三、计算与分析题</h2>
+<p class="mut">每题 10 分，共 50 分。</p>
+
+<div class="probs">
+<div class="prob" id="q16">
+  <div class="p-hd"><span class="p-no">16</span><div class="p-body">
+    <p>555 多谐振荡器：\(R_1=1\ \mathrm{k\Omega}\)、\(R_2=10\ \mathrm{k\Omega}\)、\(C=0.1\ \mu\mathrm{F}\)。求充电时间 \(t_1\)、放电时间 \(t_2\)、周期 \(T\)、频率 \(f\) 与占空比 \(q\)，并说明电容电压 \(u_C\) 的变化范围。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：\(t_1=0.77\ \mathrm{ms}\)，\(t_2=0.70\ \mathrm{ms}\)，\(T=1.47\ \mathrm{ms}\)，\(f\approx680\ \mathrm{Hz}\)，\(q\approx52.4\%\)；\(u_C\) 在 \(1/3V_{CC}\sim2/3V_{CC}\) 之间充放</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>① \(t_1=0.7(R_1+R_2)C=0.7\times11\times10^3\times10^{-7}=0.77\ \mathrm{ms}\)；② \(t_2=0.7R_2C=0.7\times10^4\times10^{-7}=0.70\ \mathrm{ms}\)；③ \(T=t_1+t_2=1.47\ \mathrm{ms}\)（与 \(0.7(R_1+2R_2)C=0.7\times21\times10^3\times10^{-7}=1.47\ \mathrm{ms}\) 一致）；④ \(f=1/T\approx680\ \mathrm{Hz}\)；⑤ \(q=t_1/T=11/21\approx52.4\%\)。⑥ 电容经 \(R_1+R_2\) 由 \(1/3V_{CC}\) 充到 \(2/3V_{CC}\) 时输出翻转、放电管导通，再经 \(R_2\) 放到 \(1/3V_{CC}\) 又翻转，如此循环；\(u_O\) 在充电段为高、放电段为低。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q17">
+  <div class="p-hd"><span class="p-no">17</span><div class="p-body">
+    <p>用 \(1\mathrm{K}\times4\) 位 RAM 芯片构成 \(4\mathrm{K}\times8\) 位存储器。求所需芯片总数、地址线总数，说明位扩展与字扩展的连线方式，并写出 4 组芯片各自的地址范围（十六进制）。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：共 \(8\) 片；\(12\) 条地址线；低 10 位接片内地址、高 2 位经 2-4 译码器片选；地址范围 000H~3FFH、400H~7FFH、800H~BFFH、C00H~FFFH</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>① 先位扩展：2 片 \(1\mathrm{K}\times4\) → 一组 \(1\mathrm{K}\times8\)（地址/片选/读写并联，数据线各管 4 位）。② 再字扩展：目标字数 4K / 1K = 4 组，共 \(2\times4=8\) 片。③ 4K \(=2^{12}\) → 12 条地址线；低 10 位 \(A_0\sim A_9\) 并联到所有片的片内地址端，高 2 位 \(A_{11}A_{10}\) 经 2-4 译码器（如 74LS139）产生 4 个片选，接各组的 \(\overline{CS}\)；8 条数据线并联到各组的数据端。④ 片选编码 00/01/10/11 对应地址范围分别为 \(000\sim3\mathrm{FF}\)H、\(400\sim7\mathrm{FF}\)H、\(800\sim\mathrm{BFF}\)H、\(\mathrm{C}00\sim\mathrm{FFF}\)H，每段 1K，连续且互不重叠。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q18">
+  <div class="p-hd"><span class="p-no">18</span><div class="p-body">
+    <p>8 位逐次逼近型 ADC：\(V_{REF}=5.12\ \mathrm{V}\)，输入 \(u_I=3.31\ \mathrm{V}\)。求量化单位 \(\Delta\)、转换后的数字量 \(D\)（二进制）、对应模拟电压与量化误差，并判断是否满足 \(\le\pm\Delta/2\)。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：\(\Delta=20\ \mathrm{mV}\)；\(D=166=10100110_2\)；对应电压 \(3.32\ \mathrm{V}\)；误差 \(-0.01\ \mathrm{V}\)，满足 \(\le10\ \mathrm{mV}\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>① \(\Delta=\dfrac{V_{REF}}{2^8}=\dfrac{5.12}{256}=0.02\ \mathrm{V}\)。② \(u_I/\Delta=3.31/0.02=165.5\)，四舍五入取 166（若采用只舍不入的截断量化则取 165，误差 0.01 V，仍为 \(1\Delta\) 内）。③ \(166=(10100110)_2\)（\(128+32+4+2=166\)）。④ 对应电压 \(166\times0.02=3.32\ \mathrm{V}\)。⑤ 量化误差 \(3.31-3.32=-0.01\ \mathrm{V}\)，绝对值 \(10\ \mathrm{mV}=\Delta/2\)，恰在允许界限内。逐次逼近过程：从 10000000（2.56 V）起逐位试探，大于 \(u_I\) 则清 0、小于则保留，8 次比较后得 10100110。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q19">
+  <div class="p-hd"><span class="p-no">19</span><div class="p-body">
+    <p>双积分型 ADC：\(n=8\)、时钟频率 \(f_{CP}=100\ \mathrm{kHz}\)、\(V_{REF}=5\ \mathrm{V}\)、输入 \(u_I=1.25\ \mathrm{V}\)。求定时积分时间 \(T_1\)、定值积分时间 \(T_2\)、输出数字量 \(D\)（二进制）与总转换时间，并说明该类 ADC 为何抗干扰强。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：\(T_1=2.56\ \mathrm{ms}\)，\(T_2=0.64\ \mathrm{ms}\)，\(D=64=01000000_2\)，总时间 \(3.20\ \mathrm{ms}\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>① \(T_{CP}=10\ \mu\mathrm{s}\)，\(T_1=2^nT_{CP}=256\times10\ \mu\mathrm{s}=2.56\ \mathrm{ms}\)（计数器计满 \(2^8\) 个脉冲，固定不变）。② \(T_2=\dfrac{u_I}{V_{REF}}T_1=\dfrac{1.25}{5}\times2.56=0.64\ \mathrm{ms}\)。③ \(D=\dfrac{T_2}{T_{CP}}=\dfrac{0.64\ \mathrm{ms}}{10\ \mu\mathrm{s}}=64=(01000000)_2\)，也等于 \(\dfrac{u_I}{V_{REF}}2^n=0.25\times256=64\)。④ 总时间 \(T_1+T_2=3.20\ \mathrm{ms}\le2T_1=5.12\ \mathrm{ms}\)。⑤ 定时积分阶段对输入<strong>取平均值</strong>，若 \(T_1\) 取工频周期整数倍，叠加的工频干扰正负面积相互抵消；且结果与积分器 \(R、C\) 和时钟频率无关，只由 \(u_I/V_{REF}\) 比值决定，故精度高、抗干扰强，但速度最慢，适合数字电压表。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q20">
+  <div class="p-hd"><span class="p-no">20</span><div class="p-body">
+    <p>8 位倒 T 形 R-2R DAC：\(V_{REF}=10\ \mathrm{V}\)、\(R_F=R\)，输入数字量 \(D=11001010_2\)。求输出电压 \(u_o\)、\(1\text{ LSB}\)、满量程 \(U_{FS}\) 与分辨率，并说明分辨率与转换精度的区别。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：\(u_o\approx-7.89\ \mathrm{V}\)；\(1\text{ LSB}=39.06\ \mathrm{mV}\)；\(U_{FS}=9.961\ \mathrm{V}\)；分辨率 \(1/255\approx0.392\%\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>① \(D=11001010_2=128+64+8+2=202\)；\(u_o=-\dfrac{V_{REF}}{2^n}D=-\dfrac{10}{256}\times202=-7.890625\ \mathrm{V}\approx-7.89\ \mathrm{V}\)（负号来自反相求和运放，问大小时取 7.89 V）。② \(1\text{ LSB}=\dfrac{10}{256}=39.06\ \mathrm{mV}\)。③ \(U_{FS}=255\times39.06\ \mathrm{mV}=9.961\ \mathrm{V}\)（达不到 10 V）。④ 分辨率常表示为 \(\dfrac{1}{2^n-1}=\dfrac{1}{255}\approx0.392\%\) 或「8 位」。⑤ <strong>分辨率</strong>只由位数决定，是能分辨的最小变化量；<strong>转换精度</strong>是实际输出与理想值的偏差，还受 \(V_{REF}\) 稳定度、电阻匹配、运放失调与温漂影响——位数高只说明分辨率高，不等于精度高；量化误差 \(\le\pm\Delta/2\) 是原理性下限，不可消除。</p></div></div>
+  </div></details>
+</div>
+</div>
+
+<div class="keybox"><span class="t">核对完答案之后</span>把错题按「概念判别 / 公式套用 / 判别步骤 / 数值计算」归类，回到对应章节的<strong>核心知识点辨析精讲</strong>与<strong>本章速查与易错</strong>再过一遍，然后重做该章课后习题中的同型题。</div>
+
+<nav class="pager"><a href="mock3.html"><small>← 上一套</small><b>模拟卷三　数字电子技术（基础卷）</b></a><a class="next" href="papers.html"><small>总览 →</small><b>四套模拟卷</b></a></nav></main></div><div class="toc-curtain" id="toc-curtain"></div><button class="toc-btn" id="tocbtn" type="button">☰ 目录</button><button class="topbtn" id="totop" type="button" title="回到顶部">↑</button>
+<footer class="foot"><div class="in">
+  <span>电工学（下册·电子技术）教材精讲 · 依据哈尔滨工业大学《电工学》下册（秦曾煌 主编，姜三勇 修订）章节体系编写 · 例题与习题为自编同型题，不含教材原文</span>
+  <span>电路图：Python 程序绘制（tools/schematic.py） · 公式：KaTeX 离线渲染 · 纯静态、可离线、可打印</span>
+</div></footer>
+<script src="assets/katex/katex.min.js" defer></script>
+<script src="assets/katex/contrib/auto-render.min.js" defer></script>
+<script src="assets/app.js" defer></script>
+</body>
+</html>

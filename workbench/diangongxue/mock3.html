@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模拟卷三　数字电子技术（基础卷） ｜ 电工学（下册）· 教材精讲</title>
+<meta name="description" content="模拟卷三　数字电子技术（基础卷）；命题范围：第 7~8 章：数制与码制、逻辑代数与卡诺图、门电路、组合逻辑、触发器与时序逻辑；20 题含答案与解析，纯静态离线可用。">
+<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<header class="topbar"><div class="in"><a class="brand" href="index.html"><span class="logo">电</span>电工学 · 下册<small>教材精讲</small></a><span class="sp"></span><div class="links"><a class="" href="index.html">首页</a><a class="" href="index.html#chapters">章节</a><a class="cur" href="papers.html">模拟卷</a><a class="" href="symbols.html">元件符号总表</a></div></div></header>
+<div class="layout"><aside class="toc" id="toc"><div class="ttl">本卷目录</div><a class="lv2" href="#sec1">一、单项选择题</a>
+<a class="lv2" href="#sec2">二、填空题</a>
+<a class="lv2" href="#sec3">三、计算与分析题</a><div class="toc-foot">本卷 20 题、满分 100 分，建议 120 分钟限时完成；答案与解析默认折叠，点击「查看答案与解析」核对，右下角可一键展开全部解析（网址后加 ?ans=1 默认展开），打印时自动展开。</div></aside><main class="article"><div class="ch-head">
+  <div class="crumb"><a href="papers.html">模拟卷</a><span>/</span>第 3 套</div>
+  <h1>模拟卷三　数字电子技术（基础卷）</h1>
+  <p class="lead">侧重<strong>数制编码约定、卡诺图化简规则、TTL/CMOS 使用禁忌、触发器次态与时序电路分析方法</strong>。化简与计数题均给出可逐格核对的结果。</p>
+  <ul class="metas"><li>命题范围：<b>第 7~8 章：数制与码制、逻辑代数与卡诺图、门电路、组合逻辑、触发器与时序逻辑</b></li><li>建议用时 <b>120</b> 分钟</li><li>满分 <b>100</b> 分</li><li><b>20</b> 题（选择 10 + 填空 5 + 计算 5）</li></ul>
+</div>
+<div class="note"><span class="t">答题说明</span>全部试题依据本资料已录的教材同型例题与课后习题题型编写，答案与解析逐题核算；先独立作答，再点「查看答案与解析」核对，右下角可一键展开全部解析，打印时自动展开。公式由 KaTeX 离线渲染，整页纯静态、可离线使用。<b>建议：<a href="papers.html">返回模拟卷总览</a></b>查看四套卷的分工与复习顺序。</div>
+<h2 id="sec1">一、单项选择题</h2>
+<p class="mut">每题 3 分，共 30 分。</p>
+
+<div class="probs">
+<div class="prob" id="q1">
+  <div class="p-hd"><span class="p-no">1</span><div class="p-body">
+    <p>十进制数 59 的 8421BCD 码是（　）。</p>
+    <p class="mut">A. 00111011　B. 01011001</p>
+    <p class="mut">C. 111011　D. 01011010</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：B　01011001</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>8421BCD 是<strong>逐位</strong>编码：5 → 0101，9 → 1001，故 \((59)_{10}=(0101\,1001)_{\mathrm{BCD}}\)。而 \((59)_{10}=(111011)_2=00111011\)（8 位二进制）是选项 A，两者完全不同；1010~1111 为非法 BCD 码。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q2">
+  <div class="p-hd"><span class="p-no">2</span><div class="p-body">
+    <p>两变量卡诺图的变量取值顺序应排成（　）。</p>
+    <p class="mut">A. 00、01、10、11　B. 00、01、11、10</p>
+    <p class="mut">C. 00、10、01、11　D. 任意顺序均可</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：B　00、01、11、10</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>卡诺图按<strong>格雷码</strong>排列，相邻格（含上下、左右边界）只允许一个变量改变：两变量为 00、01、11、10，三/四变量为 00、01、11、10。若用二进制顺序 00、01、10、11，则 01 与 10 相邻却相差两位，化简规则失效。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q3">
+  <div class="p-hd"><span class="p-no">3</span><div class="p-body">
+    <p>函数 \(Y=\overline{A+BC}\) 用反演规则展开的结果是（　）。</p>
+    <p class="mut">A. \(\bar A+\bar B\bar C\)　B. \(\bar A(\bar B+\bar C)\)</p>
+    <p class="mut">C. \(A+\bar B\bar C\)　D. \(\overline{AB}+\overline{AC}\)</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：B　\(\bar A(\bar B+\bar C)\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>反演规则：与↔或、0↔1、原变量↔反变量，且<strong>保持原有运算顺序</strong>。\(Y=\overline{A+BC}=\bar A\cdot\overline{BC}=\bar A(\bar B+\bar C)\)。选项 A 是把 \(\overline{BC}\) 误写成 \(\bar B\bar C\) 且漏了括号（改变运算顺序），是典型错误。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q4">
+  <div class="p-hd"><span class="p-no">4</span><div class="p-body">
+    <p>关于 TTL 与 CMOS 门电路输入端，下列说法<strong>正确</strong>的是（　）。</p>
+    <p class="mut">A. CMOS 输入端悬空等效低电平　B. TTL 输入端悬空等效高电平，但工程上应避免悬空</p>
+    <p class="mut">C. TTL 与 CMOS 的多余输入端都可悬空　D. CMOS 输入端悬空时输出一定为低电平</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：B　TTL 输入端悬空等效高电平，但工程上应避免悬空</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>TTL 为电流控制、输入阻抗不高，<strong>悬空等效高电平</strong>，但易引入干扰，工程上应接高/接低或与有用端并联。CMOS 输入阻抗极高，悬空时感应电荷使栅压不定，输出可能随机甚至击穿栅极，<strong>绝对不能悬空</strong>；与门/与非门多余端接 \(V_{DD}\)，或门/或非门多余端接地。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q5">
+  <div class="p-hd"><span class="p-no">5</span><div class="p-body">
+    <p>能实现「线与」功能的输出结构是（　）。</p>
+    <p class="mut">A. 普通 TTL 推挽输出　B. 普通 CMOS 推挽输出</p>
+    <p class="mut">C. OC 门（外接上拉电阻）　D. 三态门（使能端固定有效）</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：C　OC 门（外接上拉电阻）</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>OC（集电极开路）/OD 门去掉了上拉的有源管，外接<strong>公共上拉电阻</strong>后多个输出可直接并联：任一输出为低则总线为低，全为高才为高，即「线与」。普通推挽输出并联会在一高一低时形成低阻通路损坏器件；三态门靠高阻态实现<strong>总线分时复用</strong>，不是线与。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q6">
+  <div class="p-hd"><span class="p-no">6</span><div class="p-body">
+    <p>3-8 线译码器 74LS138 正常工作时，使能端与输出电平应满足（　）。</p>
+    <p class="mut">A. \(G_1=1,\ \overline{G_{2A}}=\overline{G_{2B}}=0\)，输出低电平有效　B. \(G_1=0,\ \overline{G_{2A}}=\overline{G_{2B}}=1\)，输出高电平有效</p>
+    <p class="mut">C. \(G_1=1,\ \overline{G_{2A}}=\overline{G_{2B}}=1\)，输出低电平有效　D. 使能端任意，输出高电平有效</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：A　\(G_1=1,\ \overline{G_{2A}}=\overline{G_{2B}}=0\)，输出低电平有效</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>74LS138 使能条件为 \(G_1=1\)、\(\overline{G_{2A}}=\overline{G_{2B}}=0\)，此时 \(\overline{Y_i}=\overline{m_i}\)，即<strong>对应最小项的那一路输出为低电平，其余为高</strong>。因此实现 \(F=\sum m_i\) 时要把相应的 \(\overline{Y_i}\) 接<strong>与非门</strong>；用或门合并得到的将是反函数。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q7">
+  <div class="p-hd"><span class="p-no">7</span><div class="p-body">
+    <p>用 8 选 1 数据选择器（74LS151）实现四变量逻辑函数时，通常的做法是（　）。</p>
+    <p class="mut">A. 四个变量全接地址端　B. 三个变量接地址端，第四个变量（或其反变量、0、1）接数据端</p>
+    <p class="mut">C. 四个变量全接数据端　D. 必须先用两片扩展</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：B　三个变量接地址端，第四个变量（或其反变量、0、1）接数据端</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>8 选 1 的地址端只有 3 个，输出 \(Y=\sum_{i=0}^{7}m_iD_i\)（\(m_i\) 由 3 个地址变量构成）。实现 4 变量函数时把其中 3 个变量接地址，把第 4 个变量按函数真值表填到 \(D_0\sim D_7\)（取 0、1、\(X\) 或 \(\bar X\)）即可，无需扩展。一般结论：<strong>\(n\) 位地址的数据选择器可实现 \(n+1\) 变量函数</strong>。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q8">
+  <div class="p-hd"><span class="p-no">8</span><div class="p-body">
+    <p>关于 D 触发器，下列说法正确的是（　）。</p>
+    <p class="mut">A. 次态方程为 \(Q^{n+1}=D\)，且 CP 有效沿之外输入变化不影响输出　B. 次态方程为 \(Q^{n+1}=J\bar Q^n+\bar KQ^n\)</p>
+    <p class="mut">C. 属于电平触发，CP=1 期间可多次翻转　D. 存在「一次变化」问题</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：A　次态方程为 \(Q^{n+1}=D\)，且 CP 有效沿之外输入变化不影响输出</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>边沿 D 触发器 \(Q^{n+1}=D\)，只在 CP 上升沿（或下降沿，看符号有无小圆圈）那一瞬间采样输入，其余时间输入变化不影响输出，抗干扰能力最强。B 是 JK 的次态方程，C 是同步 RS/D 锁存器的空翻现象，D 是主从 JK 的「一次变化」问题。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q9">
+  <div class="p-hd"><span class="p-no">9</span><div class="p-body">
+    <p>JK 触发器在 \(J=K=1\) 时，每来一个有效 CP 沿输出（　）。</p>
+    <p class="mut">A. 置 1　B. 清 0</p>
+    <p class="mut">C. 翻转一次（相当于 T′ 触发器，可作 2 分频）　D. 保持不变</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：C　翻转一次（相当于 T′ 触发器，可作 2 分频）</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>由 \(Q^{n+1}=J\bar Q^n+\bar KQ^n\)，代入 \(J=K=1\) 得 \(Q^{n+1}=\bar Q^n\)，即每个有效沿翻转一次，构成 T′ 触发器，输出频率为 CP 的 1/2（2 分频）。\(J=K=T\) 时即为 T 触发器 \(Q^{n+1}=T\oplus Q^n\)。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q10">
+  <div class="p-hd"><span class="p-no">10</span><div class="p-body">
+    <p>4 位二进制加法计数器（模 16）中，最高位 \(Q_3\) 输出相对于 CP 的分频系数是（　）。</p>
+    <p class="mut">A. 2　B. 4</p>
+    <p class="mut">C. 8　D. 16</p>
+  </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：D　16</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>\(Q_0\) 每个 CP 翻转一次 → 2 分频；\(Q_1\) 每 2 个 CP 翻转一次 → 4 分频；\(Q_2\) → 8 分频；\(Q_3\) → 16 分频，即 \(Q_3\) 的一个完整周期正好对应计数器的一个模（16 个 CP）。</p></div></div>
+  </div></details>
+</div>
+</div>
+
+<h2 id="sec2">二、填空题</h2>
+<p class="mut">每题 4 分，共 20 分。</p>
+
+<div class="probs">
+<div class="prob" id="q11">
+  <div class="p-hd"><span class="p-no">11</span><div class="p-body">
+    <p>\((1011.01)_2=\) ______\(_{10}\)；\((2B)_{16}=\) ______\(_{10}\)。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：\(11.25\)；\(43\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>\(1011.01_2=8+2+1+0.25=11.25\)；\(2B_{16}=2\times16+11=43\)。二↔十六每 4 位一组：\((101011)_2=(0010\,1011)_2=(2B)_{16}\)。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q12">
+  <div class="p-hd"><span class="p-no">12</span><div class="p-body">
+    <p>4 变量逻辑函数共有 ______ 个最小项；把 \(Y=\sum m(0,2,5,7)\) 化为最简与或式为 ______。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：\(16\)；\(Y=\bar A\bar B\bar D+\bar A B D=\bar A\,\overline{(B\oplus D)}\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>\(n\) 变量有 \(2^n=16\) 个最小项。按 ABCD 顺序：m0=0000 与 m2=0010 相邻（C 变化）→ 消去 C 得 \(\bar A\bar B\bar D\)；m5=0101 与 m7=0111 相邻（C 变化）→ 得 \(\bar A B D\)。故 \(Y=\bar A(\bar B\bar D+BD)=\bar A\,\overline{(B\oplus D)}\)（\(\bar B\bar D+BD\) 为同或）。逐格核对：m0、m2 由第一项覆盖，m5、m7 由第二项覆盖，其余最小项均不含 \(\bar A\) 或不符合条件。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q13">
+  <div class="p-hd"><span class="p-no">13</span><div class="p-body">
+    <p>用 D 触发器构成 T′ 触发器应令 \(D=\) ______；用 JK 触发器构成 T 触发器应令 \(J=K=\) ______。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：\(\bar Q^n\)；\(T\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>功能转换就是令两个次态方程相等、比较系数。① T′ 触发器 \(Q^{n+1}=\bar Q^n\)，与 D 的 \(Q^{n+1}=D\) 比较得 \(D=\bar Q^n\)。② T 触发器 \(Q^{n+1}=T\oplus Q^n=T\bar Q^n+\bar TQ^n\)，与 JK 的 \(Q^{n+1}=J\bar Q^n+\bar KQ^n\) 比较得 \(J=T\)、\(\bar K=\bar T\Rightarrow K=T\)，故 \(J=K=T\)。代回验证：\(T\bar Q^n+\bar T Q^n=T\oplus Q^n\)，正是 T 触发器。同理 JK→D 取 \(J=D,\ K=\bar D\)。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q14">
+  <div class="p-hd"><span class="p-no">14</span><div class="p-body">
+    <p>用 74LS161（4 位二进制、异步清零、同步置数）构成模 10 计数器：异步清零法应译码状态 ______（二进制），同步置数法（置 0000）应译码状态 ______。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：\(1010\)（十进制 10）；\(1001\)（十进制 9）</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>异步清零：计到 \(N=10\) 即 1010 时立即产生 \(\overline{CR}=\overline{Q_3Q_1}\) 清零，1010 只是<strong>瞬时过渡状态</strong>，有效循环为 0~9 共 10 个状态。同步置数：在 \(N-1=9\) 即 1001 时令 \(\overline{LD}=\overline{Q_3Q_0}=0\)，<strong>下一个 CP 上升沿</strong>才置入 0000，故译码状态比清零法小 1。两者相差一个状态，不可混用。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q15">
+  <div class="p-hd"><span class="p-no">15</span><div class="p-body">
+    <p>5 位二进制计数器最高位输出的频率是输入 CP 频率的 ______；若要得到 CP 的 1/64 分频，至少需要 ______ 位二进制计数器。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：\(1/32\)；\(6\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>\(n\) 位二进制计数器模 \(2^n\)，最高位为 \(2^n\) 分频。5 位 → 32 分频；要 64 分频需 \(2^n=64\) → \(n=6\)。</p></div></div>
+  </div></details>
+</div>
+</div>
+
+<h2 id="sec3">三、计算与分析题</h2>
+<p class="mut">每题 10 分，共 50 分。</p>
+
+<div class="probs">
+<div class="prob" id="q16">
+  <div class="p-hd"><span class="p-no">16</span><div class="p-body">
+    <p>化简逻辑函数 \(Y=AB+\bar AC+BC\)，并说明所用定理与竞争冒险的关系。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：\(Y=AB+\bar AC\)（\(BC\) 为冗余项可消去）</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>① 用<strong>一致性定理（冗余律）</strong> \(AB+\bar AC+BC=AB+\bar AC\)：在 \(BC\) 前乘 \((A+\bar A)=1\) 得 \(BC=ABC+\bar ABC\)，而 \(ABC\) 被 \(AB\) 吸收、\(\bar ABC\) 被 \(\bar AC\) 吸收，故 \(BC\) 冗余。② 卡诺图上 \(AB\) 与 \(\bar AC\) 两圈<strong>相切</strong>，当 \(B=C=1\) 而 \(A\) 跳变时，两条路径延时不同会产生 \(A+\bar A\) 型竞争冒险。③ 加回冗余项 \(BC\) 正好覆盖相切处，可消除冒险——这正是「冗余项消险」的原理：化简时删掉的项，抗冒险时常常要加回来。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q17">
+  <div class="p-hd"><span class="p-no">17</span><div class="p-body">
+    <p>分析组合逻辑电路：已知输出 \(Y=\overline{\overline{AB}\cdot\overline{BC}\cdot\overline{AC}}\)。写出化简后的表达式、列出关键真值表并说明逻辑功能。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：\(Y=AB+BC+AC\)，三变量多数表决（判「两个及以上为 1」）</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>① 由摩根定律 \(Y=\overline{\overline{AB}}+\overline{\overline{BC}}+\overline{\overline{AC}}=AB+BC+AC\)。② 真值表（A,B,C→Y）：000→0，001→0，010→0，011→1（BC=1），100→0，101→1（AC=1），110→1（AB=1），111→1。③ 当且仅当三个输入中<strong>至少两个为 1</strong> 时输出 1，故为三变量<strong>多数表决器</strong>；也可看成一位全加器的进位输出 \(C_i=A_iB_i+(A_i\oplus B_i)C_{i-1}\) 在某种展开下的同构形式。分析题的通用步骤：逐级写表达式 → 化简 → 列真值表 → 一句话说功能。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q18">
+  <div class="p-hd"><span class="p-no">18</span><div class="p-body">
+    <p>用 3-8 线译码器 74LS138 加最少的门实现 \(F(A,B,C)=\sum m(1,3,5,7)\)。写出使能端接法、输出端的连接方式与最终表达式。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：\(F=\overline{\overline{Y_1}\,\overline{Y_3}\,\overline{Y_5}\,\overline{Y_7}}\)（四路接与非门），即使能 \(G_1=1,\ \overline{G_{2A}}=\overline{G_{2B}}=0\)；化简后 \(F=C\)</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>① 变量连接：把 \(A,B,C\) 分别接 \(A_2,A_1,A_0\)（即 \(CBA\) 的高位到低位顺序要与最小项下标一致，下标 \(i=(A_2A_1A_0)_2\)）。② 使能：\(G_1\) 接高电平，\(\overline{G_{2A}}\)、\(\overline{G_{2B}}\) 接低电平。③ 因 74LS138 输出低有效 \(\overline{Y_i}=\overline{m_i}\)，故 \(F=\overline{\overline{Y_1}\cdot\overline{Y_3}\cdot\overline{Y_5}\cdot\overline{Y_7}}\)（四输入与非门），由摩根得 \(F=m_1+m_3+m_5+m_7\)。④ 这四个最小项中 \(A\) 分别为 0 或 1、\(B\) 分别为 0 或 1，只有 \(C=1\) 恒成立，故 \(F=C\)；电路可进一步简化为一根导线，但题目意图是练译码器实现函数的方法。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q19">
+  <div class="p-hd"><span class="p-no">19</span><div class="p-body">
+    <p>某同步时序电路由两个 D 触发器构成，已求得状态方程 \(Q_0^{n+1}=\overline{Q_0^n}\)、\(Q_1^{n+1}=Q_1^n\oplus Q_0^n\)。列状态转换表（从 00 出发）、画状态循环并说明逻辑功能。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：状态序列 00→01→10→11→00，为 2 位同步二进制加法计数器（模 4）</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>① 状态表：现态 00 → \(Q_0^{n+1}=1,\ Q_1^{n+1}=0\oplus0=0\) → 次态 01；01 → \(Q_0^{n+1}=0,\ Q_1^{n+1}=0\oplus1=1\) → 10；10 → \(Q_0^{n+1}=1,\ Q_1^{n+1}=1\oplus0=1\) → 11；11 → \(Q_0^{n+1}=0,\ Q_1^{n+1}=1\oplus1=0\) → 00。② 循环 00→01→10→11→00，四个状态全部在有效循环中，<strong>能自启动</strong>。③ 状态编码按 00,01,10,11 递增，是<strong>2 位同步二进制加法计数器</strong>（模 4）；\(Q_0\) 为 2 分频、\(Q_1\) 为 4 分频。同步电路所有触发器共用 CP，按驱动方程同时翻转，无行波延迟。</p></div></div>
+  </div></details>
+</div>
+<div class="prob" id="q20">
+  <div class="p-hd"><span class="p-no">20</span><div class="p-body">
+    <p>用 74LS161 以<strong>同步置数法</strong>构成模 7 计数器（初值置 0000）。指出译码状态、\(\overline{LD}\) 的逻辑表达式、有效状态与数据端接法，并说明与异步清零法的区别。</p>
+      </div></div>
+  <details class="sol"><summary>查看答案与解析</summary><div class="sol-in">
+    <p><span class="ans">答案：译码状态 0110（6），\(\overline{LD}=\overline{Q_2Q_1}\)，\(D_3D_2D_1D_0=0000\)；有效状态 0000~0110 共 7 个</span></p>
+    <div class="sol-row"><span class="k">解析</span><div class="v"><p>① 同步置数法在计到 \(N-1=6\)（0110）时令 \(\overline{LD}=0\)，<strong>下一个 CP 上升沿</strong>把 0000 置入，故循环为 0,1,2,3,4,5,6 共 7 个状态。② 译码式 \(\overline{LD}=\overline{Q_2Q_1}\)（状态 6 时 \(Q_2=Q_1=1\)；更高位 \(Q_3=0\)，因 0110 已是该计数器内唯一满足的组合，可只用 \(Q_2Q_1\)）。③ 并行数据端 \(D_3D_2D_1D_0\) 全部接 0，\(\overline{CR}\) 保持无效（高电平），计数使能端接高。④ 与异步清零法对比：清零法译码状态 \(N=7\)（0111）并立即清零，0111 只是瞬时过渡态；置数法译码 \(N-1=6\)、动作发生在下一个沿，<strong>两者相差一个状态</strong>，且置数法可置非零初值构成任意序列。</p></div></div>
+  </div></details>
+</div>
+</div>
+
+<div class="keybox"><span class="t">核对完答案之后</span>把错题按「概念判别 / 公式套用 / 判别步骤 / 数值计算」归类，回到对应章节的<strong>核心知识点辨析精讲</strong>与<strong>本章速查与易错</strong>再过一遍，然后重做该章课后习题中的同型题。</div>
+
+<nav class="pager"><a href="mock2.html"><small>← 上一套</small><b>模拟卷二　模拟电子技术（提高卷）</b></a><a class="next" href="mock4.html"><small>下一套 →</small><b>模拟卷四　全书综合卷</b></a></nav></main></div><div class="toc-curtain" id="toc-curtain"></div><button class="toc-btn" id="tocbtn" type="button">☰ 目录</button><button class="topbtn" id="totop" type="button" title="回到顶部">↑</button>
+<footer class="foot"><div class="in">
+  <span>电工学（下册·电子技术）教材精讲 · 依据哈尔滨工业大学《电工学》下册（秦曾煌 主编，姜三勇 修订）章节体系编写 · 例题与习题为自编同型题，不含教材原文</span>
+  <span>电路图：Python 程序绘制（tools/schematic.py） · 公式：KaTeX 离线渲染 · 纯静态、可离线、可打印</span>
+</div></footer>
+<script src="assets/katex/katex.min.js" defer></script>
+<script src="assets/katex/contrib/auto-render.min.js" defer></script>
+<script src="assets/app.js" defer></script>
+</body>
+</html>
